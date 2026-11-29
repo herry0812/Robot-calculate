@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>麦克纳姆轮机器人 · 3D 动力学实验台</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080d10;
+      --panel: #0d1418;
+      --panel-2: #111b20;
+      --line: #243238;
+      --line-soft: #19262b;
+      --text: #e5edef;
+      --muted: #81949b;
+      --accent: #b8ef52;
+      --cyan: #55d6df;
+      --danger: #ff5d57;
+      --warning: #ffc857;
+      --mono: "IBM Plex Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+      --sans: "Bahnschrift", "DIN Alternate", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13px; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    .app { display: grid; grid-template-columns: 410px minmax(0, 1fr); height: 100%; }
+    .sidebar {
+      position: relative; z-index: 5; overflow-y: auto; overscroll-behavior: contain;
+      background: linear-gradient(180deg, #10191d 0%, #0b1216 100%);
+      border-right: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: #34454c transparent;
+    }
+    .brand { padding: 24px 22px 20px; border-bottom: 1px solid var(--line); position: relative; }
+    .brand::after { content: ""; position: absolute; left: 22px; bottom: -1px; width: 72px; height: 2px; background: var(--accent); }
+    .eyebrow { color: var(--accent); font: 10px/1.2 var(--mono); letter-spacing: .22em; text-transform: uppercase; }
+    h1 { margin: 9px 0 6px; font-size: 22px; line-height: 1.2; letter-spacing: .02em; font-weight: 650; }
+    .brand p { color: var(--muted); margin: 0; font-size: 12px; line-height: 1.6; }
+    .section { padding: 18px 20px; border-bottom: 1px solid var(--line-soft); }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .section-title { display: flex; align-items: center; gap: 9px; font-weight: 600; letter-spacing: .06em; font-size: 13px; }
+    .section-index { color: #53666e; font: 10px var(--mono); }
+    .tag { color: var(--muted); font: 10px var(--mono); border: 1px solid var(--line); padding: 3px 6px; border-radius: 3px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px 12px; }
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    .field label, .field-label { color: #a6b6bc; font-size: 11px; display: flex; justify-content: space-between; gap: 5px; }
+    .unit { color: #5e737b; font-family: var(--mono); }
+    input[type="number"], select {
+      width: 100%; min-width: 0; height: 32px; padding: 0 9px; border: 1px solid #2a393f;
+      border-radius: 4px; background: #091114; color: var(--text); outline: none;
+      font-family: var(--mono); font-size: 12px; transition: border-color .15s, box-shadow .15s;
+    }
+    input[type="number"]:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px #55d6df18; }
+    input[type="checkbox"] { accent-color: var(--accent); }
+    input[type="range"] { accent-color: var(--accent); min-width: 0; width: 100%; }
+    .btn {
+      border: 1px solid #314148; border-radius: 4px; background: #162126; padding: 8px 12px;
+      cursor: pointer; font-size: 12px; transition: background .15s, border-color .15s, transform .15s;
+    }
+    .btn:hover { background: #1d2b31; border-color: #4b626b; }
+    .btn:active { transform: translateY(1px); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #11180b; font-weight: 700; width: 100%; padding: 11px; }
+    .btn.primary:hover { background: #c7fa67; }
+    .btn.small { padding: 5px 9px; font-size: 11px; }
+    .btn.danger { color: #ff9b97; border-color: #5c3433; background: #211414; }
+    .button-row { display: flex; gap: 8px; }
+    .hint { color: var(--muted); font-size: 11px; line-height: 1.65; margin: 9px 0 0; }
+    .form-error { display: none; margin-top: 10px; color: #ff9b97; font-size: 11px; line-height: 1.5; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 5px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { color: #71868e; background: #0a1114; padding: 8px 4px; font: 9px var(--mono); font-weight: 400; white-space: nowrap; }
+    td { padding: 4px 3px; border-top: 1px solid #1b292e; text-align: center; }
+    .wheel-row { cursor: pointer; transition: background .15s; }
+    .wheel-row:hover { background: #142026; }
+    .wheel-row.selected { background: #1a2925; box-shadow: inset 2px 0 var(--accent); }
+    .wheel-table input { width: 54px; height: 28px; padding: 0 4px; text-align: center; font-size: 11px; }
+    .wheel-table .wheel-name { color: var(--cyan); font: 11px var(--mono); white-space: nowrap; }
+    .icon-btn { width: 25px; height: 25px; padding: 0; border: 0; background: transparent; color: #789099; cursor: pointer; }
+    .icon-btn:hover { color: var(--danger); }
+    .wheel-actions { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .selected-wheel { color: var(--accent); font: 12px var(--mono); }
+    .drive-editor { background: #091114; border: 1px solid var(--line); border-radius: 6px; padding: 12px; }
+    .drive-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .drive-top select { width: 145px; }
+    #curveCanvas { display: block; width: 100%; height: 190px; cursor: crosshair; border: 1px solid #223137; border-radius: 4px; background: #080e11; touch-action: none; }
+    .curve-legend { display: flex; justify-content: space-between; color: #61767e; font: 9px var(--mono); margin: 7px 0 10px; }
+    .key-list { max-height: 148px; overflow-y: auto; display: grid; gap: 5px; }
+    .key-row { display: grid; grid-template-columns: 14px 1fr 1fr 25px; gap: 5px; align-items: center; }
+    .key-row input { height: 27px; font-size: 11px; }
+    .key-index { color: #52676f; font: 9px var(--mono); }
+    .live-box { border: 1px solid #344128; background: #131b12; border-radius: 5px; padding: 11px; }
+    .switch-line { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .switch-line strong { font-size: 12px; font-weight: 600; }
+    .live-list { display: grid; gap: 9px; margin-top: 12px; }
+    .live-row { display: grid; grid-template-columns: 28px 1fr 68px; gap: 8px; align-items: center; }
+    .live-row label { color: var(--cyan); font: 11px var(--mono); }
+    .live-row input[type="number"] { height: 27px; padding: 0 5px; }
+    .sidebar-footer { padding: 16px 20px 24px; color: #586d75; font: 10px/1.7 var(--mono); }
+
+    .viewport { position: relative; min-width: 0; overflow: hidden; background: radial-gradient(circle at 50% 35%, #15272b 0%, #080d10 70%); }
+    #canvasHost { position: absolute; inset: 0 0 104px; }
+    #canvasHost canvas { display: block; width: 100%; height: 100%; outline: none; }
+    .view-top { position: absolute; left: 20px; right: 20px; top: 18px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 3; }
+    .view-title { padding: 10px 12px; background: #091115cc; border: 1px solid #2a3b41; backdrop-filter: blur(12px); border-radius: 5px; }
+    .view-title strong { display: block; font: 11px var(--mono); letter-spacing: .12em; color: var(--cyan); }
+    .view-title span { display: block; color: #789098; font-size: 10px; margin-top: 5px; }
+    .view-options { pointer-events: auto; display: flex; gap: 12px; padding: 9px 11px; background: #091115cc; border: 1px solid #2a3b41; border-radius: 5px; backdrop-filter: blur(12px); }
+    .view-options label { display: flex; gap: 6px; align-items: center; color: #a9b9be; font-size: 11px; cursor: pointer; }
+    .view-help { position: absolute; right: 20px; bottom: 120px; z-index: 3; color: #5f747b; font: 9px/1.7 var(--mono); text-align: right; pointer-events: none; }
+    .axis-key { display: inline-block; width: 12px; height: 2px; vertical-align: middle; margin: 0 4px 2px 8px; }
+    .error-banner {
+      display: none; position: absolute; z-index: 8; top: 78px; left: 50%; transform: translateX(-50%);
+      max-width: calc(100% - 40px); padding: 12px 18px; border: 1px solid #8f3d38; border-radius: 5px;
+      background: #351817ed; color: #ffd3d0; box-shadow: 0 10px 40px #0008; font-size: 13px; text-align: center;
+    }
+    .transport {
+      position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 104px;
+      background: #0d1519f2; border-top: 1px solid #2b3a40; backdrop-filter: blur(16px); padding: 13px 18px 12px;
+    }
+    .transport-main { display: flex; align-items: center; gap: 9px; }
+    .transport .btn { min-width: 74px; }
+    #playBtn { background: var(--accent); border-color: var(--accent); color: #11180b; font-weight: 700; }
+    .time-block { margin-left: auto; text-align: right; }
+    #timeLabel { font: 21px/1 var(--mono); letter-spacing: .03em; }
+    .time-caption { color: #60747c; font: 9px var(--mono); margin-top: 5px; }
+    .slip-strip { display: flex; gap: 7px; margin-top: 12px; overflow-x: auto; padding-bottom: 2px; }
+    .slip-chip { flex: 1 0 110px; max-width: 190px; border: 1px solid #2a3b40; background: #101a1e; border-radius: 4px; padding: 7px 9px; transition: border-color .15s, background .15s; }
+    .chip-top { display: flex; align-items: center; gap: 6px; font: 10px var(--mono); }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px #b8ef5266; }
+    .chip-force { color: #73878e; font: 9px var(--mono); margin-top: 4px; }
+    .slip-chip.slipping { border-color: #85403c; background: #291716; }
+    .slip-chip.slipping .status-dot { background: var(--danger); box-shadow: 0 0 9px #ff5d5788; }
+    .slip-chip.slipping .chip-top { color: #ff9c97; }
+    .slip-chip.slipping .chip-force { color: #c6827e; }
+    .noscript { position: fixed; inset: 0; display: grid; place-items: center; background: #080d10; z-index: 99; }
+    @media (max-width: 900px) {
+      html, body { overflow: auto; }
+      .app { grid-template-columns: 340px minmax(450px, 1fr); min-width: 790px; }
+      .sidebar { height: 100vh; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <header class="brand">
+        <div class="eyebrow">Mecanum / Dynamics Lab</div>
+        <h1>麦克纳姆轮动力学实验台</h1>
+        <p>平面刚体 · 正交各向异性库仑摩擦 · 固定 1 ms 步长</p>
+      </header>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title"><span class="section-index">01</span>机器人本体</div>
+          <span class="tag">BODY</span>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label for="mass">质量 m <span class="unit">kg</span></label><input id="mass" type="number" min="0.01" step="0.1" value="12"></div>
+          <div class="field"><label for="inertia">转动惯量 I<sub>z</sub> <span class="unit">kg·m²</span></label><input id="inertia" type="number" min="0.0001" step="0.05" value="0.85"></div>
+          <div class="field"><label for="muRoll">μ_roll <span class="unit">辊轴方向</span></label><input id="muRoll" type="number" min="0" step="0.05" value="0.15"></div>
+          <div class="field"><label for="muLat">μ_lat <span class="unit">侧向</span></label><input id="muLat" type="number" min="0" step="0.05" value="0.9"></div>
+        </div>
+        <p class="hint">各轮法向力按静态均载 Nᵢ = mg/n。速度在世界系积分，轮位与安装角在车体系定义。</p>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title"><span class="section-index">02</span>轮子配置</div>
+          <span class="tag" id="wheelCount">4 WHEELS</span>
+        </div>
+        <div class="table-wrap">
+          <table class="wheel-table">
+            <thead><tr><th>轮</th><th>x / m</th><th>y / m</th><th>β / °</th><th>α / °</th><th>R / m</th><th></th></tr></thead>
+            <tbody id="wheelTableBody"></tbody>
+          </table>
+        </div>
+        <div class="wheel-actions">
+          <button class="btn small" id="addWheelBtn">+ 添加轮子</button>
+          <span class="hint" style="margin:0">点击行编辑该轮曲线</span>
+        </div>
+        <p class="hint">默认 X 型：车体 +x 为前方，β=90° 表示轮轴沿横向；α 是辊轴相对轮面驱动切向的夹角。</p>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title"><span class="section-index">03</span>轮速时间曲线</div>
+          <span class="selected-wheel" id="selectedWheelLabel">W1</span>
+        </div>
+        <div class="drive-editor">
+          <div class="drive-top">
+            <span class="field-label">输入模式</span>
+            <select id="driveMode"><option value="ramp">阶跃 / 斜坡</option><option value="keys">关键点折线</option></select>
+          </div>
+          <div id="rampEditor" class="form-grid">
+            <div class="field"><label for="omega0">初始 ω <span class="unit">rad/s</span></label><input id="omega0" type="number" step="0.1"></div>
+            <div class="field"><label for="omegaTarget">目标 ω <span class="unit">rad/s</span></label><input id="omegaTarget" type="number" step="0.1"></div>
+            <div class="field full"><label for="omegaAccel">角加速度 <span class="unit">rad/s²</span></label><input id="omegaAccel" type="number" min="0" step="0.1"></div>
+          </div>
+          <div id="keysEditor" hidden>
+            <canvas id="curveCanvas" width="360" height="190"></canvas>
+            <div class="curve-legend"><span>拖动点 · 双击添加 · 右键删除</span><span>t / s · ω / rad·s⁻¹</span></div>
+            <div class="key-list" id="keyList"></div>
+            <button class="btn small" id="addKeyBtn" style="margin-top:8px;width:100%">+ 添加关键点</button>
+          </div>
+        </div>
+        <p class="hint">曲线修改会实时发送给 Worker，不重置当前位姿。每个轮子拥有独立曲线。</p>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="section-title"><span class="section-index">04</span>运行中遥控</div>
+          <span class="tag">LIVE</span>
+        </div>
+        <div class="live-box">
+          <label class="switch-line"><input id="liveToggle" type="checkbox"><strong>启用实时轮速覆盖</strong></label>
+          <div class="live-list" id="liveList"></div>
+        </div>
+        <p class="hint">启用后暂停时间曲线，直接指定各轮当前角速度；关闭后恢复曲线。</p>
+        <button class="btn primary" id="applyBtn" style="margin-top:14px">应用参数并重置仿真</button>
+        <div class="form-error" id="formError" role="alert"></div>
+      </section>
+
+      <footer class="sidebar-footer">SEMI-IMPLICIT EULER / COULOMB FRICTION<br>SIMULTANEOUS CONTACT PROJECTION · NO EXTERNAL PHYSICS ENGINE</footer>
+    </aside>
+
+    <main class="viewport" id="viewport">
+      <div id="canvasHost"></div>
+      <div class="view-top">
+        <div class="view-title"><strong>BODY TRAJECTORY / 5 s</strong><span>绿色拖尾：质心实际轨迹 · 红色轮：正在滑移</span></div>
+        <div class="view-options">
+          <label><input id="forceToggle" type="checkbox" checked>地面力箭头</label>
+          <label><input id="followToggle" type="checkbox" checked>相机跟随</label>
+        </div>
+      </div>
+      <div class="error-banner" id="errorBanner" role="alert">数值发散，请降低加速度或增大摩擦系数</div>
+      <div class="view-help">左键旋转 · 右键平移 · 滚轮缩放<br><span class="axis-key" style="background:#ff6b64"></span>世界 +X<span class="axis-key" style="background:#55d6df"></span>世界 +Y</div>
+      <div class="transport">
+        <div class="transport-main">
+          <button class="btn" id="playBtn">暂停</button>
+          <button class="btn" id="resetBtn">重置</button>
+          <div class="time-block"><div id="timeLabel">0.000 s</div><div class="time-caption">SIMULATION TIME / dt = 0.001 s</div></div>
+        </div>
+        <div class="slip-strip" id="slipStrip"></div>
+      </div>
+    </main>
+  </div>
+  <noscript><div class="noscript">此工具需要启用 JavaScript。</div></noscript>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // -------------------------------------------------------------------------
+    // 内联 Web Worker：自建的平面刚体 + 正交各向异性库仑摩擦求解器。
+    // 不依赖 Rapier / cannon-es，也不使用“速度 × 阻尼系数”替代摩擦。
+    // -------------------------------------------------------------------------
+    const workerCode = `
+      'use strict';
+      const DT = 0.001;
+      const GRAVITY = 9.81;
+      let config = null;
+      let running = false;
+      let diverged = false;
+      let accumulator = 0;
+      let lastTick = performance.now();
+      let lastPost = 0;
+      let liveEnabled = false;
+      let liveValues = [];
+      let state = freshState();
+      let safeState = freshState();
+      let wheelAngles = [];
+      let safeWheelAngles = [];
+      let diagnostics = [];
+      let safeDiagnostics = [];
+
+      function freshState() {
+        return { x: 0, y: 0, theta: 0, vx: 0, vy: 0, wz: 0, t: 0 };
+      }
+
+      function sortedPoints(points) {
+        return (points && points.length ? points : [{ t: 0, w: 0 }])
+          .map(p => ({ t: Number(p.t) || 0, w: Number(p.w) || 0 }))
+          .sort((a, b) => a.t - b.t);
+      }
+
+      function prepareConfig(next) {
+        next.wheels.forEach(w => { w.drive.points = sortedPoints(w.drive.points); });
+        return next;
+      }
+
+      function driveOmega(drive, t) {
+        if (drive.mode === 'keys') {
+          const p = drive.points;
+          if (t <= p[0].t) return p[0].w;
+          if (t >= p[p.length - 1].t) return p[p.length - 1].w;
+          for (let k = 0; k < p.length - 1; k++) {
+            if (t >= p[k].t && t <= p[k + 1].t) {
+              const span = p[k + 1].t - p[k].t;
+              const u = span > 1e-12 ? (t - p[k].t) / span : 0;
+              return p[k].w + u * (p[k + 1].w - p[k].w);
+            }
+          }
+          return p[p.length - 1].w;
+        }
+        const delta = drive.target - drive.omega0;
+        const change = Math.max(-drive.accel * t, Math.min(drive.accel * t, delta));
+        return drive.omega0 + change;
+      }
+
+      function resetState() {
+        state = freshState();
+        safeState = freshState();
+        wheelAngles = config ? config.wheels.map(() => 0) : [];
+        safeWheelAngles = wheelAngles.slice();
+        diagnostics = config ? config.wheels.map(() => ({
+          slip: false, slipRoll: false, slipLat: false, sr: 0, sl: 0,
+          fRoll: 0, fLat: 0, fx: 0, fy: 0, omega: 0
+        })) : [];
+        safeDiagnostics = diagnostics;
+        accumulator = 0;
+        diverged = false;
+      }
+
+      function finiteState(s) {
+        return Number.isFinite(s.x) && Number.isFinite(s.y) && Number.isFinite(s.theta) &&
+          Number.isFinite(s.vx) && Number.isFinite(s.vy) && Number.isFinite(s.wz) && Number.isFinite(s.t);
+      }
+
+      function currentOmega(i, wheel) {
+        return liveEnabled && Number.isFinite(liveValues[i]) ? liveValues[i] : driveOmega(wheel.drive, state.t);
+      }
+
+      // 对一个正交方向求库仑摩擦力。所有轮都读取同一个旧速度快照，
+      // 避免 Gauss-Seidel 式逐轮更新造成“后面的轮子约束更强”的顺序偏差。
+      function solveDirection(c, key, ex, ey, mu, invM, invI) {
+        const vpx = state.vx - state.wz * c.ry;
+        const vpy = state.vy + state.wz * c.rx;
+        const slip = (vpx - c.surfaceSpeed * c.dx) * ex + (vpy - c.surfaceSpeed * c.dy) * ey;
+        const cross = c.rx * ey - c.ry * ex;
+        const effectiveMass = 1 / (invM + cross * cross * invI);
+
+        // 数值安全 2：静摩擦必须按“先假设不滑动、求阻止滑动所需力、
+        // 再检查摩擦锥”的顺序。candidate 是使本步该方向滑移速度归零所需的力。
+        const requiredForce = -slip * effectiveMass / DT;
+        const limit = mu * c.normal;
+        if (Math.abs(requiredForce) <= limit) {
+          c[key] = requiredForce; // 静摩擦：所需力未超过 μN。
+        } else {
+          // 滑动摩擦：力被 μN 限制，方向与实际滑移方向相反。
+          c[key] = slip > 0 ? -limit : limit;
+        }
+      }
+
+      function physicsStep() {
+        const cos = Math.cos(state.theta);
+        const sin = Math.sin(state.theta);
+        const invM = 1 / config.mass;
+        const invI = 1 / config.iz;
+        const normal = config.mass * GRAVITY / config.wheels.length;
+
+        const contacts = config.wheels.map((w, i) => {
+          const rx = cos * w.x - sin * w.y;
+          const ry = sin * w.x + cos * w.y;
+          const beta = w.beta * Math.PI / 180;
+          const alpha = w.alpha * Math.PI / 180;
+          const ax = cos * Math.cos(beta) - sin * Math.sin(beta);
+          const ay = sin * Math.cos(beta) + cos * Math.sin(beta);
+          // 正角速度的轮面驱动切向；与轮轴正交。默认 β=90° 时指向车体 +x。
+          const localDx = Math.sin(beta);
+          const localDy = -Math.cos(beta);
+          const dx = cos * localDx - sin * localDy;
+          const dy = sin * localDx + cos * localDy;
+          // e_roll 沿辊轴，e_lat 为水平面内的正交方向。
+          const erx = Math.cos(alpha) * dx + Math.sin(alpha) * ax;
+          const ery = Math.cos(alpha) * dy + Math.sin(alpha) * ay;
+          const elx = -ery;
+          const ely = erx;
+          const omega = currentOmega(i, w);
+          return {
+            rx, ry, dx, dy, erx, ery, elx, ely, omega,
+            surfaceSpeed: w.radius * omega, normal, fRoll: 0, fLat: 0
+          };
+        });
+
+        // 同一旧速度快照上独立求各轮、各正交方向的力，不做任何中途速度更新。
+        // 这既满足 Step A/B 的逐轮计算，也保证交换轮子编号不会改变求解结果。
+        for (const c of contacts) {
+          solveDirection(c, 'fRoll', c.erx, c.ery, config.muRoll, invM, invI);
+          solveDirection(c, 'fLat', c.elx, c.ely, config.muLat, invM, invI);
+        }
+
+        // Step C：将接触力转换到地面/世界系，求合力及绕质心力矩。
+        let fx = 0, fy = 0, mz = 0;
+        for (const c of contacts) {
+          c.fx = c.fRoll * c.erx + c.fLat * c.elx;
+          c.fy = c.fRoll * c.ery + c.fLat * c.ely;
+          fx += c.fx;
+          fy += c.fy;
+          mz += c.rx * c.fy - c.ry * c.fx;
+        }
+
+        // 数值安全 1：半隐式欧拉。先由合力更新速度，再用“新速度”更新位姿。
+        // 禁止改成先用旧速度更新位置的显式欧拉。
+        const nextVx = state.vx + DT * fx * invM;
+        const nextVy = state.vy + DT * fy * invM;
+        const nextWz = state.wz + DT * mz * invI;
+        state.vx = nextVx;
+        state.vy = nextVy;
+        state.wz = nextWz;
+        state.x += nextVx * DT;
+        state.y += nextVy * DT;
+        state.theta += nextWz * DT;
+        state.theta = Math.atan2(Math.sin(state.theta), Math.cos(state.theta));
+        state.t += DT;
+
+        diagnostics = contacts.map(c => {
+          const vpx = nextVx - nextWz * c.ry;
+          const vpy = nextVy + nextWz * c.rx;
+          const sr = (vpx - c.surfaceSpeed * c.dx) * c.erx + (vpy - c.surfaceSpeed * c.dy) * c.ery;
+          const sl = (vpx - c.surfaceSpeed * c.dx) * c.elx + (vpy - c.surfaceSpeed * c.dy) * c.ely;
+          const rollLimit = config.muRoll * c.normal;
+          const latLimit = config.muLat * c.normal;
+          const rollAtLimit = Math.abs(c.fRoll) >= rollLimit * 0.995;
+          const latAtLimit = Math.abs(c.fLat) >= latLimit * 0.995;
+          const slipRoll = Math.abs(sr) > 0.001 && (rollAtLimit || rollLimit === 0);
+          const slipLat = Math.abs(sl) > 0.001 && (latAtLimit || latLimit === 0);
+          return {
+            slip: slipRoll || slipLat || Math.abs(sr) > 0.08 || Math.abs(sl) > 0.08,
+            slipRoll, slipLat, sr, sl, fRoll: c.fRoll, fLat: c.fLat,
+            fx: c.fx, fy: c.fy, omega: c.omega
+          };
+        });
+
+        for (let i = 0; i < contacts.length; i++) {
+          wheelAngles[i] = (wheelAngles[i] + contacts[i].omega * DT) % (Math.PI * 2);
+        }
+
+        // 数值安全 4：一旦出现 NaN/Infinity，恢复最近安全状态并立即暂停，
+        // 由 UI 显示“数值发散，请降低加速度或增大摩擦系数”，不让 3D 场景消失。
+        const badForce = contacts.some(c =>
+          !Number.isFinite(c.fx) || !Number.isFinite(c.fy) || !Number.isFinite(c.surfaceSpeed)
+        ) || diagnostics.some(d =>
+          !Number.isFinite(d.sr) || !Number.isFinite(d.sl) ||
+          !Number.isFinite(d.fRoll) || !Number.isFinite(d.fLat)
+        );
+        if (!finiteState(state) || badForce || wheelAngles.some(a => !Number.isFinite(a))) {
+          state = { ...safeState };
+          wheelAngles = safeWheelAngles.slice();
+          diagnostics = safeDiagnostics;
+          running = false;
+          diverged = true;
+          postMessage({ type: 'diverged' });
+          postSnapshot();
+          return;
+        }
+        safeState = { ...state };
+        safeWheelAngles = wheelAngles.slice();
+        safeDiagnostics = diagnostics;
+      }
+
+      function postSnapshot() {
+        if (!config) return;
+        postMessage({
+          type: 'state', ...state, running, diverged,
+          wheels: diagnostics.map(d => ({ ...d })),
+          angles: wheelAngles.slice()
+        });
+      }
+
+      function loop() {
+        const now = performance.now();
+        if (!running || !config) {
+          lastTick = now;
+          return;
+        }
+        const elapsed = Math.min(0.08, Math.max(0, (now - lastTick) / 1000));
+        lastTick = now;
+        accumulator += elapsed;
+        let steps = 0;
+        while (accumulator >= DT && steps < 100 && running) {
+          physicsStep();
+          accumulator -= DT;
+          steps++;
+        }
+        if (steps === 100) accumulator = 0; // 防止后台标签页恢复时出现死亡螺旋。
+        if (now - lastPost >= 1000 / 60 || diverged) {
+          postSnapshot();
+          lastPost = now;
+        }
+      }
+
+      onmessage = event => {
+        const msg = event.data;
+        if (msg.type === 'init') {
+          config = prepareConfig(msg.config);
+          running = false;
+          liveEnabled = false;
+          liveValues = config.wheels.map(() => 0);
+          resetState();
+          postSnapshot();
+        } else if (msg.type === 'play' && config && !diverged) {
+          running = true;
+          lastTick = performance.now();
+          accumulator = 0;
+          postSnapshot();
+        } else if (msg.type === 'pause') {
+          running = false;
+          postSnapshot();
+        } else if (msg.type === 'reset' && config) {
+          running = false;
+          resetState();
+          postSnapshot();
+        } else if (msg.type === 'drives' && config) {
+          msg.drives.forEach((drive, i) => {
+            if (config.wheels[i]) {
+              config.wheels[i].drive = { ...drive, points: sortedPoints(drive.points) };
+            }
+          });
+        } else if (msg.type === 'live') {
+          liveEnabled = !!msg.enabled;
+          liveValues = msg.values.slice();
+        }
+      };
+      setInterval(loop, 4);
+    `;
+
+    const workerBlobUrl = URL.createObjectURL(new Blob([workerCode], { type: 'text/javascript' }));
+    const worker = new Worker(workerBlobUrl);
+    URL.revokeObjectURL(workerBlobUrl);
+
+    const makeDrive = (target = 6) => ({
+      mode: 'ramp', omega0: 0, target, accel: 3,
+      points: [{ t: 0, w: 0 }, { t: 1, w: target }, { t: 4, w: target }, { t: 6, w: 0 }]
+    });
+    const makeWheel = (x, y, alpha, target = 6) => ({ x, y, beta: 90, alpha, radius: 0.12, drive: makeDrive(target) });
+    const config = {
+      mass: 12, iz: 0.85, muRoll: 0.15, muLat: 0.9,
+      wheels: [
+        makeWheel(0.32, 0.24, 45),
+        makeWheel(0.32, -0.24, -45),
+        makeWheel(-0.32, 0.24, -45),
+        makeWheel(-0.32, -0.24, 45)
+      ]
+    };
+    let selectedWheel = 0;
+    let liveEnabled = false;
+    let liveValues = config.wheels.map(() => 0);
+    let lastSnapshot = null;
+    let wheelViews = [];
+    let statusViews = [];
+    let trailPoints = [];
+
+    const $ = id => document.getElementById(id);
+    const clone = value => JSON.parse(JSON.stringify(value));
+    const finite = value => Number.isFinite(Number(value));
+
+    // ------------------------------- UI：轮配置 -------------------------------
+    function renderWheelTable() {
+      const body = $('wheelTableBody');
+      body.innerHTML = '';
+      config.wheels.forEach((wheel, i) => {
+        const row = document.createElement('tr');
+        row.className = 'wheel-row' + (i === selectedWheel ? ' selected' : '');
+        row.innerHTML = `<td class="wheel-name">W${i + 1}</td>`;
+        ['x', 'y', 'beta', 'alpha', 'radius'].forEach(key => {
+          const td = document.createElement('td');
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.step = key === 'radius' ? '0.01' : (key === 'x' || key === 'y' ? '0.01' : '1');
+          input.value = wheel[key];
+          input.setAttribute('aria-label', `W${i + 1} ${key}`);
+          input.addEventListener('click', e => e.stopPropagation());
+          input.addEventListener('input', () => {
+            if (finite(input.value)) config.wheels[i][key] = Number(input.value);
+          });
+          td.appendChild(input);
+          row.appendChild(td);
+        });
+        const action = document.createElement('td');
+        const remove = document.createElement('button');
+        remove.className = 'icon-btn'; remove.textContent = '×'; remove.title = '删除轮子';
+        remove.addEventListener('click', e => {
+          e.stopPropagation();
+          if (config.wheels.length <= 3) { showFormError('轮子数量不能少于 3。'); return; }
+          config.wheels.splice(i, 1);
+          liveValues.splice(i, 1);
+          selectedWheel = Math.max(0, Math.min(selectedWheel, config.wheels.length - 1));
+          renderWheelTable(); renderDriveEditor(); renderLiveControls();
+        });
+        action.appendChild(remove); row.appendChild(action);
+        row.addEventListener('click', () => {
+          selectedWheel = i;
+          document.querySelectorAll('.wheel-row').forEach((r, k) => r.classList.toggle('selected', k === i));
+          renderDriveEditor();
+        });
+        body.appendChild(row);
+      });
+      $('wheelCount').textContent = `${config.wheels.length} WHEELS`;
+    }
+
+    $('addWheelBtn').addEventListener('click', () => {
+      const n = config.wheels.length;
+      const angle = n % 2 ? -45 : 45;
+      config.wheels.push(makeWheel(0, (n - 1.5) * 0.18, angle, 0));
+      liveValues.push(0);
+      selectedWheel = config.wheels.length - 1;
+      renderWheelTable(); renderDriveEditor(); renderLiveControls();
+    });
+
+    function showFormError(message) {
+      $('formError').textContent = message;
+      $('formError').style.display = message ? 'block' : 'none';
+    }
+
+    // ----------------------------- UI：轮速曲线 ------------------------------
+    function selectedDrive() { return config.wheels[selectedWheel].drive; }
+
+    function renderDriveEditor() {
+      const drive = selectedDrive();
+      $('selectedWheelLabel').textContent = `W${selectedWheel + 1}`;
+      $('driveMode').value = drive.mode;
+      $('rampEditor').hidden = drive.mode !== 'ramp';
+      $('keysEditor').hidden = drive.mode !== 'keys';
+      $('omega0').value = drive.omega0;
+      $('omegaTarget').value = drive.target;
+      $('omegaAccel').value = drive.accel;
+      renderKeyList();
+      drawCurve();
+    }
+
+    function pushDrives() {
+      worker.postMessage({ type: 'drives', drives: clone(config.wheels.map(w => w.drive)) });
+    }
+
+    $('driveMode').addEventListener('change', () => {
+      selectedDrive().mode = $('driveMode').value;
+      renderDriveEditor(); pushDrives();
+    });
+    [['omega0', 'omega0'], ['omegaTarget', 'target'], ['omegaAccel', 'accel']].forEach(([id, key]) => {
+      $(id).addEventListener('change', () => {
+        if (!finite($(id).value)) return;
+        selectedDrive()[key] = Number($(id).value);
+        pushDrives();
+      });
+    });
+
+    const curveCanvas = $('curveCanvas');
+    const curveCtx = curveCanvas.getContext('2d');
+    const plot = { left: 38, right: 350, top: 12, bottom: 160 };
+    let dragPoint = -1;
+
+    function curveScale() {
+      const points = selectedDrive().points;
+      const tMax = Math.max(10, ...points.map(p => p.t)) * 1.04;
+      const wMax = Math.max(10, ...points.map(p => Math.abs(p.w))) * 1.15;
+      return { tMax, wMax };
+    }
+    function pointXY(p, scale) {
+      return {
+        x: plot.left + p.t / scale.tMax * (plot.right - plot.left),
+        y: plot.bottom - (p.w / scale.wMax + 1) * 0.5 * (plot.bottom - plot.top)
+      };
+    }
+    function drawCurve() {
+      const ctx = curveCtx;
+      const points = selectedDrive().points;
+      const scale = curveScale();
+      ctx.clearRect(0, 0, curveCanvas.width, curveCanvas.height);
+      ctx.fillStyle = '#080e11'; ctx.fillRect(0, 0, curveCanvas.width, curveCanvas.height);
+      ctx.font = '9px monospace'; ctx.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) {
+        const x = plot.left + i / 5 * (plot.right - plot.left);
+        ctx.strokeStyle = '#17262b'; ctx.beginPath(); ctx.moveTo(x, plot.top); ctx.lineTo(x, plot.bottom); ctx.stroke();
+        ctx.fillStyle = '#52666e'; ctx.textAlign = i === 0 ? 'left' : 'center';
+        ctx.fillText((scale.tMax * i / 5).toFixed(1), x, 176);
+      }
+      for (let i = 0; i <= 4; i++) {
+        const y = plot.top + i / 4 * (plot.bottom - plot.top);
+        ctx.strokeStyle = '#17262b'; ctx.beginPath(); ctx.moveTo(plot.left, y); ctx.lineTo(plot.right, y); ctx.stroke();
+        ctx.fillStyle = '#52666e'; ctx.textAlign = 'right';
+        ctx.fillText((scale.wMax * (1 - i / 2)).toFixed(1), 33, y + 3);
+      }
+      const zeroY = pointXY({ t: 0, w: 0 }, scale).y;
+      ctx.strokeStyle = '#34464c'; ctx.beginPath(); ctx.moveTo(plot.left, zeroY); ctx.lineTo(plot.right, zeroY); ctx.stroke();
+      const ordered = points.slice().sort((a, b) => a.t - b.t);
+      if (ordered.length) {
+        ctx.strokeStyle = '#b8ef52'; ctx.lineWidth = 2; ctx.beginPath();
+        ordered.forEach((p, i) => {
+          const q = pointXY(p, scale);
+          if (i === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+        });
+        ctx.stroke();
+      }
+      points.forEach((p, i) => {
+        const q = pointXY(p, scale);
+        ctx.fillStyle = i === dragPoint ? '#ffffff' : '#b8ef52';
+        ctx.beginPath(); ctx.arc(q.x, q.y, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#18210e'; ctx.lineWidth = 2; ctx.stroke();
+      });
+      ctx.fillStyle = '#647980'; ctx.textAlign = 'left'; ctx.fillText('ω', 7, 12); ctx.fillText('t', 348, 176);
+    }
+    function curveEventPoint(event) {
+      const rect = curveCanvas.getBoundingClientRect();
+      return { x: (event.clientX - rect.left) * curveCanvas.width / rect.width, y: (event.clientY - rect.top) * curveCanvas.height / rect.height };
+    }
+    function hitCurvePoint(q) {
+      const scale = curveScale();
+      let best = -1, distance = 12;
+      selectedDrive().points.forEach((p, i) => {
+        const xy = pointXY(p, scale);
+        const d = Math.hypot(q.x - xy.x, q.y - xy.y);
+        if (d < distance) { best = i; distance = d; }
+      });
+      return best;
+    }
+    curveCanvas.addEventListener('pointerdown', event => {
+      dragPoint = hitCurvePoint(curveEventPoint(event));
+      if (dragPoint >= 0) { curveCanvas.setPointerCapture(event.pointerId); drawCurve(); }
+    });
+    curveCanvas.addEventListener('pointermove', event => {
+      if (dragPoint < 0) return;
+      const q = curveEventPoint(event), scale = curveScale();
+      const p = selectedDrive().points[dragPoint];
+      p.t = Math.max(0, (q.x - plot.left) / (plot.right - plot.left) * scale.tMax);
+      p.w = ((plot.bottom - q.y) / (plot.bottom - plot.top) * 2 - 1) * scale.wMax;
+      drawCurve();
+    });
+    curveCanvas.addEventListener('pointerup', () => {
+      if (dragPoint < 0) return;
+      dragPoint = -1;
+      selectedDrive().points.sort((a, b) => a.t - b.t);
+      renderKeyList(); drawCurve(); pushDrives();
+    });
+    curveCanvas.addEventListener('dblclick', event => {
+      const q = curveEventPoint(event);
+      if (hitCurvePoint(q) >= 0) return;
+      const scale = curveScale();
+      selectedDrive().points.push({
+        t: Math.max(0, (q.x - plot.left) / (plot.right - plot.left) * scale.tMax),
+        w: ((plot.bottom - q.y) / (plot.bottom - plot.top) * 2 - 1) * scale.wMax
+      });
+      selectedDrive().points.sort((a, b) => a.t - b.t);
+      renderKeyList(); drawCurve(); pushDrives();
+    });
+    curveCanvas.addEventListener('contextmenu', event => {
+      event.preventDefault();
+      const index = hitCurvePoint(curveEventPoint(event));
+      const points = selectedDrive().points;
+      if (index >= 0 && points.length > 1) {
+        points.splice(index, 1); renderKeyList(); drawCurve(); pushDrives();
+      }
+    });
+
+    function renderKeyList() {
+      const list = $('keyList'); list.innerHTML = '';
+      selectedDrive().points.forEach((p, i) => {
+        const row = document.createElement('div'); row.className = 'key-row';
+        row.innerHTML = `<span class="key-index">${i + 1}</span>`;
+        ['t', 'w'].forEach(key => {
+          const input = document.createElement('input'); input.type = 'number'; input.step = '0.1'; input.value = Number(p[key].toFixed(3));
+          input.title = key === 't' ? '时间 / s' : '角速度 / rad/s';
+          input.addEventListener('change', () => {
+            if (!finite(input.value)) return;
+            p[key] = key === 't' ? Math.max(0, Number(input.value)) : Number(input.value);
+            selectedDrive().points.sort((a, b) => a.t - b.t);
+            renderKeyList(); drawCurve(); pushDrives();
+          });
+          row.appendChild(input);
+        });
+        const remove = document.createElement('button'); remove.className = 'icon-btn'; remove.textContent = '×';
+        remove.addEventListener('click', () => {
+          if (selectedDrive().points.length <= 1) return;
+          selectedDrive().points.splice(i, 1); renderKeyList(); drawCurve(); pushDrives();
+        });
+        row.appendChild(remove); list.appendChild(row);
+      });
+    }
+    $('addKeyBtn').addEventListener('click', () => {
+      const points = selectedDrive().points, last = points[points.length - 1];
+      points.push({ t: last.t + 1, w: last.w });
+      renderKeyList(); drawCurve(); pushDrives();
+    });
+
+    // ------------------------------- UI：遥控 --------------------------------
+    function renderLiveControls() {
+      const list = $('liveList'); list.innerHTML = '';
+      config.wheels.forEach((wheel, i) => {
+        if (!Number.isFinite(liveValues[i])) liveValues[i] = 0;
+        const row = document.createElement('div'); row.className = 'live-row';
+        const label = document.createElement('label'); label.textContent = `W${i + 1}`;
+        const range = document.createElement('input'); range.type = 'range'; range.min = -30; range.max = 30; range.step = 0.1; range.value = liveValues[i];
+        const number = document.createElement('input'); number.type = 'number'; number.step = 0.1; number.value = liveValues[i];
+        const update = value => {
+          if (!finite(value)) return;
+          liveValues[i] = Number(value); range.value = liveValues[i]; number.value = liveValues[i];
+          if (liveEnabled) worker.postMessage({ type: 'live', enabled: true, values: liveValues.slice() });
+        };
+        range.addEventListener('input', () => update(range.value));
+        number.addEventListener('input', () => update(number.value));
+        row.append(label, range, number); list.appendChild(row);
+      });
+    }
+    $('liveToggle').addEventListener('change', () => {
+      liveEnabled = $('liveToggle').checked;
+      if (liveEnabled && lastSnapshot && lastSnapshot.wheels.length === config.wheels.length) {
+        liveValues = lastSnapshot.wheels.map(w => Number(w.omega.toFixed(3)));
+        renderLiveControls();
+      }
+      worker.postMessage({ type: 'live', enabled: liveEnabled, values: liveValues.slice() });
+    });
+
+    // ------------------------------ Three.js 场景 -----------------------------
+    const host = $('canvasHost');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x080d10);
+    scene.fog = new THREE.Fog(0x080d10, 15, 42);
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.02, 120);
+    camera.position.set(4.2, 5.94, 4.2);
+    let renderer = null;
+    let renderCanvas = document.createElement('canvas');
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      renderCanvas = renderer.domElement;
+    } catch (error) {
+      // WebGL 不可用时只降级 3D 视图，不连带终止参数 UI 和物理 Worker。
+      renderer = null;
+    }
+    host.appendChild(renderCanvas);
+    const controls = new OrbitControls(camera, renderCanvas);
+    controls.enableDamping = true; controls.dampingFactor = 0.08;
+    controls.maxPolarAngle = Math.PI * 0.48;
+    controls.minDistance = 1.3; controls.maxDistance = 24;
+    controls.target.set(0, 0.1, 0);
+
+    scene.add(new THREE.HemisphereLight(0xbdebf0, 0x142026, 1.8));
+    const sun = new THREE.DirectionalLight(0xf4ffdf, 2.4);
+    sun.position.set(4, 8, 3); sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -5; sun.shadow.camera.right = 5; sun.shadow.camera.top = 5; sun.shadow.camera.bottom = -5;
+    scene.add(sun);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: 0x0c1518, roughness: 0.96, metalness: 0.02 }));
+    floor.rotation.x = -Math.PI / 2; floor.position.y = -0.012; floor.receiveShadow = true; scene.add(floor);
+    const grid = new THREE.GridHelper(60, 60, 0x3e5c61, 0x203238);
+    grid.material.transparent = true; grid.material.opacity = 0.6; scene.add(grid);
+    scene.add(new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0.008, 0), 1.1, 0xff6b64, 0.09, 0.045));
+    scene.add(new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0.008, 0), 1.1, 0x55d6df, 0.09, 0.045));
+
+    const robot = new THREE.Group(); scene.add(robot);
+    const maxTrailPoints = 900;
+    const trailArray = new Float32Array(maxTrailPoints * 3);
+    const trailGeometry = new THREE.BufferGeometry();
+    trailGeometry.setAttribute('position', new THREE.BufferAttribute(trailArray, 3));
+    trailGeometry.setDrawRange(0, 0);
+    const trail = new THREE.Line(trailGeometry, new THREE.LineBasicMaterial({ color: 0xb8ef52, transparent: true, opacity: 0.92 }));
+    trail.frustumCulled = false; scene.add(trail);
+
+    function clearRobot() {
+      robot.traverse(obj => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
+          materials.forEach(m => m.dispose());
+        }
+      });
+      wheelViews.forEach(view => { scene.remove(view.arrow); view.arrow.dispose(); });
+      robot.clear(); wheelViews = [];
+    }
+
+    function buildRobot() {
+      clearRobot();
+      const xs = config.wheels.map(w => w.x), ys = config.wheels.map(w => w.y);
+      const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+      const maxR = Math.max(...config.wheels.map(w => w.radius));
+      const margin = 0.11 + maxR * 0.2;
+      const length = Math.max(0.45, maxX - minX + margin * 2);
+      const width = Math.max(0.4, maxY - minY + margin * 2);
+      const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+      const bodyHeight = 0.13, bodyY = maxR + 0.12;
+      const bodyMaterial = new THREE.MeshStandardMaterial({ color: 0x26383d, metalness: 0.58, roughness: 0.35 });
+      const chassis = new THREE.Mesh(new THREE.BoxGeometry(length, bodyHeight, width), bodyMaterial);
+      chassis.position.set(cx, bodyY, cy); chassis.castShadow = true; chassis.receiveShadow = true; robot.add(chassis);
+      const top = new THREE.Mesh(new THREE.BoxGeometry(length * 0.62, 0.022, width * 0.55), new THREE.MeshStandardMaterial({ color: 0x162529, metalness: 0.4, roughness: 0.48 }));
+      top.position.set(cx, bodyY + bodyHeight / 2 + 0.013, cy); top.castShadow = true; robot.add(top);
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(length * 0.48, 0.008, 0.016), new THREE.MeshBasicMaterial({ color: 0xb8ef52 }));
+      stripe.position.set(cx, bodyY + bodyHeight / 2 + 0.029, cy); robot.add(stripe);
+      const front = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(cx, bodyY + 0.11, cy), Math.min(0.36, length * 0.35), 0xb8ef52, 0.1, 0.055);
+      robot.add(front);
+
+      config.wheels.forEach((w, i) => {
+        const beta = w.beta * Math.PI / 180, alpha = w.alpha * Math.PI / 180;
+        const axis = new THREE.Vector3(Math.cos(beta), 0, Math.sin(beta));
+        const drive = new THREE.Vector3(Math.sin(beta), 0, -Math.cos(beta));
+        const roller = drive.clone().multiplyScalar(Math.cos(alpha)).addScaledVector(axis, Math.sin(alpha)).normalize();
+        const orient = new THREE.Group(); orient.position.set(w.x, w.radius, w.y);
+        orient.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis.clone().normalize());
+        const spin = new THREE.Group(); orient.add(spin);
+        const wheelWidth = Math.max(0.055, w.radius * 0.42);
+        const material = new THREE.MeshStandardMaterial({ color: 0x527079, roughness: 0.68, metalness: 0.18, emissive: 0x000000 });
+        const tire = new THREE.Mesh(new THREE.CylinderGeometry(w.radius, w.radius, wheelWidth, 36), material);
+        tire.castShadow = true; tire.receiveShadow = true; spin.add(tire);
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(w.radius * 0.32, w.radius * 0.32, wheelWidth * 1.08, 20), new THREE.MeshStandardMaterial({ color: 0xb4c4c8, metalness: 0.8, roughness: 0.25 }));
+        spin.add(hub);
+        const spoke = new THREE.Mesh(new THREE.BoxGeometry(w.radius * 1.35, wheelWidth * 1.1, 0.012), new THREE.MeshBasicMaterial({ color: 0x18262a }));
+        spin.add(spoke);
+        robot.add(orient);
+
+        const rollerVertices = [];
+        [-0.3, 0, 0.3].forEach(offset => {
+          const center = new THREE.Vector3(w.x, w.radius * 2 + 0.008, w.y).addScaledVector(axis, offset * wheelWidth);
+          const a = center.clone().addScaledVector(roller, -w.radius * 0.72);
+          const b = center.clone().addScaledVector(roller, w.radius * 0.72);
+          rollerVertices.push(a.x, a.y, a.z, b.x, b.y, b.z);
+        });
+        const rollerGeometry = new THREE.BufferGeometry();
+        rollerGeometry.setAttribute('position', new THREE.Float32BufferAttribute(rollerVertices, 3));
+        const rollerMaterial = new THREE.LineBasicMaterial({ color: 0xffcf67 });
+        robot.add(new THREE.LineSegments(rollerGeometry, rollerMaterial));
+        const arrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.2, 0xb8ef52, 0.07, 0.04);
+        scene.add(arrow);
+        wheelViews.push({ spin, material, rollerMaterial, arrow, wheel: clone(w) });
+      });
+      createStatusChips();
+    }
+
+    function createStatusChips() {
+      $('slipStrip').innerHTML = ''; statusViews = [];
+      config.wheels.forEach((w, i) => {
+        const chip = document.createElement('div'); chip.className = 'slip-chip';
+        const top = document.createElement('div'); top.className = 'chip-top';
+        const dot = document.createElement('span'); dot.className = 'status-dot';
+        const text = document.createElement('span'); text.textContent = `W${i + 1} · 粘着`;
+        const force = document.createElement('div'); force.className = 'chip-force'; force.textContent = '|F| 0.00 N · ω 0.0';
+        top.append(dot, text); chip.append(top, force); $('slipStrip').appendChild(chip);
+        statusViews.push({ chip, text, force });
+      });
+    }
+
+    function resetTrail() {
+      trailPoints = []; trailGeometry.setDrawRange(0, 0);
+    }
+
+    function updateTrail(snap) {
+      if (lastSnapshot && snap.t < lastSnapshot.t) resetTrail();
+      const last = trailPoints[trailPoints.length - 1];
+      if (!last || snap.t > last.t + 1e-5) trailPoints.push({ x: snap.x, y: snap.y, t: snap.t });
+      while (trailPoints.length && trailPoints[0].t < snap.t - 5) trailPoints.shift();
+      if (trailPoints.length > maxTrailPoints) trailPoints.splice(0, trailPoints.length - maxTrailPoints);
+      for (let i = 0; i < trailPoints.length; i++) {
+        trailArray[i * 3] = trailPoints[i].x;
+        trailArray[i * 3 + 1] = 0.018;
+        trailArray[i * 3 + 2] = trailPoints[i].y;
+      }
+      trailGeometry.setDrawRange(0, trailPoints.length);
+      trailGeometry.attributes.position.needsUpdate = true;
+    }
+
+    function updateFromSnapshot(snap) {
+      const values = [snap.x, snap.y, snap.theta, snap.t];
+      const validWheels = snap.wheels.every(d => [d.fx, d.fy, d.sr, d.sl, d.omega].every(Number.isFinite));
+      if (!values.every(Number.isFinite) || !validWheels || !snap.angles.every(Number.isFinite)) {
+        showDivergence(); return;
+      }
+      updateTrail(snap);
+      robot.position.set(snap.x, 0, snap.y);
+      robot.rotation.y = -snap.theta;
+      $('timeLabel').textContent = `${snap.t.toFixed(3)} s`;
+      $('playBtn').textContent = snap.running ? '暂停' : '开始';
+      $('errorBanner').style.display = snap.diverged ? 'block' : $('errorBanner').style.display;
+      const cos = Math.cos(snap.theta), sin = Math.sin(snap.theta);
+      snap.wheels.forEach((d, i) => {
+        const view = wheelViews[i], status = statusViews[i];
+        if (!view || !status) return;
+        view.spin.rotation.y = snap.angles[i] || 0;
+        view.material.color.setHex(d.slip ? 0xe84e48 : 0x527079);
+        view.material.emissive.setHex(d.slip ? 0x58120f : 0x000000);
+        view.rollerMaterial.color.setHex(d.slip ? 0xff6b64 : 0xffcf67);
+        const w = view.wheel;
+        const rx = cos * w.x - sin * w.y, ry = sin * w.x + cos * w.y;
+        const magnitude = Math.hypot(d.fx, d.fy);
+        view.arrow.position.set(snap.x + rx, 0.035, snap.y + ry);
+        view.arrow.visible = $('forceToggle').checked && magnitude > 0.002;
+        if (view.arrow.visible) {
+          view.arrow.setDirection(new THREE.Vector3(d.fx, 0, d.fy).normalize());
+          const length = Math.min(1.4, Math.max(0.06, magnitude * 0.025));
+          view.arrow.setLength(length, Math.min(0.12, length * 0.32), Math.min(0.065, length * 0.17));
+          view.arrow.setColor(new THREE.Color(d.slip ? 0xff5d57 : 0xb8ef52));
+        }
+        status.chip.classList.toggle('slipping', d.slip);
+        status.text.textContent = `W${i + 1} · ${d.slip ? '滑移' : '粘着'}`;
+        status.force.textContent = `|F| ${magnitude.toFixed(2)} N · ω ${d.omega.toFixed(1)}`;
+        status.chip.title = `辊轴滑速 ${d.sr.toFixed(4)} m/s；侧向滑速 ${d.sl.toFixed(4)} m/s\n辊轴力 ${d.fRoll.toFixed(3)} N；侧向力 ${d.fLat.toFixed(3)} N`;
+      });
+      lastSnapshot = snap;
+    }
+
+    worker.onmessage = event => {
+      const msg = event.data;
+      if (msg.type === 'diverged') showDivergence();
+      if (msg.type === 'state') updateFromSnapshot(msg);
+    };
+    worker.onerror = event => {
+      $('errorBanner').textContent = `Worker 错误：${event.message || '无法启动仿真'}`;
+      $('errorBanner').style.display = 'block';
+    };
+    function showDivergence() {
+      $('errorBanner').textContent = '数值发散，请降低加速度或增大摩擦系数';
+      $('errorBanner').style.display = 'block';
+      $('playBtn').textContent = '开始';
+    }
+    function showWebGLWarning() {
+      $('errorBanner').textContent = '当前浏览器无法创建 WebGL；参数与动力学仍在运行，3D 视图需要启用 WebGL。';
+      $('errorBanner').style.display = 'block';
+    }
+
+    function resize() {
+      const width = host.clientWidth, height = host.clientHeight;
+      if (!width || !height) return;
+      if (renderer) renderer.setSize(width, height, false);
+      else {
+        renderCanvas.width = width; renderCanvas.height = height;
+        const ctx = renderCanvas.getContext('2d');
+        ctx.fillStyle = '#080d10'; ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = '#81949b'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('WebGL 不可用 · 动力学与参数编辑继续运行', width / 2, height / 2);
+      }
+      camera.aspect = width / height; camera.updateProjectionMatrix();
+    }
+    new ResizeObserver(resize).observe(host);
+    window.addEventListener('resize', resize);
+    resize();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if ($('followToggle').checked && lastSnapshot) {
+        const desired = new THREE.Vector3(lastSnapshot.x, 0.1, lastSnapshot.y);
+        const delta = desired.sub(controls.target).multiplyScalar(0.075);
+        controls.target.add(delta); camera.position.add(delta);
+      }
+      controls.update();
+      if (renderer) renderer.render(scene, camera);
+    }
+    animate();
+
+    // ------------------------------ 生命周期 ---------------------------------
+    function readCoreInputs() {
+      config.mass = Number($('mass').value);
+      config.iz = Number($('inertia').value);
+      config.muRoll = Number($('muRoll').value);
+      config.muLat = Number($('muLat').value);
+    }
+    function validateConfig() {
+      if (!(config.mass > 0) || !Number.isFinite(config.mass)) throw new Error('质量 m 必须是大于 0 的有限数。');
+      if (!(config.iz > 0) || !Number.isFinite(config.iz)) throw new Error('转动惯量 Iz 必须是大于 0 的有限数。');
+      if (!(config.muRoll >= 0) || !(config.muLat >= 0) || !Number.isFinite(config.muRoll) || !Number.isFinite(config.muLat)) throw new Error('摩擦系数必须是大于等于 0 的有限数。');
+      if (config.wheels.length < 3) throw new Error('至少需要 3 个轮子。');
+      config.wheels.forEach((w, i) => {
+        if (![w.x, w.y, w.beta, w.alpha, w.radius].every(Number.isFinite)) throw new Error(`W${i + 1} 的几何参数必须是有限数。`);
+        if (!(w.radius > 0)) throw new Error(`W${i + 1} 的轮半径必须大于 0。`);
+        if (!(w.drive.accel >= 0)) throw new Error(`W${i + 1} 的角加速度不能为负。`);
+      });
+    }
+    function applyAndReset(autoplay = true) {
+      try {
+        readCoreInputs(); validateConfig(); showFormError('');
+        liveEnabled = false; $('liveToggle').checked = false;
+        liveValues = config.wheels.map(() => 0); renderLiveControls();
+        buildRobot(); resetTrail(); lastSnapshot = null;
+        robot.position.set(0, 0, 0); robot.rotation.y = 0;
+        controls.target.set(0, 0.1, 0); camera.position.set(4.2, 5.94, 4.2);
+        $('errorBanner').style.display = 'none';
+        if (!renderer) showWebGLWarning();
+        worker.postMessage({ type: 'init', config: clone(config) });
+        if (autoplay) worker.postMessage({ type: 'play' });
+      } catch (error) { showFormError(error.message); }
+    }
+    $('applyBtn').addEventListener('click', () => applyAndReset(true));
+    $('playBtn').addEventListener('click', () => {
+      worker.postMessage({ type: lastSnapshot && lastSnapshot.running ? 'pause' : 'play' });
+    });
+    $('resetBtn').addEventListener('click', () => {
+      resetTrail(); lastSnapshot = null;
+      robot.position.set(0, 0, 0); robot.rotation.y = 0;
+      controls.target.set(0, 0.1, 0); camera.position.set(4.2, 5.94, 4.2);
+      $('errorBanner').style.display = 'none';
+      if (!renderer) showWebGLWarning();
+      worker.postMessage({ type: 'reset' });
+    });
+
+    renderWheelTable(); renderDriveEditor(); renderLiveControls();
+    applyAndReset(true);
+  </script>
+</body>
+</html>
