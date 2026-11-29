@@ -229,15 +229,15 @@
           <button class="seg-btn" data-mode="keys">自定义关键点</button>
         </div>
         <canvas id="curveCanvas" width="380" height="200"></canvas>
-        <div class="curve-tip"><span id="curveTip">由下方参数自动生成完整曲线</span><span>t / s · ω / rad·s⁻¹</span></div>
+        <div class="curve-tip"><span id="curveTip">由下方参数自动生成完整曲线</span><span>t / s · v / m·s⁻¹</span></div>
 
         <div id="profileEditor" class="form-grid">
-          <div class="field"><label for="pW0">初始角速度 ω₀ <span class="unit">rad/s</span></label><input id="pW0" type="number" step="0.1"></div>
-          <div class="field"><label for="pWMax">巡航角速度 ω_max <span class="unit">rad/s</span></label><input id="pWMax" type="number" step="0.1"></div>
-          <div class="field"><label for="pAccel">加速度 a⁺ <span class="unit">rad/s²</span></label><input id="pAccel" type="number" min="0.01" step="0.1"></div>
+          <div class="field"><label for="pV0">初始线速度 v₀ <span class="unit">m/s</span></label><input id="pV0" type="number" step="0.01"></div>
+          <div class="field"><label for="pVMax">巡航线速度 v_max <span class="unit">m/s</span></label><input id="pVMax" type="number" step="0.01"></div>
+          <div class="field"><label for="pAccel">加速度 a⁺ <span class="unit">m/s²</span></label><input id="pAccel" type="number" min="0.01" step="0.1"></div>
           <div class="field"><label for="pBrake">开始减速时间 t₂ <span class="unit">s</span></label><input id="pBrake" type="number" min="0" step="0.1"></div>
-          <div class="field"><label for="pDecel">减速度 a⁻ <span class="unit">rad/s²</span></label><input id="pDecel" type="number" min="0.01" step="0.1"></div>
-          <div class="field"><label for="pWEnd">末角速度 ω_end <span class="unit">rad/s</span></label><input id="pWEnd" type="number" step="0.1"></div>
+          <div class="field"><label for="pDecel">减速度 a⁻ <span class="unit">m/s²</span></label><input id="pDecel" type="number" min="0.01" step="0.1"></div>
+          <div class="field"><label for="pVEnd">末线速度 v_end <span class="unit">m/s</span></label><input id="pVEnd" type="number" step="0.01"></div>
         </div>
         <div id="profileReadout" class="readout"></div>
 
@@ -247,7 +247,7 @@
           <p class="hint" style="margin-top:6px">拖动点移动；双击空白处新增；右键点删除。</p>
         </div>
         <button class="btn small" id="syncAllBtn" style="margin-top:10px;width:100%">把当前曲线同步到所有轮子</button>
-        <p class="hint">曲线实时生效，不会重置位姿。轮面线速度 v = R · ω。</p>
+        <p class="hint">曲线实时生效，不会重置位姿。速度是轮面线速度，单位为米每秒；轮子转速 ω = v / R。</p>
       </section>
 
       <section class="section">
@@ -259,7 +259,7 @@
           <label class="switch-line"><input id="liveToggle" type="checkbox"><strong>启用实时轮速覆盖</strong></label>
           <div class="live-list" id="liveList"></div>
         </div>
-        <p class="hint">启用后忽略时间曲线，直接指定各轮当前角速度；关闭后恢复曲线。</p>
+        <p class="hint">启用后忽略时间曲线，直接指定各轮当前轮面线速度（m/s）；关闭后恢复曲线。</p>
       </section>
 
       <section class="section">
@@ -290,7 +290,7 @@
               <circle cx="150" cy="112" r="3.2" fill="#1d6b57"/>
               <text x="140" y="36" font-size="9" fill="#6f7c76" font-family="monospace">β</text>
               <text x="96" y="70" font-size="8.5" fill="#7f8f86" font-family="monospace">轮轴</text>
-              <text x="196" y="105" font-size="8.5" fill="#1d6b57" font-family="monospace">R·ω</text>
+              <text x="196" y="105" font-size="8.5" fill="#1d6b57" font-family="monospace">v</text>
               <text x="176" y="150" font-size="8.5" fill="#c2694a" font-family="monospace">辊子 α</text>
               <path d="M186 112 A36 36 0 0 0 178 138" fill="none" stroke="#c2694a" stroke-width="1"/>
               <text x="188" y="132" font-size="8" fill="#c2694a" font-family="monospace">α</text>
@@ -302,12 +302,12 @@
               <div class="term"><dt>x, y</dt><dd>轮子接触点在<b>车体坐标系</b>中的位置（m）：x 向车头为正，y 向车体左侧为正，原点在质心。它们同时决定力臂与力矩 M<sub>z</sub> = Σ(x·F<sub>y</sub> − y·F<sub>x</sub>)，以及四轮同速时各轮需要的不同线速度。改变 x/y 会改变转弯半径和横移效率。</dd></div>
               <div class="term"><dt>β 安装角</dt><dd>轮轴在水平面内的方向角（°），从车体 +x 轴逆时针量起，轮轴方向 = (cos β, sin β)。轮子只能绕这根轴滚动，所以驱动切向垂直于它：β = 90° 时轮轴指向车体左侧，正转把车推向 +x（前进）；把某个轮改成 β = 30°，它的推力方向随之偏 30°，整车的运动方向就会改变。</dd></div>
               <div class="term"><dt>α 辊子偏角</dt><dd>辊子轴线与轮面驱动切向的夹角（°）。标准麦轮为 ±45°，正是"斜着推"的来源。辊子绕自身轴线可自由滚动，因此沿辊轴方向的摩擦系数很小（μ_roll），而与辊轴垂直的方向提供横移推力（μ_lat）。</dd></div>
-              <div class="term"><dt>R</dt><dd>轮半径（m）。轮面切向速度 = R·ω。R 越大，同样转速下线速度越快。例：R = 0.12 m、ω = 6 rad/s → 0.72 m/s。</dd></div>
+              <div class="term"><dt>R</dt><dd>轮半径（m）。仿真里直接给定轮面线速度 v（m/s），轮子实际转速按 ω = v / R 换算。R = 0.12 m、v = 0.72 m/s 时，轮子以 6 rad/s 转动。</dd></div>
               <div class="term"><dt>μ_roll</dt><dd>沿辊子轴向的摩擦系数，默认 0.15。辊子能自由滚动，所以这个方向很"滑"，主要产生滚动阻力。</dd></div>
               <div class="term"><dt>μ_lat</dt><dd>垂直于辊子方向的侧向摩擦系数，默认 0.9。麦克纳姆轮的横移完全靠它；调低到 0.1 时侧向力不足，轮子打滑、轨迹偏离理想运动学，轮子会被标红。</dd></div>
-              <div class="term"><dt>ω 曲线</dt><dd>每个轮子的角速度指令：ω₀ 初始、ω_max 巡航、a⁺ 加速、t₂ 开始减速的时刻、a⁻ 减速度、ω_end 末速度。工具据此自动拼出"加速 → 匀速 → 减速 → 保持"的完整折线，并画在上方图表中。</dd></div>
+              <div class="term"><dt>v 曲线</dt><dd>每个轮子的轮面线速度指令（m/s）：v₀ 初始、v_max 巡航、a⁺ 加速度（m/s²）、t₂ 开始减速的时刻、a⁻ 减速度（m/s²）、v_end 末速度。工具据此自动拼出"加速 → 匀速 → 减速 → 保持"的完整折线，并画在上方图表中。</dd></div>
             </dl>
-            <p class="formula">N = m·g/n　v<sub>轮</sub> = R·ω　a = F/m　α = M<sub>z</sub>/I<sub>z</sub><br>t₁ = |ω_max − ω₀|/a⁺　t₃ = t₂ + |ω_end − ω_max|/a⁻</p>
+            <p class="formula">N = m·g/n　ω = v / R　a = F/m　α = M<sub>z</sub>/I<sub>z</sub><br>t₁ = |v_max − v₀|/a⁺　t₃ = t₂ + |v_end − v_max|/a⁻</p>
           </div>
         </details>
       </section>
@@ -385,16 +385,17 @@
         return next;
       }
 
+      // 曲线以轮面线速度 v（m/s）给出，加速度单位 m/s²。
       function driveTimes(d) {
         const aPlus = Math.max(1e-6, d.accel);
         const aMinus = Math.max(1e-6, d.decel);
-        const t1 = Math.abs(d.wMax - d.w0) / aPlus;
+        const t1 = Math.abs(d.vMax - d.v0) / aPlus;
         const t2 = Math.max(t1, d.tBrake);
-        const t3 = t2 + Math.abs(d.wEnd - d.wMax) / aMinus;
+        const t3 = t2 + Math.abs(d.vEnd - d.vMax) / aMinus;
         return { t1, t2, t3 };
       }
 
-      function driveOmega(drive, t) {
+      function driveSpeed(drive, t) {
         if (drive.mode === 'keys') {
           const p = drive.points;
           if (t <= p[0].t) return p[0].w;
@@ -409,10 +410,10 @@
           return p[p.length - 1].w;
         }
         const { t1, t2, t3 } = driveTimes(drive);
-        if (t <= t1) return t1 > 1e-9 ? drive.w0 + (drive.wMax - drive.w0) * (t / t1) : drive.wMax;
-        if (t <= t2) return drive.wMax;
-        if (t <= t3) return t3 - t2 > 1e-9 ? drive.wMax + (drive.wEnd - drive.wMax) * ((t - t2) / (t3 - t2)) : drive.wEnd;
-        return drive.wEnd;
+        if (t <= t1) return t1 > 1e-9 ? drive.v0 + (drive.vMax - drive.v0) * (t / t1) : drive.vMax;
+        if (t <= t2) return drive.vMax;
+        if (t <= t3) return t3 - t2 > 1e-9 ? drive.vMax + (drive.vEnd - drive.vMax) * ((t - t2) / (t3 - t2)) : drive.vEnd;
+        return drive.vEnd;
       }
 
       function resetState() {
@@ -422,7 +423,7 @@
         safeWheelAngles = wheelAngles.slice();
         diagnostics = config ? config.wheels.map(() => ({
           slip: false, slipRoll: false, slipLat: false, sr: 0, sl: 0,
-          fRoll: 0, fLat: 0, fx: 0, fy: 0, omega: 0
+          fRoll: 0, fLat: 0, fx: 0, fy: 0, speed: 0
         })) : [];
         safeDiagnostics = diagnostics;
         accumulator = 0;
@@ -434,8 +435,8 @@
           Number.isFinite(s.vx) && Number.isFinite(s.vy) && Number.isFinite(s.wz) && Number.isFinite(s.t);
       }
 
-      function currentOmega(i, wheel) {
-        return liveEnabled && Number.isFinite(liveValues[i]) ? liveValues[i] : driveOmega(wheel.drive, state.t);
+      function currentSpeed(i, wheel) {
+        return liveEnabled && Number.isFinite(liveValues[i]) ? liveValues[i] : driveSpeed(wheel.drive, state.t);
       }
 
       // 所有轮都读取同一个旧速度快照，避免逐轮更新造成轮序偏差。
@@ -480,10 +481,10 @@
           const ery = Math.cos(alpha) * dy + Math.sin(alpha) * ay;
           const elx = -ery;
           const ely = erx;
-          const omega = currentOmega(i, w);
+          const speed = currentSpeed(i, w);
           return {
-            rx, ry, dx, dy, erx, ery, elx, ely, omega,
-            surfaceSpeed: w.radius * omega, normal, fRoll: 0, fLat: 0
+            rx, ry, dx, dy, erx, ery, elx, ely, speed,
+            surfaceSpeed: speed, normal, fRoll: 0, fLat: 0
           };
         });
 
@@ -529,12 +530,14 @@
           return {
             slip: slipRoll || slipLat || Math.abs(sr) > 0.08 || Math.abs(sl) > 0.08,
             slipRoll, slipLat, sr, sl, fRoll: c.fRoll, fLat: c.fLat,
-            fx: c.fx, fy: c.fy, omega: c.omega
+            fx: c.fx, fy: c.fy, speed: c.speed
           };
         });
 
         for (let i = 0; i < contacts.length; i++) {
-          wheelAngles[i] = (wheelAngles[i] + contacts[i].omega * DT) % (Math.PI * 2);
+          // 由线速度反推轮子转角：ω = v / R
+          const spin = contacts[i].speed / config.wheels[i].radius;
+          wheelAngles[i] = (wheelAngles[i] + spin * DT) % (Math.PI * 2);
         }
 
         // 数值安全 4：NaN/Infinity 时恢复最近安全状态并立即暂停。
@@ -630,18 +633,18 @@
     const worker = new Worker(workerBlobUrl);
     URL.revokeObjectURL(workerBlobUrl);
 
-    // 一条完整的“加速 → 巡航 → 减速 → 保持”曲线
-    const makeDrive = (wMax = 6) => ({
+    // 一条完整的“加速 → 巡航 → 减速 → 保持”曲线，速度单位 m/s，加速度 m/s²
+    const makeDrive = (vMax = 0.72) => ({
       mode: 'profile',
-      w0: 0, wMax, accel: 4, tBrake: 2.5, decel: 3, wEnd: 0,
+      v0: 0, vMax, accel: 0.5, tBrake: 2.5, decel: 0.4, vEnd: 0,
       points: [
         { t: 0, w: 0 },
-        { t: 1, w: wMax },
-        { t: 3, w: wMax },
+        { t: 1, w: vMax },
+        { t: 3, w: vMax },
         { t: 5, w: 0 }
       ]
     });
-    const makeWheel = (x, y, alpha, wMax = 6) => ({ x, y, beta: 90, alpha, radius: 0.12, drive: makeDrive(wMax) });
+    const makeWheel = (x, y, alpha, vMax = 0.72) => ({ x, y, beta: 90, alpha, radius: 0.12, drive: makeDrive(vMax) });
 
     const config = {
       mass: 12, iz: 0.85, muRoll: 0.15, muLat: 0.9,
@@ -671,12 +674,12 @@
     function driveTimes(d) {
       const aPlus = Math.max(1e-6, d.accel);
       const aMinus = Math.max(1e-6, d.decel);
-      const t1 = Math.abs(d.wMax - d.w0) / aPlus;
+      const t1 = Math.abs(d.vMax - d.v0) / aPlus;
       const t2 = Math.max(t1, d.tBrake);
-      const t3 = t2 + Math.abs(d.wEnd - d.wMax) / aMinus;
+      const t3 = t2 + Math.abs(d.vEnd - d.vMax) / aMinus;
       return { t1, t2, t3 };
     }
-    function driveOmega(d, t) {
+    function driveSpeed(d, t) {
       if (d.mode === 'keys') {
         const p = d.points;
         if (!p.length) return 0;
@@ -692,10 +695,10 @@
         return p[p.length - 1].w;
       }
       const { t1, t2, t3 } = driveTimes(d);
-      if (t <= t1) return t1 > 1e-9 ? d.w0 + (d.wMax - d.w0) * (t / t1) : d.wMax;
-      if (t <= t2) return d.wMax;
-      if (t <= t3) return t3 - t2 > 1e-9 ? d.wMax + (d.wEnd - d.wMax) * ((t - t2) / (t3 - t2)) : d.wEnd;
-      return d.wEnd;
+      if (t <= t1) return t1 > 1e-9 ? d.v0 + (d.vMax - d.v0) * (t / t1) : d.vMax;
+      if (t <= t2) return d.vMax;
+      if (t <= t3) return t3 - t2 > 1e-9 ? d.vMax + (d.vEnd - d.vMax) * ((t - t2) / (t3 - t2)) : d.vEnd;
+      return d.vEnd;
     }
 
     // ------------------------------- 轮配置表 -------------------------------
@@ -778,7 +781,7 @@
     function curveSamples(d, tMax) {
       if (d.mode === 'keys') return d.points.map(p => p.w);
       const out = [];
-      for (let i = 0; i <= 160; i++) out.push(driveOmega(d, tMax * i / 160));
+      for (let i = 0; i <= 160; i++) out.push(driveSpeed(d, tMax * i / 160));
       return out;
     }
 
@@ -835,7 +838,7 @@
         const n = 240;
         for (let i = 0; i <= n; i++) {
           const t = scale.tMax * i / n;
-          samples.push({ t, w: driveOmega(d, t) });
+          samples.push({ t, w: driveSpeed(d, t) });
         }
       } else {
         d.points.slice().sort((a, b) => a.t - b.t).forEach(p => samples.push({ t: p.t, w: p.w }));
@@ -895,12 +898,12 @@
         ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.moveTo(x, plot.top); ctx.lineTo(x, plot.bottom); ctx.stroke();
         ctx.fillStyle = '#c2694a';
-        ctx.beginPath(); ctx.arc(x, scale.y(driveOmega(d, simTime)), 3.4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x, scale.y(driveSpeed(d, simTime)), 3.4, 0, Math.PI * 2); ctx.fill();
       }
 
       ctx.fillStyle = '#9aa5a0';
       ctx.textAlign = 'left';
-      ctx.fillText('ω', 6, 12);
+      ctx.fillText('v', 6, 12);
       ctx.textAlign = 'right';
       ctx.fillText('t / s', plot.right, plot.bottom + 14);
     }
@@ -930,12 +933,12 @@
       $('curveTip').textContent = d.mode === 'profile'
         ? '由下方参数自动生成完整曲线'
         : '拖动关键点编辑曲线';
-      $('pW0').value = d.w0;
-      $('pWMax').value = d.wMax;
+      $('pV0').value = d.v0;
+      $('pVMax').value = d.vMax;
       $('pAccel').value = d.accel;
       $('pBrake').value = d.tBrake;
       $('pDecel').value = d.decel;
-      $('pWEnd').value = d.wEnd;
+      $('pVEnd').value = d.vEnd;
       renderProfileReadout();
       renderKeyList();
       drawCurve();
@@ -953,7 +956,7 @@
       });
     });
 
-    [['pW0', 'w0'], ['pWMax', 'wMax'], ['pAccel', 'accel'], ['pBrake', 'tBrake'], ['pDecel', 'decel'], ['pWEnd', 'wEnd']]
+    [['pV0', 'v0'], ['pVMax', 'vMax'], ['pAccel', 'accel'], ['pBrake', 'tBrake'], ['pDecel', 'decel'], ['pVEnd', 'vEnd']]
       .forEach(([id, key]) => {
         $(id).addEventListener('input', () => {
           const value = Number($(id).value);
@@ -1050,7 +1053,7 @@
           input.type = 'number';
           input.step = '0.1';
           input.value = Number(p[key].toFixed(3));
-          input.title = key === 't' ? '时间 / s' : '角速度 / rad/s';
+          input.title = key === 't' ? '时间 / s' : '线速度 / m/s';
           input.addEventListener('change', () => {
             if (!finite(input.value)) return;
             p[key] = key === 't' ? Math.max(0, Number(input.value)) : Number(input.value);
@@ -1091,9 +1094,9 @@
         label.textContent = `W${i + 1}`;
         const range = document.createElement('input');
         range.type = 'range';
-        range.min = -30; range.max = 30; range.step = 0.1; range.value = liveValues[i];
+        range.min = -3; range.max = 3; range.step = 0.01; range.value = liveValues[i];
         const number = document.createElement('input');
-        number.type = 'number'; number.step = 0.1; number.value = liveValues[i];
+        number.type = 'number'; number.step = 0.01; number.value = liveValues[i];
         const update = value => {
           if (!finite(value)) return;
           liveValues[i] = Number(value);
@@ -1111,7 +1114,7 @@
     $('liveToggle').addEventListener('change', () => {
       liveEnabled = $('liveToggle').checked;
       if (liveEnabled && lastSnapshot && lastSnapshot.wheels.length === config.wheels.length) {
-        liveValues = lastSnapshot.wheels.map(w => Number(w.omega.toFixed(3)));
+        liveValues = lastSnapshot.wheels.map(w => Number(w.speed.toFixed(3)));
         renderLiveControls();
       }
       worker.postMessage({ type: 'live', enabled: liveEnabled, values: liveValues.slice() });
@@ -1336,7 +1339,7 @@
         text.textContent = `W${i + 1} · 粘着`;
         const force = document.createElement('div');
         force.className = 'chip-force';
-        force.textContent = '|F| 0.00 N · ω 0.0';
+        force.textContent = '|F| 0.00 N · v 0.00';
         top.append(dot, text);
         chip.append(top, force);
         $('slipStrip').appendChild(chip);
@@ -1367,7 +1370,7 @@
     function updateFromSnapshot(snap) {
       const values = [snap.x, snap.y, snap.theta, snap.t];
       const validWheels = snap.wheels.every(d =>
-        [d.fx, d.fy, d.sr, d.sl, d.omega].every(Number.isFinite)
+        [d.fx, d.fy, d.sr, d.sl, d.speed].every(Number.isFinite)
       );
       if (!values.every(Number.isFinite) || !validWheels || !snap.angles.every(Number.isFinite)) {
         showDivergence();
@@ -1415,7 +1418,7 @@
 
         status.chip.classList.toggle('slipping', d.slip);
         status.text.textContent = `W${i + 1} · ${d.slip ? '滑移' : '粘着'}`;
-        status.force.textContent = `|F| ${magnitude.toFixed(2)} N · ω ${d.omega.toFixed(1)}`;
+        status.force.textContent = `|F| ${magnitude.toFixed(2)} N · v ${d.speed.toFixed(2)}`;
         status.chip.title =
           `辊轴滑速 ${d.sr.toFixed(4)} m/s；侧向滑速 ${d.sl.toFixed(4)} m/s\n` +
           `辊轴力 ${d.fRoll.toFixed(3)} N；侧向力 ${d.fLat.toFixed(3)} N`;
@@ -1498,7 +1501,7 @@
         if (![w.x, w.y, w.beta, w.alpha, w.radius].every(Number.isFinite)) throw new Error(`W${i + 1} 的几何参数必须是有限数。`);
         if (!(w.radius > 0)) throw new Error(`W${i + 1} 的轮半径必须大于 0。`);
         const d = w.drive;
-        if (![d.w0, d.wMax, d.accel, d.tBrake, d.decel, d.wEnd].every(Number.isFinite)) throw new Error(`W${i + 1} 的曲线参数必须是有限数。`);
+        if (![d.v0, d.vMax, d.accel, d.tBrake, d.decel, d.vEnd].every(Number.isFinite)) throw new Error(`W${i + 1} 的曲线参数必须是有限数。`);
         if (!(d.accel > 0) || !(d.decel > 0)) throw new Error(`W${i + 1} 的加速度和减速度必须大于 0。`);
         if (d.tBrake < 0) throw new Error(`W${i + 1} 的开始减速时间不能为负。`);
       });
