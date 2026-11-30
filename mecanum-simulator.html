@@ -19,6 +19,7 @@
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
+[hidden]{display:none!important}
 body{font:12px/1.55 var(--sans);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
 
 /* ---------- 顶部工具栏 ---------- */
@@ -210,6 +211,15 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
   font:10px var(--mono);color:var(--ink3)
 }
 
+/* ---------- 视图工具条 ---------- */
+.vtool{
+  display:flex;align-items:center;gap:6px;padding:5px 9px;background:#fff;
+  border-bottom:1px solid var(--line2)
+}
+.vtool button{height:24px;font-size:11px;padding:0 9px}
+.vtool .spacer{margin-left:auto}
+#toast{background:var(--acc2);border-color:var(--acc3);color:var(--acc)}
+
 /* ---------- 视图切换 ---------- */
 .vtabs{margin-left:auto;display:flex;gap:4px;font-weight:400}
 .vtabs .vtab{height:20px;padding:0 8px;font-size:10.5px;font-weight:400;background:#fff}
@@ -236,8 +246,9 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
   </div>
   <div class="acts">
     <button id="btnFollow" class="on" title="镜头跟随机器人">◎ 跟随</button>
-    <button id="btnPlay">⏸ 暂停</button>
-    <button id="btnRewind">⟲ 重置</button>
+    <button id="btnSave" title="保存到本页浏览器">保存方案</button>
+    <button id="btnExport" title="下载为 JSON 文件">下载方案</button>
+    <button id="btnImport" title="从 JSON 文件导入">导入方案</button>
     <button class="primary" id="btnApply">应用并重置</button>
   </div>
 </header>
@@ -345,9 +356,6 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
       <span class="pill" id="chipV">v 0.000 m/s</span>
       <span class="pill" id="chipW">ω 0.000 rad/s</span>
       <span class="pill" id="chipSlip">滑移 0.000</span>
-      <span class="spacer"></span>
-      <span class="pill" id="playTime">t 0.00 s</span>
-      <span class="pill ok" id="hdrState">运行中</span>
     </div>
 
     <div class="cards">
@@ -381,6 +389,14 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
           <button class="vtab" data-view="curve">速度曲线</button>
         </span>
       </h3>
+      <div class="vtool">
+        <button id="btnPlay">⏸ 暂停</button>
+        <button id="btnRewind">⟲ 重置</button>
+        <span class="pill" id="playTime">t 0.00 s</span>
+        <span class="spacer"></span>
+        <span class="pill" id="toast" hidden></span>
+        <span class="pill ok" id="hdrState">运行中</span>
+      </div>
       <div class="viewwrap" id="pane3d">
         <canvas id="view"></canvas>
         <div class="viewhint">左键旋转 · 滚轮缩放 · 右键平移 · 空格暂停 · R 重置</div>
@@ -1240,6 +1256,7 @@ async function initThree() {
 
   camera = new THREE.PerspectiveCamera(42, 1, 0.05, 50);
   camera.position.set(1.35, 1.15, 1.55);
+  resizeRenderer(true);
 
   controls = new OrbitControls(camera, canvas);
   controls.target.set(0, 0.08, 0);
@@ -1345,10 +1362,14 @@ function start2DLoop() {
   requestAnimationFrame(step);
 }
 
-function resizeRenderer() {
+let rw = 0, rh = 0;
+function resizeRenderer(force) {
   const cv = $('view');
-  const w = cv.clientWidth, h = cv.clientHeight;
-  if (!renderer || !w || !h) return;
+  if (!cv || !renderer) return;
+  const w = cv.clientWidth | 0, h = cv.clientHeight | 0;
+  if (!w || !h) return;
+  if (!force && w === rw && h === rh) return;
+  rw = w; rh = h;
   renderer.setSize(w, h, false);
   if (camera) {
     camera.aspect = w / h;
@@ -1635,14 +1656,121 @@ function animate() {
   if (controls) controls.update();
   pushTrail();
   if (viewMode === '3d') {
+    resizeRenderer();
     syncThree();
     if (renderer) renderer.render(scene, camera);
   } else if (viewMode === '2d') {
+    const cv = $('view2d');
+    if (cv && (cv.clientWidth !== w2d || cv.clientHeight !== h2d)) resize2D();
     draw2D();
   }
 }
 
+/* ---------------- 方案保存 / 导入 ---------------- */
+const SCHEME_KEY = 'mecanum.scheme.v1';
+let toastTimer = 0;
+function toast(msg) {
+  const el = $('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+}
+function numOr(v, d) { return isFinite(+v) ? +v : d; }
+function normalizeScheme(o) {
+  if (!o || !Array.isArray(o.wheels) || !o.wheels.length || o.wheels.length > 8) return null;
+  const wheels = o.wheels.map((w) => {
+    if (!w) return null;
+    const d = w.drive || {};
+    let pts = Array.isArray(d.points) ? d.points.filter((p) => p && isFinite(+p.t) && isFinite(+p.v)) : [];
+    pts = pts.map((p) => ({ t: Math.max(0, +p.t), v: +p.v })).sort((a, b) => a.t - b.t);
+    if (pts.length < 2) pts = [{ t: 0, v: 0 }, { t: 1.5, v: 0.72 }];
+    return {
+      x: numOr(w.x, 0), y: numOr(w.y, 0), beta: numOr(w.beta, 90), alpha: numOr(w.alpha, 45),
+      radius: Math.max(0.01, numOr(w.radius, 0.12)),
+      drive: {
+        mode: d.mode === 'keys' ? 'keys' : 'profile',
+        v0: numOr(d.v0, 0), vMax: numOr(d.vMax, 0.72),
+        accel: Math.max(1e-3, Math.abs(numOr(d.accel, 0.5))),
+        tBrake: Math.max(0, numOr(d.tBrake, 2.5)),
+        decel: Math.max(1e-3, Math.abs(numOr(d.decel, 0.4))),
+        vEnd: numOr(d.vEnd, 0), points: pts
+      }
+    };
+  });
+  if (wheels.some((w) => !w)) return null;
+  return {
+    mass: Math.max(0.1, numOr(o.mass, 12)), iz: Math.max(0.01, numOr(o.iz, 0.85)),
+    muRoll: Math.max(0, numOr(o.muRoll, 0.15)), muLat: Math.max(0, numOr(o.muLat, 0.9)),
+    wheels
+  };
+}
+function applyScheme(sc) {
+  cfg = sc;
+  sel = 0;
+  paused = false;
+  liveSpeeds = null;
+  ended = false;
+  fillBodyInputs();
+  renderWheelList();
+  renderWheelSelect();
+  renderCurveEditors();
+  renderLive();
+  buildDiagTable();
+  $('btnPlay').textContent = '⏸ 暂停';
+  pushConfig(true);
+  setHeaderState('运行中', false);
+  if (THREE) { rebuildRobot3D(); clearTrajectory(); }
+  drawCurve();
+}
+$('btnSave').onclick = () => {
+  readBodyInputs();
+  const err = validate();
+  if (err) { toast(err); return; }
+  try {
+    localStorage.setItem(SCHEME_KEY, JSON.stringify(cfg));
+    toast('方案已保存到本页');
+  } catch (e) { toast('保存失败：浏览器存储不可用'); }
+};
+$('btnExport').onclick = () => {
+  readBodyInputs();
+  const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'mecanum-scheme.json';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  toast('方案已下载');
+};
+const importInput = document.createElement('input');
+importInput.type = 'file';
+importInput.accept = 'application/json,.json';
+importInput.style.display = 'none';
+document.body.appendChild(importInput);
+$('btnImport').onclick = () => importInput.click();
+importInput.addEventListener('change', () => {
+  const f = importInput.files && importInput.files[0];
+  importInput.value = '';
+  if (!f) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    let sc = null;
+    try { sc = normalizeScheme(JSON.parse(fr.result)); } catch (e) { sc = null; }
+    if (!sc) { toast('导入失败：文件格式不正确'); return; }
+    applyScheme(sc);
+    toast('已导入方案');
+  };
+  fr.onerror = () => toast('导入失败：文件读取错误');
+  fr.readAsText(f);
+});
+
 /* ---------------- 启动 ---------------- */
+try {
+  const saved = localStorage.getItem(SCHEME_KEY);
+  if (saved) { const sc = normalizeScheme(JSON.parse(saved)); if (sc) cfg = sc; }
+} catch (e) {}
 fillBodyInputs();
 renderWheelList();
 renderWheelSelect();
