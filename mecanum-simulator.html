@@ -96,9 +96,9 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
 .grp .rows{padding:8px 9px;display:flex;flex-direction:column;gap:6px}
 
 /* ---------- 参数行 ---------- */
-.fld{display:grid;grid-template-columns:minmax(0,1fr) 84px 36px;gap:6px;align-items:center}
-.fld label{font-size:11.5px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fld .u{font-size:10px;color:var(--ink3);white-space:nowrap}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,84px) max-content;gap:6px;align-items:center}
+.fld label{font-size:11.5px;color:var(--ink2);line-height:1.25;overflow-wrap:anywhere}
+.fld .u{font-size:10px;color:var(--ink3);white-space:nowrap;padding-right:1px}
 .hint{font-size:10px;color:var(--ink3);line-height:1.6;margin:2px 0 0}
 .hint code{font-family:var(--mono);font-size:10px;background:var(--panel2);border:1px solid var(--line2);padding:0 3px;border-radius:2px}
 
@@ -398,6 +398,11 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
     </div>
 
     <section class="blk">
+      <h3>轮子状态 <span class="tag" id="diagTag">4 轮</span></h3>
+      <div class="diag" id="diag"></div>
+    </section>
+
+    <section class="blk">
       <h3>视图
         <span class="vtabs">
           <button class="vtab on" data-view="3d">3D 视图</button>
@@ -426,11 +431,6 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
         <div class="cvhead"><span id="curveMeta">t₁ – · t₂ – · t₃ –</span><span id="curveVal">v 0.00</span></div>
         <canvas id="curve" width="720" height="170"></canvas>
       </div>
-    </section>
-
-    <section class="blk">
-      <h3>轮子状态 <span class="tag" id="diagTag">4 轮</span></h3>
-      <div class="diag" id="diag"></div>
     </section>
 
   </section>
