@@ -6,18 +6,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#1a1d26;--panel:#232732;--panel2:#2a2f3c;--border:#3a4052;--text:#e8eaf0;--muted:#8a90a2;--accent:#4a9eff;--ok:#4ade80;--warn:#fbbf24;--err:#f87171;--amber:#fbbf24}
+:root{--bg:#eef2f7;--panel:#ffffff;--panel2:#f4f7fb;--border:#d8e0ea;--text:#1c2b3a;--muted:#5b6b7c;--accent:#2563eb;--ok:#16a34a;--warn:#d97706;--err:#dc2626;--amber:#d97706}
 html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;overflow:hidden}
 #app{display:flex;flex-direction:column;height:100vh}
 /* TOP BAR */
-.topbar{height:44px;background:linear-gradient(180deg,#2a2f3c,#1e222c);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 12px;gap:10px;flex-shrink:0}
-.topbar .brand{font-weight:600;font-size:14px;color:var(--text)}
+.topbar{height:44px;background:linear-gradient(180deg,#1e3a5f,#16304e);border-bottom:1px solid #16304e;color:#fff;display:flex;align-items:center;padding:0 12px;gap:10px;flex-shrink:0}
+.topbar .brand{font-weight:600;font-size:14px;color:#fff}
 .topbar .spacer{flex:1}
-.topbar button{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 12px;cursor:pointer;font-size:12px}
-.topbar button:hover{background:#353a4a}
-.topbar button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.topbar button.primary:hover{background:#3a8eef}
-.topbar select{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px}
+.topbar button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:6px 12px;cursor:pointer;font-size:12px}
+.topbar button:hover{background:rgba(255,255,255,.22)}
+.topbar button.primary{background:#3b82f6;border-color:#3b82f6;color:#fff}
+.topbar button.primary:hover{background:#2563eb}
+.topbar select{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:6px 8px}
 /* MAIN SPLIT */
 .main{display:flex;flex:1;min-height:0}
 /* LEFT PANEL */
@@ -33,11 +33,11 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .row input[type=checkbox]{accent-color:var(--accent)}
 .row .unit{color:var(--muted);font-size:11px}
 /* WHEEL SVG */
-.wheel-diagram{width:100%;aspect-ratio:1;border:1px solid var(--border);border-radius:8px;background:var(--panel2)}
-.wheel-diagram rect.body{fill:rgba(74,158,255,.15);stroke:var(--accent);stroke-width:2}
+.wheel-diagram{width:100%;aspect-ratio:1;border:1px solid var(--border);border-radius:8px;background:#f8fafc}
+.wheel-diagram rect.body{fill:rgba(37,99,235,.10);stroke:var(--accent);stroke-width:2}
 .wheel-diagram .wheel-group{cursor:pointer}
-.wheel-diagram .wheel-group circle.wheel{fill:#3a4052;stroke:#5a6072;stroke-width:2}
-.wheel-diagram .wheel-group circle.wheel:hover{fill:#4a5062}
+.wheel-diagram .wheel-group circle.wheel{fill:#475569;stroke:#334155;stroke-width:2}
+.wheel-diagram .wheel-group circle.wheel:hover{fill:#64748b}
 .wheel-diagram .roller-axis{stroke:var(--amber);stroke-width:2;stroke-linecap:round}
 .wheel-diagram .drive-dir{stroke:#4a9eff;stroke-width:1.5;stroke-dasharray:4 3}
 .wheel-diagram .label{fill:var(--text);font-size:11px;font-weight:600;text-anchor:middle}
@@ -68,7 +68,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .seekbar input[type=range]{flex:1;accent-color:var(--accent)}
 .seekbar .time-display{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;min-width:110px;text-align:right}
 /* VIEW AREA */
-.view-area{flex:1;position:relative;min-height:0;overflow:hidden}
+.view-area{flex:1;position:relative;min-height:0;overflow:hidden;background:#f8fafc}
 .viewpane{position:absolute;inset:0;display:none}
 .viewpane.active{display:flex}
 .viewpane canvas{width:100%;height:100%;display:block}
@@ -108,7 +108,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .key-row button{width:20px;background:var(--err);border:none;color:#fff;border-radius:3px;cursor:pointer;font-size:14px}
 .add-key{background:var(--ok);border:none;color:#fff;border-radius:3px;padding:3px 8px;cursor:pointer;font-size:11px}
 /* LEGEND */
-.legend{position:absolute;top:8px;left:8px;background:rgba(35,39,50,.9);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:11px;z-index:10}
+.legend{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.08);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:11px;z-index:10}
 .legend div{display:flex;align-items:center;gap:6px;margin:2px 0}
 .legend .sw{width:20px;height:3px;border-radius:1px}
 .legend .sw.roller{background:var(--amber)}
@@ -116,14 +116,17 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .legend .sw.fric{background:#4ade80}
 .legend .sw.roll{background:#8a90a2}
 .legend .sw.traj{background:#a78bfa}
-.legend p{position:absolute;bottom:8px;left:8px;color:var(--muted);font-size:11px;background:rgba(35,39,50,.85);padding:4px 8px;border-radius:4px}
+.legend p{position:absolute;bottom:8px;left:8px;color:var(--muted);font-size:11px;background:rgba(255,255,255,.9);padding:4px 8px;border-radius:4px}
 /* CAMERA TOGGLE */
 .cam-toggle{display:flex;align-items:center;gap:4px;margin-left:auto;font-size:11px;color:var(--muted)}
 .cam-toggle button{padding:4px 8px}
 .cam-toggle button.active{background:var(--accent);border-color:var(--accent);color:#fff}
 .cam-warn{color:var(--warn);font-size:10px}
+.wheel-select button{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px;font-size:12px;cursor:pointer}
+.wheel-select button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.wheel-select.disabled{opacity:.45;pointer-events:none}
 /* SYNC INDICATOR */
-.sync-bar{display:flex;align-items:center;gap:6px;padding:4px 8px;background:rgba(74,158,255,.1);border:1px solid var(--accent);border-radius:4px;margin-bottom:6px;font-size:11px}
+.sync-bar{display:flex;align-items:center;gap:6px;padding:4px 8px;background:rgba(37,99,235,.08);border:1px solid var(--accent);border-radius:4px;margin-bottom:6px;font-size:11px}
 .hidden{display:none!important}
 @media(hover:hover){button{transition:background .15s}}
 </style>
@@ -159,8 +162,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
           <line x1="-3" y1="0" x2="3" y2="0" stroke="#8a90a2" stroke-width="1"/>
           <line x1="0" y1="-3" x2="0" y2="3" stroke="#8a90a2" stroke-width="1"/>
           <!-- front arrow (up = front) -->
-          <polygon points="0,-90 -5,-82 5,-82" fill="#4a9eff"/>
-          <text x="0" y="-95" fill="#4a9eff" font-size="10" text-anchor="middle" data-i18n="front">前</text>
+          <polygon id="frontArrow" points="0,-90 -5,-82 5,-82" fill="#2563eb"/>
+          <text id="frontText" x="0" y="-95" fill="#2563eb" font-size="10" text-anchor="middle" data-i18n="front">前</text>
           <!-- wheels added dynamically -->
         </svg>
         <div class="row" style="margin-top:8px"><label data-i18n="bodyLen">车体长 L</label><input type="number" id="inL" value="60" step="1"><span class="unit">mm</span></div>
@@ -183,6 +186,12 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
           <input type="checkbox" id="chkSync" checked>
           <span data-i18n="syncAll">四轮同步编辑（默认开启）</span>
         </div>
+        <div class="wheel-select" id="wheelSelect" style="display:flex;gap:4px;margin-bottom:8px">
+          <button data-w="0" class="active" style="flex:1">FL</button>
+          <button data-w="1" style="flex:1">FR</button>
+          <button data-w="2" style="flex:1">RL</button>
+          <button data-w="3" style="flex:1">RR</button>
+        </div>
         <div class="curve-mode">
           <button data-mode="profile" data-i18n="modeProfile">标准剖面</button>
           <button data-mode="keys" data-i18n="modeKeys">关键点</button>
@@ -197,6 +206,26 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
         </div>
         <div class="key-rows hidden" id="keyRows"></div>
         <button class="add-key hidden" id="addKey" data-i18n="addKeyPoint">+ 添加关键点</button>
+      </div>
+      <!-- LIVE OVERRIDE -->
+      <div class="section">
+        <h3 data-i18n="liveOverride">实时轮速覆盖</h3>
+        <div class="row"><label>FL</label><input type="range" id="ov0" min="-20" max="20" step="0.5" value="0" style="flex:1"><span class="unit" id="ovv0" style="width:44px;text-align:right">—</span></div>
+        <div class="row"><label>FR</label><input type="range" id="ov1" min="-20" max="20" step="0.5" value="0" style="flex:1"><span class="unit" id="ovv1" style="width:44px;text-align:right">—</span></div>
+        <div class="row"><label>RL</label><input type="range" id="ov2" min="-20" max="20" step="0.5" value="0" style="flex:1"><span class="unit" id="ovv2" style="width:44px;text-align:right">—</span></div>
+        <div class="row"><label>RR</label><input type="range" id="ov3" min="-20" max="20" step="0.5" value="0" style="flex:1"><span class="unit" id="ovv3" style="width:44px;text-align:right">—</span></div>
+        <div class="row"><label data-i18n="ovEnable">启用覆盖（拖离0即生效，归0恢复曲线）</label></div>
+      </div>
+      <!-- PARAM NOTES -->
+      <div class="section">
+        <h3 data-i18n="paramNotes">参数说明</h3>
+        <div style="font-size:11px;color:var(--muted);line-height:1.7">
+          μ<sub>s</sub> 静摩擦：沿辊子轴向传递驱动力的上限系数<br>
+          μ<sub>d</sub> 动摩擦：打滑时沿辊子轴向的摩擦系数（&lt;μ<sub>s</sub>）<br>
+          μ<sub>r</sub> 滚动阻力：垂直辊轴方向的滚动阻力系数<br>
+          β=90° 轮子驱动方向沿车体纵向；RH/LH=辊轴±45°<br>
+          X 配置（FL/RR=LH，FR/RL=RH）支持全向运动
+        </div>
       </div>
     </div>
     <!-- RIGHT AREA -->
@@ -294,7 +323,7 @@ const I18N = {
     legRoller:"辊轴轴向 (动力)",legDrive:"驱动方向",legFric:"静摩擦/动摩擦",legRoll:"滚动阻力",legTraj:"轨迹",
     hint2d:"滚轮缩放 · 拖动平移 · 双击复位 · 琥珀色为辊轴轴向",
     wheelStatus:"轮子实时状态",wheel:"轮子",slipVal:"滑移",fricForce:"摩擦力",slipFlag:"打滑",
-    close:"关闭",schemeName:"方案名称",save:"保存",load:"加载",del:"删除"},
+    liveOverride:"实时轮速覆盖",paramNotes:"参数说明",ovEnable:"启用覆盖（拖离0即生效，归0恢复曲线）",close:"关闭",schemeName:"方案名称",save:"保存",load:"加载",del:"删除"},
   en:{follow:"◎ Follow",saveScheme:"Save Scheme",manageScheme:"Schemes",exportScheme:"Export",importScheme:"Import",
     applyReset:"Apply & Reset",wheelConfig:"Wheel Config (mm)",front:"Front",bodyLen:"Length L",bodyWid:"Width W",wheelRad:"Radius R",
     physicsParams:"Physics Params",mass:"Mass m",inertia:"Inertia Iz",muStatic:"μₛ Static Fric",muDyn:"μ_d Dynamic Fric",muRoll:"μ_r Roll Resist",
@@ -304,7 +333,7 @@ const I18N = {
     legRoller:"Roller axis (drive)",legDrive:"Drive dir",legFric:"Static/Dyn Fric",legRoll:"Roll Resist",legTraj:"Trajectory",
     hint2d:"Wheel zoom · Drag pan · Dbl-click reset · Amber = roller axis",
     wheelStatus:"Wheel Real-time",wheel:"Wheel",slipVal:"Slip",fricForce:"Friction",slipFlag:"Slip Flag",
-    close:"Close",schemeName:"Name",save:"Save",load:"Load",del:"Delete"},
+    liveOverride:"Live Override",paramNotes:"Param Notes",ovEnable:"Drag off 0 to override; back to 0 restores curve",close:"Close",schemeName:"Name",save:"Save",load:"Load",del:"Delete"},
   ja:{follow:"◎ 追従",saveScheme:"セーブ",manageScheme:"管理",exportScheme:"エクスポート",importScheme:"インポート",
     applyReset:"適用 & リセット",wheelConfig:"ホイール配置 (mm)",front:"前",bodyLen:"車長 L",bodyWid:"車幅 W",wheelRad:"半径 R",
     physicsParams:"物理パラメータ",mass:"質量 m",inertia:"慣性 Iz",muStatic:"μₛ 静止摩擦",muDyn:"μ_d 動摩擦",muRoll:"μ_r 転がり抵抗",
@@ -314,7 +343,7 @@ const I18N = {
     legRoller:"ローラ軸 (駆動)",legDrive:"駆動方向",legFric:"摩擦",legRoll:"転がり抵抗",legTraj:"軌跡",
     hint2d:"ホイール拡大·縮小 · ドラッグ · ダブルクリックリセット",
     wheelStatus:"車輪状態",wheel:"車輪",slipVal:"スリップ",fricForce:"摩擦力",slipFlag:"スリップ",
-    close:"閉じる",schemeName:"名前",save:"保存",load:"読込",del:"削除"}
+    liveOverride:"リアルタイム上書き",paramNotes:"パラメータ説明",ovEnable:"0以外で上書き、0で曲線に戻る",close:"閉じる",schemeName:"名前",save:"保存",load:"読込",del:"削除"}
 };
 let LANG = localStorage.getItem("mecanum.lang") || "zh";
 function t(k){return I18N[LANG]?.[k] ?? I18N.zh[k] ?? k}
@@ -386,28 +415,45 @@ function readUI(){
     {id:"RR",beta:90,alpha:getAlpha("RR"),x:-cfg.L/2,y:-cfg.W/2}
   ];
   cfg.curveMode=document.querySelector(".curve-mode button.active")?.dataset.mode||"profile";
-  if(cfg.curveMode==="profile"){
-    cfg.profile={
-      vP0:+document.getElementById("vP0").value,
-      vMax:+document.getElementById("vMax").value,
-      aPos:+document.getElementById("aPos").value,
-      tPeak:+document.getElementById("tPeak").value,
-      aNeg:+document.getElementById("aNeg").value,
-      vEnd:+document.getElementById("vEnd").value
-    };
-  }else{
-    cfg.keys=JSON.parse(localStorage.getItem("mecanum.keys")||"[]");
-  }
+  const editorProfile={
+    vP0:+document.getElementById("vP0").value,
+    vMax:+document.getElementById("vMax").value,
+    aPos:+document.getElementById("aPos").value,
+    tPeak:+document.getElementById("tPeak").value,
+    aNeg:+document.getElementById("aNeg").value,
+    vEnd:+document.getElementById("vEnd").value
+  };
+  cfg.profile=editorProfile;
+  cfg.keys=JSON.parse(localStorage.getItem("mecanum.keys")||"[]");
+  // 保留已有每轮曲线；编辑器修改应用到 sync?全部:选中轮
+  const prev=window._prevCfg||(window._importedWheels?{wheels:window._importedWheels}:null);
+  const syncOn=document.getElementById("chkSync").checked;
+  const sel=window._selWheel||0;
+  cfg.wheels.forEach((w,i)=>{
+    if(prev&&prev.wheels&&prev.wheels[i]&&prev.wheels[i].profile){
+      w.profile={...prev.wheels[i].profile};
+    }else{
+      w.profile={...editorProfile};
+    }
+  });
+  if(syncOn){cfg.wheels.forEach(w=>{w.profile={...editorProfile}})}
+  else{cfg.wheels[sel].profile={...editorProfile}}
   return cfg;
 }
 function getAlpha(id){
   return ({FL:-45,FR:+45,RL:+45,RR:-45})[id]; // X-config default
 }
 function driveAt(cfg,t){
-  // return array of 4 wheel speeds (rad/s) at time t
+  // per-wheel speeds; each wheel may have its own profile
   const speeds=new Array(4);
-  if(cfg.curveMode==="profile"){
-    const p=cfg.profile;
+  for(let i=0;i<4;i++){
+    speeds[i]=driveOne(cfg,t,i);
+  }
+  return speeds;
+}
+function driveOne(cfg,t,i){
+  const p=(cfg.wheels&&cfg.wheels[i]&&cfg.wheels[i].profile)||cfg.profile;
+  if(cfg.curveMode!=="keys"){
     let v=p.vP0;
     const aPos=Math.abs(p.aPos), aNeg=Math.abs(p.aNeg);
     const t2=p.tPeak;
@@ -418,30 +464,30 @@ function driveAt(cfg,t){
       v=p.vMax - aNeg*dt;
       if(v<p.vEnd)v=p.vEnd;
     }
-    // clamp to vMax ceiling
     if(v>p.vMax)v=p.vMax;
     if(v<-p.vMax)v=-p.vMax;
-    for(let i=0;i<4;i++)speeds[i]=v;
+    return v;
   }else{
-    // key point interpolation
     const keys=cfg.keys||[];
-    if(keys.length<2){for(let i=0;i<4;i++)speeds[i]=0;return speeds}
+    if(keys.length<2)return 0;
     let i=0;
     while(i<keys.length-1 && t>keys[i+1].t)i++;
-    if(i>=keys.length-1){for(let j=0;j<4;j++)speeds[j]=keys[keys.length-1].v;return speeds}
+    if(i>=keys.length-1)return keys[keys.length-1].v;
     const k0=keys[i],k1=keys[i+1];
     const s=(t-k0.t)/(k1.t-k0.t||1);
-    const v=k0.v+s*(k1.v-k0.v);
-    for(let j=0;j<4;j++)speeds[j]=v;
+    return k0.v+s*(k1.v-k0.v);
   }
-  return speeds;
 }
 function schemeEndT(cfg){
   if(cfg.curveMode==="profile"){
-    const p=cfg.profile;
-    const tAccel=p.vMax/Math.abs(p.aPos);
-    const tDecel=Math.abs(p.vMax-p.vEnd)/Math.abs(p.aNeg||1);
-    return tAccel+tDecel + 0.5;
+    let mx=0;
+    for(let i=0;i<4;i++){
+      const p=(cfg.wheels&&cfg.wheels[i]&&cfg.wheels[i].profile)||cfg.profile;
+      const tA=p.tPeak;
+      const tD=Math.abs(p.vMax-p.vEnd)/Math.abs(p.aNeg||1);
+      mx=Math.max(mx,tA+tD);
+    }
+    return mx+0.5;
   }else{
     const k=cfg.keys||[];
     return k.length?k[k.length-1].t+0.5:4;
@@ -453,15 +499,19 @@ function renderWheelDiagram(){
   const Lmm=+document.getElementById("inL").value;
   const Wmm=+document.getElementById("inW").value;
   const body=document.getElementById("bodyRect");
-  body.setAttribute("x",-Lmm/2);body.setAttribute("y",-Wmm/2);
-  body.setAttribute("width",Lmm);body.setAttribute("height",Wmm);
+  body.setAttribute("x",-Wmm/2);body.setAttribute("y",-Lmm/2);
+  body.setAttribute("width",Wmm);body.setAttribute("height",Lmm);
+  const fa=document.getElementById("frontArrow");
+  fa.setAttribute("points",`0,${-Lmm/2-12} -5,${-Lmm/2-4} 5,${-Lmm/2-4}`);
+  document.getElementById("frontText").setAttribute("y",-Lmm/2-16);
   // remove old wheels
   document.querySelectorAll("#wheelDiagram .wheel-group").forEach(e=>e.remove());
+  // 屏幕 = (-物理y, -物理x)：车头(+x)朝上，车左(+y)朝左
   const corners=[
-    {id:"FL",x:Lmm/2,y:Wmm/2,label:"FL"},
-    {id:"FR",x:Lmm/2,y:-Wmm/2,label:"FR"},
-    {id:"RL",x:-Lmm/2,y:Wmm/2,label:"RL"},
-    {id:"RR",x:-Lmm/2,y:-Wmm/2,label:"RR"}
+    {id:"FL",x:-Wmm/2,y:-Lmm/2,label:"FL"},
+    {id:"FR",x:Wmm/2,y:-Lmm/2,label:"FR"},
+    {id:"RL",x:-Wmm/2,y:Lmm/2,label:"RL"},
+    {id:"RR",x:Wmm/2,y:Lmm/2,label:"RR"}
   ];
   const R=14; // visual radius in SVG coords
   corners.forEach(c=>{
@@ -476,15 +526,17 @@ function renderWheelDiagram(){
     const alpha=getAlpha(c.id);
     const frame=wheelFrame({beta:90,alpha});
     // roller axis line (amber)
-    const lx1=c.x-frame.ax*R*1.2, ly1=c.y-frame.ay*R*1.2;
-    const lx2=c.x+frame.ax*R*1.2, ly2=c.y+frame.ay*R*1.2;
+    const sax=-frame.ay, say=-frame.ax; // 屏幕方向
+    const lx1=c.x-sax*R*1.2, ly1=c.y-say*R*1.2;
+    const lx2=c.x+sax*R*1.2, ly2=c.y+say*R*1.2;
     const ra=document.createElementNS("http://www.w3.org/2000/svg","line");
     ra.setAttribute("class","roller-axis");
     ra.setAttribute("x1",lx1);ra.setAttribute("y1",ly1);ra.setAttribute("x2",lx2);ra.setAttribute("y2",ly2);
     g.appendChild(ra);
     // drive direction (blue dashed)
-    const dx1=c.x-frame.dx*R, dy1=c.y-frame.dy*R;
-    const dx2=c.x+frame.dx*R, dy2=c.y+frame.dy*R;
+    const sdx=-frame.dy, sdy=-frame.dx;
+    const dx1=c.x-sdx*R, dy1=c.y-sdy*R;
+    const dx2=c.x+sdx*R, dy2=c.y+sdy*R;
     const dd=document.createElementNS("http://www.w3.org/2000/svg","line");
     dd.setAttribute("class","drive-dir");
     dd.setAttribute("x1",dx1);dd.setAttribute("y1",dy1);dd.setAttribute("x2",dx2);dd.setAttribute("y2",dy2);
@@ -522,6 +574,7 @@ function getAlpha(id){
 const workerCode = `
 const DT=0.001, ITER=12, G=9.81;
 let state=null, cfg=null, running=false;
+const overrides=[0,0,0,0];
 
 function wheelFrame(w){
   const beta=(+w.beta||90)*Math.PI/180;
@@ -535,10 +588,14 @@ function wheelFrame(w){
 
 function computeDriveSpeeds(t){
   const speeds=new Array(4);
+  for(let i=0;i<4;i++)speeds[i]=overrides[i]!==0?overrides[i]:computeOne(t,i);
+  return speeds;
+}
+function computeOne(t,i){
   const mode=cfg.curveMode||"profile";
   let v=0;
   if(mode==="profile"){
-    const p=cfg.profile;
+    const p=(cfg.wheels&&cfg.wheels[i]&&cfg.wheels[i].profile)||cfg.profile;
     const aPos=Math.abs(p.aPos), aNeg=Math.abs(p.aNeg||1);
     const tAccel=Math.min(p.tPeak, p.vMax/Math.max(aPos,0.001));
     if(t<tAccel){v=p.vP0 + aPos*t; if(v>p.vMax)v=p.vMax;}
@@ -563,8 +620,7 @@ function computeDriveSpeeds(t){
       }
     }
   }
-  for(let i=0;i<4;i++)speeds[i]=v;
-  return speeds;
+  return v;
 }
 
 function step(){
@@ -650,6 +706,7 @@ self.onmessage=function(e){
     cfg=data.cfg;
     state={x:0,y:0,vx:0,vy:0,yaw:0,omega:0,t:0,dist:0,_steps:0,snaps:[]};
     running=false;
+    overrides[0]=overrides[1]=overrides[2]=overrides[3]=0;
   }
   else if(type==="start"){running=true}
   else if(type==="stop"){running=false}
@@ -657,8 +714,14 @@ self.onmessage=function(e){
     state.x=0;state.y=0;state.vx=0;state.vy=0;state.yaw=0;state.omega=0;
     state.t=0;state.dist=0;state._steps=0;state.snaps=[];
   }
+  else if(type==="override"){overrides[data.idx]=data.speed;}
   else if(type==="stepOnce"){
     step();
+    self.postMessage({type:"state", state});
+  }
+  else if(type==="run"){
+    const n=data.steps||16;
+    for(let k=0;k<n;k++)step();
     self.postMessage({type:"state", state});
   }
   else if(type==="seek"){
@@ -678,7 +741,7 @@ self.onmessage=function(e){
 const blob = new Blob([workerCode],{type:"text/javascript"});
 const worker = new Worker(URL.createObjectURL(blob));
 
-let cfg=null, driveFn=null, isPlaying=false, animId=null, lastState=null;
+let cfg=null, driveFn=null, isPlaying=false, animId=null, lastState=null, followCam=true;
 let traj=[]; // trajectory points
 let currentCam="rear";
 
@@ -690,7 +753,7 @@ function init3D(){
   const w=cv.clientWidth, h=cv.clientHeight;
   try{
     scene=new THREE.Scene();
-    scene.background=new THREE.Color(0x1a1d26);
+    scene.background=new THREE.Color(0xf0f4f8);
     camera=new THREE.PerspectiveCamera(50,w/h,0.01,100);
     renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
@@ -700,7 +763,7 @@ function init3D(){
     const dl=new THREE.DirectionalLight(0xffffff,0.8);
     dl.position.set(5,8,3);scene.add(dl);
     // grid
-    const grid=new THREE.GridHelper(4,40,0x3a4052,0x2a2f3c);
+    const grid=new THREE.GridHelper(4,40,0xcbd5e1,0xe2e8f0);
     grid.position.y=-cfg.R;
     scene.add(grid);
     // robot group
@@ -767,6 +830,11 @@ function syncThree(s){
   if(!robotGroup||!s)return;
   robotGroup.position.set(s.x,0,-s.y);
   robotGroup.rotation.y=-s.yaw;
+  if(followCam&&camera){
+    const off=currentCam==="rear"?new THREE.Vector3(-cfg.L*3,cfg.R*10,cfg.W*3):new THREE.Vector3(cfg.L*3,cfg.R*10,-cfg.W*3);
+    camera.position.set(s.x+off.x,off.y,-s.y+off.z);
+    camera.lookAt(s.x,0,-s.y);
+  }
   // force arrows
   (s.snaps||[]).forEach((sn,i)=>{
     const w=cfg.wheels[i];
@@ -845,9 +913,10 @@ function init2D(){
   });
 }
 function toScreen(x,y){
+  // 物理(x,y) → 屏幕(-y,-x)：车头+x朝上
   return {
-    sx:cv2d.width/2 + x*view2d.scale + view2d.tx,
-    sy:cv2d.height/2 - y*view2d.scale + view2d.ty  // y flipped for top-view
+    sx:cv2d.clientWidth/2 - y*view2d.scale + view2d.tx,
+    sy:cv2d.clientHeight/2 - x*view2d.scale + view2d.ty
   };
 }
 function draw2D(s){
@@ -857,9 +926,9 @@ function draw2D(s){
   ctx2d.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
   const w=cv2d.clientWidth, h=cv2d.clientHeight;
   // bg
-  ctx2d.fillStyle="#1a1d26";ctx2d.fillRect(0,0,w,h);
+  ctx2d.fillStyle="#f8fafc";ctx2d.fillRect(0,0,w,h);
   // grid
-  ctx2d.strokeStyle="#2a2f3c";ctx2d.lineWidth=1;
+  ctx2d.strokeStyle="#e2e8f0";ctx2d.lineWidth=1;
   const step=0.1; // meters
   const halfW=w/2, halfH=h/2;
   const ox=view2d.tx, oy=view2d.ty;
@@ -876,7 +945,7 @@ function draw2D(s){
   const o=toScreen(0,0);
   ctx2d.moveTo(o.sx,o.sy);ctx2d.lineTo(o.sx+20,o.sy);
   ctx2d.stroke();
-  ctx2d.strokeStyle="#fbbf24";
+  ctx2d.strokeStyle="#d97706";
   ctx2d.beginPath();
   ctx2d.moveTo(o.sx,o.sy);ctx2d.lineTo(o.sx,o.sy-20);
   ctx2d.stroke();
@@ -888,7 +957,7 @@ function draw2D(s){
   // body rect
   ctx2d.strokeStyle="#4a9eff";ctx2d.lineWidth=2;ctx2d.fillStyle="rgba(74,158,255,0.15)";
   ctx2d.beginPath();
-  const hw=cfg.L/2*view2d.scale, hh=cfg.W/2*view2d.scale;
+  const hw=cfg.W/2*view2d.scale, hh=cfg.L/2*view2d.scale; // 屏幕横=车宽，竖=车长
   ctx2d.rect(-hw,-hh,hw*2,hh*2);ctx2d.fill();ctx2d.stroke();
   // front arrow
   ctx2d.fillStyle="#4a9eff";
@@ -898,37 +967,37 @@ function draw2D(s){
   cfg.wheels.forEach((w,i)=>{
     const fr=wheelFrame(w);
     // wheel pos (in body frame)
-    const wx=w.x*view2d.scale, wy=w.y*view2d.scale;
+    const wx=-w.y*view2d.scale, wy=-w.x*view2d.scale; // 屏幕=(-y,-x)
     // wheel circle
-    ctx2d.fillStyle="#3a4052";ctx2d.strokeStyle="#5a6072";ctx2d.lineWidth=1.5;
+    ctx2d.fillStyle="#475569";ctx2d.strokeStyle="#334155";ctx2d.lineWidth=1.5;
     ctx2d.beginPath();ctx2d.arc(wx,wy,cfg.R*0.6*view2d.scale,0,Math.PI*2);ctx2d.fill();ctx2d.stroke();
     // roller axis (amber)
     ctx2d.strokeStyle="#fbbf24";ctx2d.lineWidth=2.5;
     ctx2d.beginPath();
     const raL=cfg.R*0.8*view2d.scale;
-    ctx2d.moveTo(wx-fr.ax*raL, wy-fr.ay*raL);
-    ctx2d.lineTo(wx+fr.ax*raL, wy+fr.ay*raL);
+    ctx2d.moveTo(wx+fr.ay*raL, wy+fr.ax*raL);
+    ctx2d.lineTo(wx-fr.ay*raL, wy-fr.ax*raL);
     ctx2d.stroke();
     // drive direction (blue dashed)
     ctx2d.strokeStyle="#4a9eff";ctx2d.lineWidth=1.5;ctx2d.setLineDash([4,3]);
     ctx2d.beginPath();
-    ctx2d.moveTo(wx-fr.dx*raL*0.6, wy-fr.dy*raL*0.6);
-    ctx2d.lineTo(wx+fr.dx*raL*0.6, wy+fr.dy*raL*0.6);
+    ctx2d.moveTo(wx+fr.dy*raL*0.6, wy+fr.dx*raL*0.6);
+    ctx2d.lineTo(wx-fr.dy*raL*0.6, wy-fr.dx*raL*0.6);
     ctx2d.stroke();ctx2d.setLineDash([]);
     // forces
     const sn=s.snaps[i];
     // friction force (green) along roller axis
     const fLen=Math.hypot(sn.frictionForce.x,sn.frictionForce.y)*0.04*view2d.scale;
     if(fLen>2){
-      drawArrow(ctx2d, wx, wy, wx+sn.frictionForce.x*0.04*view2d.scale, wy+sn.frictionForce.y*0.04*view2d.scale, "#4ade80", 2);
+      drawArrow(ctx2d, wx, wy, wx-sn.frictionForce.y*0.04*view2d.scale, wy-sn.frictionForce.x*0.04*view2d.scale, "#16a34a", 2);
     }
     // rolling resistance (gray) perpendicular to roller axis
     const rLen=Math.hypot(sn.rollForce.x,sn.rollForce.y)*0.08*view2d.scale;
     if(rLen>0.5){
-      drawArrow(ctx2d, wx, wy, wx+sn.rollForce.x*0.08*view2d.scale, wy+sn.rollForce.y*0.08*view2d.scale, "#8a90a2", 1.5);
+      drawArrow(ctx2d, wx, wy, wx-sn.rollForce.y*0.08*view2d.scale, wy-sn.rollForce.x*0.08*view2d.scale, "#5b6b7c", 1.5);
     }
     // label
-    ctx2d.fillStyle="#8a90a2";ctx2d.font="10px sans-serif";ctx2d.textAlign="center";
+    ctx2d.fillStyle="#5b6b7c";ctx2d.font="10px sans-serif";ctx2d.textAlign="center";
     ctx2d.fillText(w.id, wx, wy+cfg.R*0.6*view2d.scale+12);
     if(sn.isSlipping){
       ctx2d.fillStyle="#f87171";ctx2d.fillText("⚡", wx, wy-cfg.R*0.6*view2d.scale-4);
@@ -970,13 +1039,13 @@ function drawCurve(s){
   curveCanvas.height=curveCanvas.clientHeight*devicePixelRatio;
   curveCtx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
   const w=curveCanvas.clientWidth, h=curveCanvas.clientHeight;
-  curveCtx.fillStyle="#1a1d26";curveCtx.fillRect(0,0,w,h);
+  curveCtx.fillStyle="#f8fafc";curveCtx.fillRect(0,0,w,h);
   const endT=schemeEndT(cfg);
-  const vMax=Math.abs(cfg.profile?.vMax||8)*1.2;
+  const vMax=Math.max(...cfg.wheels.map(w=>Math.abs((w.profile||cfg.profile).vMax)||8))*1.2;
   const pad={l:50,r:20,t:20,b:40};
   const pW=w-pad.l-pad.r, pH=h-pad.t-pad.b;
   // grid
-  curveCtx.strokeStyle="#2a2f3c";curveCtx.lineWidth=1;
+  curveCtx.strokeStyle="#e2e8f0";curveCtx.lineWidth=1;
   for(let i=0;i<=5;i++){
     const y=pad.t+pH*i/5;curveCtx.beginPath();curveCtx.moveTo(pad.l,y);curveCtx.lineTo(w-pad.r,y);curveCtx.stroke();
     curveCtx.fillStyle="#8a90a2";curveCtx.font="10px sans-serif";curveCtx.textAlign="right";
@@ -990,16 +1059,18 @@ function drawCurve(s){
   // axis labels
   curveCtx.fillStyle="#8a90a2";curveCtx.font="11px sans-serif";curveCtx.textAlign="center";
   curveCtx.fillText("ω (rad/s)", 14, pad.t+pH/2);
-  // curve
-  curveCtx.strokeStyle="#4a9eff";curveCtx.lineWidth=2;curveCtx.beginPath();
-  for(let t=0;t<=endT;t+=endT/200){
-    const sp=driveAt(cfg,t);
-    const v=sp[0];
-    const sx=pad.l+pW*t/endT;
-    const sy=pad.t+pH*(1-v/vMax);
-    if(t===0)curveCtx.moveTo(sx,sy);else curveCtx.lineTo(sx,sy);
+  // per-wheel curves
+  const cols=["#2563eb","#16a34a","#d97706","#dc2626"];
+  for(let i=0;i<4;i++){
+    curveCtx.strokeStyle=cols[i];curveCtx.lineWidth=i===window._selWheel?2.5:1.5;curveCtx.beginPath();
+    for(let t=0;t<=endT;t+=endT/200){
+      const v=driveOne(cfg,t,i);
+      const sx=pad.l+pW*t/endT;
+      const sy=pad.t+pH*(1-v/vMax);
+      if(t===0)curveCtx.moveTo(sx,sy);else curveCtx.lineTo(sx,sy);
+    }
+    curveCtx.stroke();
   }
-  curveCtx.stroke();
   // current time
   if(s){
     const sx=pad.l+pW*Math.min(s.t,endT)/endT;
@@ -1023,9 +1094,11 @@ function updateWheelTable(s){
 }
 
 // ============= MAIN LOOP =============
+let awaitingState=false;
 function tick(){
-  if(isPlaying){
-    worker.postMessage({type:"stepOnce"});
+  if(isPlaying&&!awaitingState){
+    awaitingState=true;
+    worker.postMessage({type:"run",steps:16}); // ≈实时（16ms/帧）
   }
   drawAll();
   animId=requestAnimationFrame(tick);
@@ -1061,7 +1134,12 @@ function drawAll(){
 
 worker.onmessage=function(e){
   if(e.data.type==="state"){
+    awaitingState=false;
     lastState=e.data.state;
+    if(isPlaying&&cfg&&lastState.t>=schemeEndT(cfg)){
+      isPlaying=false;
+      document.getElementById("btnPlay").textContent="▶";
+    }
     // update trajectory
     if(!isPlaying){
       traj.push({x:lastState.x,y:lastState.y});
@@ -1133,6 +1211,7 @@ document.querySelectorAll(".curve-mode button").forEach(b=>{
 let debounceTimer=null;
 function applyConfig(autoRun){
   cfg=readUI();
+  window._prevCfg=cfg;
   // sync alpha overrides from wheel config
   cfg.wheels.forEach(w=>{
     const overridden=_alphaOverrides[w.id];
@@ -1170,6 +1249,7 @@ inputsToDebounce.forEach(id=>{
         const overridden=_alphaOverrides[w.id];
         if(overridden!==undefined)w.alpha=overridden;
       });
+      window._prevCfg=cfg;
       worker.postMessage({type:"init",cfg});
       traj=[];
       lastState=null;
@@ -1181,11 +1261,56 @@ inputsToDebounce.forEach(id=>{
 // wheel diagram render
 renderWheelDiagram();
 // sync checkbox behavior
-document.getElementById("chkSync").addEventListener("change",e=>{
-  // when sync is on, all wheels use same speed curve
-  // when off... for now let's keep it simple (same speed for all by design)
+window._selWheel=0;
+function refreshWheelSelect(){
+  const syncOn=document.getElementById("chkSync").checked;
+  document.getElementById("wheelSelect").classList.toggle("disabled",syncOn);
+}
+function loadEditorFromWheel(i){
+  const w=cfg&&cfg.wheels&&cfg.wheels[i];
+  const p=(w&&w.profile)||cfg.profile;
+  if(!p)return;
+  document.getElementById("vP0").value=p.vP0;
+  document.getElementById("vMax").value=p.vMax;
+  document.getElementById("aPos").value=p.aPos;
+  document.getElementById("tPeak").value=p.tPeak;
+  document.getElementById("aNeg").value=p.aNeg;
+  document.getElementById("vEnd").value=p.vEnd;
+}
+document.querySelectorAll("#wheelSelect button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll("#wheelSelect button").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    window._selWheel=+b.dataset.w;
+    loadEditorFromWheel(window._selWheel);
+  });
 });
+document.getElementById("chkSync").addEventListener("change",()=>{
+  refreshWheelSelect();
+[0,1,2,3].forEach(i=>{
+  const sl=document.getElementById("ov"+i);
+  sl.addEventListener("input",()=>{
+    document.getElementById("ovv"+i).textContent=(+sl.value===0?"—":(+sl.value).toFixed(1));
+    worker.postMessage({type:"override",idx:i,speed:+sl.value});
+  });
+});
+  const syncOn=document.getElementById("chkSync").checked;
+  if(syncOn&&cfg){
+    // 同步开启：把当前选中轮的曲线复制到所有轮
+    const src=(cfg.wheels[window._selWheel]&&cfg.wheels[window._selWheel].profile)||cfg.profile;
+    cfg.wheels.forEach(w=>{w.profile={...src}});
+    window._prevCfg=cfg;
+    worker.postMessage({type:"init",cfg});
+    traj=[];worker.postMessage({type:"stepOnce"});
+  }
+});
+refreshWheelSelect();
 // scheme buttons
+document.querySelector('[data-i18n="follow"]').addEventListener("click",e=>{
+  followCam=!followCam;
+  e.currentTarget.style.opacity=followCam?"1":".5";
+  if(!followCam)update3DCamera();
+});
 document.querySelector('[data-i18n="saveScheme"]').addEventListener("click",()=>{
   const name=prompt("方案名称","方案"+(Date.now()%1000));
   if(!name)return;
@@ -1251,8 +1376,11 @@ function applySchemeToUI(c){
     document.getElementById("aNeg").value=c.profile.aNeg;
     document.getElementById("vEnd").value=c.profile.vEnd;
   }
-  // alpha overrides from wheels
-  (c.wheels||[]).forEach(w=>{_alphaOverrides[w.id]=w.alpha});
+  // alpha + per-wheel profile overrides
+  (c.wheels||[]).forEach(w=>{
+    _alphaOverrides[w.id]=w.alpha;
+  });
+  window._importedWheels=c.wheels||null;
   renderWheelDiagram();
   applyConfig(false);
 }
@@ -1266,6 +1394,7 @@ try{
 // default apply
 if(!cfg){
   cfg=readUI();
+  window._prevCfg=cfg;
   worker.postMessage({type:"init",cfg});
   setTimeout(()=>{
     worker.postMessage({type:"stepOnce"});
