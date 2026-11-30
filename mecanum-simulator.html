@@ -204,11 +204,20 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
 .diag tr:last-child td{border-bottom:none}
 .diag tr.slip td{color:var(--bad);background:#fff7f6}
 
-#curve{width:100%;height:170px;display:block;background:#fff}
+#curve{width:100%;display:block;background:#fff}
 .curve-foot{
   display:flex;justify-content:flex-end;gap:10px;padding:2px 9px 6px;
   font:10px var(--mono);color:var(--ink3)
 }
+
+/* ---------- 视图切换 ---------- */
+.vtabs{margin-left:auto;display:flex;gap:4px;font-weight:400}
+.vtabs .vtab{height:20px;padding:0 8px;font-size:10.5px;font-weight:400;background:#fff}
+.vtabs .vtab.on{background:var(--acc2);border-color:var(--acc3);color:var(--acc);font-weight:600}
+.viewpane{height:clamp(300px,46vh,520px);display:flex;flex-direction:column;background:#fff}
+.cvhead{display:flex;justify-content:space-between;gap:8px;padding:4px 9px;font:10px var(--mono);color:var(--ink3);border-bottom:1px solid var(--line2)}
+#paneCurve #curve{flex:1;width:100%;height:auto;min-height:0;display:block}
+#view2d{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 /* ---------- 响应式 ---------- */
 @media (max-width:768px){
@@ -365,11 +374,25 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
     </div>
 
     <section class="blk">
-      <h3>三维视图 <span class="tag">OrbitControls · 跟随</span></h3>
-      <div class="viewwrap">
+      <h3>视图
+        <span class="vtabs">
+          <button class="vtab on" data-view="3d">3D 视图</button>
+          <button class="vtab" data-view="2d">2D 俯视图</button>
+          <button class="vtab" data-view="curve">速度曲线</button>
+        </span>
+      </h3>
+      <div class="viewwrap" id="pane3d">
         <canvas id="view"></canvas>
         <div class="viewhint">左键旋转 · 滚轮缩放 · 右键平移 · 空格暂停 · R 重置</div>
         <div class="fallback" id="fallback" hidden></div>
+      </div>
+      <div class="viewwrap" id="pane2d" hidden>
+        <canvas id="view2d"></canvas>
+        <div class="viewhint">俯视 · 视角随机器人平移 · 箭头为辊轴轴向</div>
+      </div>
+      <div class="viewpane" id="paneCurve" hidden>
+        <div class="cvhead"><span id="curveMeta">t₁ – · t₂ – · t₃ –</span><span id="curveVal">v 0.00</span></div>
+        <canvas id="curve" width="720" height="170"></canvas>
       </div>
     </section>
 
@@ -378,11 +401,6 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
       <div class="diag" id="diag"></div>
     </section>
 
-    <section class="blk">
-      <h3>轮速时间曲线 <span class="tag" id="curveMeta">t₁ – · t₂ – · t₃ –</span></h3>
-      <canvas id="curve" width="720" height="170"></canvas>
-      <div class="curve-foot"><span id="curveVal">v 0.00</span></div>
-    </section>
   </section>
 </main>
 
@@ -405,6 +423,8 @@ var wheels = [];
 var live = null;
 var running = false;
 var frozen = false;
+var endT = 1e9;
+var finished = false;
 
 function driveTimes(d) {
   var accel = Math.max(1e-6, Math.abs(+d.accel || 0));
@@ -469,6 +489,24 @@ function buildWheels() {
   }
 }
 
+function computeEndTime(cfg) {
+  var t = 0;
+  var list = (cfg && cfg.wheels) || [];
+  for (var i = 0; i < list.length; i++) {
+    var d = list[i].drive;
+    if (!d) continue;
+    var e = 0;
+    if (d.mode === 'keys') {
+      var p = d.points || [];
+      e = p.length ? (+p[p.length - 1].t || 0) : 0;
+    } else {
+      e = driveTimes(d).t3;
+    }
+    if (e > t) t = e;
+  }
+  return Math.max(0.001, t);
+}
+
 function resetState() {
   state = { x: 0, y: 0, theta: 0, vx: 0, vy: 0, wz: 0, t: 0 };
   for (var i = 0; i < wheels.length; i++) {
@@ -480,6 +518,7 @@ function resetState() {
     wheels[i].saturated = false;
   }
   frozen = false;
+  finished = false;
 }
 
 function physicsStep() {
@@ -618,8 +657,18 @@ function loop() {
     physicsStep();
     accTime -= DT;
     steps++;
+    if (!live && state.t >= endT) {
+      running = false;
+      finished = true;
+      accTime = 0;
+      break;
+    }
   }
   if (steps > 0) postSnapshot();
+  if (finished) {
+    finished = false;
+    postMessage({ type: 'done', t: state.t });
+  }
 }
 setInterval(loop, 16);
 
@@ -629,12 +678,14 @@ onmessage = function (e) {
     config = msg.config;
     buildWheels();
     resetState();
+    endT = computeEndTime(config);
     live = null;
     running = msg.autoRun !== false;
     lastTick = 0;
     postSnapshot();
   } else if (msg.type === 'reset') {
     resetState();
+    endT = computeEndTime(config);
     lastTick = 0;
     postSnapshot();
   } else if (msg.type === 'pause') {
@@ -717,9 +768,14 @@ worker.onmessage = (ev) => {
     snap = m;
     snapCount++;
     updateChips();
+    if (viewMode === '2d') draw2D();
     if (snapCount % 3 === 0) updateDiag();
   } else if (m.type === 'error') {
     setHeaderState('已冻结', true);
+  } else if (m.type === 'done') {
+    ended = true;
+    $('btnPlay').textContent = '⟲ 重播';
+    setHeaderState('已完成', true);
   }
 };
 
@@ -1107,11 +1163,22 @@ $('btnApply').onclick = () => {
   buildDiagTable();
   renderWheelList();
   renderWheelSelect();
+  ended = false;
+  $('btnPlay').textContent = '⏸ 暂停';
   pushConfig(!paused);
   setHeaderState(paused ? '已暂停' : '运行中', paused);
   if (THREE) { rebuildRobot3D(); clearTrajectory(); }
 };
 function togglePause() {
+  if (ended) {
+    ended = false;
+    paused = false;
+    doReset();
+    worker.postMessage({ type: 'resume' });
+    $('btnPlay').textContent = '⏸ 暂停';
+    setHeaderState('运行中', false);
+    return;
+  }
   paused = !paused;
   worker.postMessage({ type: paused ? 'pause' : 'resume' });
   $('btnPlay').textContent = paused ? '▶ 继续' : '⏸ 暂停';
@@ -1139,7 +1206,10 @@ document.addEventListener('keydown', (e) => {
 /* ---------------- Three.js 渲染 ---------------- */
 let THREE = null, OrbitControls = null;
 let renderer = null, scene = null, camera = null, controls = null;
-let robotGroup = null, wheels3d = [], arrows = [];
+let robotGroup = null, wheels3d = [], arrows = [], rollerArrows = [];
+let viewMode = '3d';
+let ended = false;
+let ctx2d = null, w2d = 0, h2d = 0;
 let trajLine = null, trajPos = null, trajCount = 0, trajMax = 520, frameTick = 0;
 let followCam = true;
 const camFollow = { x: 0, z: 0 };
@@ -1260,16 +1330,34 @@ function showFallback(text) {
   el.textContent = text;
   el.hidden = false;
   el.style.display = 'flex';
+  start2DLoop();
+}
+
+let loop2DStarted = false;
+function start2DLoop() {
+  if (loop2DStarted) return;
+  loop2DStarted = true;
+  const step = () => {
+    requestAnimationFrame(step);
+    pushTrail();
+    if (viewMode === '2d') draw2D();
+  };
+  requestAnimationFrame(step);
 }
 
 function resizeRenderer() {
   const cv = $('view');
-  const w = cv.clientWidth || 600, h = cv.clientHeight || 400;
-  if (renderer) renderer.setSize(w, h, false);
-  if (camera) { camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (!renderer || !w || !h) return;
+  renderer.setSize(w, h, false);
+  if (camera) {
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
 }
 function onResize() {
   resizeRenderer();
+  resize2D();
   drawCurve();
 }
 
@@ -1280,8 +1368,10 @@ function rebuildRobot3D() {
     o.group.traverse((c) => { if (c.geometry) c.geometry.dispose(); if (c.material) c.material.dispose(); });
   });
   arrows.forEach((a) => scene.remove(a));
+  rollerArrows.forEach((a) => scene.remove(a));
   wheels3d = [];
   arrows = [];
+  rollerArrows = [];
 
   const wMat = new THREE.MeshStandardMaterial({ color: 0x2c3a33, roughness: 0.75, metalness: 0.1 });
   const hMat = new THREE.MeshStandardMaterial({ color: 0x93a89d, roughness: 0.45, metalness: 0.5 });
@@ -1308,6 +1398,17 @@ function rebuildRobot3D() {
     arrow.visible = false;
     scene.add(arrow);
     arrows.push(arrow);
+
+    const ra = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.17, 0xc98a1a, 0.045, 0.026);
+    ra.line.material.transparent = true;
+    ra.line.material.opacity = 0.6;
+    ra.line.material.depthWrite = false;
+    ra.cone.material.transparent = true;
+    ra.cone.material.opacity = 0.7;
+    ra.cone.material.depthWrite = false;
+    ra.renderOrder = 3;
+    scene.add(ra);
+    rollerArrows.push(ra);
   });
 }
 
@@ -1348,31 +1449,197 @@ function syncThree() {
     } else {
       a.visible = false;
     }
+
+    const ra = rollerArrows[i];
+    if (ra) {
+      ra.position.set(sw.px, 0.018, -sw.py);
+      ra.setDirection(new THREE.Vector3(sw.fx, 0, -sw.fy));
+      ra.setLength(0.17, 0.045, 0.026);
+    }
   });
 
+}
+
+function pushTrail() {
+  if (!snap || !trajLine) return;
   frameTick++;
-  if (frameTick % 3 === 0) {
-    if (trajCount < trajMax) {
-      trajPos[trajCount * 3] = snap.x;
-      trajPos[trajCount * 3 + 1] = 0.015;
-      trajPos[trajCount * 3 + 2] = -snap.y;
-      trajCount++;
-    } else {
-      trajPos.copyWithin(0, 3);
-      trajPos[(trajMax - 1) * 3] = snap.x;
-      trajPos[(trajMax - 1) * 3 + 1] = 0.015;
-      trajPos[(trajMax - 1) * 3 + 2] = -snap.y;
-    }
-    trajLine.geometry.setDrawRange(0, trajCount);
-    trajLine.geometry.attributes.position.needsUpdate = true;
+  if (frameTick % 3 !== 0) return;
+  if (trajCount < trajMax) {
+    trajPos[trajCount * 3] = snap.x;
+    trajPos[trajCount * 3 + 1] = 0.015;
+    trajPos[trajCount * 3 + 2] = -snap.y;
+    trajCount++;
+  } else {
+    trajPos.copyWithin(0, 3);
+    trajPos[(trajMax - 1) * 3] = snap.x;
+    trajPos[(trajMax - 1) * 3 + 1] = 0.015;
+    trajPos[(trajMax - 1) * 3 + 2] = -snap.y;
   }
+  trajLine.geometry.setDrawRange(0, trajCount);
+  trajLine.geometry.attributes.position.needsUpdate = true;
+}
+
+/* ---------------- 视图切换 / 2D 俯视图 ---------------- */
+function setView(mode) {
+  viewMode = mode;
+  $('pane3d').hidden = mode !== '3d';
+  $('pane2d').hidden = mode !== '2d';
+  $('paneCurve').hidden = mode !== 'curve';
+  document.querySelectorAll('.vtab').forEach((b) => {
+    b.classList.toggle('on', b.dataset.view === mode);
+  });
+  if (mode === '3d') resizeRenderer();
+  else if (mode === '2d') { resize2D(); draw2D(); if (!renderer) start2DLoop(); }
+  else drawCurve();
+}
+
+function resize2D() {
+  const cv = $('view2d');
+  if (!cv) return;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(w * dpr);
+  cv.height = Math.round(h * dpr);
+  w2d = w; h2d = h;
+  ctx2d = cv.getContext('2d');
+  if (ctx2d) ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function arrowHead(g, x, y, ang, size) {
+  g.beginPath();
+  g.moveTo(x, y);
+  g.lineTo(x - size * Math.cos(ang - 0.42), y - size * Math.sin(ang - 0.42));
+  g.lineTo(x - size * Math.cos(ang + 0.42), y - size * Math.sin(ang + 0.42));
+  g.closePath();
+  g.fill();
+}
+
+function draw2D() {
+  const cv = $('view2d');
+  if (!cv) return;
+  if (!ctx2d || !w2d || cv.width === 0) { resize2D(); if (!ctx2d) return; }
+  const g = ctx2d;
+  const dpr = cv.width / w2d;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w2d, h2d);
+  g.fillStyle = '#eef2f7';
+  g.fillRect(0, 0, w2d, h2d);
+
+  if (!snap) {
+    g.fillStyle = '#8b95a5';
+    g.font = '12px -apple-system,system-ui,sans-serif';
+    g.textAlign = 'center';
+    g.fillText('等待仿真数据…', w2d / 2, h2d / 2);
+    g.textAlign = 'left';
+    return;
+  }
+
+  const scale = Math.min(w2d, h2d) / 2.4;
+  const cx = w2d / 2, cy = h2d / 2;
+  const X = (x) => cx + (x - snap.x) * scale;
+  const Y = (y) => cy - (y - snap.y) * scale;
+
+  g.strokeStyle = '#dde5ee';
+  g.lineWidth = 1;
+  const step = 0.2 * scale;
+  let gx = cx - ((snap.x / 0.2) % 1) * step;
+  let gy = cy + ((snap.y / 0.2) % 1) * step;
+  if (gx < 0) gx += step;
+  if (gy > h2d) gy -= step;
+  for (let x = gx; x < w2d; x += step) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h2d); g.stroke(); }
+  for (let y = gy; y < h2d; y += step) { g.beginPath(); g.moveTo(0, y); g.lineTo(w2d, y); g.stroke(); }
+
+  if (trajPos && trajCount > 1) {
+    g.strokeStyle = 'rgba(20,86,143,.45)';
+    g.lineWidth = 1.5;
+    g.beginPath();
+    for (let i = 0; i < trajCount; i++) {
+      const tx = X(trajPos[i * 3]), ty = Y(-trajPos[i * 3 + 2]);
+      if (i === 0) g.moveTo(tx, ty); else g.lineTo(tx, ty);
+    }
+    g.stroke();
+  }
+
+  g.save();
+  g.translate(X(snap.x), Y(snap.y));
+  g.rotate(-snap.theta);
+  g.fillStyle = 'rgba(223,232,242,.95)';
+  g.strokeStyle = '#14568f';
+  g.lineWidth = 1.5;
+  g.fillRect(-0.41 * scale, -0.31 * scale, 0.82 * scale, 0.62 * scale);
+  g.strokeRect(-0.41 * scale, -0.31 * scale, 0.82 * scale, 0.62 * scale);
+  g.fillStyle = '#14568f';
+  g.beginPath();
+  g.moveTo(0.41 * scale, 0);
+  g.lineTo(0.33 * scale, -0.06 * scale);
+  g.lineTo(0.33 * scale, 0.06 * scale);
+  g.closePath();
+  g.fill();
+  g.restore();
+
+  snap.wheels.forEach((sw) => {
+    const wx = X(sw.px), wy = Y(sw.py);
+    const pr = Math.max(3, 0.035 * scale);
+
+    g.fillStyle = '#2c3a33';
+    g.beginPath();
+    g.arc(wx, wy, pr, 0, Math.PI * 2);
+    g.fill();
+
+    const rl = 0.13 * scale;
+    const rx = sw.fx * rl, ry = -sw.fy * rl;
+    g.strokeStyle = 'rgba(201,138,26,.9)';
+    g.fillStyle = 'rgba(201,138,26,.9)';
+    g.lineWidth = 2;
+    g.beginPath(); g.moveTo(wx - rx, wy - ry); g.lineTo(wx + rx, wy + ry); g.stroke();
+    arrowHead(g, wx + rx, wy + ry, Math.atan2(ry, rx), 7);
+
+    const fx = sw.ex * sw.fLat + sw.fx * sw.fRoll;
+    const fy = sw.ey * sw.fLat + sw.fy * sw.fRoll;
+    const mag = Math.hypot(fx, fy);
+    if (mag > 0.5) {
+      const L = Math.min(0.26, 0.0035 * mag + 0.02) * scale;
+      const ux = fx / mag, uy = -fy / mag;
+      g.strokeStyle = sw.saturated ? '#b33326' : '#14568f';
+      g.fillStyle = g.strokeStyle;
+      g.lineWidth = 2.2;
+      g.beginPath(); g.moveTo(wx, wy); g.lineTo(wx + ux * L, wy + uy * L); g.stroke();
+      arrowHead(g, wx + ux * L, wy + uy * L, Math.atan2(uy, ux), 8);
+    }
+  });
+
+  const sb = 0.5 * scale;
+  const bx = w2d - sb - 14, by = h2d - 16;
+  g.strokeStyle = '#5b6676';
+  g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + sb, by); g.stroke();
+  g.beginPath(); g.moveTo(bx, by - 4); g.lineTo(bx, by + 4); g.stroke();
+  g.beginPath(); g.moveTo(bx + sb, by - 4); g.lineTo(bx + sb, by + 4); g.stroke();
+  g.fillStyle = '#5b6676';
+  g.font = '10px ui-monospace,monospace';
+  g.fillText('0.5 m', bx + sb / 2 - 13, by - 8);
+
+  g.fillStyle = 'rgba(201,138,26,.9)';
+  g.fillRect(12, 13, 14, 3);
+  g.fillStyle = '#5b6676';
+  g.fillText('辊轴轴向', 32, 19);
+  g.fillStyle = '#14578f';
+  g.fillRect(12, 27, 14, 3);
+  g.fillStyle = '#5b6676';
+  g.fillText('合力方向', 32, 33);
 }
 
 function animate() {
   requestAnimationFrame(animate);
   if (controls) controls.update();
-  syncThree();
-  if (renderer) renderer.render(scene, camera);
+  pushTrail();
+  if (viewMode === '3d') {
+    syncThree();
+    if (renderer) renderer.render(scene, camera);
+  } else if (viewMode === '2d') {
+    draw2D();
+  }
 }
 
 /* ---------------- 启动 ---------------- */
@@ -1386,6 +1653,21 @@ drawCurve();
 pushConfig(true);
 setHeaderState('运行中', false);
 window.addEventListener('resize', onResize);
+document.querySelectorAll('.vtab').forEach((b) => {
+  b.onclick = () => setView(b.dataset.view);
+});
+if (window.ResizeObserver) {
+  const ro = new ResizeObserver(() => {
+    if (viewMode === '3d') resizeRenderer();
+    if (viewMode === '2d') resize2D();
+    if (viewMode === 'curve') drawCurve();
+  });
+  ['pane3d', 'pane2d', 'paneCurve'].forEach((id) => {
+    const el = $(id);
+    if (el) ro.observe(el);
+  });
+}
+setView('3d');
 initThree();
 </script>
 </body>
