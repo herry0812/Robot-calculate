@@ -152,6 +152,7 @@
   }
   .playbar #btnPlay{background:var(--accent);border-color:var(--accent);color:#fff}
   .playbar #btnPlay:hover{background:#1b6a4e}
+  .playbar #btnFollow.on{background:#e8f3ed;border-color:#a9d2c0;color:#1f6b4e}
   .playbar .ptime{font:11.5px var(--mono);color:#5d6f66;padding:0 4px;min-width:64px;text-align:right}
   @media (max-width:920px){
     main{grid-template-columns:1fr;height:auto}
@@ -293,6 +294,7 @@
     <div class="playbar">
       <button id="btnPlay">⏸ 暂停</button>
       <button id="btnRewind">⟲ 重置</button>
+      <button id="btnFollow" class="on" title="镜头跟随机器人">◎ 跟随</button>
       <span class="ptime" id="playTime">t 0.000 s</span>
     </div>
     <div class="stage-foot">左键旋转 · 滚轮缩放 · 右键平移 · 空格暂停 · R 重置</div>
@@ -1010,6 +1012,10 @@ $('btnPause').onclick = () => {
 };
 $('btnPlay').onclick = () => $('btnPause').click();
 $('btnRewind').onclick = () => $('btnReset').click();
+$('btnFollow').onclick = () => {
+  followCam = !followCam;
+  $('btnFollow').classList.toggle('on', followCam);
+};
 $('btnReset').onclick = () => {
   worker.postMessage({ type: 'reset' });
   liveSpeeds = null;
@@ -1028,6 +1034,8 @@ let THREE = null, OrbitControls = null;
 let renderer = null, scene = null, camera = null, controls = null;
 let robotGroup = null, wheels3d = [], arrows = [];
 let trajLine = null, trajPos = null, trajCount = 0, trajMax = 520, frameTick = 0;
+let followCam = true;
+const camFollow = { x: 0, z: 0 };
 
 async function initThree() {
   const canvas = $('view');
@@ -1201,6 +1209,19 @@ function syncThree() {
   if (!THREE || !renderer || !snap) return;
   robotGroup.position.set(snap.x, 0, -snap.y);
   robotGroup.rotation.y = snap.theta;
+
+  const px = snap.x, pz = -snap.y;
+  if (followCam && camera && controls) {
+    const dx = px - camFollow.x, dz = pz - camFollow.z;
+    if (dx || dz) {
+      camera.position.x += dx;
+      camera.position.z += dz;
+      controls.target.x += dx;
+      controls.target.z += dz;
+    }
+  }
+  camFollow.x = px;
+  camFollow.z = pz;
 
   snap.wheels.forEach((sw, i) => {
     const o = wheels3d[i];
