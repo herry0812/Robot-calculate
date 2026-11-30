@@ -1592,7 +1592,7 @@ function syncThree() {
     const a = arrows[i];
     if (mag > 0.5) {
       a.visible = true;
-      a.position.set(sw.px, 0.03, -sw.py);
+      a.position.set(snap.x + sw.px, 0.03, -(snap.y + sw.py));
       a.setDirection(new THREE.Vector3(fx / mag, 0, -fy / mag));
       a.setLength(Math.min(0.4, 0.0016 * mag + 0.045), 0.06, 0.032);
       a.setColor(new THREE.Color(sw.saturated ? 0xb33326 : 0x14568f));
@@ -1602,7 +1602,7 @@ function syncThree() {
 
     const ra = rollerArrows[i];
     if (ra) {
-      ra.position.set(sw.px, 0.018, -sw.py);
+      ra.position.set(snap.x + sw.px, 0.018, -(snap.y + sw.py));
       ra.setDirection(new THREE.Vector3(sw.fx, 0, -sw.fy));
       ra.setLength(0.17, 0.045, 0.026);
     }
@@ -1736,7 +1736,7 @@ function draw2D() {
   g.restore();
 
   snap.wheels.forEach((sw) => {
-    const wx = X(sw.px), wy = Y(sw.py);
+    const wx = X(snap.x + sw.px), wy = Y(snap.y + sw.py);
     const pr = Math.max(3, 0.035 * scale);
 
     g.fillStyle = '#2c3a33';
