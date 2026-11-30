@@ -237,6 +237,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
   border-bottom:1px solid var(--line2)
 }
 .vtool button{height:24px;font-size:11px;padding:0 9px}
+.vtool #seek{flex:1 1 150px;min-width:100px;max-width:320px;height:20px;margin:0 2px;accent-color:#14568f}
 .vtool .spacer{margin-left:auto}
 #toast{background:var(--acc2);border-color:var(--acc3);color:var(--acc)}
 
@@ -367,8 +368,10 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
         </span>
       </h3>
       <div class="vtool">
-        <button id="btnPlay">⏸ 暂停</button>
+        <button id="btnPlay">▶ 播放</button>
         <button id="btnRewind">⟲ 重置</button>
+        <input type="range" id="seek" min="0" max="4.3" step="0.005" value="0" title="拖动查看任意时刻">
+        <span class="pill" id="seekTime">0.00 / 4.30 s</span>
         <span class="pill" id="playTime">t 0.00 s</span>
         <span class="spacer"></span>
         <span class="pill" id="toast" hidden></span>
@@ -684,6 +687,13 @@ onmessage = function (e) {
     lastTick = 0;
   } else if (msg.type === 'live') {
     live = msg.speeds || null;
+  } else if (msg.type === 'seek') {
+    running = false;
+    resetState();
+    var target = Math.max(0, +msg.t || 0);
+    var guard = 0;
+    while (state.t < target - 1e-9 && guard < 300000) { physicsStep(); guard++; }
+    postSnapshot();
   }
 };
 </script>
@@ -748,6 +758,15 @@ function eachDrive(fn) {
   if (syncAll) cfg.wheels.forEach((w) => fn(w.drive));
   else fn(cfg.wheels[sel].drive);
 }
+function wheelFrame(w) {
+  const beta = (+w.beta || 90) * Math.PI / 180;
+  const alpha = (+w.alpha || 0) * Math.PI / 180;
+  const dx = Math.sin(beta), dy = -Math.cos(beta);
+  const px = -dy, py = dx;
+  const ax = Math.cos(alpha) * dx + Math.sin(alpha) * px;
+  const ay = Math.cos(alpha) * dy + Math.sin(alpha) * py;
+  return { dx, dy, ax, ay, nx: -ay, ny: ax };
+}
 function syncDrives() {
   if (!syncAll || !cfg.wheels.length) return;
   const src = JSON.stringify(cfg.wheels[0].drive);
@@ -769,20 +788,57 @@ worker.onmessage = (ev) => {
     snap = m;
     snapCount++;
     updateChips();
+    if (!seeking) {
+      const el = $('seek');
+      if (el) { el.value = String(Math.min(seekMax, m.t)); updateSeekLabel(); }
+    }
     if (viewMode === '2d') draw2D();
     if (snapCount % 3 === 0) updateDiag();
   } else if (m.type === 'error') {
     setHeaderState('已冻结', true);
   } else if (m.type === 'done') {
     ended = true;
-    $('btnPlay').textContent = '⟲ 重播';
+    $('btnPlay').textContent = '▶ 播放';
+    refreshSeek(false);
     setHeaderState('已完成', true);
   }
 };
 
+let seeking = false, seekMax = 4.3;
+function schemeEndT() {
+  let t = 0;
+  cfg.wheels.forEach((w) => {
+    const d = w.drive;
+    if (!d) return;
+    let e = 0;
+    if (d.mode === 'keys') {
+      const p = d.points || [];
+      e = p.length ? (+p[p.length - 1].t || 0) : 0;
+    } else {
+      e = driveTimes(d).t3;
+    }
+    if (e > t) t = e;
+  });
+  return Math.max(0.01, t);
+}
+function updateSeekLabel() {
+  const el = $('seek');
+  if (!el) return;
+  $('seekTime').textContent = (+el.value).toFixed(2) + ' / ' + (+el.max).toFixed(2) + ' s';
+}
+function refreshSeek(reset) {
+  const el = $('seek');
+  if (!el) return;
+  seekMax = schemeEndT();
+  el.max = String(+seekMax.toFixed(3));
+  if (reset) el.value = '0';
+  else if (snap) el.value = String(Math.min(seekMax, snap.t));
+  updateSeekLabel();
+}
 function pushConfig(autoRun) {
   dirty = false;
   $('dirtyNote').classList.remove('show');
+  refreshSeek(true);
   worker.postMessage({ type: 'init', config: JSON.parse(JSON.stringify(cfg)), autoRun });
 }
 let applyTimer = 0;
@@ -860,8 +916,9 @@ function renderWheelList() {
   const wheelsSvg = cfg.wheels.slice(0, 4).map((w, i) => {
     const cx = pt[i][0], cy = pt[i][1];
     const rh = (w.hand || 'RH') === 'RH';
-    const ang = rh ? -Math.PI / 4 : Math.PI / 4;
-    const dx = Math.cos(ang) * 16, dy = Math.sin(ang) * 16;
+    const f = wheelFrame(w);
+    /* 世界坐标（x 向前、y 向左）→ 框图坐标（前方朝上、左侧朝左）：sx=-y, sy=-x */
+    const dx = -f.ax * 16, dy = -f.ay * 16;
     const ly = cy < cyR ? cy + 27 : cy - 19;
     return '<g class="whl" data-i="' + i + '">'
       + '<circle cx="' + cx + '" cy="' + cy + '" r="15" fill="#e7f0f9" stroke="#14568f" stroke-width="1.2"/>'
@@ -1225,13 +1282,36 @@ function togglePause() {
   }
   paused = !paused;
   worker.postMessage({ type: paused ? 'pause' : 'resume' });
-  $('btnPlay').textContent = paused ? '▶ 继续' : '⏸ 暂停';
+  $('btnPlay').textContent = paused ? '▶ 播放' : '⏸ 暂停';
   setHeaderState(paused ? '已暂停' : '运行中', paused);
 }
 function doReset() {
   worker.postMessage({ type: 'reset' });
   clearTrajectory();
 }
+$('seek').addEventListener('input', () => {
+  const el = $('seek');
+  seeking = true;
+  paused = true;
+  ended = false;
+  worker.postMessage({ type: 'pause' });
+  $('btnPlay').textContent = '▶ 播放';
+  const t = +el.value;
+  $('playTime').textContent = 't ' + t.toFixed(2) + ' s';
+  updateSeekLabel();
+  setHeaderState('查看 t=' + t.toFixed(2) + ' s', true);
+  worker.postMessage({ type: 'seek', t });
+});
+const endSeek = () => {
+  if (!seeking) return;
+  seeking = false;
+  paused = true;
+  $('btnPlay').textContent = '▶ 播放';
+  setHeaderState('已暂停', true);
+  updateSeekLabel();
+};
+$('seek').addEventListener('change', endSeek);
+$('seek').addEventListener('pointerup', endSeek);
 $('btnPlay').onclick = togglePause;
 $('btnRewind').onclick = doReset;
 $('btnFollow').onclick = () => {
