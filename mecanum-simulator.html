@@ -49,10 +49,11 @@ main{
   gap:10px;padding:10px 14px 28px;max-width:1920px;margin:0 auto;align-items:start
 }
 aside{
-  position:sticky;top:52px;height:calc(100vh - 62px);overflow-y:auto;overflow-x:hidden;
+  position:sticky;top:82px;height:calc(100vh - 92px);overflow-y:auto;overflow-x:hidden;
   display:flex;flex-direction:column;gap:8px;padding:2px 8px 24px 2px;
   scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#c3cedd #eef2f7
 }
+aside>*{flex:0 0 auto}
 aside::-webkit-scrollbar{width:9px}
 aside::-webkit-scrollbar-track{background:#eef2f7;border-radius:4px}
 aside::-webkit-scrollbar-thumb{background:#c3cedd;border-radius:4px;border:2px solid #eef2f7}
@@ -150,21 +151,10 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
 .krow{margin-bottom:4px}
 .krow input{height:22px;font-size:10.5px}
 .krow button{height:22px;padding:0;font-size:12px;color:#a4767a;line-height:1}
-.lrow{display:grid;grid-template-columns:30px 1fr 46px;gap:6px;align-items:center;margin-bottom:3px}
-.lrow span:first-child{font-size:10.5px;color:var(--ink3)}
-.lrow .lv{font:10.5px var(--mono);color:var(--acc);text-align:right}
 
 .dirty-note{font-size:10px;color:var(--warn);background:var(--warnbg);border:1px solid #eadfbf;
   border-radius:var(--r);padding:4px 7px;display:none}
 .dirty-note.show{display:block}
-
-/* ---------- 参数说明 ---------- */
-.doc{font-size:11px;color:#40514a;line-height:1.7;padding:8px 9px}
-.doc p{margin:0 0 4px}
-.doc b{color:var(--acc)}
-.doc svg{width:100%;height:auto;margin:4px 0 6px;border:1px solid var(--line2);border-radius:var(--r);background:#fbfdff}
-.doc .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:10px;color:var(--ink3);margin-top:2px}
-.doc .legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
 
 /* ---------- 结果区 ---------- */
 #out{display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -331,49 +321,6 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
       </div>
     </details>
 
-    <details class="grp">
-      <summary><span class="no">④</span>运行中轮速覆盖<span class="cnt">m/s</span></summary>
-      <div class="rows">
-        <div id="liveSliders"></div>
-        <button class="mini" id="btnClearLive">恢复曲线控制</button>
-        <p class="hint">拖动滑块临时接管该轮表面速度，用于手动转向 / 横移测试。</p>
-      </div>
-    </details>
-
-    <details class="grp">
-      <summary><span class="no">⑤</span>参数说明<span class="cnt">图例</span></summary>
-      <div class="doc">
-        <svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#14568f"/></marker>
-            <marker id="arb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b33326"/></marker>
-            <marker id="aro" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9a6b12"/></marker>
-          </defs>
-          <rect x="52" y="32" width="170" height="86" rx="4" fill="#f5f8fc" stroke="#bfd6ea"/>
-          <circle cx="70" cy="48" r="15" fill="#e7f0f9" stroke="#8fb0cc"/>
-          <line x1="70" y1="48" x2="70" y2="18" stroke="#14568f" stroke-width="2" marker-end="url(#ar)"/>
-          <text x="74" y="20" font-size="9" fill="#14568f">d 驱动</text>
-          <line x1="58" y1="60" x2="82" y2="36" stroke="#9a6b12" stroke-width="1.8" stroke-dasharray="3 2" marker-end="url(#aro)"/>
-          <text x="84" y="34" font-size="9" fill="#9a6b12">a 辊轴</text>
-          <line x1="70" y1="48" x2="92" y2="26" stroke="#b33326" stroke-width="1.8" marker-end="url(#arb)"/>
-          <text x="94" y="52" font-size="9" fill="#b33326">n 牵引</text>
-          <text x="150" y="40" font-size="9" fill="#5b6676">R：轮半径</text>
-          <text x="150" y="56" font-size="9" fill="#5b6676">β：安装角</text>
-          <text x="150" y="72" font-size="9" fill="#5b6676">α：辊子偏角</text>
-          <text x="150" y="88" font-size="9" fill="#5b6676">(x, y)：轮心位置</text>
-        </svg>
-        <p><b>m</b>、<b>Iz</b>：整车质量与绕质心转动惯量，决定同样的力产生多大加速度与角加速度。</p>
-        <p><b>μ_roll</b>：辊子轴向的等效摩擦系数，仅产生较小的滚动阻力。</p>
-        <p><b>μ_lat</b>：垂直辊子方向的驱动摩擦系数，单轮最大牵引力为 μ_lat·N。</p>
-        <p><b>β / α</b>：β 决定轮子驱动方向，α 决定辊子相对驱动方向的偏角（±45° 为典型值）。</p>
-        <p><b>v(t)</b>：轮子表面线速度曲线；起步段加速度由曲线斜率给出，牵引不足时轮子打滑。</p>
-        <div class="legend">
-          <span><i style="background:#14568f"></i>驱动方向</span>
-          <span><i style="background:#9a6b12"></i>辊子轴向</span>
-          <span><i style="background:#b33326"></i>牵引约束方向</span>
-        </div>
-      </div>
-    </details>
   </aside>
 
   <section id="out">
@@ -794,7 +741,6 @@ syncWheelPositions();
 let sel = 0;
 let snap = null;
 let paused = false;
-let liveSpeeds = null;
 let snapCount = 0;
 let dirty = false;
 
@@ -842,8 +788,6 @@ function applyNow() {
   }
   sel = Math.min(sel, cfg.wheels.length - 1);
   ended = false;
-  liveSpeeds = null;
-  renderLive();
   buildDiagTable();
   renderWheelSelect();
   pushConfig(false);
@@ -1143,38 +1087,6 @@ function drawCurve() {
   $('curveVal').textContent = 'v ' + cur.toFixed(2) + ' m/s';
 }
 
-/* ---------------- 实时轮速覆盖 ---------------- */
-function renderLive() {
-  const host = $('liveSliders');
-  host.innerHTML = '';
-  cfg.wheels.forEach((_, i) => {
-    const v = liveSpeeds ? liveSpeeds[i] : 0;
-    const row = document.createElement('div');
-    row.className = 'lrow';
-    row.innerHTML =
-      '<span>轮 ' + (i + 1) + '</span>' +
-      '<input type="range" min="-3" max="3" step="0.01" data-li="' + i + '" value="' + (liveSpeeds ? v : 0) + '">' +
-      '<span class="lv">' + (liveSpeeds ? (+v).toFixed(2) : '曲线') + '</span>';
-    host.appendChild(row);
-  });
-}
-$('liveSliders').addEventListener('input', (e) => {
-  const el = e.target;
-  if (el.dataset.li == null) return;
-  const i = +el.dataset.li;
-  if (!liveSpeeds) {
-    liveSpeeds = snap ? snap.wheels.map((w) => +w.speed.toFixed(3)) : cfg.wheels.map(() => 0);
-  }
-  liveSpeeds[i] = +el.value;
-  worker.postMessage({ type: 'live', speeds: liveSpeeds });
-  el.parentElement.querySelector('.lv').textContent = (+el.value).toFixed(2);
-});
-$('btnClearLive').onclick = () => {
-  liveSpeeds = null;
-  worker.postMessage({ type: 'live', speeds: null });
-  renderLive();
-};
-
 /* ---------------- 状态显示 ---------------- */
 function setHeaderState(text, warn) {
   const el = $('hdrState');
@@ -1262,8 +1174,6 @@ $('btnApply').onclick = () => {
   const err = validate();
   if (err) { alert(err); return; }
   sel = Math.min(sel, cfg.wheels.length - 1);
-  liveSpeeds = null;
-  renderLive();
   buildDiagTable();
   renderWheelList();
   renderWheelSelect();
@@ -1291,8 +1201,6 @@ function togglePause() {
 }
 function doReset() {
   worker.postMessage({ type: 'reset' });
-  liveSpeeds = null;
-  renderLive();
   clearTrajectory();
 }
 $('btnPlay').onclick = togglePause;
@@ -1857,14 +1765,12 @@ function applyScheme(sc) {
   syncWheelPositions();
   sel = 0;
   paused = false;
-  liveSpeeds = null;
   ended = false;
   fillBodyInputs();
   renderWheelList();
   renderWheelSelect();
   renderCurveEditors();
-  renderLive();
-  buildDiagTable();
+    buildDiagTable();
   paused = true;
   $('btnPlay').textContent = '▶ 播放';
   pushConfig(false);
@@ -1923,7 +1829,6 @@ fillBodyInputs();
 renderWheelList();
 renderWheelSelect();
 renderCurveEditors();
-renderLive();
 buildDiagTable();
 drawCurve();
 pushConfig(false);
