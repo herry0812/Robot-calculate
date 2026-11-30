@@ -140,6 +140,19 @@
     padding:30px;color:#6b7a72;font-size:13px;background:#eef3f0;z-index:5
   }
   .fallback[hidden]{display:none!important}
+  .playbar{
+    position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+    display:flex;align-items:center;gap:8px;z-index:4;
+    background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:999px;
+    padding:6px 10px;box-shadow:0 4px 16px rgba(20,40,30,.10)
+  }
+  .playbar button{
+    height:30px;padding:0 14px;border-radius:999px;font-size:12px;font-weight:600;
+    display:flex;align-items:center;gap:6px
+  }
+  .playbar #btnPlay{background:var(--accent);border-color:var(--accent);color:#fff}
+  .playbar #btnPlay:hover{background:#1b6a4e}
+  .playbar .ptime{font:11.5px var(--mono);color:#5d6f66;padding:0 4px;min-width:64px;text-align:right}
   @media (max-width:920px){
     main{grid-template-columns:1fr;height:auto}
     aside{order:2;border-right:none;border-top:1px solid var(--line);max-height:none}
@@ -277,6 +290,11 @@
       <span class="chip" id="chipSlip">滑移 0.000</span>
     </div>
     <div class="diag" id="diag"></div>
+    <div class="playbar">
+      <button id="btnPlay">⏸ 暂停</button>
+      <button id="btnRewind">⟲ 重置</button>
+      <span class="ptime" id="playTime">t 0.000 s</span>
+    </div>
     <div class="stage-foot">左键旋转 · 滚轮缩放 · 右键平移 · 空格暂停 · R 重置</div>
     <div class="fallback" id="fallback" hidden></div>
   </section>
@@ -919,6 +937,7 @@ function setHeaderState(text, warn) {
 function updateChips() {
   if (!snap) return;
   $('chipT').textContent = 't ' + snap.t.toFixed(3) + ' s';
+  $('playTime').textContent = 't ' + snap.t.toFixed(2) + ' s';
   $('chipV').textContent = 'v ' + Math.hypot(snap.vx, snap.vy).toFixed(3) + ' m/s';
   $('chipW').textContent = 'ω ' + snap.wz.toFixed(3) + ' rad/s';
   let maxSlip = 0, bad = false;
@@ -986,8 +1005,11 @@ $('btnPause').onclick = () => {
   paused = !paused;
   worker.postMessage({ type: paused ? 'pause' : 'resume' });
   $('btnPause').textContent = paused ? '继续' : '暂停';
+  $('btnPlay').textContent = paused ? '▶ 继续' : '⏸ 暂停';
   setHeaderState(paused ? '已暂停' : '运行中', paused);
 };
+$('btnPlay').onclick = () => $('btnPause').click();
+$('btnRewind').onclick = () => $('btnReset').click();
 $('btnReset').onclick = () => {
   worker.postMessage({ type: 'reset' });
   liveSpeeds = null;
