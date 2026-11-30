@@ -1276,6 +1276,7 @@ let ended = false;
 let ctx2d = null, w2d = 0, h2d = 0;
 let z2d = { k: 1, ox: 0, oy: 0 };
 let trajLine = null, trajPos = null, trajCount = 0, trajMax = 520, frameTick = 0;
+let Line2Class = null, LineGeoClass = null, LineMatClass = null, trajMat = null;
 let followCam = true;
 const camFollow = { x: 0, z: 0 };
 
@@ -1289,6 +1290,14 @@ async function initThree() {
     showFallback('3D 库加载失败：需要联网加载 three.js（离线时物理与数据仍可用）');
     return;
   }
+  try {
+    const [a, b, c] = await Promise.all([
+      import('three/addons/lines/Line2.js'),
+      import('three/addons/lines/LineGeometry.js'),
+      import('three/addons/lines/LineMaterial.js')
+    ]);
+    Line2Class = a.Line2; LineGeoClass = b.LineGeometry; LineMatClass = c.LineMaterial;
+  } catch (e) { Line2Class = LineGeoClass = LineMatClass = null; }
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   } catch (err) {
@@ -1370,10 +1379,26 @@ async function initThree() {
   rebuildRobot3D();
 
   trajPos = new Float32Array(trajMax * 3);
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(trajPos, 3));
-  geo.setDrawRange(0, 0);
-  trajLine = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x14568f, transparent: true, opacity: 0.55 }));
+  if (Line2Class && LineGeoClass && LineMatClass) {
+    trajMat = new LineMatClass({
+      color: 0x14568f, linewidth: 5, transparent: true, opacity: 0.92,
+      depthTest: false, depthWrite: false,
+      resolution: new THREE.Vector2($('view').clientWidth || 640, $('view').clientHeight || 360)
+    });
+    const tgeo = new LineGeoClass();
+    tgeo.setPositions(new Float32Array([0, 0.015, 0, 0, 0.015, 0]));
+    trajLine = new Line2Class(tgeo, trajMat);
+    trajLine.computeLineDistances();
+    trajLine.renderOrder = 900;
+  } else {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(trajPos, 3));
+    geo.setDrawRange(0, 0);
+    trajLine = new THREE.Line(geo, new THREE.LineBasicMaterial({
+      color: 0x14568f, transparent: true, opacity: 0.9, depthTest: false, depthWrite: false
+    }));
+    trajLine.renderOrder = 900;
+  }
   trajLine.frustumCulled = false;
   scene.add(trajLine);
 
@@ -1384,7 +1409,11 @@ async function initThree() {
 
 function clearTrajectory() {
   trajCount = 0;
-  if (trajLine) {
+  if (!trajLine) return;
+  trajLine.visible = false;
+  if (trajLine.geometry.setPositions) {
+    trajLine.geometry.setPositions(new Float32Array([0, 0.015, 0, 0, 0.015, 0]));
+  } else {
     trajLine.geometry.setDrawRange(0, 0);
     trajLine.geometry.attributes.position.needsUpdate = true;
   }
@@ -1424,6 +1453,7 @@ function resizeRenderer(force) {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   }
+  if (trajMat && trajMat.resolution) trajMat.resolution.set(w, h);
 }
 function onResize() {
   resizeRenderer();
@@ -1464,19 +1494,28 @@ function rebuildRobot3D() {
     robotGroup.add(group);
     wheels3d.push({ group, cyl, hub, w });
 
-    const arrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.001, 0x14568f, 0.05, 0.03);
+    const arrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.001, 0x14568f, 0.06, 0.034);
+    [arrow.line.material, arrow.cone.material].forEach((m) => {
+      m.transparent = true;
+      m.opacity = 0.96;
+      m.depthTest = false;
+      m.depthWrite = false;
+    });
+    arrow.renderOrder = 910;
     arrow.visible = false;
     scene.add(arrow);
     arrows.push(arrow);
 
     const ra = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.17, 0xc98a1a, 0.045, 0.026);
     ra.line.material.transparent = true;
-    ra.line.material.opacity = 0.6;
+    ra.line.material.opacity = 0.72;
     ra.line.material.depthWrite = false;
+    ra.line.material.depthTest = false;
     ra.cone.material.transparent = true;
-    ra.cone.material.opacity = 0.7;
+    ra.cone.material.opacity = 0.8;
     ra.cone.material.depthWrite = false;
-    ra.renderOrder = 3;
+    ra.cone.material.depthTest = false;
+    ra.renderOrder = 905;
     scene.add(ra);
     rollerArrows.push(ra);
   });
@@ -1514,7 +1553,7 @@ function syncThree() {
       a.visible = true;
       a.position.set(sw.px, 0.03, -sw.py);
       a.setDirection(new THREE.Vector3(fx / mag, 0, -fy / mag));
-      a.setLength(Math.min(0.34, 0.0015 * mag + 0.03), 0.05, 0.028);
+      a.setLength(Math.min(0.4, 0.0016 * mag + 0.045), 0.06, 0.032);
       a.setColor(new THREE.Color(sw.saturated ? 0xb33326 : 0x14568f));
     } else {
       a.visible = false;
@@ -1545,8 +1584,15 @@ function pushTrail() {
     trajPos[(trajMax - 1) * 3 + 1] = 0.015;
     trajPos[(trajMax - 1) * 3 + 2] = -snap.y;
   }
-  trajLine.geometry.setDrawRange(0, trajCount);
-  trajLine.geometry.attributes.position.needsUpdate = true;
+  if (trajCount < 2) { trajLine.visible = false; return; }
+  trajLine.visible = true;
+  if (trajLine.geometry.setPositions) {
+    trajLine.geometry.setPositions(trajPos.subarray(0, trajCount * 3));
+    if (trajLine.computeLineDistances) trajLine.computeLineDistances();
+  } else {
+    trajLine.geometry.setDrawRange(0, trajCount);
+    trajLine.geometry.attributes.position.needsUpdate = true;
+  }
 }
 
 /* ---------------- 视图切换 / 2D 俯视图 ---------------- */
