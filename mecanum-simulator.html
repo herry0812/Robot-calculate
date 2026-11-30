@@ -5,300 +5,384 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>麦克纳姆轮机器人 3D 动力学实验台</title>
 <style>
-  :root{
-    --bg:#f3f6f4; --panel:#ffffff; --line:#e1e7e3; --line-2:#eef2ef;
-    --ink:#1d2823; --muted:#6b7a72; --accent:#1f7a5a; --accent-2:#2f9d74;
-    --warn:#a8640f; --bad:#b3352f; --chip:#eef4f0;
-    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Roboto Mono",monospace;
-  }
-  *{box-sizing:border-box}
-  html,body{height:100%;margin:0}
-  body{
-    font:13px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-    background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
-  }
-  header{
-    height:56px; display:flex; align-items:center; justify-content:space-between;
-    padding:0 18px; background:#fff; border-bottom:1px solid var(--line);
-    position:sticky; top:0; z-index:20;
-  }
-  .brand{display:flex; align-items:center; gap:10px; min-width:0}
-  .logo{
-    width:26px;height:26px;border-radius:8px;flex:0 0 auto;
-    background:linear-gradient(135deg,#2f9d74,#1f7a5a);
-    box-shadow:inset 0 0 0 2px rgba(255,255,255,.5);
-  }
-  .brand h1{font-size:14px;margin:0;font-weight:650;letter-spacing:.2px;white-space:nowrap}
-  .brand p{margin:0;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .hdr-right{display:flex;align-items:center;gap:8px}
-  .pill{
-    font-size:11.5px;padding:4px 10px;border-radius:999px;background:var(--chip);
-    color:var(--accent);border:1px solid #d7e6de;font-weight:600
-  }
-  .pill.paused{background:#fdf3e6;color:var(--warn);border-color:#f0dcc2}
+:root{
+  --bg:#e9edf3; --panel:#ffffff; --panel2:#f5f7fa;
+  --ink:#1b2430; --ink2:#5b6676; --ink3:#8b95a5;
+  --line:#d3dae4; --line2:#e6ebf2;
+  --acc:#14568f; --acc2:#e7f0f9; --acc3:#bfd6ea;
+  --top:#0e2337; --top2:#173a58;
+  --ok:#1c7a45; --okbg:#e9f6ee; --warn:#9a6b12; --warnbg:#fcf5e2;
+  --bad:#b33326; --badbg:#fdecea;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --r:4px;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:12px/1.55 var(--sans);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
 
-  main{display:grid;grid-template-columns:352px minmax(0,1fr);height:calc(100vh - 56px)}
-  aside{overflow-y:auto;padding:14px 14px 40px;border-right:1px solid var(--line);background:#fafbfa}
-  aside::-webkit-scrollbar{width:9px}
-  aside::-webkit-scrollbar-thumb{background:#d6ded9;border-radius:8px}
+/* ---------- 顶部工具栏 ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;height:46px;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:0 14px;background:linear-gradient(90deg,var(--top),var(--top2));
+  color:#dfe8f2;border-bottom:1px solid #0b1b2b
+}
+.tt{display:flex;align-items:center;gap:9px;min-width:0}
+.logo{
+  width:20px;height:20px;border-radius:3px;background:#2b6ea8;color:#fff;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;font-size:10px
+}
+.t1{font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2{font:10.5px var(--mono);color:#8fb0cc;white-space:nowrap}
+.acts{display:flex;gap:6px;flex:0 0 auto}
 
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
-  .card>h2{
-    font-size:12px;margin:0 0 10px;font-weight:650;color:#33443b;letter-spacing:.4px;
-    display:flex;align-items:center;justify-content:space-between;gap:8px
-  }
-  .hint{font-size:11px;color:var(--muted);margin:8px 0 0;line-height:1.6}
-  .hint code{font-family:var(--mono);font-size:10.5px;background:#f2f6f4;padding:1px 4px;border-radius:4px}
+/* ---------- 提示条 ---------- */
+.notice{
+  padding:6px 14px;background:#fbf7ea;border-bottom:1px solid #e8dfc4;
+  color:#6b5a2a;font-size:11px
+}
 
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .field{display:flex;flex-direction:column;gap:3px;min-width:0}
-  .field span{font-size:10.5px;color:var(--muted);letter-spacing:.2px}
-  input[type=number],input[type=text],select{
-    width:100%;height:28px;border:1px solid var(--line);border-radius:7px;background:#fcfdfc;
-    padding:0 7px;font:12px var(--mono);color:var(--ink);outline:none;min-width:0
-  }
-  input[type=number]:focus,input[type=text]:focus,select:focus{border-color:#9dc9b6;box-shadow:0 0 0 3px rgba(47,157,116,.12)}
-  select{font-family:inherit;font-size:12px}
-  input[type=range]{width:100%;accent-color:var(--accent)}
+/* ---------- 主布局 ---------- */
+main{
+  display:grid;grid-template-columns:clamp(300px,23vw,420px) minmax(0,1fr);
+  gap:10px;padding:10px 14px 28px;max-width:1920px;margin:0 auto;align-items:start
+}
+aside{
+  position:sticky;top:56px;max-height:calc(100vh - 66px);overflow-y:auto;
+  display:flex;flex-direction:column;gap:8px;padding-right:2px
+}
+aside::-webkit-scrollbar{width:8px}
+aside::-webkit-scrollbar-thumb{background:#cfd8e4;border-radius:4px}
 
-  button{
-    font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;color:#2b3a33;
-    border-radius:8px;padding:6px 10px;cursor:pointer;transition:.15s
-  }
-  button:hover{border-color:#b9cfc4;background:#f6faf8}
-  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-  button.primary:hover{background:#1b6a4e}
-  button.ghost{background:transparent}
-  button.mini{padding:2px 7px;font-size:11px;border-radius:6px}
-  button.danger{color:var(--bad);border-color:#e8cfcd}
-  button.danger:hover{background:#fdf1f0}
-  button:disabled{opacity:.45;cursor:not-allowed}
+/* ---------- 按钮与输入 ---------- */
+button{
+  font:inherit;font-size:11.5px;height:26px;padding:0 10px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);border-radius:var(--r);cursor:pointer;white-space:nowrap
+}
+button:hover{border-color:#b9c6d6;background:#f5f8fc}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.primary:hover{background:#0f4675}
+.topbar button{background:#1d3f5e;border-color:#2d5578;color:#dce8f4}
+.topbar button:hover{background:#27506f;border-color:#37678f}
+.topbar button.primary{background:#2b6ea8;border-color:#3b82c0;color:#fff}
+.topbar button.on{background:#2b6ea8;border-color:#3b82c0;color:#fff}
+button.mini{height:21px;padding:0 7px;font-size:10.5px}
+button:disabled{opacity:.45;cursor:not-allowed}
 
-  .wrow{border:1px solid var(--line-2);border-radius:9px;padding:7px 8px;margin-bottom:7px;display:grid;
-        grid-template-columns:22px 1fr 1fr;gap:5px 7px;align-items:end;background:#fcfdfc}
-  .wrow.sel{border-color:#a9d2c0;background:#f4faf7}
-  .wrow .wno{
-    grid-row:span 3; align-self:start; width:22px;height:22px;padding:0;border-radius:6px;
-    background:#eaf2ee;border:1px solid #d5e5dd;color:#3d6b57;font-weight:700;font-size:11px
-  }
-  .wrow label{display:flex;flex-direction:column;gap:2px;font-size:10px;color:var(--muted)}
-  .wrow input{height:24px;font-size:11.5px;padding:0 5px}
-  .wrow .wdel{grid-column:3;justify-self:end;align-self:center;padding:1px 6px;font-size:10.5px}
+input[type=number],input[type=text],select{
+  width:100%;height:24px;border:1px solid var(--line);border-radius:var(--r);background:#fff;
+  padding:0 6px;font:11px var(--mono);color:var(--ink);outline:none;min-width:0
+}
+input[type=number]{text-align:right}
+select{font-family:var(--sans);font-size:11px}
+input:focus,select:focus{border-color:var(--acc3);box-shadow:0 0 0 2px var(--acc2)}
+input[type=range]{width:100%;accent-color:var(--acc);height:16px}
 
-  .tabs{display:flex;gap:6px;margin-bottom:10px}
-  .tabs button{flex:1;padding:5px 8px;font-size:11.5px;border-radius:7px;background:#f6f8f7}
-  .tabs button.on{background:#e8f3ed;border-color:#a9d2c0;color:#1f6b4e;font-weight:650}
+/* ---------- 参数分组 ---------- */
+.grp{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.grp>summary{
+  display:flex;align-items:center;gap:7px;padding:7px 9px;background:var(--panel2);
+  border-bottom:1px solid var(--line2);font-size:12px;font-weight:600;color:#2c3a4a;
+  cursor:pointer;list-style:none
+}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary::before{content:"▸";color:var(--ink3);font-size:10px}
+.grp[open]>summary::before{content:"▾"}
+.grp>summary .no{font:10.5px var(--mono);color:var(--acc)}
+.grp>summary .cnt{margin-left:auto;font-size:10px;color:var(--ink3);font-weight:400}
+.grp .rows{padding:8px 9px;display:flex;flex-direction:column;gap:6px}
 
-  #curve{width:100%;height:150px;display:block;border:1px solid var(--line);border-radius:9px;background:#fbfdfc}
-  .curve-foot{display:flex;justify-content:space-between;gap:8px;margin-top:7px;font-size:10.5px;color:var(--muted);font-family:var(--mono)}
+/* ---------- 参数行 ---------- */
+.fld{display:grid;grid-template-columns:minmax(0,1fr) 84px 36px;gap:6px;align-items:center}
+.fld label{font-size:11.5px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fld .u{font-size:10px;color:var(--ink3);white-space:nowrap}
+.hint{font-size:10px;color:var(--ink3);line-height:1.6;margin:2px 0 0}
+.hint code{font-family:var(--mono);font-size:10px;background:var(--panel2);border:1px solid var(--line2);padding:0 3px;border-radius:2px}
 
-  .krow{display:grid;grid-template-columns:1fr 1fr 26px;gap:6px;margin-bottom:5px;align-items:center}
-  .krow input{height:25px;font-size:11.5px}
-  .krow button{padding:0;height:25px;font-size:13px;line-height:1;color:#8a6a67}
-  .krow-head{display:grid;grid-template-columns:1fr 1fr 26px;gap:6px;font-size:10px;color:var(--muted);margin-bottom:4px}
+/* ---------- 轮子行 ---------- */
+.wrow{
+  display:grid;grid-template-columns:20px 1fr 1fr;gap:4px 6px;align-items:end;
+  padding:6px;border:1px solid var(--line2);border-radius:var(--r);background:#fcfdff
+}
+.wrow.sel{border-color:var(--acc3);background:var(--acc2)}
+.wrow .wno{
+  grid-row:1/4;align-self:start;width:20px;height:20px;padding:0;border-radius:3px;
+  background:var(--acc2);border:1px solid var(--acc3);color:var(--acc);font:600 10px var(--mono)
+}
+.wrow label{display:flex;flex-direction:column;gap:2px;font-size:9.5px;color:var(--ink3)}
+.wrow input{height:22px;font-size:10.5px;padding:0 4px;text-align:right;border-radius:3px}
+.wrow .wdel{grid-column:3;justify-self:end;align-self:center;height:20px;padding:0 6px;font-size:10px}
 
-  details.card summary{cursor:pointer;font-size:12px;font-weight:650;color:#33443b;letter-spacing:.4px;outline:none}
-  details.card summary::-webkit-details-marker{display:none}
-  details.card summary::before{content:"▸ ";color:#8fa79b}
-  details.card[open] summary::before{content:"▾ "}
-  .doc{font-size:11.5px;color:#40514a;line-height:1.7;margin-top:10px}
-  .doc b{color:#1f6b4e}
-  .doc svg{width:100%;height:auto;margin:8px 0 4px;border-radius:8px;background:#fbfdfc;border:1px solid var(--line-2)}
-  .doc .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:10.5px;color:var(--muted);margin-top:4px}
-  .doc .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+/* ---------- 曲线/关键点/滑块 ---------- */
+.tabs{display:flex;gap:5px}
+.tabs button{flex:1;height:23px;font-size:11px;background:var(--panel2)}
+.tabs button.on{background:var(--acc2);border-color:var(--acc3);color:var(--acc);font-weight:600}
+.krow-head,.krow{display:grid;grid-template-columns:1fr 1fr 22px;gap:5px;align-items:center}
+.krow-head{font-size:9.5px;color:var(--ink3);margin-bottom:3px}
+.krow{margin-bottom:4px}
+.krow input{height:22px;font-size:10.5px}
+.krow button{height:22px;padding:0;font-size:12px;color:#a4767a;line-height:1}
+.lrow{display:grid;grid-template-columns:30px 1fr 46px;gap:6px;align-items:center;margin-bottom:3px}
+.lrow span:first-child{font-size:10.5px;color:var(--ink3)}
+.lrow .lv{font:10.5px var(--mono);color:var(--acc);text-align:right}
 
-  .actions{display:grid;grid-template-columns:1fr 74px 60px;gap:7px}
-  .actions button{height:34px;border-radius:9px}
-  .dirty-note{font-size:10.5px;color:var(--warn);margin-top:7px;display:none}
-  .dirty-note.show{display:block}
+.dirty-note{font-size:10px;color:var(--warn);background:var(--warnbg);border:1px solid #eadfbf;
+  border-radius:var(--r);padding:4px 7px;display:none}
+.dirty-note.show{display:block}
 
-  .lrow{display:grid;grid-template-columns:32px 1fr 52px;gap:8px;align-items:center;margin-bottom:6px}
-  .lrow span:first-child{font-size:10.5px;color:var(--muted)}
-  .lrow .lv{font:11px var(--mono);color:#3d6b57;text-align:right}
+/* ---------- 参数说明 ---------- */
+.doc{font-size:11px;color:#40514a;line-height:1.7;padding:8px 9px}
+.doc p{margin:0 0 4px}
+.doc b{color:var(--acc)}
+.doc svg{width:100%;height:auto;margin:4px 0 6px;border:1px solid var(--line2);border-radius:var(--r);background:#fbfdff}
+.doc .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:10px;color:var(--ink3);margin-top:2px}
+.doc .legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
 
-  .stage{position:relative;overflow:hidden;min-height:420px;background:#eef3f0}
-  #view{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
-  .chips{position:absolute;left:14px;top:14px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
-  .chip{
-    background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:999px;
-    padding:4px 11px;font:11.5px var(--mono);color:#3a4b43;box-shadow:0 1px 3px rgba(20,40,30,.06)
-  }
-  .chip.bad{color:#fff;background:var(--bad);border-color:var(--bad)}
-  .stage-foot{position:absolute;left:14px;bottom:12px;font-size:10.5px;color:#7d8f86}
-  .diag{
-    position:absolute;left:14px;bottom:34px;background:rgba(255,255,255,.94);border:1px solid var(--line);
-    border-radius:10px;padding:8px 10px;box-shadow:0 2px 10px rgba(20,40,30,.07);font:10.5px var(--mono);
-    min-width:300px
-  }
-  .diag table{border-collapse:collapse;width:100%}
-  .diag th{font-weight:600;color:#7b8c83;text-align:right;padding:0 6px 4px;font-size:10px;font-family:inherit}
-  .diag th:first-child,.diag td:first-child{text-align:left}
-  .diag td{padding:1px 6px;text-align:right;color:#33443b}
-  .diag tr.slip td{color:var(--bad)}
-  .fallback{
-    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
-    padding:30px;color:#6b7a72;font-size:13px;background:#eef3f0;z-index:5
-  }
-  .fallback[hidden]{display:none!important}
-  .playbar{
-    position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
-    display:flex;align-items:center;gap:8px;z-index:4;
-    background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:999px;
-    padding:6px 10px;box-shadow:0 4px 16px rgba(20,40,30,.10)
-  }
-  .playbar button{
-    height:30px;padding:0 14px;border-radius:999px;font-size:12px;font-weight:600;
-    display:flex;align-items:center;gap:6px
-  }
-  .playbar #btnPlay{background:var(--accent);border-color:var(--accent);color:#fff}
-  .playbar #btnPlay:hover{background:#1b6a4e}
-  .playbar #btnFollow.on{background:#e8f3ed;border-color:#a9d2c0;color:#1f6b4e}
-  .playbar .ptime{font:11.5px var(--mono);color:#5d6f66;padding:0 4px;min-width:64px;text-align:right}
-  @media (max-width:920px){
-    main{grid-template-columns:1fr;height:auto}
-    aside{order:2;border-right:none;border-top:1px solid var(--line);max-height:none}
-    .stage{order:1;height:58vh;min-height:340px}
-  }
+/* ---------- 结果区 ---------- */
+#out{display:flex;flex-direction:column;gap:8px;min-width:0}
+.outbar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--panel);
+  border:1px solid var(--line);border-radius:var(--r);padding:6px 8px
+}
+.pill{
+  font:11px var(--mono);padding:2px 8px;border-radius:10px;background:var(--panel2);
+  border:1px solid var(--line);color:var(--ink2);white-space:nowrap
+}
+.pill.ok{color:var(--ok);background:var(--okbg);border-color:#cbe8d7}
+.pill.warn,.pill.paused{color:var(--warn);background:var(--warnbg);border-color:#eadfbf}
+.pill.bad{color:#fff;background:var(--bad);border-color:var(--bad)}
+.spacer{margin-left:auto}
+
+/* ---------- 指标卡 ---------- */
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);
+  border-radius:var(--r);padding:7px 9px;min-width:0
+}
+.card .cl{font-size:10.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .cv{font:19px/1.3 var(--mono);color:var(--ink)}
+.card .cv small{font-size:10.5px;color:var(--ink3);margin-left:3px;font-family:var(--sans)}
+.card .cs{font-size:10px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.ok{border-left-color:var(--ok)}
+.card.ok .cv{color:var(--ok)}
+.card.warn{border-left-color:var(--warn)}
+.card.warn .cv{color:var(--warn)}
+.card.bad{border-left-color:var(--bad)}
+.card.bad .cv{color:var(--bad)}
+
+/* ---------- 内容块与表格 ---------- */
+.blk{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.blk>h3{
+  margin:0;padding:6px 9px;background:var(--panel2);border-bottom:1px solid var(--line2);
+  font-size:12px;font-weight:600;color:#2c3a4a;display:flex;align-items:center;gap:8px
+}
+.blk>h3 .tag{margin-left:auto;font:10px var(--mono);color:var(--ink3);font-weight:400}
+.blk .body{padding:8px 9px}
+.blk .body.flat{padding:0}
+
+.viewwrap{position:relative;height:clamp(300px,46vh,520px);background:#e9eef4;overflow:hidden}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
+.viewhint{
+  position:absolute;left:8px;bottom:6px;font-size:10px;color:#7b8794;
+  background:rgba(255,255,255,.88);border:1px solid var(--line2);border-radius:3px;
+  padding:1px 6px;pointer-events:none
+}
+.fallback{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:24px;color:var(--ink2);font-size:12px;background:#eef2f7;z-index:5
+}
+.fallback[hidden]{display:none!important}
+
+.diag{padding:0}
+.diag table{width:100%;border-collapse:collapse;font-size:11px}
+.diag th{
+  background:var(--panel2);color:var(--ink2);font-weight:600;text-align:right;
+  padding:4px 8px;border-bottom:1px solid var(--line);font-size:10.5px;white-space:nowrap
+}
+.diag th:first-child,.diag td:first-child{text-align:left}
+.diag td{padding:3px 8px;border-bottom:1px solid var(--line2);text-align:right;font-family:var(--mono)}
+.diag tr:last-child td{border-bottom:none}
+.diag tr.slip td{color:var(--bad);background:#fff7f6}
+
+#curve{width:100%;height:170px;display:block;background:#fff}
+.curve-foot{
+  display:flex;justify-content:flex-end;gap:10px;padding:2px 9px 6px;
+  font:10px var(--mono);color:var(--ink3)
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:768px){
+  main{grid-template-columns:1fr}
+  aside{position:static;max-height:none}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
-<header>
-  <div class="brand">
-    <div class="logo"></div>
-    <div>
-      <h1>麦克纳姆轮机器人 3D 动力学实验台</h1>
-      <p>单文件 · 内联 Web Worker · 1 ms 定步长平面刚体 + 正交各向异性库仑摩擦</p>
-    </div>
+<header class="topbar">
+  <div class="tt">
+    <span class="logo">▣</span>
+    <span class="t1">麦克纳姆轮机器人 3D 动力学实验台</span>
+    <span class="t2">v1.1</span>
   </div>
-  <div class="hdr-right">
-    <span class="pill" id="hdrState">运行中</span>
+  <div class="acts">
+    <button id="btnFollow" class="on" title="镜头跟随机器人">◎ 跟随</button>
+    <button id="btnPlay">⏸ 暂停</button>
+    <button id="btnRewind">⟲ 重置</button>
+    <button class="primary" id="btnApply">应用并重置</button>
   </div>
 </header>
 
+<div class="notice">单文件离线可用 · 物理内核：平面刚体 + 正交各向异性库仑摩擦，1 ms 定步长、12 次迭代顺序脉冲（PGS）接触求解 · 输入均为国际单位</div>
+
 <main>
   <aside>
-    <section class="card">
-      <h2>机器人本体</h2>
-      <div class="grid2">
-        <label class="field"><span>质量 m / kg</span><input id="cfgMass" type="number" step="0.1" min="0.1"></label>
-        <label class="field"><span>转动惯量 Iz / kg·m²</span><input id="cfgIz" type="number" step="0.01" min="0.01"></label>
-        <label class="field"><span>μ_roll 辊子轴向</span><input id="cfgMuRoll" type="number" step="0.01" min="0" max="2"></label>
-        <label class="field"><span>μ_lat 驱动方向</span><input id="cfgMuLat" type="number" step="0.01" min="0" max="2"></label>
+    <details class="grp" open>
+      <summary><span class="no">①</span>机器人本体<span class="cnt">4 项</span></summary>
+      <div class="rows">
+        <div class="fld"><label>质量 m</label><input id="cfgMass" type="number" step="0.1" min="0.1"><span class="u">kg</span></div>
+        <div class="fld"><label>转动惯量 Iz</label><input id="cfgIz" type="number" step="0.01" min="0.01"><span class="u">kg·m²</span></div>
+        <div class="fld"><label>μ_roll 辊子轴向</label><input id="cfgMuRoll" type="number" step="0.01" min="0"><span class="u">–</span></div>
+        <div class="fld"><label>μ_lat 驱动方向</label><input id="cfgMuLat" type="number" step="0.01" min="0"><span class="u">–</span></div>
+        <p class="hint">辊轴方向近似自由滑动，仅提供滚动阻力；垂直辊轴方向承担驱动，<code>μ_lat</code> 决定单轮最大牵引力。</p>
       </div>
-      <p class="hint">辊子轴向几乎自由滑动，<code>μ_roll</code> 只提供滚动阻力；垂直辊子方向承担驱动，<code>μ_lat</code> 决定可传递的最大牵引力。</p>
-    </section>
+    </details>
 
-    <section class="card">
-      <h2>轮子配置 <button class="mini" id="btnAddWheel">+ 添加轮</button></h2>
-      <div id="wheelList"></div>
-      <p class="hint">坐标 (x, y) 为车体系，β 为轮子安装角，α 为辊子偏角，R 为轮半径。</p>
-    </section>
-
-    <section class="card">
-      <h2>轮速时间曲线</h2>
-      <div class="tabs">
-        <button id="tabProfile" class="on">参数曲线</button>
-        <button id="tabKeys">自定义关键点</button>
+    <details class="grp" open>
+      <summary><span class="no">②</span>轮子配置<span class="cnt" id="wheelCnt">4 轮</span></summary>
+      <div class="rows">
+        <div id="wheelList"></div>
+        <button class="mini" id="btnAddWheel">+ 添加轮</button>
+        <p class="hint">坐标系为车体系，β 为安装角，α 为辊子偏角，R 为轮半径。</p>
       </div>
-      <div id="modeProfile">
-        <div class="grid2">
-          <label class="field"><span>v₀ 初速 / m·s⁻¹</span><input id="pV0" type="number" step="0.01"></label>
-          <label class="field"><span>v_max 巡航 / m·s⁻¹</span><input id="pVMax" type="number" step="0.01"></label>
-          <label class="field"><span>a⁺ 加速 / m·s⁻²</span><input id="pAccel" type="number" step="0.01" min="0.001"></label>
-          <label class="field"><span>t₂ 减速起点 / s</span><input id="pBrake" type="number" step="0.01" min="0"></label>
-          <label class="field"><span>a⁻ 减速 / m·s⁻²</span><input id="pDecel" type="number" step="0.01" min="0.001"></label>
-          <label class="field"><span>v_end 终速 / m·s⁻¹</span><input id="pVEnd" type="number" step="0.01"></label>
+    </details>
+
+    <details class="grp" open>
+      <summary><span class="no">③</span>轮速时间曲线<span class="cnt">轮 <span id="selTag">1</span></span></summary>
+      <div class="rows">
+        <div class="tabs">
+          <button id="tabProfile" class="on">参数曲线</button>
+          <button id="tabKeys">自定义关键点</button>
         </div>
+        <div id="modeProfile">
+          <div class="fld"><label>初速 v₀</label><input id="pV0" type="number" step="0.01"><span class="u">m/s</span></div>
+          <div class="fld"><label>巡航 v_max</label><input id="pVMax" type="number" step="0.01"><span class="u">m/s</span></div>
+          <div class="fld"><label>加速度 a⁺</label><input id="pAccel" type="number" step="0.01" min="0.001"><span class="u">m/s²</span></div>
+          <div class="fld"><label>减速起点 t₂</label><input id="pBrake" type="number" step="0.01" min="0"><span class="u">s</span></div>
+          <div class="fld"><label>减速度 a⁻</label><input id="pDecel" type="number" step="0.01" min="0.001"><span class="u">m/s²</span></div>
+          <div class="fld"><label>终速 v_end</label><input id="pVEnd" type="number" step="0.01"><span class="u">m/s</span></div>
+        </div>
+        <div id="modeKeys" hidden>
+          <div class="krow-head"><span>t / s</span><span>v / m·s⁻¹</span><span></span></div>
+          <div id="kList"></div>
+          <button class="mini" id="btnAddKey">+ 关键点</button>
+        </div>
+        <div class="fld" style="grid-template-columns:minmax(0,1fr) 96px">
+          <select id="wheelSel"></select>
+          <button id="btnSyncAll" style="height:24px">同步到所有轮</button>
+        </div>
+        <div class="dirty-note" id="dirtyNote">参数已修改，点击顶部「应用并重置」生效</div>
       </div>
-      <div id="modeKeys" hidden>
-        <div class="krow-head"><span>t / s</span><span>v / m·s⁻¹</span><span></span></div>
-        <div id="kList"></div>
-        <button class="mini" id="btnAddKey">+ 关键点</button>
-      </div>
-      <canvas id="curve" width="320" height="150"></canvas>
-      <div class="curve-foot">
-        <span id="curveMeta">t₁ – · t₂ – · t₃ –</span>
-        <span id="curveVal">v 0.00</span>
-      </div>
-      <div class="grid2" style="margin-top:9px;grid-template-columns:1fr auto;align-items:end">
-        <label class="field"><span>当前编辑轮</span><select id="wheelSel"></select></label>
-        <button id="btnSyncAll" style="height:28px">同步到所有轮</button>
-      </div>
-    </section>
+    </details>
 
-    <section class="card actions">
-      <button class="primary" id="btnApply">应用并重置</button>
-      <button id="btnPause">暂停</button>
-      <button id="btnReset">重置</button>
-      <div class="dirty-note" id="dirtyNote">参数已修改，点击「应用并重置」生效</div>
-    </section>
+    <details class="grp">
+      <summary><span class="no">④</span>运行中轮速覆盖<span class="cnt">m/s</span></summary>
+      <div class="rows">
+        <div id="liveSliders"></div>
+        <button class="mini" id="btnClearLive">恢复曲线控制</button>
+        <p class="hint">拖动滑块临时接管该轮表面速度，用于手动转向 / 横移测试。</p>
+      </div>
+    </details>
 
-    <section class="card">
-      <h2>运行中轮速覆盖 / m·s⁻¹ <button class="mini" id="btnClearLive">恢复曲线</button></h2>
-      <div id="liveSliders"></div>
-      <p class="hint">拖动滑块将临时接管该轮表面速度，用于手动转向/横移测试。</p>
-    </section>
-
-    <details class="card">
-      <summary>参数说明</summary>
+    <details class="grp">
+      <summary><span class="no">⑤</span>参数说明<span class="cnt">图例</span></summary>
       <div class="doc">
         <svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M0 0 L10 5 L0 10 z" fill="#1f7a5a"/>
-            </marker>
-            <marker id="arb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M0 0 L10 5 L0 10 z" fill="#b3352f"/>
-            </marker>
-            <marker id="aro" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M0 0 L10 5 L0 10 z" fill="#a8640f"/>
-            </marker>
+            <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#14568f"/></marker>
+            <marker id="arb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b33326"/></marker>
+            <marker id="aro" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9a6b12"/></marker>
           </defs>
-          <rect x="52" y="32" width="170" height="86" rx="9" fill="#f1f6f3" stroke="#c9d6ce"/>
-          <line x1="137" y1="118" x2="137" y2="86" stroke="#cfdcd5" stroke-width="1"/>
-          <circle cx="70" cy="48" r="15" fill="#e2ebe6" stroke="#9fb2a7"/>
-          <line x1="70" y1="48" x2="70" y2="18" stroke="#1f7a5a" stroke-width="2.2" marker-end="url(#ar)"/>
-          <text x="74" y="20" font-size="10" fill="#1f7a5a">d 驱动</text>
-          <line x1="58" y1="60" x2="82" y2="36" stroke="#a8640f" stroke-width="2" stroke-dasharray="3 2" marker-end="url(#aro)"/>
-          <text x="84" y="34" font-size="10" fill="#a8640f">a 辊轴</text>
-          <line x1="70" y1="48" x2="92" y2="26" stroke="#b3352f" stroke-width="2" marker-end="url(#arb)"/>
-          <text x="94" y="52" font-size="10" fill="#b3352f">n 牵引</text>
-          <text x="150" y="40" font-size="10" fill="#6b7a72">R：轮半径</text>
-          <text x="150" y="56" font-size="10" fill="#6b7a72">β：安装角</text>
-          <text x="150" y="72" font-size="10" fill="#6b7a72">α：辊子偏角</text>
-          <text x="150" y="88" font-size="10" fill="#6b7a72">(x, y)：轮心位置</text>
+          <rect x="52" y="32" width="170" height="86" rx="4" fill="#f5f8fc" stroke="#bfd6ea"/>
+          <circle cx="70" cy="48" r="15" fill="#e7f0f9" stroke="#8fb0cc"/>
+          <line x1="70" y1="48" x2="70" y2="18" stroke="#14568f" stroke-width="2" marker-end="url(#ar)"/>
+          <text x="74" y="20" font-size="9" fill="#14568f">d 驱动</text>
+          <line x1="58" y1="60" x2="82" y2="36" stroke="#9a6b12" stroke-width="1.8" stroke-dasharray="3 2" marker-end="url(#aro)"/>
+          <text x="84" y="34" font-size="9" fill="#9a6b12">a 辊轴</text>
+          <line x1="70" y1="48" x2="92" y2="26" stroke="#b33326" stroke-width="1.8" marker-end="url(#arb)"/>
+          <text x="94" y="52" font-size="9" fill="#b33326">n 牵引</text>
+          <text x="150" y="40" font-size="9" fill="#5b6676">R：轮半径</text>
+          <text x="150" y="56" font-size="9" fill="#5b6676">β：安装角</text>
+          <text x="150" y="72" font-size="9" fill="#5b6676">α：辊子偏角</text>
+          <text x="150" y="88" font-size="9" fill="#5b6676">(x, y)：轮心位置</text>
         </svg>
         <p><b>m</b>、<b>Iz</b>：整车质量与绕质心转动惯量，决定同样的力产生多大加速度与角加速度。</p>
-        <p><b>μ_roll</b>：辊子轴向（可自由滚动方向）的等效摩擦系数，只产生较小滚动阻力。</p>
-        <p><b>μ_lat</b>：垂直辊子方向的驱动摩擦系数，决定每个轮最多能传递 μ_lat·N 的牵引力。</p>
+        <p><b>μ_roll</b>：辊子轴向的等效摩擦系数，仅产生较小的滚动阻力。</p>
+        <p><b>μ_lat</b>：垂直辊子方向的驱动摩擦系数，单轮最大牵引力为 μ_lat·N。</p>
         <p><b>β / α</b>：β 决定轮子驱动方向，α 决定辊子相对驱动方向的偏角（±45° 为典型值）。</p>
-        <p><b>v(t)</b>：轮子表面线速度曲线（m/s）；起步段加速度由曲线斜率给出，牵引力不足时轮子打滑。</p>
+        <p><b>v(t)</b>：轮子表面线速度曲线；起步段加速度由曲线斜率给出，牵引不足时轮子打滑。</p>
         <div class="legend">
-          <span><i style="background:#1f7a5a"></i>驱动方向</span>
-          <span><i style="background:#a8640f"></i>辊子轴向</span>
-          <span><i style="background:#b3352f"></i>牵引约束方向</span>
+          <span><i style="background:#14568f"></i>驱动方向</span>
+          <span><i style="background:#9a6b12"></i>辊子轴向</span>
+          <span><i style="background:#b33326"></i>牵引约束方向</span>
         </div>
       </div>
     </details>
   </aside>
 
-  <section class="stage">
-    <canvas id="view"></canvas>
-    <div class="chips">
-      <span class="chip" id="chipT">t 0.000 s</span>
-      <span class="chip" id="chipV">v 0.000 m/s</span>
-      <span class="chip" id="chipW">ω 0.000 rad/s</span>
-      <span class="chip" id="chipSlip">滑移 0.000</span>
+  <section id="out">
+    <div class="outbar">
+      <span class="pill" id="chipT">t 0.000 s</span>
+      <span class="pill" id="chipV">v 0.000 m/s</span>
+      <span class="pill" id="chipW">ω 0.000 rad/s</span>
+      <span class="pill" id="chipSlip">滑移 0.000</span>
+      <span class="spacer"></span>
+      <span class="pill" id="playTime">t 0.00 s</span>
+      <span class="pill ok" id="hdrState">运行中</span>
     </div>
-    <div class="diag" id="diag"></div>
-    <div class="playbar">
-      <button id="btnPlay">⏸ 暂停</button>
-      <button id="btnRewind">⟲ 重置</button>
-      <button id="btnFollow" class="on" title="镜头跟随机器人">◎ 跟随</button>
-      <span class="ptime" id="playTime">t 0.000 s</span>
+
+    <div class="cards">
+      <div class="card" id="cardV">
+        <div class="cl">质心速度 |v|</div>
+        <div class="cv" id="kpiV">0.000<small>m/s</small></div>
+        <div class="cs" id="kpiVNote">指令 0.000 m/s</div>
+      </div>
+      <div class="card" id="cardW">
+        <div class="cl">角速度 ω</div>
+        <div class="cv" id="kpiW">0.000<small>rad/s</small></div>
+        <div class="cs" id="kpiWNote">偏航 0.00 rad</div>
+      </div>
+      <div class="card ok" id="cardS">
+        <div class="cl">最大轮滑移</div>
+        <div class="cv" id="kpiSlip">0.000<small>m/s</small></div>
+        <div class="cs" id="kpiSlipNote">滑移在允许范围内</div>
+      </div>
+      <div class="card" id="cardD">
+        <div class="cl">行驶距离</div>
+        <div class="cv" id="kpiDist">0.000<small>m</small></div>
+        <div class="cs" id="kpiTNote">用时 0.00 s</div>
+      </div>
     </div>
-    <div class="stage-foot">左键旋转 · 滚轮缩放 · 右键平移 · 空格暂停 · R 重置</div>
-    <div class="fallback" id="fallback" hidden></div>
+
+    <section class="blk">
+      <h3>三维视图 <span class="tag">OrbitControls · 跟随</span></h3>
+      <div class="viewwrap">
+        <canvas id="view"></canvas>
+        <div class="viewhint">左键旋转 · 滚轮缩放 · 右键平移 · 空格暂停 · R 重置</div>
+        <div class="fallback" id="fallback" hidden></div>
+      </div>
+    </section>
+
+    <section class="blk">
+      <h3>轮子状态 <span class="tag" id="diagTag">4 轮</span></h3>
+      <div class="diag" id="diag"></div>
+    </section>
+
+    <section class="blk">
+      <h3>轮速时间曲线 <span class="tag" id="curveMeta">t₁ – · t₂ – · t₃ –</span></h3>
+      <canvas id="curve" width="720" height="170"></canvas>
+      <div class="curve-foot"><span id="curveVal">v 0.00</span></div>
+    </section>
   </section>
 </main>
 
@@ -732,6 +816,8 @@ function renderWheelSelect() {
   const s = $('wheelSel');
   s.innerHTML = cfg.wheels.map((_, i) => '<option value="' + i + '">轮 ' + (i + 1) + '</option>').join('');
   s.value = String(sel);
+  const tag = $('selTag');
+  if (tag) tag.textContent = String(sel + 1);
 }
 $('wheelSel').onchange = () => {
   sel = +$('wheelSel').value;
@@ -849,18 +935,18 @@ function drawCurve() {
   const X = (t) => pad.l + (t / tEnd) * pw;
   const Y = (v) => pad.t + (1 - (v - vMin) / (vMax - vMin)) * ph;
 
-  g.strokeStyle = '#eef2ef';
+  g.strokeStyle = '#e6ebf2';
   g.lineWidth = 1;
   for (let k = 0; k <= 4; k++) {
     const y = pad.t + ph * k / 4;
     g.beginPath(); g.moveTo(pad.l, y); g.lineTo(W - pad.r, y); g.stroke();
   }
-  g.strokeStyle = '#dfe7e2';
+  g.strokeStyle = '#d3dae4';
   g.beginPath(); g.moveTo(pad.l, Y(0)); g.lineTo(W - pad.r, Y(0)); g.stroke();
 
   if (d.mode !== 'keys') {
     g.setLineDash([3, 3]);
-    g.strokeStyle = '#c3d8cd';
+    g.strokeStyle = '#bfd6ea';
     [T.t1, T.t2, T.t3].forEach((tt) => {
       if (tt > tEnd) return;
       g.beginPath(); g.moveTo(X(tt), pad.t); g.lineTo(X(tt), pad.t + ph); g.stroke();
@@ -873,17 +959,17 @@ function drawCurve() {
     const x = X(t), y = Y(v);
     if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
   });
-  g.strokeStyle = '#1f7a5a';
+  g.strokeStyle = '#14568f';
   g.lineWidth = 2;
   g.stroke();
 
   g.lineTo(X(tEnd), Y(0));
   g.lineTo(X(0), Y(0));
   g.closePath();
-  g.fillStyle = 'rgba(47,157,116,.10)';
+  g.fillStyle = 'rgba(20,86,143,.10)';
   g.fill();
 
-  g.fillStyle = '#8a9a92';
+  g.fillStyle = '#8b95a5';
   g.font = '9px ui-monospace,monospace';
   g.fillText(vMax.toFixed(2), 2, pad.t + 8);
   g.fillText(vMin.toFixed(2), 2, pad.t + ph);
@@ -933,14 +1019,15 @@ $('btnClearLive').onclick = () => {
 function setHeaderState(text, warn) {
   const el = $('hdrState');
   el.textContent = text;
-  el.classList.toggle('paused', !!warn);
+  el.className = 'pill ' + (warn ? 'paused' : 'ok');
 }
 
 function updateChips() {
   if (!snap) return;
+  const v = Math.hypot(snap.vx, snap.vy);
   $('chipT').textContent = 't ' + snap.t.toFixed(3) + ' s';
   $('playTime').textContent = 't ' + snap.t.toFixed(2) + ' s';
-  $('chipV').textContent = 'v ' + Math.hypot(snap.vx, snap.vy).toFixed(3) + ' m/s';
+  $('chipV').textContent = 'v ' + v.toFixed(3) + ' m/s';
   $('chipW').textContent = 'ω ' + snap.wz.toFixed(3) + ' rad/s';
   let maxSlip = 0, bad = false;
   snap.wheels.forEach((w) => {
@@ -949,7 +1036,24 @@ function updateChips() {
   });
   const chip = $('chipSlip');
   chip.textContent = '滑移 ' + (bad ? '饱和' : maxSlip.toFixed(3) + ' m/s');
-  chip.classList.toggle('bad', bad);
+  chip.className = 'pill ' + (bad ? 'bad' : 'ok');
+
+  const d0 = cfg.wheels[0] && cfg.wheels[0].drive;
+  const cmd = d0 ? Math.abs(driveSpeed(d0, snap.t)) : 0;
+  $('kpiV').innerHTML = v.toFixed(3) + '<small>m/s</small>';
+  $('kpiVNote').textContent = '指令 ' + cmd.toFixed(3) + ' m/s';
+  $('cardV').className = 'card ' + (Math.abs(v - cmd) < 0.05 ? 'ok' : 'warn');
+
+  $('kpiW').innerHTML = snap.wz.toFixed(3) + '<small>rad/s</small>';
+  $('kpiWNote').textContent = '偏航 ' + snap.theta.toFixed(2) + ' rad';
+
+  $('kpiSlip').innerHTML = maxSlip.toFixed(3) + '<small>m/s</small>';
+  $('kpiSlipNote').textContent = bad ? '牵引饱和，轮子打滑' : (maxSlip > 0.01 ? '存在轻微滑移' : '滑移在允许范围内');
+  $('cardS').className = 'card ' + (bad ? 'bad' : (maxSlip > 0.01 ? 'warn' : 'ok'));
+
+  $('kpiDist').innerHTML = Math.hypot(snap.x, snap.y).toFixed(3) + '<small>m</small>';
+  $('kpiTNote').textContent = '用时 ' + snap.t.toFixed(2) + ' s';
+
   if (snapCount % 3 === 0) {
     const d = cfg.wheels[sel] && cfg.wheels[sel].drive;
     if (d) $('curveVal').textContent = 'v ' + driveSpeed(d, snap.t).toFixed(2) + ' m/s';
@@ -958,8 +1062,12 @@ function updateChips() {
 
 function buildDiagTable() {
   $('diag').innerHTML =
-    '<table><thead><tr><th>轮</th><th>v_cmd</th><th>滑移</th><th>F牵引</th><th>F辊阻</th></tr></thead>' +
+    '<table><thead><tr><th>轮</th><th>v_cmd / m·s⁻¹</th><th>滑移 / m·s⁻¹</th><th>F牵引 / N</th><th>F辊阻 / N</th></tr></thead>' +
     '<tbody id="diagBody">' + cfg.wheels.map((_, i) => '<tr><td>' + (i + 1) + '</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>').join('') + '</tbody></table>';
+  const t = $('diagTag');
+  if (t) t.textContent = cfg.wheels.length + ' 轮';
+  const wc = $('wheelCnt');
+  if (wc) wc.textContent = cfg.wheels.length + ' 轮';
 }
 function updateDiag() {
   if (!snap) return;
@@ -1003,30 +1111,29 @@ $('btnApply').onclick = () => {
   setHeaderState(paused ? '已暂停' : '运行中', paused);
   if (THREE) { rebuildRobot3D(); clearTrajectory(); }
 };
-$('btnPause').onclick = () => {
+function togglePause() {
   paused = !paused;
   worker.postMessage({ type: paused ? 'pause' : 'resume' });
-  $('btnPause').textContent = paused ? '继续' : '暂停';
   $('btnPlay').textContent = paused ? '▶ 继续' : '⏸ 暂停';
   setHeaderState(paused ? '已暂停' : '运行中', paused);
-};
-$('btnPlay').onclick = () => $('btnPause').click();
-$('btnRewind').onclick = () => $('btnReset').click();
-$('btnFollow').onclick = () => {
-  followCam = !followCam;
-  $('btnFollow').classList.toggle('on', followCam);
-};
-$('btnReset').onclick = () => {
+}
+function doReset() {
   worker.postMessage({ type: 'reset' });
   liveSpeeds = null;
   renderLive();
   clearTrajectory();
+}
+$('btnPlay').onclick = togglePause;
+$('btnRewind').onclick = doReset;
+$('btnFollow').onclick = () => {
+  followCam = !followCam;
+  $('btnFollow').classList.toggle('on', followCam);
 };
 
 document.addEventListener('keydown', (e) => {
   if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
-  if (e.code === 'Space') { e.preventDefault(); $('btnPause').click(); }
-  else if (e.key === 'r' || e.key === 'R') { $('btnReset').click(); }
+  if (e.code === 'Space') { e.preventDefault(); togglePause(); }
+  else if (e.key === 'r' || e.key === 'R') { doReset(); }
 });
 
 /* ---------------- Three.js 渲染 ---------------- */
@@ -1059,7 +1166,7 @@ async function initThree() {
   resizeRenderer();
 
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xeef3f0);
+  scene.background = new THREE.Color(0xe9eef4);
 
   camera = new THREE.PerspectiveCamera(42, 1, 0.05, 50);
   camera.position.set(1.35, 1.15, 1.55);
@@ -1083,11 +1190,11 @@ async function initThree() {
 
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(8, 8),
-    new THREE.MeshStandardMaterial({ color: 0xe8eeea, roughness: 1, metalness: 0 })
+    new THREE.MeshStandardMaterial({ color: 0xe6ebf2, roughness: 1, metalness: 0 })
   );
   ground.rotation.x = -Math.PI / 2;
   scene.add(ground);
-  const grid = new THREE.GridHelper(8, 40, 0xc7d6cd, 0xdde7e1);
+  const grid = new THREE.GridHelper(8, 40, 0xc2cfdd, 0xdde5ee);
   grid.position.y = 0.002;
   grid.material.opacity = 0.85;
   grid.material.transparent = true;
@@ -1111,14 +1218,14 @@ async function initThree() {
 
   const plate = new THREE.Mesh(
     new THREE.BoxGeometry(0.46, 0.025, 0.34),
-    new THREE.MeshStandardMaterial({ color: 0x1f7a5a, roughness: 0.45, metalness: 0.2 })
+    new THREE.MeshStandardMaterial({ color: 0x14568f, roughness: 0.45, metalness: 0.2 })
   );
   plate.position.set(-0.05, 0.148, 0);
   robotGroup.add(plate);
 
   const nose = new THREE.Mesh(
     new THREE.ConeGeometry(0.024, 0.09, 12),
-    new THREE.MeshStandardMaterial({ color: 0x2f9d74 })
+    new THREE.MeshStandardMaterial({ color: 0x2b6ea8 })
   );
   nose.rotation.z = -Math.PI / 2;
   nose.position.set(0.42, 0.1, 0);
@@ -1130,7 +1237,7 @@ async function initThree() {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(trajPos, 3));
   geo.setDrawRange(0, 0);
-  trajLine = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x2f9d74, transparent: true, opacity: 0.55 }));
+  trajLine = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x14568f, transparent: true, opacity: 0.55 }));
   trajLine.frustumCulled = false;
   scene.add(trajLine);
 
@@ -1197,7 +1304,7 @@ function rebuildRobot3D() {
     robotGroup.add(group);
     wheels3d.push({ group, cyl, hub, w });
 
-    const arrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.001, 0x1f7a5a, 0.05, 0.03);
+    const arrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.001, 0x14568f, 0.05, 0.03);
     arrow.visible = false;
     scene.add(arrow);
     arrows.push(arrow);
@@ -1237,7 +1344,7 @@ function syncThree() {
       a.position.set(sw.px, 0.03, -sw.py);
       a.setDirection(new THREE.Vector3(fx / mag, 0, -fy / mag));
       a.setLength(Math.min(0.34, 0.0015 * mag + 0.03), 0.05, 0.028);
-      a.setColor(new THREE.Color(sw.saturated ? 0xb3352f : 0x1f7a5a));
+      a.setColor(new THREE.Color(sw.saturated ? 0xb33326 : 0x14568f));
     } else {
       a.visible = false;
     }
