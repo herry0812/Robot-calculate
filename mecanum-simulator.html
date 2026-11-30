@@ -49,11 +49,13 @@ main{
   gap:10px;padding:10px 14px 28px;max-width:1920px;margin:0 auto;align-items:start
 }
 aside{
-  position:sticky;top:56px;max-height:calc(100vh - 66px);overflow-y:auto;
-  display:flex;flex-direction:column;gap:8px;padding-right:2px
+  position:sticky;top:52px;height:calc(100vh - 62px);overflow-y:auto;overflow-x:hidden;
+  display:flex;flex-direction:column;gap:8px;padding:2px 8px 24px 2px;
+  scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#c3cedd #eef2f7
 }
-aside::-webkit-scrollbar{width:8px}
-aside::-webkit-scrollbar-thumb{background:#cfd8e4;border-radius:4px}
+aside::-webkit-scrollbar{width:9px}
+aside::-webkit-scrollbar-track{background:#eef2f7;border-radius:4px}
+aside::-webkit-scrollbar-thumb{background:#c3cedd;border-radius:4px;border:2px solid #eef2f7}
 
 /* ---------- 按钮与输入 ---------- */
 button{
@@ -99,6 +101,21 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
 .fld .u{font-size:10px;color:var(--ink3);white-space:nowrap}
 .hint{font-size:10px;color:var(--ink3);line-height:1.6;margin:2px 0 0}
 .hint code{font-family:var(--mono);font-size:10px;background:var(--panel2);border:1px solid var(--line2);padding:0 3px;border-radius:2px}
+
+/* ---------- 轮子俯视配置图 ---------- */
+.wmap{position:relative;padding:4px 0 2px}
+.wmap svg{width:100%;height:auto;display:block}
+.wmap label{
+  position:absolute;display:flex;flex-direction:column;gap:1px;font-size:9px;color:var(--ink3);
+  background:#fff;border:1px solid var(--line2);border-radius:3px;padding:1px 3px;line-height:1.3
+}
+.wmap label input{
+  width:62px;height:19px;border:1px solid var(--line);border-radius:2px;
+  font:10px var(--mono);text-align:right;padding:0 3px;color:var(--ink)
+}
+.wmap .wl{top:2px;left:50%;transform:translateX(-50%)}
+.wmap .ww{top:50%;left:0;transform:translateY(-50%)}
+.wmap .wr{bottom:0;right:0}
 
 /* ---------- 轮子行 ---------- */
 .wrow{
@@ -232,7 +249,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
 /* ---------- 响应式 ---------- */
 @media (max-width:768px){
   main{grid-template-columns:1fr}
-  aside{position:static;max-height:none}
+  aside{position:static;height:auto;overflow:visible;padding-bottom:8px}
   .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
@@ -272,8 +289,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
       <summary><span class="no">②</span>轮子配置<span class="cnt" id="wheelCnt">4 轮</span></summary>
       <div class="rows">
         <div id="wheelList"></div>
-        <button class="mini" id="btnAddWheel">+ 添加轮</button>
-        <p class="hint">坐标系为车体系，β 为安装角，α 为辊子偏角，R 为轮半径。</p>
+        <p class="hint">矩形中心即车体原点。点击角上轮子或 RH/LH 标签切换滚子旋向；琥珀色短线为接地滚子轴向（±45°）。</p>
       </div>
     </details>
 
@@ -754,18 +770,21 @@ function driveSpeed(d, t) {
 
 /* ---------------- 默认配置 ---------------- */
 function defaultConfig() {
-  const wheel = (x, y, alpha) => ({
-    x, y, beta: 90, alpha, radius: 0.12,
+  const wheel = (hand) => ({
+    x: 0, y: 0, hand, beta: 90, alpha: hand === 'RH' ? 45 : -45, radius: 0.12,
     drive: { mode: 'profile', v0: 0, vMax: 0.72, accel: 0.5, tBrake: 2.5, decel: 0.4, vEnd: 0,
              points: [{ t: 0, v: 0 }, { t: 1.5, v: 0.72 }] }
   });
   return {
     mass: 12, iz: 0.85, muRoll: 0.15, muLat: 0.9,
-    wheels: [wheel(0.32, 0.24, 45), wheel(0.32, -0.24, -45), wheel(-0.32, 0.24, -45), wheel(-0.32, -0.24, 45)]
+    body: { length: 0.64, width: 0.48 },
+    wheels: [wheel('RH'), wheel('LH'), wheel('LH'), wheel('RH')]
   };
 }
 
 let cfg = defaultConfig();
+const CORNERS = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+syncWheelPositions();
 let sel = 0;
 let snap = null;
 let paused = false;
@@ -819,70 +838,88 @@ function readBodyInputs() {
   cfg.muLat = Math.max(0, +$('cfgMuLat').value || 0);
 }
 
-function renderWheelList() {
-  const host = $('wheelList');
-  host.innerHTML = '';
+function syncWheelPositions() {
+  const L = Math.max(0.05, +((cfg.body && cfg.body.length) || 0.64));
+  const W = Math.max(0.05, +((cfg.body && cfg.body.width) || 0.48));
   cfg.wheels.forEach((w, i) => {
-    const row = document.createElement('div');
-    row.className = 'wrow' + (i === sel ? ' sel' : '');
-    row.innerHTML =
-      '<button class="wno" data-sel="' + i + '">' + (i + 1) + '</button>' +
-      '<label>x / m<input type="number" step="0.01" data-i="' + i + '" data-k="x" value="' + w.x + '"></label>' +
-      '<label>y / m<input type="number" step="0.01" data-i="' + i + '" data-k="y" value="' + w.y + '"></label>' +
-      '<label>β / °<input type="number" step="1" data-i="' + i + '" data-k="beta" value="' + w.beta + '"></label>' +
-      '<label>α / °<input type="number" step="1" data-i="' + i + '" data-k="alpha" value="' + w.alpha + '"></label>' +
-      '<label>R / m<input type="number" step="0.005" data-i="' + i + '" data-k="radius" value="' + w.radius + '"></label>' +
-      '<button class="wdel" data-del="' + i + '">删除</button>';
-    host.appendChild(row);
+    const c = CORNERS[i] || CORNERS[0];
+    w.x = c[0] * L / 2;
+    w.y = c[1] * W / 2;
+    w.hand = w.hand === 'LH' ? 'LH' : 'RH';
+    w.alpha = w.hand === 'RH' ? 45 : -45;
+    w.beta = 90;
   });
 }
+function renderWheelList() {
+  const host = $('wheelList');
+  if (!host) return;
+  syncWheelPositions();
+  const L = Math.max(0.05, +cfg.body.length || 0.64);
+  const W = Math.max(0.05, +cfg.body.width || 0.48);
+  const R = Math.max(0.005, +cfg.wheels[0].radius || 0.12);
+  const x0 = 84, y0 = 42, bw = 152, bh = 106;
+  const pt = [[x0 + bw, y0], [x0 + bw, y0 + bh], [x0, y0], [x0, y0 + bh]];
+  const wheelsSvg = cfg.wheels.slice(0, 4).map((w, i) => {
+    const cx = pt[i][0], cy = pt[i][1];
+    const rh = (w.hand || 'RH') === 'RH';
+    const ang = rh ? -Math.PI / 4 : Math.PI / 4;
+    const dx = Math.cos(ang) * 16, dy = Math.sin(ang) * 16;
+    return '<g class="whl" data-i="' + i + '">'
+      + '<circle cx="' + cx + '" cy="' + cy + '" r="15" fill="#e7f0f9" stroke="#14568f" stroke-width="1.2"/>'
+      + '<line x1="' + (cx - dx).toFixed(1) + '" y1="' + (cy - dy).toFixed(1) + '" x2="' + (cx + dx).toFixed(1) + '" y2="' + (cy + dy).toFixed(1) + '" stroke="#c98a1a" stroke-width="2.2"/>'
+      + '<circle cx="' + cx + '" cy="' + cy + '" r="2.6" fill="#14568f"/>'
+      + '<text x="' + cx + '" y="' + (cy + 26) + '" text-anchor="middle" font-size="8" font-family="ui-monospace,monospace" fill="' + (rh ? '#1c7a45' : '#9a6b12') + '">' + (rh ? 'RH' : 'LH') + '</text>'
+      + '</g>';
+  }).join('');
+  host.innerHTML =
+    '<div class="wmap">'
+    + '<label class="wl">长 L / m<input id="cfgLen" type="number" step="0.01" min="0.05" value="' + L.toFixed(3) + '"></label>'
+    + '<label class="ww">宽 W / m<input id="cfgWid" type="number" step="0.01" min="0.05" value="' + W.toFixed(3) + '"></label>'
+    + '<label class="wr">轮半径 R / m<input id="cfgRad" type="number" step="0.005" min="0.005" value="' + R.toFixed(3) + '"></label>'
+    + '<svg viewBox="0 0 320 200">'
+    + '<rect x="' + x0 + '" y="' + y0 + '" width="' + bw + '" height="' + bh + '" rx="3" fill="rgba(223,232,242,.75)" stroke="#14568f" stroke-width="1.4"/>'
+    + '<line x1="160" y1="' + y0 + '" x2="160" y2="' + (y0 + bh) + '" stroke="#bfd6ea" stroke-width="1" stroke-dasharray="3 3"/>'
+    + '<line x1="' + x0 + '" y1="' + (y0 + bh / 2) + '" x2="' + (x0 + bw) + '" y2="' + (y0 + bh / 2) + '" stroke="#bfd6ea" stroke-width="1" stroke-dasharray="3 3"/>'
+    + wheelsSvg
+    + '<circle cx="160" cy="' + (y0 + bh / 2) + '" r="3" fill="#14568f"/>'
+    + '<text x="160" y="' + (y0 + bh / 2 - 7) + '" text-anchor="middle" font-size="7.5" fill="#5b6676">原点 O</text>'
+    + '</svg>'
+    + '</div>';
 
-$('wheelList').addEventListener('input', (e) => {
-  const el = e.target;
-  if (!el.dataset.k) return;
-  const i = +el.dataset.i;
-  const k = el.dataset.k;
-  const v = +el.value;
-  if (!isFinite(v)) return;
-  cfg.wheels[i][k] = v;
-  markDirty();
-  if (k === 'x' || k === 'y') renderLive();
-});
-$('wheelList').addEventListener('click', (e) => {
-  const t = e.target;
-  if (t.dataset.sel != null) {
-    sel = +t.dataset.sel;
+  const onSize = (id, key) => {
+    const el = $(id);
+    if (!el) return;
+    el.onchange = () => {
+      const v = +el.value;
+      if (!isFinite(v) || v < 0.05) { renderWheelList(); return; }
+      cfg.body[key] = v;
+      syncWheelPositions();
+      renderWheelList();
+      markDirty();
+    };
+  };
+  onSize('cfgLen', 'length');
+  onSize('cfgWid', 'width');
+  const rad = $('cfgRad');
+  if (rad) rad.onchange = () => {
+    const v = +rad.value;
+    if (!isFinite(v) || v < 0.005) { renderWheelList(); return; }
+    cfg.wheels.forEach((w) => { w.radius = v; });
     renderWheelList();
-    renderCurveEditors();
-    drawCurve();
-    return;
-  }
-  if (t.dataset.del != null) {
-    if (cfg.wheels.length <= 1) return;
-    cfg.wheels.splice(+t.dataset.del, 1);
-    sel = Math.min(sel, cfg.wheels.length - 1);
-    renderWheelList();
-    renderWheelSelect();
-    renderCurveEditors();
-    renderLive();
-    drawCurve();
     markDirty();
-  }
-});
-
-$('btnAddWheel').onclick = () => {
-  if (cfg.wheels.length >= 8) return;
-  const src = cfg.wheels[cfg.wheels.length - 1];
-  cfg.wheels.push(JSON.parse(JSON.stringify({ ...src, x: 0, y: 0 })));
-  sel = cfg.wheels.length - 1;
-  renderWheelList();
-  renderWheelSelect();
-  renderCurveEditors();
-  renderLive();
-  drawCurve();
-  markDirty();
-};
-
+  };
+  host.querySelectorAll('.whl').forEach((g) => {
+    g.style.cursor = 'pointer';
+    g.onclick = () => {
+      const w = cfg.wheels[+g.dataset.i];
+      if (!w) return;
+      w.hand = w.hand === 'RH' ? 'LH' : 'RH';
+      w.alpha = w.hand === 'RH' ? 45 : -45;
+      renderWheelList();
+      markDirty();
+    };
+  });
+}
 /* ---------------- 曲线编辑 ---------------- */
 function renderWheelSelect() {
   const s = $('wheelSel');
@@ -1686,8 +1723,11 @@ function normalizeScheme(o) {
     let pts = Array.isArray(d.points) ? d.points.filter((p) => p && isFinite(+p.t) && isFinite(+p.v)) : [];
     pts = pts.map((p) => ({ t: Math.max(0, +p.t), v: +p.v })).sort((a, b) => a.t - b.t);
     if (pts.length < 2) pts = [{ t: 0, v: 0 }, { t: 1.5, v: 0.72 }];
+    const hand = w.hand === 'LH' ? 'LH'
+      : (w.hand === 'RH' ? 'RH' : ((numOr(w.alpha, 45) < 0) ? 'LH' : 'RH'));
     return {
-      x: numOr(w.x, 0), y: numOr(w.y, 0), beta: numOr(w.beta, 90), alpha: numOr(w.alpha, 45),
+      x: numOr(w.x, 0), y: numOr(w.y, 0), hand, beta: 90,
+      alpha: hand === 'RH' ? 45 : -45,
       radius: Math.max(0.01, numOr(w.radius, 0.12)),
       drive: {
         mode: d.mode === 'keys' ? 'keys' : 'profile',
@@ -1700,14 +1740,22 @@ function normalizeScheme(o) {
     };
   });
   if (wheels.some((w) => !w)) return null;
+  const spanX = 2 * Math.max.apply(null, o.wheels.map((w) => Math.abs(numOr(w && w.x, 0)))) || 0.64;
+  const spanY = 2 * Math.max.apply(null, o.wheels.map((w) => Math.abs(numOr(w && w.y, 0)))) || 0.48;
   return {
     mass: Math.max(0.1, numOr(o.mass, 12)), iz: Math.max(0.01, numOr(o.iz, 0.85)),
     muRoll: Math.max(0, numOr(o.muRoll, 0.15)), muLat: Math.max(0, numOr(o.muLat, 0.9)),
+    body: {
+      length: Math.max(0.05, numOr(o.body && o.body.length, spanX)),
+      width: Math.max(0.05, numOr(o.body && o.body.width, spanY))
+    },
     wheels
   };
 }
 function applyScheme(sc) {
   cfg = sc;
+  cfg.body = cfg.body || { length: 0.64, width: 0.48 };
+  syncWheelPositions();
   sel = 0;
   paused = false;
   liveSpeeds = null;
