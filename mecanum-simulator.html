@@ -846,9 +846,10 @@ function applyNow() {
   renderLive();
   buildDiagTable();
   renderWheelSelect();
-  pushConfig(!paused);
-  $('btnPlay').textContent = paused ? '▶ 继续' : '⏸ 暂停';
-  setHeaderState(paused ? '已暂停' : '运行中', paused);
+  pushConfig(false);
+  paused = true;
+  $('btnPlay').textContent = '▶ 播放';
+  setHeaderState('待开始', true);
   if (THREE) { rebuildRobot3D(); clearTrajectory(); }
 }
 
@@ -1256,9 +1257,10 @@ $('btnApply').onclick = () => {
   renderWheelList();
   renderWheelSelect();
   ended = false;
-  $('btnPlay').textContent = '⏸ 暂停';
-  pushConfig(!paused);
-  setHeaderState(paused ? '已暂停' : '运行中', paused);
+  pushConfig(false);
+  paused = true;
+  $('btnPlay').textContent = '▶ 播放';
+  setHeaderState('待开始', true);
   if (THREE) { rebuildRobot3D(); clearTrajectory(); }
 };
 function togglePause() {
@@ -1852,9 +1854,10 @@ function applyScheme(sc) {
   renderCurveEditors();
   renderLive();
   buildDiagTable();
-  $('btnPlay').textContent = '⏸ 暂停';
-  pushConfig(true);
-  setHeaderState('运行中', false);
+  paused = true;
+  $('btnPlay').textContent = '▶ 播放';
+  pushConfig(false);
+  setHeaderState('待开始', true);
   if (THREE) { rebuildRobot3D(); clearTrajectory(); }
   drawCurve();
 }
@@ -1912,8 +1915,10 @@ renderCurveEditors();
 renderLive();
 buildDiagTable();
 drawCurve();
-pushConfig(true);
-setHeaderState('运行中', false);
+pushConfig(false);
+paused = true;
+$('btnPlay').textContent = '▶ 播放';
+setHeaderState('待开始', true);
 window.addEventListener('resize', onResize);
 document.querySelectorAll('.vtab').forEach((b) => {
   b.onclick = () => setView(b.dataset.view);
