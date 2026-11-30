@@ -131,6 +131,16 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
 .wrow input{height:22px;font-size:10.5px;padding:0 4px;text-align:right;border-radius:3px}
 .wrow .wdel{grid-column:3;justify-self:end;align-self:center;height:20px;padding:0 6px;font-size:10px}
 
+/* ---------- 轮选择按钮 ---------- */
+.wheelpick{display:flex;gap:5px;flex-wrap:wrap}
+.wpick{
+  flex:1 1 0;min-width:52px;height:26px;font-size:11px;padding:0 4px;
+  display:flex;align-items:center;justify-content:center;gap:4px
+}
+.wpick em{font:9px var(--mono);font-style:normal;color:var(--ink3)}
+.wpick.on{background:var(--acc2);border-color:var(--acc3);color:var(--acc);font-weight:600}
+.wpick.on em{color:var(--acc)}
+
 /* ---------- 曲线/关键点/滑块 ---------- */
 .tabs{display:flex;gap:5px}
 .tabs button{flex:1;height:23px;font-size:11px;background:var(--panel2)}
@@ -241,9 +251,11 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
 .vtabs{margin-left:auto;display:flex;gap:4px;font-weight:400}
 .vtabs .vtab{height:20px;padding:0 8px;font-size:10.5px;font-weight:400;background:#fff}
 .vtabs .vtab.on{background:var(--acc2);border-color:var(--acc3);color:var(--acc);font-weight:600}
-.viewpane{height:clamp(300px,46vh,520px);display:flex;flex-direction:column;background:#fff}
+.viewpane{height:clamp(300px,46vh,520px);display:flex;flex-direction:column;background:#fff;overflow:hidden}
 .cvhead{display:flex;justify-content:space-between;gap:8px;padding:4px 9px;font:10px var(--mono);color:var(--ink3);border-bottom:1px solid var(--line2)}
-#paneCurve #curve{flex:1;width:100%;height:auto;min-height:0;display:block}
+#paneCurve .diag{flex:0 0 auto;max-height:46%;overflow:auto;border-bottom:1px solid var(--line2)}
+#paneCurve .cvhead{flex:0 0 auto}
+#paneCurve #curve{flex:1 1 0;width:100%;height:auto;min-height:0;display:block}
 #view2d{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 /* ---------- 响应式 ---------- */
@@ -313,10 +325,8 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
           <div id="kList"></div>
           <button class="mini" id="btnAddKey">+ 关键点</button>
         </div>
-        <div class="fld" style="grid-template-columns:minmax(0,1fr) 96px">
-          <select id="wheelSel"></select>
-          <button id="btnSyncAll" style="height:24px">同步到所有轮</button>
-        </div>
+        <div id="wheelPick" class="wheelpick"></div>
+        <button class="mini" id="btnSyncAll">把当前轮设置同步到所有轮</button>
         <div class="dirty-note" id="dirtyNote">参数已修改，点击顶部「应用并重置」生效</div>
       </div>
     </details>
@@ -398,11 +408,6 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
     </div>
 
     <section class="blk">
-      <h3>轮子状态 <span class="tag" id="diagTag">4 轮</span></h3>
-      <div class="diag" id="diag"></div>
-    </section>
-
-    <section class="blk">
       <h3>视图
         <span class="vtabs">
           <button class="vtab on" data-view="3d">3D 视图</button>
@@ -425,9 +430,10 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
       </div>
       <div class="viewwrap" id="pane2d" hidden>
         <canvas id="view2d"></canvas>
-        <div class="viewhint">俯视 · 视角随机器人平移 · 箭头为辊轴轴向</div>
+        <div class="viewhint">滚轮缩放 · 拖动平移 · 双击复位 · 琥珀色为辊轴轴向</div>
       </div>
       <div class="viewpane" id="paneCurve" hidden>
+        <div class="diag" id="diag"></div>
         <div class="cvhead"><span id="curveMeta">t₁ – · t₂ – · t₃ –</span><span id="curveVal">v 0.00</span></div>
         <canvas id="curve" width="720" height="170"></canvas>
       </div>
@@ -922,18 +928,23 @@ function renderWheelList() {
 }
 /* ---------------- 曲线编辑 ---------------- */
 function renderWheelSelect() {
-  const s = $('wheelSel');
-  s.innerHTML = cfg.wheels.map((_, i) => '<option value="' + i + '">轮 ' + (i + 1) + '</option>').join('');
-  s.value = String(sel);
+  const host = $('wheelPick');
+  if (host) {
+    host.innerHTML = cfg.wheels.map((w, i) =>
+      '<button class="wpick' + (i === sel ? ' on' : '') + '" data-i="' + i + '">轮 ' + (i + 1) +
+      '<em>' + (w.hand || 'RH') + '</em></button>').join('');
+    host.querySelectorAll('.wpick').forEach((b) => {
+      b.onclick = () => {
+        sel = +b.dataset.i;
+        renderWheelSelect();
+        renderCurveEditors();
+        drawCurve();
+      };
+    });
+  }
   const tag = $('selTag');
   if (tag) tag.textContent = String(sel + 1);
 }
-$('wheelSel').onchange = () => {
-  sel = +$('wheelSel').value;
-  renderWheelList();
-  renderCurveEditors();
-  drawCurve();
-};
 
 function renderCurveEditors() {
   const d = cfg.wheels[sel].drive;
@@ -1263,6 +1274,7 @@ let robotGroup = null, wheels3d = [], arrows = [], rollerArrows = [];
 let viewMode = '3d';
 let ended = false;
 let ctx2d = null, w2d = 0, h2d = 0;
+let z2d = { k: 1, ox: 0, oy: 0 };
 let trajLine = null, trajPos = null, trajCount = 0, trajMax = 520, frameTick = 0;
 let followCam = true;
 const camFollow = { x: 0, z: 0 };
@@ -1593,8 +1605,8 @@ function draw2D() {
     return;
   }
 
-  const scale = Math.min(w2d, h2d) / 2.4;
-  const cx = w2d / 2, cy = h2d / 2;
+  const scale = (Math.min(w2d, h2d) / 2.4) * z2d.k;
+  const cx = w2d / 2 + z2d.ox, cy = h2d / 2 + z2d.oy;
   const X = (x) => cx + (x - snap.x) * scale;
   const Y = (y) => cy - (y - snap.y) * scale;
 
@@ -1832,6 +1844,36 @@ window.addEventListener('resize', onResize);
 document.querySelectorAll('.vtab').forEach((b) => {
   b.onclick = () => setView(b.dataset.view);
 });
+/* 2D 视图交互：缩放、平移、复位 */
+(function init2DInput() {
+  const cv = $('view2d');
+  if (!cv) return;
+  let drag = null;
+  cv.addEventListener('wheel', (e) => {
+    if (viewMode !== '2d') return;
+    e.preventDefault();
+    z2d.k = Math.min(6, Math.max(0.25, z2d.k * Math.exp(-e.deltaY * 0.0012)));
+    draw2D();
+  }, { passive: false });
+  cv.addEventListener('pointerdown', (e) => {
+    if (viewMode !== '2d' || e.button !== 0) return;
+    drag = { x: e.clientX, y: e.clientY, ox: z2d.ox, oy: z2d.oy };
+    if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId);
+    cv.style.cursor = 'grabbing';
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    z2d.ox = drag.ox + (e.clientX - drag.x);
+    z2d.oy = drag.oy + (e.clientY - drag.y);
+    draw2D();
+  });
+  const stop = () => { drag = null; cv.style.cursor = 'grab'; };
+  cv.addEventListener('pointerup', stop);
+  cv.addEventListener('pointercancel', stop);
+  cv.addEventListener('dblclick', () => { z2d = { k: 1, ox: 0, oy: 0 }; draw2D(); });
+  cv.style.cursor = 'grab';
+})();
+
 if (window.ResizeObserver) {
   const ro = new ResizeObserver(() => {
     if (viewMode === '3d') resizeRenderer();
