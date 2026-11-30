@@ -327,7 +327,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
         </div>
         <div id="wheelPick" class="wheelpick"></div>
         <button class="mini" id="btnSyncAll">把当前轮设置同步到所有轮</button>
-        <div class="dirty-note" id="dirtyNote">参数已修改，点击顶部「应用并重置」生效</div>
+        <div class="dirty-note" id="dirtyNote">参数已自动应用，仿真从头重新开始</div>
       </div>
     </details>
 
@@ -825,9 +825,31 @@ function pushConfig(autoRun) {
   $('dirtyNote').classList.remove('show');
   worker.postMessage({ type: 'init', config: JSON.parse(JSON.stringify(cfg)), autoRun });
 }
+let applyTimer = 0;
 function markDirty() {
   dirty = true;
-  $('dirtyNote').classList.add('show');
+  clearTimeout(applyTimer);
+  applyTimer = setTimeout(applyNow, 280);
+}
+function applyNow() {
+  readBodyInputs();
+  const err = validate();
+  if (err) {
+    $('dirtyNote').classList.remove('show');
+    dirty = false;
+    toast(err);
+    return;
+  }
+  sel = Math.min(sel, cfg.wheels.length - 1);
+  ended = false;
+  liveSpeeds = null;
+  renderLive();
+  buildDiagTable();
+  renderWheelSelect();
+  pushConfig(!paused);
+  $('btnPlay').textContent = paused ? '▶ 继续' : '⏸ 暂停';
+  setHeaderState(paused ? '已暂停' : '运行中', paused);
+  if (THREE) { rebuildRobot3D(); clearTrajectory(); }
 }
 
 /* ---------------- 表单同步 ---------------- */
@@ -837,6 +859,12 @@ function fillBodyInputs() {
   $('cfgMuRoll').value = cfg.muRoll;
   $('cfgMuLat').value = cfg.muLat;
 }
+['cfgMass', 'cfgIz', 'cfgMuRoll', 'cfgMuLat'].forEach((id) => {
+  const el = $(id);
+  if (!el) return;
+  el.addEventListener('input', () => { readBodyInputs(); markDirty(); });
+  el.addEventListener('change', () => { readBodyInputs(); markDirty(); });
+});
 function readBodyInputs() {
   cfg.mass = Math.max(0.1, +$('cfgMass').value || 12);
   cfg.iz = Math.max(0.01, +$('cfgIz').value || 0.85);
