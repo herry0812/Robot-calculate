@@ -137,8 +137,9 @@
   .diag tr.slip td{color:var(--bad)}
   .fallback{
     position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
-    padding:30px;color:#6b7a72;font-size:13px;background:#eef3f0
+    padding:30px;color:#6b7a72;font-size:13px;background:#eef3f0;z-index:5
   }
+  .fallback[hidden]{display:none!important}
   @media (max-width:920px){
     main{grid-template-columns:1fr;height:auto}
     aside{order:2;border-right:none;border-top:1px solid var(--line);max-height:none}
@@ -1022,6 +1023,8 @@ async function initThree() {
     showFallback('当前环境 WebGL 不可用，物理计算与数据面板仍在运行');
     return;
   }
+  const fb = $('fallback');
+  if (fb) fb.remove();
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   resizeRenderer();
 
@@ -1117,8 +1120,10 @@ function clearTrajectory() {
 
 function showFallback(text) {
   const el = $('fallback');
+  if (!el) return;
   el.textContent = text;
   el.hidden = false;
+  el.style.display = 'flex';
 }
 
 function resizeRenderer() {
