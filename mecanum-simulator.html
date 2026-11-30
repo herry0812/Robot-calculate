@@ -139,12 +139,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
   <!-- TOP BAR -->
   <div class="topbar">
     <span class="brand">Mecanum 轮动力学仿真器</span>
-    <div class="chip"><span class="lbl">t</span><span class="val" id="chT">0.000</span></div>
-    <div class="chip"><span class="lbl">v</span><span class="val" id="chV">0.000</span><span class="lbl">m/s</span></div>
-    <div class="chip"><span class="lbl">ω</span><span class="val" id="chW">0.000</span><span class="lbl">rad/s</span></div>
-    <div class="chip ok" id="chSlipWrap"><span class="lbl" data-i18n="slip">滑移</span><span class="val" id="chSlip">0.000</span><span class="lbl">m/s</span></div>
     <div class="spacer"></div>
-    <button data-i18n="follow">◎ 跟随</button>
     <button data-i18n="saveScheme">保存方案</button>
     <button data-i18n="manageScheme">方案管理</button>
     <button data-i18n="exportScheme">下载方案</button>
@@ -471,7 +466,7 @@ function wheelFrame(w){const b=(+w.beta||90)*Math.PI/180,a=(+w.alpha||0)*Math.PI
 function computeDriveSpeeds(t){const s=new Array(4);for(let i=0;i<4;i++)s[i]=overrides[i]!==0?overrides[i]:computeOne(t,i);return s;}
 function computeOne(t,i){const mode=cfg.curveMode||"profile";let v=0;if(mode==="profile"){const p=(cfg.wheels&&cfg.wheels[i]&&cfg.wheels[i].profile)||cfg.profile;const aP=Math.abs(p.aPos),aN=Math.abs(p.aNeg||1);const tA=Math.min(p.tPeak,p.vMax/Math.max(aP,0.001));if(t<tA){v=p.vP0+aP*t;if(v>p.vMax)v=p.vMax;}else{const dt=t-tA;v=p.vMax-aN*dt;if(v<p.vEnd)v=p.vEnd;}if(v>p.vMax)v=p.vMax;if(v<-p.vMax)v=-p.vMax;}else{const keys=cfg.keys||[];if(keys.length<2){v=0;}else{let i=0;while(i<keys.length-1&&t>keys[i+1].t)i++;if(i>=keys.length-1){v=keys[keys.length-1].v;}else{const k0=keys[i],k1=keys[i+1];const s=(t-k0.t)/(k1.t-k0.t||1);v=k0.v+s*(k1.v-k0.v);}}}return v;}
 function step(){if(!cfg||!state)return;const s=state;const N=cfg.mass*G/4;const ws=computeDriveSpeeds(s.t);const cosY=Math.cos(s.yaw),sinY=Math.sin(s.yaw);let vx=s.vx,vy=s.vy,om=s.omega;const snaps=[];for(let iter=0;iter<ITER;iter++){for(let i=0;i<4;i++){const w=cfg.wheels[i];const fr=wheelFrame(w);const rx=w.x*cosY-w.y*sinY;const ry=w.x*sinY+w.y*cosY;const wcx=vx-om*ry;const wcy=vy+om*rx;const vdX=-ws[i]*cfg.R*fr.dx;const vdY=-ws[i]*cfg.R*fr.dy;const vcx=wcx+vdX,vcy=wcy+vdY;const v_p=vcx*fr.ax+vcy*fr.ay;const cross=rx*fr.ay-ry*fr.ax;const invEffMass=1/cfg.mass+cross*cross/cfg.Iz;const effMass=1/invEffMass;let j=-v_p*effMass;let frictionMode;const jStaticMax=cfg.muS*N*DT;if(Math.abs(j)>jStaticMax){j=-Math.sign(v_p||1)*cfg.muD*N*DT;frictionMode="dynamic";}else{frictionMode="static";}vx+=j*fr.ax/cfg.mass;vy+=j*fr.ay/cfg.mass;om+=j*cross/cfg.Iz;if(iter===ITER-1){const cx=vx-om*ry+vdX;const cy=vy+om*rx+vdY;const slipP=cx*fr.ax+cy*fr.ay;const slipT=cx*fr.nx+cy*fr.ny;const sgnT=Math.sign(slipT||1);const FrollX=-cfg.muR*N*sgnT*fr.nx;const FrollY=-cfg.muR*N*sgnT*fr.ny;const FfricX=j*fr.ax/DT;const FfricY=j*fr.ay/DT;snaps.push({px:rx,py:ry,vcx:cx,vcy:cy,slipP,slipT,frictionForce:{x:FfricX,y:FfricY},rollForce:{x:FrollX,y:FrollY},isSlipping:frictionMode==="dynamic"});vx+=FrollX/cfg.mass*DT;vy+=FrollY/cfg.mass*DT;om+=(rx*FrollY-ry*FrollX)/cfg.Iz*DT;}}}s.vx=vx;s.vy=vy;s.omega=om;s.x+=s.vx*DT;s.y+=s.vy*DT;s.yaw+=s.omega*DT;s.t+=DT;s.dist+=Math.hypot(s.vx,s.vy)*DT;s._steps++;s.snaps=snaps;}
-self.onmessage=function(e){const {type,data}=e.data;if(type==="init"){cfg=data.cfg;state={x:0,y:0,vx:0,vy:0,yaw:0,omega:0,t:0,dist:0,_steps:0,snaps:[]};running=false;overrides[0]=overrides[1]=overrides[2]=overrides[3]=0;}else if(type==="start"){running=true;}else if(type==="stop"){running=false;}else if(type==="reset"){state.x=0;state.y=0;state.vx=0;state.vy=0;state.yaw=0;state.omega=0;state.t=0;state.dist=0;state._steps=0;state.snaps=[];}else if(type==="override"){overrides[data.idx]=data.speed;}else if(type==="stepOnce"){step();self.postMessage({type:"state",state});}else if(type==="run"){const n=data.steps||16;for(let k=0;k<n;k++)step();self.postMessage({type:"state",state});}else if(type==="seek"){state.x=0;state.y=0;state.vx=0;state.vy=0;state.yaw=0;state.omega=0;state.t=0;state.dist=0;state._steps=0;state.snaps=[];const target=data.t;const maxSteps=Math.min(Math.round(target/DT),30000);let n=0;while(state.t<target&&n<maxSteps){step();n++;}if(state.t<target){state.t=target;}self.postMessage({type:"state",state});}};`;
+self.onmessage=function(e){const m=e.data||{};const type=m.type;if(type==="init"){cfg=m.cfg;state={x:0,y:0,vx:0,vy:0,yaw:0,omega:0,t:0,dist:0,_steps:0,snaps:[]};running=false;overrides[0]=overrides[1]=overrides[2]=overrides[3]=0;self.postMessage({type:"state",state});}else if(type==="start"){running=true;}else if(type==="stop"){running=false;}else if(type==="reset"){state.x=0;state.y=0;state.vx=0;state.vy=0;state.yaw=0;state.omega=0;state.t=0;state.dist=0;state._steps=0;state.snaps=[];self.postMessage({type:"state",state});}else if(type==="override"){overrides[m.idx]=m.speed;}else if(type==="stepOnce"){step();self.postMessage({type:"state",state});}else if(type==="run"){const n=m.steps||16;for(let k=0;k<n;k++)step();self.postMessage({type:"state",state});}else if(type==="seek"){state.x=0;state.y=0;state.vx=0;state.vy=0;state.yaw=0;state.omega=0;state.t=0;state.dist=0;state._steps=0;state.snaps=[];const target=m.t;const maxSteps=Math.min(Math.round(target/DT),30000);let n=0;while(state.t<target&&n<maxSteps){step();n++;}if(state.t<target){state.t=target;}self.postMessage({type:"state",state});}};`;
 const worker=new Worker(URL.createObjectURL(new Blob([workerCode],{type:"text/javascript"})));
 
 // ===================== STATE =====================
@@ -813,10 +808,12 @@ function updateWheelTable(s){
 }
 
 // ===================== RENDER LOOP =====================
-let awaitingState=false;
+let awaitingState=false, awaitSince=0;
 function tick(){
-  if(isPlaying&&!awaitingState){awaitingState=true;worker.postMessage({type:"run",steps:16});}
-  drawAll();
+  const now=(typeof performance!=="undefined"?performance.now():Date.now());
+  if(isPlaying&&!awaitingState){awaitingState=true;awaitSince=now;worker.postMessage({type:"run",steps:16});}
+  if(awaitingState&&now-awaitSince>800)awaitingState=false; // 看门狗：Worker 异常时不卡死
+  try{drawAll();}catch(err){console.error("draw error",err);}
   animId=requestAnimationFrame(tick);
 }
 function drawAll(){
@@ -825,13 +822,7 @@ function drawAll(){
   if(vp){if(vp.id==="v3d")render3D(s);if(vp.id==="v2d")draw2D(s);if(vp.id==="vcurve"){drawCurve(s);if(s)updateWheelTable(s);}}
   if(!s)return;
   const v=Math.hypot(lastState.vx,lastState.vy);
-  document.getElementById("chT").textContent=lastState.t.toFixed(3);
-  document.getElementById("chV").textContent=v.toFixed(3);
-  document.getElementById("chW").textContent=lastState.omega.toFixed(3);
   const maxSlip=Math.max(...(lastState.snaps||[]).map(s=>Math.hypot(s.slipP,s.slipT)));
-  document.getElementById("chSlip").textContent=maxSlip.toFixed(3);
-  const sw=document.getElementById("chSlipWrap");sw.classList.remove("ok","warn","err");
-  if(maxSlip>0.05)sw.classList.add("err");else if(maxSlip>0.01)sw.classList.add("warn");else sw.classList.add("ok");
   document.getElementById("kV").innerHTML=v.toFixed(3)+'<span class="k-unit">m/s</span>';
   document.getElementById("kVcmd").textContent="指令 "+driveAt(cfg,lastState.t).reduce((a,b)=>a+Math.abs(b),0)/4*cfg.R+" m/s";
   document.getElementById("kW").innerHTML=lastState.omega.toFixed(3)+'<span class="k-unit">rad/s</span>';
@@ -929,10 +920,6 @@ document.getElementById("leftToggle").addEventListener("click",()=>{
   const lp=document.getElementById("leftPanel");lp.classList.toggle("collapsed");
   document.getElementById("leftToggle").textContent=lp.classList.contains("collapsed")?"»":"«";
 });
-// follow cam
-document.querySelector('[data-i18n="follow"]').addEventListener("click",e=>{
-  followCam=!followCam;e.currentTarget.style.opacity=followCam?"1":".55";render3D(lastState);draw2D(lastState);
-});
 // apply
 function applyCfg(){
   cfg=readUI();window._prevWheels=cfg.wheels.map(w=>({profile:{...w.profile}}));
@@ -1002,6 +989,20 @@ function boot(){
 // restore last scheme
 try{const last=JSON.parse(localStorage.getItem("mecanum.scheme"));if(last)window._importWheels=(last.wheels||[]).map(w=>({profile:{...w.profile}}));}catch(e){}
 boot();
+// 移除托管平台注入的右侧悬浮气泡（非本页元素）
+function stripPlatformBadge(){
+  document.querySelectorAll("body > *").forEach(el=>{
+    if(el.id==="app"||el.tagName==="SCRIPT"||el.tagName==="STYLE")return;
+    if(el.classList.contains("left-toggle")||el.classList.contains("modal-overlay"))return;
+    try{
+      const cs=getComputedStyle(el);
+      if(cs.position!=="fixed")return;
+      const r=el.getBoundingClientRect();
+      if(r.width>0&&r.width<=90&&r.height<=90&&r.right>window.innerWidth-90){el.style.setProperty("display","none","important");}
+    }catch(e){}
+  });
+}
+try{setTimeout(stripPlatformBadge,700);new MutationObserver(stripPlatformBadge).observe(document.body,{childList:true});}catch(e){}
 </script>
 </body>
 </html>
