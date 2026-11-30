@@ -301,7 +301,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
       <summary><span class="no">②</span>轮子配置<span class="cnt" id="wheelCnt">4 轮</span></summary>
       <div class="rows">
         <div id="wheelList"></div>
-        <p class="hint">矩形中心即车体原点。点击角上轮子或 RH/LH 标签切换滚子旋向；琥珀色短线为接地滚子轴向（±45°）。</p>
+        <p class="hint">尺寸单位 mm，矩形中心即车体原点。点击角上轮子或 RH/LH 标签切换滚子旋向；琥珀色短线为接地滚子轴向（±45°）。</p>
       </div>
     </details>
 
@@ -908,9 +908,9 @@ function renderWheelList() {
   }).join('');
   host.innerHTML =
     '<div class="wmap">'
-    + '<label class="wl">长 L / m<input id="cfgLen" type="number" step="0.01" min="0.05" value="' + L.toFixed(3) + '"></label>'
-    + '<label class="ww">宽 W / m<input id="cfgWid" type="number" step="0.01" min="0.05" value="' + W.toFixed(3) + '"></label>'
-    + '<label class="wr">轮半径 R / m<input id="cfgRad" type="number" step="0.005" min="0.005" value="' + R.toFixed(3) + '"></label>'
+    + '<label class="wl">长 L / mm<input id="cfgLen" type="number" step="10" min="50" value="' + Math.round(L * 1000) + '"></label>'
+    + '<label class="ww">宽 W / mm<input id="cfgWid" type="number" step="10" min="50" value="' + Math.round(W * 1000) + '"></label>'
+    + '<label class="wr">轮半径 R / mm<input id="cfgRad" type="number" step="5" min="5" value="' + Math.round(R * 1000) + '"></label>'
     + '<svg viewBox="0 0 320 200">'
     + '<rect x="' + x0 + '" y="' + y0 + '" width="' + bw + '" height="' + bh + '" rx="3" fill="rgba(223,232,242,.75)" stroke="#14568f" stroke-width="1.4"/>'
     + '<line x1="160" y1="' + y0 + '" x2="160" y2="' + (y0 + bh) + '" stroke="#bfd6ea" stroke-width="1" stroke-dasharray="3 3"/>'
@@ -926,8 +926,8 @@ function renderWheelList() {
     if (!el) return;
     el.onchange = () => {
       const v = +el.value;
-      if (!isFinite(v) || v < 0.05) { renderWheelList(); return; }
-      cfg.body[key] = v;
+      if (!isFinite(v) || v < 50) { renderWheelList(); return; }
+      cfg.body[key] = v / 1000;
       syncWheelPositions();
       renderWheelList();
       markDirty();
@@ -938,8 +938,8 @@ function renderWheelList() {
   const rad = $('cfgRad');
   if (rad) rad.onchange = () => {
     const v = +rad.value;
-    if (!isFinite(v) || v < 0.005) { renderWheelList(); return; }
-    cfg.wheels.forEach((w) => { w.radius = v; });
+    if (!isFinite(v) || v < 5) { renderWheelList(); return; }
+    cfg.wheels.forEach((w) => { w.radius = v / 1000; });
     renderWheelList();
     markDirty();
   };
