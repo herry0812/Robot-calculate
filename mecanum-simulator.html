@@ -276,7 +276,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 // ===================== i18n =====================
 const I18N={
   zh:{follow:"◎ 跟随",saveScheme:"保存方案",manageScheme:"方案管理",exportScheme:"下载方案",importScheme:"导入方案",
-    applyReset:"应用并重置",wheelConfig:"轮子配置 (mm)",front:"前",bodyLen:"车体长 L",bodyWid:"车体宽 W",wheelRad:"轮半径 R",
+    applyReset:"应用并重置",wheelConfig:"轮子配置 (mm)",front:"前",rear:"后",left:"左",right:"右",bodyLen:"车体长 L",bodyWid:"车体宽 W",wheelRad:"轮半径 R",
     physicsParams:"物理参数",mass:"质量 m",inertia:"惯量 Iz",muStatic:"μₛ 静摩擦",muDyn:"μ_d 动摩擦",muRoll:"μ_r 滚动阻力",
     speedCurve:"轮速曲线",syncAll:"四轮同步编辑",modeProfile:"标准剖面",modeKeys:"关键点",addKeyPoint:"+ 添加关键点",
     slip:"滑移",comSpeed:"质心速度 |v|",angularVel:"角速度 ω",maxSlip:"最大轮滑移",distance:"行驶距离",
@@ -284,7 +284,7 @@ const I18N={
     wheelStatus:"轮子实时状态",wheel:"轮子",slipVal:"滑移",fricForce:"摩擦力",slipFlag:"打滑",
     slipOk:"滑移在允许范围内",slipWarn:"滑移偏大",slipBad:"严重打滑",close:"关闭",load:"加载",del:"删除",save:"保存"},
   en:{follow:"◎ Follow",saveScheme:"Save",manageScheme:"Schemes",exportScheme:"Export",importScheme:"Import",
-    applyReset:"Apply & Reset",wheelConfig:"Wheel Config (mm)",front:"Front",bodyLen:"Length L",bodyWid:"Width W",wheelRad:"Radius R",
+    applyReset:"Apply & Reset",wheelConfig:"Wheel Config (mm)",front:"Front",rear:"Rear",left:"Left",right:"Right",bodyLen:"Length L",bodyWid:"Width W",wheelRad:"Radius R",
     physicsParams:"Physics",mass:"Mass m",inertia:"Inertia Iz",muStatic:"μₛ Static",muDyn:"μ_d Dynamic",muRoll:"μ_r Roll",
     speedCurve:"Wheel Speed",syncAll:"Sync All Wheels",modeProfile:"Profile",modeKeys:"Key Points",addKeyPoint:"+ Add Key",
     slip:"Slip",comSpeed:"COM Speed |v|",angularVel:"Angular ω",maxSlip:"Max Slip",distance:"Distance",
@@ -292,7 +292,7 @@ const I18N={
     wheelStatus:"Wheel Status",wheel:"Wheel",slipVal:"Slip",fricForce:"Friction",slipFlag:"Slip",
     slipOk:"Slip in range",slipWarn:"Slip high",slipBad:"Severe slip",close:"Close",load:"Load",del:"Delete",save:"Save"},
   ja:{follow:"◎ 追従",saveScheme:"セーブ",manageScheme:"管理",exportScheme:"出力",importScheme:"読込",
-    applyReset:"適用 & リセット",wheelConfig:"ホイール配置 (mm)",front:"前",bodyLen:"車長 L",bodyWid:"車幅 W",wheelRad:"半径 R",
+    applyReset:"適用 & リセット",wheelConfig:"ホイール配置 (mm)",front:"前",rear:"後",left:"左",right:"右",bodyLen:"車長 L",bodyWid:"車幅 W",wheelRad:"半径 R",
     physicsParams:"物理",mass:"質量 m",inertia:"慣性 Iz",muStatic:"μₛ 静止摩擦",muDyn:"μ_d 動摩擦",muRoll:"μ_r 転がり抵抗",
     speedCurve:"車輪速度",syncAll:"4輪同期",modeProfile:"プロファイル",modeKeys:"キー点",addKeyPoint:"+ 追加",
     slip:"スリップ",comSpeed:"重心速度 |v|",angularVel:"角速度 ω",maxSlip:"最大スリップ",distance:"移動距離",
@@ -392,58 +392,71 @@ function schemeEndT(c){
 }
 
 // ===================== WHEEL DIAGRAM =====================
+const SVGNS="http://www.w3.org/2000/svg";
+function svgEl(n,a){const e=document.createElementNS(SVGNS,n);for(const k in a)e.setAttribute(k,a[k]);return e;}
 function renderWheelDiagram(){
-  const Lmm=+document.getElementById("inL").value;
-  const Wmm=+document.getElementById("inW").value;
   const svg=document.getElementById("wheelDiagram");
-  const margin=Math.min(Wmm,Lmm)*0.2;
-  svg.setAttribute("viewBox",`${-Wmm/2-margin} ${-Lmm/2-margin} ${Wmm+2*margin} ${Lmm+2*margin}`);
-  const body=document.getElementById("bodyRect");
-  body.setAttribute("x",-Wmm/2);body.setAttribute("y",-Lmm/2);
-  body.setAttribute("width",Wmm);body.setAttribute("height",Lmm);
-  document.getElementById("frontArrow").setAttribute("points",`0,${-Lmm/2-12} -5,${-Lmm/2-4} 5,${-Lmm/2-4}`);
-  document.getElementById("frontText").setAttribute("y",-Lmm/2-16);
-  document.querySelectorAll("#wheelDiagram .wheel-group").forEach(e=>e.remove());
-  // screen = (-physics_y, -physics_x): front(+x) up, left(+y) left
+  const Lmm=Math.max(50,+document.getElementById("inL").value||600);
+  const Wmm=Math.max(50,+document.getElementById("inW").value||450);
+  const Rmm=Math.max(10,+document.getElementById("inR").value||120);
+  // 固定 viewBox：文字尺寸不再随车身尺寸缩放
+  const VW=280,VH=230;
+  svg.setAttribute("viewBox",`0 0 ${VW} ${VH}`);
+  svg.innerHTML="";
+  const padX=62,padY=46; // 为前后左右文字留空间
+  const s=Math.min((VW-2*padX)/Wmm,(VH-2*padY)/Lmm);
+  const cx=VW/2, cy=VH/2;
+  const bw=Wmm*s, bh=Lmm*s;
+  const S=(x,y)=>({sx:cx - y*s, sy:cy - x*s}); // 物理(x前,y左) -> 屏幕(前朝上)
+  // 车体
+  svg.appendChild(svgEl("rect",{x:(cx-bw/2).toFixed(1),y:(cy-bh/2).toFixed(1),width:bw.toFixed(1),height:bh.toFixed(1),rx:6,
+    fill:"rgba(26,95,180,.08)",stroke:"#1a5fb4","stroke-width":2}));
+  // 中心十字
+  svg.appendChild(svgEl("line",{x1:cx-4,y1:cy,x2:cx+4,y2:cy,stroke:"#8aa0b8","stroke-width":1}));
+  svg.appendChild(svgEl("line",{x1:cx,y1:cy-4,x2:cx,y2:cy+4,stroke:"#8aa0b8","stroke-width":1}));
+  // 前/后/左/右 文字
+  const txt=(str,x,y,color,size)=>{
+    const e=svgEl("text",{x:x.toFixed(1),y:y.toFixed(1),fill:color,"font-size":size,"font-weight":700,
+      "text-anchor":"middle","dominant-baseline":"middle","font-family":"sans-serif"});
+    e.textContent=str;svg.appendChild(e);return e;
+  };
+  txt(t("front"),cx,cy-bh/2-26,"#d93025",14);
+  txt(t("rear"),cx,cy+bh/2+26,"#64748b",13);
+  txt(t("left"),cx-bw/2-34,cy,"#64748b",13);
+  txt(t("right"),cx+bw/2+34,cy,"#64748b",13);
+  // 车头箭头
+  svg.appendChild(svgEl("polygon",{points:`${cx},${(cy-bh/2-13).toFixed(1)} ${(cx-6).toFixed(1)},${(cy-bh/2-3).toFixed(1)} ${(cx+6).toFixed(1)},${(cy-bh/2-3).toFixed(1)}`,fill:"#d93025"}));
+  // 四个轮子
+  const rw=Math.max(8,Math.min(Rmm*s,26));
   const corners=[
-    {id:"FL",x:-Wmm/2,y:-Lmm/2},{id:"FR",x:Wmm/2,y:-Lmm/2},
-    {id:"RL",x:-Wmm/2,y:Lmm/2},{id:"RR",x:Wmm/2,y:Lmm/2}
+    {id:"FL",x: Lmm/2,y: Wmm/2},{id:"FR",x: Lmm/2,y:-Wmm/2},
+    {id:"RL",x:-Lmm/2,y: Wmm/2},{id:"RR",x:-Lmm/2,y:-Wmm/2}
   ];
-  const R=Math.min(Wmm,Lmm)*0.08;
   corners.forEach(c=>{
-    const g=document.createElementNS("http://www.w3.org/2000/svg","g");
-    g.setAttribute("class","wheel-group");g.dataset.wheel=c.id;
-    const cir=document.createElementNS("http://www.w3.org/2000/svg","circle");
-    cir.setAttribute("class","wheel");cir.setAttribute("cx",c.x);cir.setAttribute("cy",c.y);cir.setAttribute("r",R);
-    g.appendChild(cir);
+    const p=S(c.x,c.y);
+    const g=svgEl("g",{class:"wheel-group",style:"cursor:pointer"});
+    g.appendChild(svgEl("circle",{class:"wheel",cx:p.sx,cy:p.sy,r:rw,fill:"#dde5ee",stroke:"#8aa0b8","stroke-width":2}));
     const alpha=getAlpha(c.id);
     const fr=wheelFrame({beta:90,alpha});
-    // roller axis (amber)
-    const sax=-fr.ay,say=-fr.ax;
-    const ra=document.createElementNS("http://www.w3.org/2000/svg","line");
-    ra.setAttribute("class","roller-axis");
-    ra.setAttribute("x1",c.x-sax*R*1.2);ra.setAttribute("y1",c.y-say*R*1.2);
-    ra.setAttribute("x2",c.x+sax*R*1.2);ra.setAttribute("y2",c.y+say*R*1.2);
-    g.appendChild(ra);
-    // drive dir (blue dashed)
-    const sdx=-fr.dy,sdy=-fr.dx;
-    const dd=document.createElementNS("http://www.w3.org/2000/svg","line");
-    dd.setAttribute("class","drive-dir");
-    dd.setAttribute("x1",c.x-sdx*R);dd.setAttribute("y1",c.y-sdy*R);
-    dd.setAttribute("x2",c.x+sdx*R);dd.setAttribute("y2",c.y+sdy*R);
-    g.appendChild(dd);
-    // label
-    const lb=document.createElementNS("http://www.w3.org/2000/svg","text");
-    lb.setAttribute("class","label");lb.setAttribute("x",c.x);lb.setAttribute("y",c.y+4);lb.textContent=c.id;
-    g.appendChild(lb);
-    // RH/LH
+    // 辊轴（屏幕方向 = (-ay,-ax)）
+    const axs=-fr.ay,ays=-fr.ax;
+    g.appendChild(svgEl("line",{x1:(p.sx-axs*rw*1.15).toFixed(1),y1:(p.sy-ays*rw*1.15).toFixed(1),
+      x2:(p.sx+axs*rw*1.15).toFixed(1),y2:(p.sy+ays*rw*1.15).toFixed(1),
+      stroke:"#c9a227","stroke-width":2.5,"stroke-linecap":"round"}));
+    // 轮子编号（向外偏移，保证可见）
+    let ox=p.sx-cx, oy=p.sy-cy; const on=Math.hypot(ox,oy)||1;
+    const lx=p.sx+ox/on*(rw+14), ly=p.sy+oy/on*(rw+14);
+    const lb=svgEl("text",{x:lx.toFixed(1),y:ly.toFixed(1),fill:"#334155","font-size":12,"font-weight":700,
+      "text-anchor":"middle","dominant-baseline":"middle","font-family":"sans-serif"});
+    lb.textContent=c.id;g.appendChild(lb);
+    // RH/LH（向车身内侧偏移）
+    const hx=p.sx-ox/on*(rw+9), hy=p.sy-oy/on*(rw+9);
     const hand=alpha>0?"RH":"LH";
-    const hl=document.createElementNS("http://www.w3.org/2000/svg","text");
-    hl.setAttribute("class",alpha>0?"rh-label active":"lh-label active");
-    hl.setAttribute("x",c.x);hl.setAttribute("y",c.y+R+14);hl.textContent=hand;
-    g.appendChild(hl);
+    const hl=svgEl("text",{x:hx.toFixed(1),y:hy.toFixed(1),fill:"#c9a227","font-size":10,"font-weight":700,
+      "text-anchor":"middle","dominant-baseline":"middle","font-family":"sans-serif"});
+    hl.textContent=hand;g.appendChild(hl);
     g.addEventListener("click",()=>{_alphaOverrides[c.id]=getAlpha(c.id)>0?-45:45;renderWheelDiagram();syncWheelAlpha();});
-    document.getElementById("wheelDiagram").appendChild(g);
+    svg.appendChild(g);
   });
 }
 function syncWheelAlpha(){
@@ -462,85 +475,219 @@ self.onmessage=function(e){const {type,data}=e.data;if(type==="init"){cfg=data.c
 const worker=new Worker(URL.createObjectURL(new Blob([workerCode],{type:"text/javascript"})));
 
 // ===================== STATE =====================
-let isPlaying=false, lastState=null, followCam=true, currentCam="rear", animId=null;
+let isPlaying=false, lastState=null, followCam=true, animId=null;
 let traj=[];
 
-// ===================== 3D VIEW =====================
-let THREE=null;
-let scene,camera,renderer,robotGroup,forceArrows3d=[],rollerLines3d=[],trajLine=null,webglOk=true;
-function loadThree(){
-  import("https://unpkg.com/three@0.160.0/build/three.module.js")
-    .then(m=>{THREE=m;init3D();resize3D();drawAll();})
-    .catch(e=>{webglOk=false;console.warn("3D unavailable (Three.js CDN unreachable)",e);});
-}
+// ===================== 3D VIEW (自研软件渲染，无外部依赖) =====================
+let cv3d,ctx3d;
+const cam3d={yaw:-Math.PI/2+0.55, pitch:0.52, zoom:1, drag:false, lx:0, ly:0};
 function init3D(){
-  if(!THREE){webglOk=false;return;}
-  const cv=document.getElementById("canvas3d");
-  try{
-    const w=cv.clientWidth,h=cv.clientHeight;
-    scene=new THREE.Scene();scene.background=new THREE.Color(0xf4f8fb);
-    camera=new THREE.PerspectiveCamera(50,w/Math.max(h,1),0.01,100);
-    renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.setSize(w,h,false);
-    scene.add(new THREE.AmbientLight(0xffffff,0.65));
-    const dl=new THREE.DirectionalLight(0xffffff,0.85);dl.position.set(5,8,3);scene.add(dl);
-    const grid=new THREE.GridHelper(4,40,0xcbd5e1,0xe2e8f0);grid.position.y=-cfg.R;scene.add(grid);
-    robotGroup=new THREE.Group();scene.add(robotGroup);
-    const body=new THREE.Mesh(new THREE.BoxGeometry(cfg.L,cfg.R*0.4,cfg.W),new THREE.MeshStandardMaterial({color:0x1a5fb4,transparent:true,opacity:0.5}));
-    body.position.y=cfg.R;robotGroup.add(body);
-    const wgeo=new THREE.CylinderGeometry(cfg.R,cfg.R,0.025,24);
-    const wmat=new THREE.MeshStandardMaterial({color:0x8aa0b8});
-    cfg.wheels.forEach(w=>{
-      const m=new THREE.Mesh(wgeo,wmat);m.rotation.x=Math.PI/2;m.position.set(w.x,cfg.R*0.5,-w.y);robotGroup.add(m);
-      const fr=wheelFrame(w);
-      const rl=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,-cfg.R*0.35,0),new THREE.Vector3(fr.ax*cfg.R*0.7,-cfg.R*0.35,-fr.ay*cfg.R*0.7)]),new THREE.LineBasicMaterial({color:0xc9a227,depthTest:false,depthWrite:false,renderOrder:910}));
-      rl.position.set(w.x,cfg.R*0.5,-w.y);robotGroup.add(rl);rollerLines3d.push(rl);
-    });
-    cfg.wheels.forEach(()=>{
-      const fric=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),0.05,0x1a5fb4);
-      fric.coneLength=0.015;fric.coneRadius=0.007;robotGroup.add(fric);
-      forceArrows3d.push({fric});
-    });
-    trajLine=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x7c3aed,transparent:true,opacity:0.6,depthTest:false,renderOrder:900}));
-    scene.add(trajLine);
-    update3DCamera();
-  }catch(e){webglOk=false;console.warn("3D unavailable (no WebGL)",e);}
-}
-function update3DCamera(){
-  if(!camera)return;
-  const off=currentCam==="rear"?new THREE.Vector3(-cfg.L*3,cfg.R*10,cfg.W*3):new THREE.Vector3(cfg.L*3,cfg.R*10,-cfg.W*3);
-  camera.position.copy(off);camera.lookAt(0,0,0);
-}
-function syncThree(s){
-  if(!robotGroup||!s)return;
-  robotGroup.position.set(s.x,0,-s.y);robotGroup.rotation.y=-s.yaw;
-  if(followCam&&camera){const off=currentCam==="rear"?new THREE.Vector3(-cfg.L*3,cfg.R*10,cfg.W*3):new THREE.Vector3(cfg.L*3,cfg.R*10,-cfg.W*3);camera.position.set(s.x+off.x,off.y,-s.y+off.z);camera.lookAt(s.x,0,-s.y);}
-  const cy=Math.cos(s.yaw),sy=Math.sin(s.yaw);
-  (s.snaps||[]).forEach((sn,i)=>{
-    const fr=wheelFrame(cfg.wheels[i]);
-    const fx3=sn.frictionForce.x*cy-sn.frictionForce.y*sy, fy3=sn.frictionForce.x*sy+sn.frictionForce.y*cy;
-    const fz3=-fy3; const fxw=s.x+sn.px, fzw=-(s.y+sn.py);
-    const a=forceArrows3d[i]; const len=Math.hypot(sn.frictionForce.x,sn.frictionForce.y);
-    if(len>0.01){a.fric.setDirection(new THREE.Vector3(fx3,0,fz3).normalize());a.fric.setLength(Math.min(len*0.05,0.15),0.012,0.006);a.fric.position.set(fxw,cfg.R*0.35,fzw);a.fric.visible=true;}
-    else a.fric.visible=false;
+  cv3d=document.getElementById("canvas3d");
+  if(!cv3d)return;
+  ctx3d=cv3d.getContext("2d");
+  cv3d.style.cursor="grab";
+  cv3d.addEventListener("mousedown",e=>{cam3d.drag=true;cam3d.lx=e.clientX;cam3d.ly=e.clientY;cv3d.style.cursor="grabbing";});
+  window.addEventListener("mousemove",e=>{
+    if(!cam3d.drag)return;
+    cam3d.yaw+=(e.clientX-cam3d.lx)*0.01;
+    cam3d.pitch=Math.max(0.08,Math.min(1.35,cam3d.pitch+(e.clientY-cam3d.ly)*0.008));
+    cam3d.lx=e.clientX;cam3d.ly=e.clientY;render3D(lastState);
   });
-  if(traj.length>1){const pts=new Float32Array(traj.length*3);traj.forEach((p,i)=>{pts[i*3]=p.x;pts[i*3+1]=0.001;pts[i*3+2]=-p.y;});trajLine.geometry.setAttribute("position",new THREE.BufferAttribute(pts,3));trajLine.geometry.computeBoundingSphere();}
-  if(renderer)renderer.render(scene,camera);
+  window.addEventListener("mouseup",()=>{cam3d.drag=false;if(cv3d)cv3d.style.cursor="grab";});
+  cv3d.addEventListener("wheel",e=>{e.preventDefault();cam3d.zoom=Math.max(0.45,Math.min(3.2,cam3d.zoom*(e.deltaY>0?1.08:0.92)));render3D(lastState);},{passive:false});
 }
-function resize3D(){if(!renderer)return;const cv=document.getElementById("canvas3d");const w=cv.clientWidth,h=cv.clientHeight;camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
-window.addEventListener("resize",resize3D);
+function resize3D(){
+  if(!cv3d)return;
+  const dpr=window.devicePixelRatio||1;
+  const w=cv3d.clientWidth,h=cv3d.clientHeight;
+  if(!w||!h)return;
+  if(cv3d.width!==Math.round(w*dpr)){cv3d.width=Math.round(w*dpr);cv3d.height=Math.round(h*dpr);}
+  render3D(lastState);
+}
+window.addEventListener("resize",()=>{resize3D();draw2D(lastState);});
+const v3sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y,z:a.z-b.z});
+const v3dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
+const v3cross=(a,b)=>({x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x});
+const v3norm=a=>{const l=Math.hypot(a.x,a.y,a.z)||1;return{x:a.x/l,y:a.y/l,z:a.z/l};};
+function render3D(s){
+  if(!cv3d||!ctx3d||!cfg)return;
+  const dpr=window.devicePixelRatio||1;
+  const w=cv3d.clientWidth,h=cv3d.clientHeight;
+  if(!w||!h)return;
+  if(cv3d.width!==Math.round(w*dpr)){cv3d.width=Math.round(w*dpr);cv3d.height=Math.round(h*dpr);}
+  const ctx=ctx3d;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  // 背景
+  const bg=ctx.createLinearGradient(0,0,0,h);
+  bg.addColorStop(0,"#eef4fa");bg.addColorStop(1,"#dbe6f1");
+  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+  const st=s||{x:0,y:0,yaw:0,snaps:[]};
+  const R=cfg.R;
+  const target={x:(followCam?st.x:0),y:R*1.05,z:(followCam?-st.y:0)};
+  const dist=(Math.max(cfg.L,cfg.W)*2.7+0.85)*cam3d.zoom;
+  const cp={
+    x:target.x+Math.sin(cam3d.yaw)*Math.cos(cam3d.pitch)*dist,
+    y:target.y+Math.sin(cam3d.pitch)*dist,
+    z:target.z+Math.cos(cam3d.yaw)*Math.cos(cam3d.pitch)*dist
+  };
+  const fwd=v3norm(v3sub(target,cp));
+  const right=v3norm(v3cross(fwd,{x:0,y:1,z:0}));
+  const upv=v3cross(right,fwd);
+  const focal=(h/2)/Math.tan((50*Math.PI/180)/2);
+  const ox=w/2, oy=h/2;
+  function proj(p){
+    const d=v3sub(p,cp);const zc=v3dot(d,fwd);
+    if(zc<=0.06)return null;
+    return {x:ox+focal*v3dot(d,right)/zc, y:oy-focal*v3dot(d,upv)/zc, z:zc};
+  }
+  // 机器人位姿：局部(前x,左y) -> 世界(X前, Y上, Z=-左)
+  const cyw=Math.cos(st.yaw), syw=Math.sin(st.yaw);
+  const W=(lx,ly,hh)=>{
+    const px=st.x+lx*cyw-ly*syw;
+    const py=st.y+lx*syw+ly*cyw;
+    return proj({x:px,y:hh,z:-py});
+  };
+  const V=(lx,ly)=>({x:lx*cyw-ly*syw, z:-(lx*syw+ly*cyw)}); // 世界水平向量
+  // ---- 地面网格（世界坐标锚定）----
+  const step=0.2, ext=2.6;
+  const gx0=Math.floor((target.x-ext)/step)*step, gx1=target.x+ext;
+  const gz0=Math.floor((target.z-ext)/step)*step, gz1=target.z+ext;
+  ctx.lineWidth=1;ctx.strokeStyle="rgba(148,163,184,.4)";
+  for(let x=gx0;x<=gx1;x+=step){const a=proj({x,y:0,z:gz0}),b=proj({x,y:0,z:gz1});if(a&&b){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}
+  for(let z=gz0;z<=gz1;z+=step){const a=proj({x:gx0,y:0,z}),b=proj({x:gx1,y:0,z});if(a&&b){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}
+  // ---- 轨迹 ----
+  if(traj.length>1){
+    ctx.strokeStyle="rgba(124,58,237,.75)";ctx.lineWidth=2.5;ctx.beginPath();let started=false;
+    traj.forEach(p=>{const q=proj({x:p.x,y:0.004,z:-p.y});if(!q)return;if(!started){ctx.moveTo(q.x,q.y);started=true;}else ctx.lineTo(q.x,q.y);});
+    ctx.stroke();
+  }
+  // ---- 深度排序绘制体 ----
+  const items=[];
+  // 车体
+  const hb=R*1.15, ht=R*1.15+Math.max(0.06,R*0.45);
+  const hl=cfg.L/2, hw=cfg.W/2;
+  const corners=[[hl,hw],[hl,-hw],[-hl,-hw],[-hl,hw]]; // 局部四角
+  // 侧面
+  const sideCols=["rgba(26,95,180,.42)","rgba(20,74,140,.42)","rgba(26,95,180,.42)","rgba(20,74,140,.42)"];
+  for(let i=0;i<4;i++){
+    const a=corners[i], b=corners[(i+1)%4];
+    const pts=[W(a[0],a[1],hb),W(b[0],b[1],hb),W(b[0],b[1],ht),W(a[0],a[1],ht)];
+    if(pts.some(p=>!p))continue;
+    items.push({z:(pts[0].z+pts[1].z+pts[2].z+pts[3].z)/4,draw:()=>{
+      ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let k=1;k<4;k++)ctx.lineTo(pts[k].x,pts[k].y);ctx.closePath();
+      ctx.fillStyle=sideCols[i];ctx.fill();ctx.strokeStyle="rgba(26,95,180,.85)";ctx.lineWidth=1.6;ctx.stroke();
+    }});
+  }
+  // 顶面
+  {
+    const pts=corners.map(c=>W(c[0],c[1],ht));
+    if(!pts.some(p=>!p)){
+      items.push({z:(pts[0].z+pts[1].z+pts[2].z+pts[3].z)/4,draw:()=>{
+        ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let k=1;k<4;k++)ctx.lineTo(pts[k].x,pts[k].y);ctx.closePath();
+        ctx.fillStyle="rgba(58,130,210,.55)";ctx.fill();ctx.strokeStyle="rgba(26,95,180,.95)";ctx.lineWidth=1.8;ctx.stroke();
+      }});
+    }
+  }
+  // 轮子
+  cfg.wheels.forEach((wh,i)=>{
+    const cw=W(wh.x,wh.y,R);
+    if(!cw)return;
+    const rad=Math.max(2,focal*R/cw.z);
+    // 辊轴
+    const fr=wheelFrame(wh);
+    const a1=W(wh.x-fr.ax*R*1.1, wh.y-fr.ay*R*1.1, R);
+    const a2=W(wh.x+fr.ax*R*1.1, wh.y+fr.ay*R*1.1, R);
+    const zc=cw.z;
+    items.push({z:zc-0.02,draw:()=>{
+      ctx.beginPath();ctx.arc(cw.x,cw.y,rad,0,Math.PI*2);
+      ctx.fillStyle="#c3cfdd";ctx.fill();ctx.strokeStyle="#7d8ea3";ctx.lineWidth=1.5;ctx.stroke();
+      if(a1&&a2){ctx.beginPath();ctx.moveTo(a1.x,a1.y);ctx.lineTo(a2.x,a2.y);ctx.strokeStyle="#c9a227";ctx.lineWidth=2.4;ctx.stroke();}
+    }});
+    // 摩擦力箭头
+    const sn=(st.snaps||[])[i];
+    if(sn){
+      const f=sn.frictionForce;const len=Math.hypot(f.x,f.y);
+      if(len>0.02){
+        const L3=Math.min(len*0.03,0.22);
+        const fv=V(f.x/len,f.y/len);
+        const wx0=st.x+wh.x*cyw-wh.y*syw, wz0=-(st.y+wh.x*syw+wh.y*cyw);
+        const pA=proj({x:wx0,y:R*1.35,z:wz0});
+        const pB=proj({x:wx0+fv.x*L3,y:R*1.35,z:wz0+fv.z*L3});
+        if(pA&&pB){
+          items.push({z:zc-0.05,draw:()=>{
+            ctx.strokeStyle="#1a5fb4";ctx.fillStyle="#1a5fb4";ctx.lineWidth=2.4;
+            ctx.beginPath();ctx.moveTo(pA.x,pA.y);ctx.lineTo(pB.x,pB.y);ctx.stroke();
+            const ang=Math.atan2(pB.y-pA.y,pB.x-pA.x);
+            ctx.beginPath();ctx.moveTo(pB.x,pB.y);
+            ctx.lineTo(pB.x-8*Math.cos(ang-0.5),pB.y-8*Math.sin(ang-0.5));
+            ctx.lineTo(pB.x-8*Math.cos(ang+0.5),pB.y-8*Math.sin(ang+0.5));
+            ctx.closePath();ctx.fill();
+          }});
+        }
+      }
+    }
+  });
+  // 车头指示箭头（局部 +x）
+  {
+    const a1=W(hl,0,ht+0.005), a2=W(hl+0.16,0,ht+0.005);
+    if(a1&&a2){
+      items.push({z:a1.z-0.3,draw:()=>{
+        ctx.strokeStyle="#d93025";ctx.fillStyle="#d93025";ctx.lineWidth=2.6;
+        ctx.beginPath();ctx.moveTo(a1.x,a1.y);ctx.lineTo(a2.x,a2.y);ctx.stroke();
+        const ang=Math.atan2(a2.y-a1.y,a2.x-a1.x);
+        ctx.beginPath();ctx.moveTo(a2.x,a2.y);
+        ctx.lineTo(a2.x-9*Math.cos(ang-0.5),a2.y-9*Math.sin(ang-0.5));
+        ctx.lineTo(a2.x-9*Math.cos(ang+0.5),a2.y-9*Math.sin(ang+0.5));
+        ctx.closePath();ctx.fill();
+      }});
+    }
+  }
+  items.sort((p,q)=>q.z-p.z);
+  items.forEach(it=>it.draw());
+  // 车头文字
+  const ft=W(hl+0.22,0,ht+0.005);
+  if(ft){ctx.fillStyle="#d93025";ctx.font="bold 12px sans-serif";ctx.textAlign="center";ctx.fillText(t("front"),ft.x,ft.y);}
+}
 
 // ===================== 2D VIEW =====================
-let cv2d,ctx2d,view2d={scale:300,tx:0,ty:0,drag:false,dx:0,dy:0};
-function init2D(){
-  cv2d=document.getElementById("canvas2d");ctx2d=cv2d.getContext("2d");
-  cv2d.addEventListener("wheel",e=>{e.preventDefault();view2d.scale*=e.deltaY>0?0.9:1.1;draw2D();});
-  cv2d.addEventListener("mousedown",e=>{view2d.drag=true;view2d.dx=e.clientX;view2d.dy=e.clientY;});
-  window.addEventListener("mousemove",e=>{if(!view2d.drag)return;view2d.tx+=e.clientX-view2d.dx;view2d.ty+=e.clientY-view2d.dy;view2d.dx=e.clientX;view2d.dy=e.clientY;draw2D();});
-  window.addEventListener("mouseup",()=>view2d.drag=false);
-  cv2d.addEventListener("dblclick",()=>{view2d.scale=300;view2d.tx=0;view2d.ty=0;draw2D();});
+let cv2d,ctx2d;
+const view2d={scale:0,auto:true,cx:0,cy:0,drag:false,dx:0,dy:0};
+function view2dFit(w,h){
+  if(!cfg)return;
+  const span=Math.max(cfg.L*2.6,cfg.W*2.6,1);
+  view2d.scale=Math.max(40,Math.min(600,Math.min(w,h)/span));
 }
-function toScreen(x,y){return {sx:cv2d.clientWidth/2-y*view2d.scale+view2d.tx, sy:cv2d.clientHeight/2-x*view2d.scale+view2d.ty};}
+function init2D(){
+  cv2d=document.getElementById("canvas2d");if(!cv2d)return;
+  ctx2d=cv2d.getContext("2d");
+  cv2d.addEventListener("wheel",e=>{
+    e.preventDefault();
+    if(!view2d.scale)view2dFit(cv2d.clientWidth,cv2d.clientHeight);
+    const r=cv2d.getBoundingClientRect();
+    const mx=e.clientX-r.left,my=e.clientY-r.top;
+    const Wy=view2d.cy+(cv2d.clientWidth/2-mx)/view2d.scale;
+    const Wx=view2d.cx+(cv2d.clientHeight/2-my)/view2d.scale;
+    view2d.scale=Math.max(20,Math.min(3000,view2d.scale*(e.deltaY>0?0.9:1.1)));
+    view2d.auto=false;
+    view2d.cy=Wy-(cv2d.clientWidth/2-mx)/view2d.scale;
+    view2d.cx=Wx-(cv2d.clientHeight/2-my)/view2d.scale;
+    draw2D(lastState);
+  },{passive:false});
+  cv2d.addEventListener("mousedown",e=>{view2d.drag=true;view2d.dx=e.clientX;view2d.dy=e.clientY;});
+  window.addEventListener("mousemove",e=>{
+    if(!view2d.drag||!view2d.scale)return;
+    view2d.auto=false;
+    view2d.cy+=(e.clientX-view2d.dx)/view2d.scale;
+    view2d.cx+=(e.clientY-view2d.dy)/view2d.scale;
+    view2d.dx=e.clientX;view2d.dy=e.clientY;draw2D(lastState);
+  });
+  window.addEventListener("mouseup",()=>view2d.drag=false);
+  cv2d.addEventListener("dblclick",()=>{view2d.auto=true;view2d.scale=0;draw2D(lastState);});
+}
+function toScreen(x,y){
+  const w=cv2d.clientWidth,h=cv2d.clientHeight;
+  return {sx:w/2-(y-view2d.cy)*view2d.scale, sy:h/2-(x-view2d.cx)*view2d.scale};
+}
 function drawArrow(x1,y1,x2,y2,color,width){
   const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);if(len<1)return;
   const a=Math.atan2(dy,dx);
@@ -549,51 +696,83 @@ function drawArrow(x1,y1,x2,y2,color,width){
   ctx2d.beginPath();ctx2d.moveTo(x2,y2);ctx2d.lineTo(x2-8*Math.cos(a-Math.PI/6),y2-8*Math.sin(a-Math.PI/6));ctx2d.lineTo(x2-8*Math.cos(a+Math.PI/6),y2-8*Math.sin(a+Math.PI/6));ctx2d.closePath();ctx2d.fill();
 }
 function draw2D(s){
-  if(!cv2d)return;
+  if(!cv2d||!ctx2d||!cfg)return;
   const dpr=window.devicePixelRatio||1;
-  if(cv2d.width!==cv2d.clientWidth*dpr){cv2d.width=cv2d.clientWidth*dpr;cv2d.height=cv2d.clientHeight*dpr;}
-  ctx2d.setTransform(dpr,0,0,dpr,0,0);
   const w=cv2d.clientWidth,h=cv2d.clientHeight;
+  if(!w||!h)return;
+  if(cv2d.width!==Math.round(w*dpr)){cv2d.width=Math.round(w*dpr);cv2d.height=Math.round(h*dpr);}
+  ctx2d.setTransform(dpr,0,0,dpr,0,0);
+  if(!view2d.scale)view2dFit(w,h);
+  if(view2d.auto){view2d.cx=s?s.x:0;view2d.cy=s?s.y:0;}
   ctx2d.fillStyle="#f4f8fb";ctx2d.fillRect(0,0,w,h);
-  // grid (0.1m)
-  const gs=0.1*view2d.scale;
-  ctx2d.strokeStyle="#e2e8f0";ctx2d.lineWidth=1;ctx2d.beginPath();
-  const ox=view2d.tx,oy=view2d.ty;
-  for(let x=(ox%gs+gs)%gs;x<w;x+=gs){ctx2d.moveTo(x,0);ctx2d.lineTo(x,h);}
-  for(let y=(oy%gs+gs)%gs;y<h;y+=gs){ctx2d.moveTo(0,y);ctx2d.lineTo(w,y);}
+  // 网格（世界坐标锚定，跟随相机）
+  const o=toScreen(0,0), gs=0.1*view2d.scale;
+  ctx2d.strokeStyle="#e6edf5";ctx2d.lineWidth=1;ctx2d.beginPath();
+  if(gs>3){
+    for(let x=((o.sx%gs)+gs)%gs;x<w;x+=gs){ctx2d.moveTo(x,0);ctx2d.lineTo(x,h);}
+    for(let y=((o.sy%gs)+gs)%gs;y<h;y+=gs){ctx2d.moveTo(0,y);ctx2d.lineTo(w,y);}
+  }
   ctx2d.stroke();
-  if(!s)s={x:0,y:0,yaw:0,snaps:[]};
-  ctx2d.save();
-  const o=toScreen(s.x,s.y);
-  ctx2d.translate(o.sx,o.sy);ctx2d.rotate(-s.yaw);
+  // 坐标轴
+  ctx2d.strokeStyle="rgba(148,163,184,.85)";ctx2d.lineWidth=1.5;ctx2d.beginPath();
+  ctx2d.moveTo(0,o.sy);ctx2d.lineTo(w,o.sy);ctx2d.moveTo(o.sx,0);ctx2d.lineTo(o.sx,h);ctx2d.stroke();
+  const st=s||{x:0,y:0,yaw:0,snaps:[]};
+  // 轨迹
+  if(traj.length>1){
+    ctx2d.strokeStyle="rgba(124,58,237,.55)";ctx2d.lineWidth=2;ctx2d.beginPath();
+    traj.forEach((p,i)=>{const q=toScreen(p.x,p.y);if(i===0)ctx2d.moveTo(q.sx,q.sy);else ctx2d.lineTo(q.sx,q.sy);});
+    ctx2d.stroke();
+  }
+  // 机器人
+  const c=toScreen(st.x,st.y);
+  ctx2d.save();ctx2d.translate(c.sx,c.sy);ctx2d.rotate(-st.yaw);
   const hw=cfg.W/2*view2d.scale, hh=cfg.L/2*view2d.scale;
-  ctx2d.strokeStyle="#1a5fb4";ctx2d.lineWidth=2;ctx2d.fillStyle="rgba(26,95,180,.06)";
+  ctx2d.strokeStyle="#1a5fb4";ctx2d.lineWidth=2;ctx2d.fillStyle="rgba(26,95,180,.08)";
   ctx2d.beginPath();ctx2d.rect(-hw,-hh,hw*2,hh*2);ctx2d.fill();ctx2d.stroke();
+  // 车头箭头
   ctx2d.fillStyle="#d93025";
-  ctx2d.beginPath();ctx2d.moveTo(0,-hh-9);ctx2d.lineTo(-6,-hh);ctx2d.lineTo(6,-hh);ctx2d.closePath();ctx2d.fill();
+  ctx2d.beginPath();ctx2d.moveTo(0,-hh-12);ctx2d.lineTo(-6,-hh-1);ctx2d.lineTo(6,-hh-1);ctx2d.closePath();ctx2d.fill();
+  const rw=Math.max(6,Math.min(40,cfg.R*view2d.scale));
   cfg.wheels.forEach((w,i)=>{
     const fr=wheelFrame(w);
     const wx=-w.y*view2d.scale, wy=-w.x*view2d.scale;
     ctx2d.fillStyle="#dde5ee";ctx2d.strokeStyle="#8aa0b8";ctx2d.lineWidth=1.5;
-    ctx2d.beginPath();ctx2d.arc(wx,wy,cfg.R*0.6*view2d.scale,0,Math.PI*2);ctx2d.fill();ctx2d.stroke();
-    const raL=cfg.R*0.8*view2d.scale;
+    ctx2d.beginPath();ctx2d.arc(wx,wy,rw,0,Math.PI*2);ctx2d.fill();ctx2d.stroke();
+    // 辊轴（屏幕方向 (-ay,-ax)）
+    const axs=-fr.ay,ays=-fr.ax;
     ctx2d.strokeStyle="#c9a227";ctx2d.lineWidth=2.5;
-    ctx2d.beginPath();ctx2d.moveTo(wx+fr.ay*raL,wy+fr.ax*raL);ctx2d.lineTo(wx-fr.ay*raL,wy-fr.ax*raL);ctx2d.stroke();
-    ctx2d.fillStyle="#64748b";ctx2d.font="10px sans-serif";ctx2d.textAlign="center";
-    ctx2d.fillText(w.id,wx,wy+cfg.R*0.6*view2d.scale+12);
-    const sn=s.snaps[i];
-    if(sn){const f=sn.frictionForce, rr=sn.rollForce;
-      drawArrow(wx,wy,wx-f.y*0.04*view2d.scale,wy-f.x*0.04*view2d.scale,"#1a5fb4",2);
-      if(Math.hypot(rr.x,rr.y)>0.01)drawArrow(wx,wy,wx-rr.y*0.08*view2d.scale,wy-rr.x*0.08*view2d.scale,"#94a3b8",1.5);
-      if(sn.isSlipping){ctx2d.fillStyle="#d93025";ctx2d.fillText("⚡",wx,wy-cfg.R*0.6*view2d.scale-4);}
+    ctx2d.beginPath();ctx2d.moveTo(wx-axs*rw*1.05,wy-ays*rw*1.05);ctx2d.lineTo(wx+axs*rw*1.05,wy+ays*rw*1.05);ctx2d.stroke();
+    // 编号
+    let outx=wx,outy=wy;const on=Math.hypot(outx,outy)||1;
+    ctx2d.fillStyle="#334155";ctx2d.font="bold 12px sans-serif";ctx2d.textAlign="center";ctx2d.textBaseline="middle";
+    ctx2d.fillText(w.id,wx+outx/on*(rw+13),wy+outy/on*(rw+13));
+    const sn=st.snaps&&st.snaps[i];
+    if(sn){
+      const f=sn.frictionForce;
+      const fmag=Math.hypot(f.x,f.y);
+      if(fmag>0.02){
+        const flen=Math.min(72,7*Math.sqrt(fmag));
+        const dxs=-f.y/(fmag||1), dys=-f.x/(fmag||1);
+        drawArrow(wx,wy,wx+dxs*flen,wy+dys*flen,"#1a5fb4",2.4);
+      }
+      const rr=sn.rollForce,rmag=Math.hypot(rr.x,rr.y);
+      if(rmag>0.02){
+        const rlen=Math.min(40,5*Math.sqrt(rmag));
+        const dxs=-rr.y/(rmag||1), dys=-rr.x/(rmag||1);
+        drawArrow(wx,wy,wx+dxs*rlen,wy+dys*rlen,"#94a3b8",1.6);
+      }
+      if(sn.isSlipping){ctx2d.fillStyle="#d93025";ctx2d.font="bold 13px sans-serif";ctx2d.fillText("⚡",wx,wy-rw-7);}
     }
   });
   ctx2d.restore();
-  // trajectory
-  if(traj.length>1){ctx2d.strokeStyle="rgba(124,58,237,.5)";ctx2d.lineWidth=2;ctx2d.beginPath();traj.forEach((p,i)=>{const sp=toScreen(p.x,p.y);if(i===0)ctx2d.moveTo(sp.sx,sp.sy);else ctx2d.lineTo(sp.sx,sp.sy);});ctx2d.stroke();}
-  // scale label: 0.5m
-  const pxPerMeter=view2d.scale;
-  document.getElementById("scaleLabel").textContent=Math.round(50/pxPerMeter*10)/10+" m";
+  // 比例尺
+  const targetPx=90, rawM=targetPx/view2d.scale;
+  const pw=Math.pow(10,Math.floor(Math.log10(rawM)));
+  const mult=[1,2,5,10].find(m=>m*pw>=rawM)||10;
+  const niceM=mult*pw;
+  const barEl=document.querySelector(".scalebar .bar");
+  if(barEl)barEl.style.width=(niceM*view2d.scale).toFixed(1)+"px";
+  document.getElementById("scaleLabel").textContent=(niceM>=1?niceM.toFixed(0):niceM.toFixed(2))+" m";
 }
 
 // ===================== SPEED CURVE VIEW =====================
@@ -643,7 +822,7 @@ function tick(){
 function drawAll(){
   const s=lastState;
   const vp=document.querySelector(".viewpane.active");
-  if(vp){if(vp.id==="v3d"&&s)syncThree(s);if(vp.id==="v2d")draw2D(s);if(vp.id==="vcurve"){drawCurve(s);if(s)updateWheelTable(s);}}
+  if(vp){if(vp.id==="v3d")render3D(s);if(vp.id==="v2d")draw2D(s);if(vp.id==="vcurve"){drawCurve(s);if(s)updateWheelTable(s);}}
   if(!s)return;
   const v=Math.hypot(lastState.vx,lastState.vy);
   document.getElementById("chT").textContent=lastState.t.toFixed(3);
@@ -752,7 +931,7 @@ document.getElementById("leftToggle").addEventListener("click",()=>{
 });
 // follow cam
 document.querySelector('[data-i18n="follow"]').addEventListener("click",e=>{
-  followCam=!followCam;e.currentTarget.style.opacity=followCam?"1":".55";if(!followCam)update3DCamera();
+  followCam=!followCam;e.currentTarget.style.opacity=followCam?"1":".55";render3D(lastState);draw2D(lastState);
 });
 // apply
 function applyCfg(){
@@ -762,9 +941,8 @@ function applyCfg(){
   setTimeout(()=>{worker.postMessage({type:"stepOnce"});drawAll();},30);
 }
 document.getElementById("btnApply").addEventListener("click",()=>{
-  if(renderer){renderer.dispose();renderer=null;scene=null;camera=null;robotGroup=null;forceArrows3d=[];rollerLines3d=[];trajLine=null;}
   applyCfg();
-  setTimeout(()=>{init3D();drawAll();},80);
+  setTimeout(()=>{drawAll();},60);
 });
 // debounced param changes
 const debounceInputs=["inL","inW","inR","inMass","inIz","inMuS","inMuD","inMuR","vP0","vMax","aPos","tPeak","aNeg","vEnd"];
@@ -819,7 +997,7 @@ function boot(){
   window._prevWheels=cfg.wheels.map(w=>({profile:{...w.profile}}));
   worker.postMessage({type:"init",cfg});
   setTimeout(()=>{worker.postMessage({type:"stepOnce"});},50);
-  init2D();initCurve();tick();loadThree();
+  init2D();initCurve();init3D();tick();
 }
 // restore last scheme
 try{const last=JSON.parse(localStorage.getItem("mecanum.scheme"));if(last)window._importWheels=(last.wheels||[]).map(w=>({profile:{...w.profile}}));}catch(e){}
