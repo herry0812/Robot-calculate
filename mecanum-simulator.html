@@ -1,0 +1,1279 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Mecanum 轮动力学仿真器</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#1a1d26;--panel:#232732;--panel2:#2a2f3c;--border:#3a4052;--text:#e8eaf0;--muted:#8a90a2;--accent:#4a9eff;--ok:#4ade80;--warn:#fbbf24;--err:#f87171;--amber:#fbbf24}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100vh}
+/* TOP BAR */
+.topbar{height:44px;background:linear-gradient(180deg,#2a2f3c,#1e222c);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 12px;gap:10px;flex-shrink:0}
+.topbar .brand{font-weight:600;font-size:14px;color:var(--text)}
+.topbar .spacer{flex:1}
+.topbar button{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 12px;cursor:pointer;font-size:12px}
+.topbar button:hover{background:#353a4a}
+.topbar button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.topbar button.primary:hover{background:#3a8eef}
+.topbar select{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px}
+/* MAIN SPLIT */
+.main{display:flex;flex:1;min-height:0}
+/* LEFT PANEL */
+.left{width:320px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0}
+.section{border-bottom:1px solid var(--border);padding:10px 12px}
+.section h3{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:6px}
+.section h3::before{content:"";width:3px;height:12px;background:var(--accent);border-radius:2px}
+/* INPUTS */
+.row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.row label{flex:1;color:var(--muted);font-size:12px}
+.row input[type=number]{width:80px;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:4px 6px;font-size:12px}
+.row input[type=number]:focus{outline:none;border-color:var(--accent)}
+.row input[type=checkbox]{accent-color:var(--accent)}
+.row .unit{color:var(--muted);font-size:11px}
+/* WHEEL SVG */
+.wheel-diagram{width:100%;aspect-ratio:1;border:1px solid var(--border);border-radius:8px;background:var(--panel2)}
+.wheel-diagram rect.body{fill:rgba(74,158,255,.15);stroke:var(--accent);stroke-width:2}
+.wheel-diagram .wheel-group{cursor:pointer}
+.wheel-diagram .wheel-group circle.wheel{fill:#3a4052;stroke:#5a6072;stroke-width:2}
+.wheel-diagram .wheel-group circle.wheel:hover{fill:#4a5062}
+.wheel-diagram .roller-axis{stroke:var(--amber);stroke-width:2;stroke-linecap:round}
+.wheel-diagram .drive-dir{stroke:#4a9eff;stroke-width:1.5;stroke-dasharray:4 3}
+.wheel-diagram .label{fill:var(--text);font-size:11px;font-weight:600;text-anchor:middle}
+.wheel-diagram .rh-label,.wheel-diagram .lh-label{font-size:9px;cursor:pointer;fill:var(--muted)}
+.wheel-diagram .rh-label.active,.wheel-diagram .lh-label.active{fill:var(--amber);font-weight:700}
+/* RIGHT PANEL */
+.right{flex:1;display:flex;flex-direction:column;min-width:0}
+/* OUTBAR */
+.outbar{height:36px;background:var(--panel2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:0 12px;flex-shrink:0}
+.chip{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:3px 10px;font-size:12px;display:flex;align-items:center;gap:5px}
+.chip .lbl{color:var(--muted);font-size:11px}
+.chip .val{color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
+.chip.ok .val{color:var(--ok)}
+.chip.warn .val{color:var(--warn)}
+.chip.err .val{color:var(--err)}
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px 12px;background:var(--panel2);border-bottom:1px solid var(--border);flex-shrink:0}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px 10px}
+.kpi .k-lbl{font-size:11px;color:var(--muted);margin-bottom:3px}
+.kpi .k-val{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi .k-unit{font-size:11px;color:var(--muted);margin-left:3px}
+/* VIEW TOOLBAR */
+.view-toolbar{height:40px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;padding:0 12px;flex-shrink:0}
+.view-toolbar button{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:12px}
+.view-toolbar button:hover{background:#353a4a}
+.view-toolbar .play-btn{min-width:32px}
+.seekbar{flex:1;display:flex;align-items:center;gap:8px}
+.seekbar input[type=range]{flex:1;accent-color:var(--accent)}
+.seekbar .time-display{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;min-width:110px;text-align:right}
+/* VIEW AREA */
+.view-area{flex:1;position:relative;min-height:0;overflow:hidden}
+.viewpane{position:absolute;inset:0;display:none}
+.viewpane.active{display:flex}
+.viewpane canvas{width:100%;height:100%;display:block}
+.view-tabs{display:flex;gap:4px;margin-left:auto}
+.view-tabs button{padding:5px 12px}
+.view-tabs button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+/* SPEED CURVE KPI */
+.curve-wrap{display:flex;flex-direction:column;width:100%;height:100%}
+.curve-canvas{flex:1;min-height:200px}
+/* WHEEL STATUS TABLE */
+.wheel-status{background:var(--panel2);border-top:1px solid var(--border);padding:8px 12px;max-height:200px;overflow-y:auto;flex-shrink:0}
+.wheel-status h4{font-size:11px;color:var(--muted);margin-bottom:6px;display:flex;gap:8px}
+.wheel-status table{width:100%;border-collapse:collapse;font-size:12px}
+.wheel-status th,.wheel-status td{padding:3px 6px;text-align:right;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
+.wheel-status th:first-child,.wheel-status td:first-child{text-align:left}
+.wheel-status th{color:var(--muted);font-weight:500;font-size:11px;text-transform:uppercase}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:100}
+.modal-overlay.active{display:flex}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;min-width:360px;max-width:520px;max-height:80vh;overflow-y:auto}
+.modal h2{margin-bottom:12px;font-size:15px}
+.modal .scheme-item{display:flex;align-items:center;gap:8px;padding:8px;background:var(--panel2);border:1px solid var(--border);border-radius:6px;margin-bottom:6px}
+.modal .scheme-item .name{flex:1}
+.modal .scheme-item .time{color:var(--muted);font-size:11px}
+.modal button{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:12px}
+.modal button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.modal .footer{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+/* SPEED CURVE EDITOR */
+.curve-editor{padding:8px 0}
+.curve-editor h4{font-size:12px;color:var(--muted);margin:8px 0 4px}
+.curve-mode{display:flex;gap:4px;margin-bottom:8px}
+.curve-mode button{flex:1;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px;font-size:11px;cursor:pointer}
+.curve-mode button.active{background:var(--accent);border-color:var(--accent)}
+.key-rows{font-size:11px}
+.key-row{display:flex;gap:4px;margin-bottom:3px;align-items:center}
+.key-row input{width:60px;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:3px;padding:3px 5px;font-size:11px}
+.key-row button{width:20px;background:var(--err);border:none;color:#fff;border-radius:3px;cursor:pointer;font-size:14px}
+.add-key{background:var(--ok);border:none;color:#fff;border-radius:3px;padding:3px 8px;cursor:pointer;font-size:11px}
+/* LEGEND */
+.legend{position:absolute;top:8px;left:8px;background:rgba(35,39,50,.9);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:11px;z-index:10}
+.legend div{display:flex;align-items:center;gap:6px;margin:2px 0}
+.legend .sw{width:20px;height:3px;border-radius:1px}
+.legend .sw.roller{background:var(--amber)}
+.legend .sw.drive{background:var(--accent)}
+.legend .sw.fric{background:#4ade80}
+.legend .sw.roll{background:#8a90a2}
+.legend .sw.traj{background:#a78bfa}
+.legend p{position:absolute;bottom:8px;left:8px;color:var(--muted);font-size:11px;background:rgba(35,39,50,.85);padding:4px 8px;border-radius:4px}
+/* CAMERA TOGGLE */
+.cam-toggle{display:flex;align-items:center;gap:4px;margin-left:auto;font-size:11px;color:var(--muted)}
+.cam-toggle button{padding:4px 8px}
+.cam-toggle button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.cam-warn{color:var(--warn);font-size:10px}
+/* SYNC INDICATOR */
+.sync-bar{display:flex;align-items:center;gap:6px;padding:4px 8px;background:rgba(74,158,255,.1);border:1px solid var(--accent);border-radius:4px;margin-bottom:6px;font-size:11px}
+.hidden{display:none!important}
+@media(hover:hover){button{transition:background .15s}}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <span class="brand">Mecanum 轮动力学仿真器</span>
+    <div class="spacer"></div>
+    <button data-i18n="follow">◎ 跟随</button>
+    <button data-i18n="saveScheme">保存方案</button>
+    <button data-i18n="manageScheme">方案管理</button>
+    <button data-i18n="exportScheme">下载方案</button>
+    <button data-i18n="importScheme">导入方案</button>
+    <select id="lang">
+      <option value="zh">中文</option>
+      <option value="en">English</option>
+      <option value="ja">日本語</option>
+    </select>
+    <button class="primary" id="btnApply" data-i18n="applyReset">应用并重置</button>
+  </div>
+  <div class="main">
+    <!-- LEFT CONFIG PANEL -->
+    <div class="left">
+      <!-- WHEEL CONFIG -->
+      <div class="section">
+        <h3 data-i18n="wheelConfig">轮子配置 (mm)</h3>
+        <svg class="wheel-diagram" viewBox="-100 -100 200 200" id="wheelDiagram">
+          <!-- body rect -->
+          <rect class="body" id="bodyRect" x="-60" y="-45" width="120" height="90" rx="6"/>
+          <!-- center cross -->
+          <line x1="-3" y1="0" x2="3" y2="0" stroke="#8a90a2" stroke-width="1"/>
+          <line x1="0" y1="-3" x2="0" y2="3" stroke="#8a90a2" stroke-width="1"/>
+          <!-- front arrow (up = front) -->
+          <polygon points="0,-90 -5,-82 5,-82" fill="#4a9eff"/>
+          <text x="0" y="-95" fill="#4a9eff" font-size="10" text-anchor="middle" data-i18n="front">前</text>
+          <!-- wheels added dynamically -->
+        </svg>
+        <div class="row" style="margin-top:8px"><label data-i18n="bodyLen">车体长 L</label><input type="number" id="inL" value="60" step="1"><span class="unit">mm</span></div>
+        <div class="row"><label data-i18n="bodyWid">车体宽 W</label><input type="number" id="inW" value="45" step="1"><span class="unit">mm</span></div>
+        <div class="row"><label data-i18n="wheelRad">轮半径 R</label><input type="number" id="inR" value="120" step="1"><span class="unit">mm</span></div>
+      </div>
+      <!-- PHYSICS PARAMS -->
+      <div class="section">
+        <h3 data-i18n="physicsParams">物理参数</h3>
+        <div class="row"><label data-i18n="mass">质量 m</label><input type="number" id="inMass" value="12" step="0.5"><span class="unit">kg</span></div>
+        <div class="row"><label data-i18n="inertia">惯量 Iz</label><input type="number" id="inIz" value="0.85" step="0.01"><span class="unit">kg·m²</span></div>
+        <div class="row"><label data-i18n="muStatic">μ<sub>s</sub> 静摩擦</label><input type="number" id="inMuS" value="0.9" step="0.05"></div>
+        <div class="row"><label data-i18n="muDyn">μ<sub>d</sub> 动摩擦</label><input type="number" id="inMuD" value="0.7" step="0.05"></div>
+        <div class="row"><label data-i18n="muRoll">μ<sub>r</sub> 滚动阻力</label><input type="number" id="inMuR" value="0.03" step="0.005"></div>
+      </div>
+      <!-- SPEED CURVE -->
+      <div class="section">
+        <h3 data-i18n="speedCurve">轮速曲线</h3>
+        <div class="sync-bar">
+          <input type="checkbox" id="chkSync" checked>
+          <span data-i18n="syncAll">四轮同步编辑（默认开启）</span>
+        </div>
+        <div class="curve-mode">
+          <button data-mode="profile" data-i18n="modeProfile">标准剖面</button>
+          <button data-mode="keys" data-i18n="modeKeys">关键点</button>
+        </div>
+        <div class="profile-params">
+          <div class="row"><label>v₀</label><input type="number" id="vP0" value="0" step="0.1"><span class="unit">rad/s</span></div>
+          <div class="row"><label>v<sub>max</sub></label><input type="number" id="vMax" value="8" step="0.5"><span class="unit">rad/s</span></div>
+          <div class="row"><label>a⁺</label><input type="number" id="aPos" value="16" step="1"><span class="unit">rad/s²</span></div>
+          <div class="row"><label>t₂</label><input type="number" id="tPeak" value="1.5" step="0.1"><span class="unit">s</span></div>
+          <div class="row"><label>a⁻</label><input type="number" id="aNeg" value="-8" step="1"><span class="unit">rad/s²</span></div>
+          <div class="row"><label>v<sub>end</sub></label><input type="number" id="vEnd" value="4" step="0.1"><span class="unit">rad/s</span></div>
+        </div>
+        <div class="key-rows hidden" id="keyRows"></div>
+        <button class="add-key hidden" id="addKey" data-i18n="addKeyPoint">+ 添加关键点</button>
+      </div>
+    </div>
+    <!-- RIGHT AREA -->
+    <div class="right">
+      <!-- OUTBAR -->
+      <div class="outbar">
+        <div class="chip"><span class="lbl">t</span><span class="val" id="chT">0.000</span></div>
+        <div class="chip"><span class="lbl">v</span><span class="val" id="chV">0.000</span><span class="lbl">m/s</span></div>
+        <div class="chip"><span class="lbl">ω</span><span class="val" id="chW">0.000</span><span class="lbl">rad/s</span></div>
+        <div class="chip"><span class="lbl" data-i18n="slip">滑移</span><span class="val" id="chSlip">0.000</span><span class="lbl">m/s</span></div>
+      </div>
+      <!-- KPI GRID -->
+      <div class="kpi-grid">
+        <div class="kpi"><div class="k-lbl" data-i18n="comSpeed">质心速度 |v|</div><div class="k-val" id="kV">0.000<span class="k-unit">m/s</span></div></div>
+        <div class="kpi"><div class="k-lbl" data-i18n="angularVel">角速度 ω</div><div class="k-val" id="kW">0.000<span class="k-unit">rad/s</span></div></div>
+        <div class="kpi"><div class="k-lbl" data-i18n="yaw">偏航</div><div class="k-val" id="KYaw">0.000<span class="k-unit">rad</span></div></div>
+        <div class="kpi"><div class="k-lbl" data-i18n="distance">行驶距离</div><div class="k-val" id="KDst">0.000<span class="k-unit">m</span></div></div>
+      </div>
+      <!-- VIEW TOOLBAR -->
+      <div class="view-toolbar">
+        <button class="play-btn" id="btnPlay">▶</button>
+        <button class="play-btn" id="btnReset">⟲</button>
+        <div class="seekbar">
+          <input type="range" id="seek" min="0" max="10000" value="0">
+          <span class="time-display" id="timeDisplay">t 0.00 / 0.00 s</span>
+        </div>
+        <div class="cam-toggle" id="camToggle3D">
+          <button class="active" data-cam="rear" data-i18n="rearView">后视</button>
+          <button data-cam="front" data-i18n="frontView">前视</button>
+          <span class="cam-warn" data-i18n="frontWarn"></span>
+        </div>
+        <div class="view-tabs">
+          <button class="active" data-view="v3d">3D 视图</button>
+          <button data-view="v2d">2D 俯视图</button>
+          <button data-view="vcurve">速度曲线</button>
+        </div>
+      </div>
+      <!-- VIEW AREA -->
+      <div class="view-area">
+        <div class="viewpane active" id="v3d">
+          <canvas id="canvas3d"></canvas>
+          <div class="legend">
+            <div><div class="sw roller"></div><span data-i18n="legRoller">辊轴轴向 (动力)</span></div>
+            <div><div class="sw drive"></div><span data-i18n="legDrive">驱动方向</span></div>
+            <div><div class="sw fric"></div><span data-i18n="legFric">静摩擦 / 动摩擦</span></div>
+            <div><div class="sw roll"></div><span data-i18n="legRoll">滚动阻力</span></div>
+            <div><div class="sw traj"></div><span data-i18n="legTraj">轨迹</span></div>
+          </div>
+        </div>
+        <div class="viewpane" id="v2d">
+          <canvas id="canvas2d"></canvas>
+          <div class="legend">
+            <div><div class="sw roller"></div><span data-i18n="legRoller">辊轴轴向 (动力)</span></div>
+            <div><div class="sw fric"></div><span data-i18n="legFric">静摩擦 / 动摩擦</span></div>
+            <div><div class="sw roll"></div><span data-i18n="legRoll">滚动阻力</span></div>
+            <div><div class="sw traj"></div><span data-i18n="legTraj">轨迹</span></div>
+          </div>
+          <p data-i18n="hint2d">滚轮缩放 · 拖动平移 · 双击复位 · 琥珀色为辊轴轴向</p>
+        </div>
+        <div class="viewpane" id="vcurve">
+          <div class="curve-wrap">
+            <canvas class="curve-canvas" id="canvasCurve"></canvas>
+            <div class="wheel-status">
+              <h4 data-i18n="wheelStatus">轮子实时状态</h4>
+              <table id="wheelTable">
+                <thead><tr><th data-i18n="wheel">轮子</th><th>v_cmd</th><th>v_contact</th><th data-i18n="slipVal">滑移</th><th data-i18n="fricForce">摩擦力</th><th data-i18n="slipFlag">打滑</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- MODAL -->
+<div class="modal-overlay" id="modalScheme">
+  <div class="modal">
+    <h2 data-i18n="manageScheme">方案管理</h2>
+    <div id="schemeList"></div>
+    <div class="footer">
+      <button id="btnSchemeClose" data-i18n="close">关闭</button>
+    </div>
+  </div>
+</div>
+<script type="module">
+// ============= i18n =============
+const I18N = {
+  zh:{follow:"◎ 跟随",saveScheme:"保存方案",manageScheme:"方案管理",exportScheme:"下载方案",importScheme:"导入方案",
+    applyReset:"应用并重置",wheelConfig:"轮子配置 (mm)",front:"前",bodyLen:"车体长 L",bodyWid:"车体宽 W",wheelRad:"轮半径 R",
+    physicsParams:"物理参数",mass:"质量 m",inertia:"惯量 Iz",muStatic:"μₛ 静摩擦",muDyn:"μ_d 动摩擦",muRoll:"μ_r 滚动阻力",
+    speedCurve:"轮速曲线",syncAll:"四轮同步编辑（默认开启）",modeProfile:"标准剖面",modeKeys:"关键点",
+    addKeyPoint:"+ 添加关键点",slip:"滑移",comSpeed:"质心速度 |v|",angularVel:"角速度 ω",yaw:"偏航",
+    distance:"行驶距离",rearView:"后视",frontView:"前视",frontWarn:"⚠ 前视可能镜像左右",
+    legRoller:"辊轴轴向 (动力)",legDrive:"驱动方向",legFric:"静摩擦/动摩擦",legRoll:"滚动阻力",legTraj:"轨迹",
+    hint2d:"滚轮缩放 · 拖动平移 · 双击复位 · 琥珀色为辊轴轴向",
+    wheelStatus:"轮子实时状态",wheel:"轮子",slipVal:"滑移",fricForce:"摩擦力",slipFlag:"打滑",
+    close:"关闭",schemeName:"方案名称",save:"保存",load:"加载",del:"删除"},
+  en:{follow:"◎ Follow",saveScheme:"Save Scheme",manageScheme:"Schemes",exportScheme:"Export",importScheme:"Import",
+    applyReset:"Apply & Reset",wheelConfig:"Wheel Config (mm)",front:"Front",bodyLen:"Length L",bodyWid:"Width W",wheelRad:"Radius R",
+    physicsParams:"Physics Params",mass:"Mass m",inertia:"Inertia Iz",muStatic:"μₛ Static Fric",muDyn:"μ_d Dynamic Fric",muRoll:"μ_r Roll Resist",
+    speedCurve:"Wheel Speed Curve",syncAll:"Sync All Wheels (default)",modeProfile:"Profile",modeKeys:"Key Points",
+    addKeyPoint:"+ Add Key",slip:"Slip",comSpeed:"COM Speed |v|",angularVel:"Angular ω",yaw:"Yaw",
+    distance:"Distance",rearView:"Rear",frontView:"Front",frontWarn:"Front may mirror L/R",
+    legRoller:"Roller axis (drive)",legDrive:"Drive dir",legFric:"Static/Dyn Fric",legRoll:"Roll Resist",legTraj:"Trajectory",
+    hint2d:"Wheel zoom · Drag pan · Dbl-click reset · Amber = roller axis",
+    wheelStatus:"Wheel Real-time",wheel:"Wheel",slipVal:"Slip",fricForce:"Friction",slipFlag:"Slip Flag",
+    close:"Close",schemeName:"Name",save:"Save",load:"Load",del:"Delete"},
+  ja:{follow:"◎ 追従",saveScheme:"セーブ",manageScheme:"管理",exportScheme:"エクスポート",importScheme:"インポート",
+    applyReset:"適用 & リセット",wheelConfig:"ホイール配置 (mm)",front:"前",bodyLen:"車長 L",bodyWid:"車幅 W",wheelRad:"半径 R",
+    physicsParams:"物理パラメータ",mass:"質量 m",inertia:"慣性 Iz",muStatic:"μₛ 静止摩擦",muDyn:"μ_d 動摩擦",muRoll:"μ_r 転がり抵抗",
+    speedCurve:"車輪速度カーブ",syncAll:"4輪同期 (デフォルト)",modeProfile:"プロファイル",modeKeys:"キーポイント",
+    addKeyPoint:"+ 追加",slip:"スリップ",comSpeed:"重心速度 |v|",angularVel:"角速度 ω",yaw:"ヨー",
+    distance:"移動距離",rearView:"後方視点",frontView:"前方視点",frontWarn:"前方視点は左右反転の可能性",
+    legRoller:"ローラ軸 (駆動)",legDrive:"駆動方向",legFric:"摩擦",legRoll:"転がり抵抗",legTraj:"軌跡",
+    hint2d:"ホイール拡大·縮小 · ドラッグ · ダブルクリックリセット",
+    wheelStatus:"車輪状態",wheel:"車輪",slipVal:"スリップ",fricForce:"摩擦力",slipFlag:"スリップ",
+    close:"閉じる",schemeName:"名前",save:"保存",load:"読込",del:"削除"}
+};
+let LANG = localStorage.getItem("mecanum.lang") || "zh";
+function t(k){return I18N[LANG]?.[k] ?? I18N.zh[k] ?? k}
+function applyI18n(){
+  document.documentElement.lang=LANG==="zh"?"zh-CN":LANG;
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  const nodes=[];let n;while(n=walker.nextNode())nodes.push(n);
+  nodes.forEach(n=>{
+    const el=n.parentElement;if(!el)return;
+    const orig=n.nodeValue;const re=/\[i18n:([^\]]+)\]/g;
+    if(re.test(orig)){n.nodeValue=orig.replace(re,(_,k)=>t(k))}
+  });
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const key=el.dataset.i18n;const tr=t(key);
+    if(el.tagName==="INPUT"||el.tagName==="TEXTAREA")el.placeholder=tr;
+    else el.textContent=tr;
+  });
+}
+applyI18n();
+document.getElementById("lang").value=LANG;
+document.getElementById("lang").addEventListener("change",e=>{
+  LANG=e.target.value;localStorage.setItem("mecanum.lang",LANG);applyI18n();
+});
+
+// ============= WHEEL FRAME (SHARED) =============
+// beta = drive direction angle (deg), alpha = roller axis angle relative to beta
+// RH roller alpha=+45, LH roller alpha=-45
+function wheelFrame(w){
+  const beta=(+w.beta||90)*Math.PI/180;
+  const alpha=(+w.alpha||0)*Math.PI/180;
+  const dx=Math.sin(beta), dy=-Math.cos(beta);     // drive direction (tangent)
+  const px=-dy, py=dx;                              // perpendicular to drive
+  // roller axis = alpha rotation of drive frame
+  const ax=Math.cos(alpha)*dx + Math.sin(alpha)*px;
+  const ay=Math.cos(alpha)*dy + Math.sin(alpha)*py;
+  const nx=-ay, ny=ax;                              // perpendicular to roller axis
+  return {dx,dy,ax,ay,nx,ny};
+}
+
+// ============= CONFIG =============
+const DEFAULT_CFG={
+  mass:12, Iz:0.85, muS:0.9, muD:0.7, muR:0.03,
+  L:0.06, W:0.045, R:0.12,   // meters
+  wheels:[
+    {id:"FL",beta:90,alpha:-45,x:0.03,y:0.0225},  // Front Left: LH
+    {id:"FR",beta:90,alpha:+45,x:0.03,y:-0.0225}, // Front Right: RH
+    {id:"RL",beta:90,alpha:+45,x:-0.03,y:0.0225}, // Rear Left: RH
+    {id:"RR",beta:90,alpha:-45,x:-0.03,y:-0.0225}  // Rear Right: LH
+  ],
+  curveMode:"profile",
+  profile:{vP0:0,vMax:8,aPos:16,tPeak:1.5,aNeg:-8,vEnd:4},
+  keys:null
+};
+
+function readUI(){
+  const cfg={};
+  cfg.mass=+document.getElementById("inMass").value;
+  cfg.Iz=+document.getElementById("inIz").value;
+  cfg.muS=+document.getElementById("inMuS").value;
+  cfg.muD=+document.getElementById("inMuD").value;
+  cfg.muR=+document.getElementById("inMuR").value;
+  cfg.L=+document.getElementById("inL").value/1000;
+  cfg.W=+document.getElementById("inW").value/1000;
+  cfg.R=+document.getElementById("inR").value/1000;
+  cfg.wheels=[
+    {id:"FL",beta:90,alpha:getAlpha("FL"),x:cfg.L/2,y:cfg.W/2},
+    {id:"FR",beta:90,alpha:getAlpha("FR"),x:cfg.L/2,y:-cfg.W/2},
+    {id:"RL",beta:90,alpha:getAlpha("RL"),x:-cfg.L/2,y:cfg.W/2},
+    {id:"RR",beta:90,alpha:getAlpha("RR"),x:-cfg.L/2,y:-cfg.W/2}
+  ];
+  cfg.curveMode=document.querySelector(".curve-mode button.active")?.dataset.mode||"profile";
+  if(cfg.curveMode==="profile"){
+    cfg.profile={
+      vP0:+document.getElementById("vP0").value,
+      vMax:+document.getElementById("vMax").value,
+      aPos:+document.getElementById("aPos").value,
+      tPeak:+document.getElementById("tPeak").value,
+      aNeg:+document.getElementById("aNeg").value,
+      vEnd:+document.getElementById("vEnd").value
+    };
+  }else{
+    cfg.keys=JSON.parse(localStorage.getItem("mecanum.keys")||"[]");
+  }
+  return cfg;
+}
+function getAlpha(id){
+  return ({FL:-45,FR:+45,RL:+45,RR:-45})[id]; // X-config default
+}
+function driveAt(cfg,t){
+  // return array of 4 wheel speeds (rad/s) at time t
+  const speeds=new Array(4);
+  if(cfg.curveMode==="profile"){
+    const p=cfg.profile;
+    let v=p.vP0;
+    const aPos=Math.abs(p.aPos), aNeg=Math.abs(p.aNeg);
+    const t2=p.tPeak;
+    // accel phase
+    if(t<t2){v=p.vP0 + aPos*t; if(v>p.vMax)v=p.vMax}
+    else{
+      const dt=t-t2;
+      v=p.vMax - aNeg*dt;
+      if(v<p.vEnd)v=p.vEnd;
+    }
+    // clamp to vMax ceiling
+    if(v>p.vMax)v=p.vMax;
+    if(v<-p.vMax)v=-p.vMax;
+    for(let i=0;i<4;i++)speeds[i]=v;
+  }else{
+    // key point interpolation
+    const keys=cfg.keys||[];
+    if(keys.length<2){for(let i=0;i<4;i++)speeds[i]=0;return speeds}
+    let i=0;
+    while(i<keys.length-1 && t>keys[i+1].t)i++;
+    if(i>=keys.length-1){for(let j=0;j<4;j++)speeds[j]=keys[keys.length-1].v;return speeds}
+    const k0=keys[i],k1=keys[i+1];
+    const s=(t-k0.t)/(k1.t-k0.t||1);
+    const v=k0.v+s*(k1.v-k0.v);
+    for(let j=0;j<4;j++)speeds[j]=v;
+  }
+  return speeds;
+}
+function schemeEndT(cfg){
+  if(cfg.curveMode==="profile"){
+    const p=cfg.profile;
+    const tAccel=p.vMax/Math.abs(p.aPos);
+    const tDecel=Math.abs(p.vMax-p.vEnd)/Math.abs(p.aNeg||1);
+    return tAccel+tDecel + 0.5;
+  }else{
+    const k=cfg.keys||[];
+    return k.length?k[k.length-1].t+0.5:4;
+  }
+}
+
+// ============= WHEEL SVG =============
+function renderWheelDiagram(){
+  const Lmm=+document.getElementById("inL").value;
+  const Wmm=+document.getElementById("inW").value;
+  const body=document.getElementById("bodyRect");
+  body.setAttribute("x",-Lmm/2);body.setAttribute("y",-Wmm/2);
+  body.setAttribute("width",Lmm);body.setAttribute("height",Wmm);
+  // remove old wheels
+  document.querySelectorAll("#wheelDiagram .wheel-group").forEach(e=>e.remove());
+  const corners=[
+    {id:"FL",x:Lmm/2,y:Wmm/2,label:"FL"},
+    {id:"FR",x:Lmm/2,y:-Wmm/2,label:"FR"},
+    {id:"RL",x:-Lmm/2,y:Wmm/2,label:"RL"},
+    {id:"RR",x:-Lmm/2,y:-Wmm/2,label:"RR"}
+  ];
+  const R=14; // visual radius in SVG coords
+  corners.forEach(c=>{
+    const g=document.createElementNS("http://www.w3.org/2000/svg","g");
+    g.setAttribute("class","wheel-group");
+    g.dataset.wheel=c.id;
+    // wheel circle
+    const w=document.createElementNS("http://www.w3.org/2000/svg","circle");
+    w.setAttribute("class","wheel");w.setAttribute("cx",c.x);w.setAttribute("cy",c.y);w.setAttribute("r",R);
+    g.appendChild(w);
+    // get frame
+    const alpha=getAlpha(c.id);
+    const frame=wheelFrame({beta:90,alpha});
+    // roller axis line (amber)
+    const lx1=c.x-frame.ax*R*1.2, ly1=c.y-frame.ay*R*1.2;
+    const lx2=c.x+frame.ax*R*1.2, ly2=c.y+frame.ay*R*1.2;
+    const ra=document.createElementNS("http://www.w3.org/2000/svg","line");
+    ra.setAttribute("class","roller-axis");
+    ra.setAttribute("x1",lx1);ra.setAttribute("y1",ly1);ra.setAttribute("x2",lx2);ra.setAttribute("y2",ly2);
+    g.appendChild(ra);
+    // drive direction (blue dashed)
+    const dx1=c.x-frame.dx*R, dy1=c.y-frame.dy*R;
+    const dx2=c.x+frame.dx*R, dy2=c.y+frame.dy*R;
+    const dd=document.createElementNS("http://www.w3.org/2000/svg","line");
+    dd.setAttribute("class","drive-dir");
+    dd.setAttribute("x1",dx1);dd.setAttribute("y1",dy1);dd.setAttribute("x2",dx2);dd.setAttribute("y2",dy2);
+    g.appendChild(dd);
+    // corner label
+    const tg=document.createElementNS("http://www.w3.org/2000/svg","text");
+    tg.setAttribute("class","label");tg.setAttribute("x",c.x);
+    tg.setAttribute("y",c.y+4);tg.textContent=c.label;
+    g.appendChild(tg);
+    // RH/LH label
+    const hand=alpha>0?"RH":"LH";
+    const hl=document.createElementNS("http://www.w3.org/2000/svg","text");
+    hl.setAttribute("class",alpha>0?"rh-label active":"lh-label active");
+    hl.setAttribute("x",c.x);hl.setAttribute("y",c.y+R+14);hl.textContent=hand;
+    g.appendChild(hl);
+    g.addEventListener("click",()=>{
+      const cur=getAlpha(c.id);
+      // we need to toggle via localStorage, but let's just cycle for now
+      // Actually: click to toggle RH/LH via a simple flag
+      localStorage.setItem("mecanum.alpha_"+c.id, cur>0?-45:+45);
+      // also update getAlpha override
+      _alphaOverrides[c.id]=cur>0?-45:+45;
+      renderWheelDiagram();
+    });
+    document.getElementById("wheelDiagram").appendChild(g);
+  });
+}
+const _alphaOverrides={};
+function getAlpha(id){
+  if(_alphaOverrides[id]!==undefined)return _alphaOverrides[id];
+  return ({FL:-45,FR:+45,RL:+45,RR:-45})[id];
+}
+
+// ============= WEB WORKER =============
+const workerCode = `
+const DT=0.001, ITER=12, G=9.81;
+let state=null, cfg=null, running=false;
+
+function wheelFrame(w){
+  const beta=(+w.beta||90)*Math.PI/180;
+  const alpha=(+w.alpha||0)*Math.PI/180;
+  const dx=Math.sin(beta), dy=-Math.cos(beta);
+  const px=-dy, py=dx;
+  const ax=Math.cos(alpha)*dx + Math.sin(alpha)*px;
+  const ay=Math.cos(alpha)*dy + Math.sin(alpha)*py;
+  return {dx,dy,ax,ay,nx:-ay,ny:ax};
+}
+
+function computeDriveSpeeds(t){
+  const speeds=new Array(4);
+  const mode=cfg.curveMode||"profile";
+  let v=0;
+  if(mode==="profile"){
+    const p=cfg.profile;
+    const aPos=Math.abs(p.aPos), aNeg=Math.abs(p.aNeg||1);
+    const tAccel=Math.min(p.tPeak, p.vMax/Math.max(aPos,0.001));
+    if(t<tAccel){v=p.vP0 + aPos*t; if(v>p.vMax)v=p.vMax;}
+    else{
+      const dt2=t-tAccel;
+      v=p.vMax - aNeg*dt2;
+      if(v<p.vEnd)v=p.vEnd;
+    }
+    if(v>p.vMax)v=p.vMax;
+    if(v<-p.vMax)v=-p.vMax;
+  }else{
+    const keys=cfg.keys||[];
+    if(keys.length<2){v=0;}
+    else{
+      let i=0;
+      while(i<keys.length-1 && t>keys[i+1].t)i++;
+      if(i>=keys.length-1){v=keys[keys.length-1].v;}
+      else{
+        const k0=keys[i],k1=keys[i+1];
+        const s=(t-k0.t)/(k1.t-k0.t||1);
+        v=k0.v+s*(k1.v-k0.v);
+      }
+    }
+  }
+  for(let i=0;i<4;i++)speeds[i]=v;
+  return speeds;
+}
+
+function step(){
+  if(!cfg||!state)return;
+  const s=state;
+  const N=cfg.mass*G/4;
+  const ws=computeDriveSpeeds(s.t);
+
+  const cosY=Math.cos(s.yaw), sinY=Math.sin(s.yaw);
+  let vx=s.vx, vy=s.vy, om=s.omega;
+  const snaps=[];
+
+  // --- PGS iterations: friction ALONG ROLLER AXIS (ax,ay) is the drive direction ---
+  for(let iter=0; iter<ITER; iter++){
+    for(let i=0;i<4;i++){
+      const w=cfg.wheels[i];
+      const fr=wheelFrame(w);
+      const rx=w.x*cosY - w.y*sinY;
+      const ry=w.x*sinY + w.y*cosY;
+      const wcx=vx - om*ry;
+      const wcy=vy + om*rx;
+      const vdX=-ws[i]*cfg.R*fr.dx;
+      const vdY=-ws[i]*cfg.R*fr.dy;
+      const vcx=wcx+vdX, vcy=wcy+vdY;
+
+      // Constraint: ALONG ROLLER AXIS — this is where static friction acts (drive direction)
+      const v_p = vcx*fr.ax + vcy*fr.ay;
+
+      const cross = rx*fr.ay - ry*fr.ax;
+      const invEffMass = 1/cfg.mass + cross*cross/cfg.Iz;
+      const effMass = 1/invEffMass;
+      let j = -v_p * effMass;
+
+      let frictionMode;
+      const jStaticMax = cfg.muS * N * DT;
+      if(Math.abs(j) > jStaticMax){
+        j = -Math.sign(v_p || 1) * cfg.muD * N * DT;
+        frictionMode="dynamic";
+      }else{
+        frictionMode="static";
+      }
+
+      vx += j*fr.ax/cfg.mass;
+      vy += j*fr.ay/cfg.mass;
+      om += j*cross/cfg.Iz;
+
+      if(iter===ITER-1){
+        const cx=vx - om*ry + vdX;
+        const cy=vy + om*rx + vdY;
+        const slipP=cx*fr.ax + cy*fr.ay;
+        const slipT=cx*fr.nx + cy*fr.ny;
+        const sgnT=Math.sign(slipT||1);
+        const FrollX=-cfg.muR*N*sgnT*fr.nx;
+        const FrollY=-cfg.muR*N*sgnT*fr.ny;
+        const FfricX=j*fr.ax/DT;
+        const FfricY=j*fr.ay/DT;
+
+        snaps.push({
+          px:rx, py:ry, vcx:cx, vcy:cy,
+          slipP, slipT,
+          frictionForce:{x:FfricX, y:FfricY},
+          rollForce:{x:FrollX, y:FrollY},
+          isSlipping: frictionMode==="dynamic"
+        });
+
+        vx += FrollX/cfg.mass*DT;
+        vy += FrollY/cfg.mass*DT;
+        om += (rx*FrollY - ry*FrollX)/cfg.Iz*DT;
+      }
+    }
+  }
+
+  s.vx = vx; s.vy = vy; s.omega = om;
+  s.x += s.vx*DT; s.y += s.vy*DT;
+  s.yaw += s.omega*DT; s.t += DT;
+  s.dist += Math.hypot(s.vx,s.vy)*DT;
+  s._steps++; s.snaps = snaps;
+}
+
+self.onmessage=function(e){
+  const {type, data}=e.data;
+  if(type==="init"){
+    cfg=data.cfg;
+    state={x:0,y:0,vx:0,vy:0,yaw:0,omega:0,t:0,dist:0,_steps:0,snaps:[]};
+    running=false;
+  }
+  else if(type==="start"){running=true}
+  else if(type==="stop"){running=false}
+  else if(type==="reset"){
+    state.x=0;state.y=0;state.vx=0;state.vy=0;state.yaw=0;state.omega=0;
+    state.t=0;state.dist=0;state._steps=0;state.snaps=[];
+  }
+  else if(type==="stepOnce"){
+    step();
+    self.postMessage({type:"state", state});
+  }
+  else if(type==="seek"){
+    state.x=0;state.y=0;state.vx=0;state.vy=0;state.yaw=0;state.omega=0;
+    state.t=0;state.dist=0;state._steps=0;state.snaps=[];
+    const target=data.t;
+    const maxSteps = Math.min(Math.round(target/DT), 30000);
+    let n=0;
+    while(state.t < target && n<maxSteps){step();n++;}
+    if(state.t < target){state.t = target;}
+    self.postMessage({type:"state", state});
+  }
+};
+`;;
+
+// ============= MAIN MODULE =============
+const blob = new Blob([workerCode],{type:"text/javascript"});
+const worker = new Worker(URL.createObjectURL(blob));
+
+let cfg=null, driveFn=null, isPlaying=false, animId=null, lastState=null;
+let traj=[]; // trajectory points
+let currentCam="rear";
+
+// Three.js via import map
+import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
+let scene, camera, renderer, robotGroup, forceArrows3d=[], rollerLines3d=[], trajLine=null;
+function init3D(){
+  const cv=document.getElementById("canvas3d");
+  const w=cv.clientWidth, h=cv.clientHeight;
+  try{
+    scene=new THREE.Scene();
+    scene.background=new THREE.Color(0x1a1d26);
+    camera=new THREE.PerspectiveCamera(50,w/h,0.01,100);
+    renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+    renderer.setSize(w,h,false);
+    // lights
+    scene.add(new THREE.AmbientLight(0xffffff,0.6));
+    const dl=new THREE.DirectionalLight(0xffffff,0.8);
+    dl.position.set(5,8,3);scene.add(dl);
+    // grid
+    const grid=new THREE.GridHelper(4,40,0x3a4052,0x2a2f3c);
+    grid.position.y=-cfg.R;
+    scene.add(grid);
+    // robot group
+    robotGroup=new THREE.Group();
+    scene.add(robotGroup);
+    // body
+    const bodyGeo=new THREE.BoxGeometry(cfg.L,cfg.R*0.4,cfg.W);
+    const bodyMat=new THREE.MeshStandardMaterial({color:0x4a9eff,transparent:true,opacity:0.5});
+    const body=new THREE.Mesh(bodyGeo,bodyMat);
+    body.position.y=cfg.R;
+    robotGroup.add(body);
+    // wheels
+    const wheelGeo=new THREE.CylinderGeometry(cfg.R,cfg.R,0.025,24);
+    const wheelMat=new THREE.MeshStandardMaterial({color:0x3a4052});
+    cfg.wheels.forEach(w=>{
+      const mesh=new THREE.Mesh(wheelGeo,wheelMat);
+      mesh.rotation.x=Math.PI/2;
+      // rotate so cylinder axis is along wheel main axis (left-right)
+      // beta=90 means wheel rolls forward -> axis is left-right = world Z... no wait
+      // For simplicity place wheels at corners
+      mesh.position.set(w.x, cfg.R*0.5, -w.y); // y in config = -z in three.js (front)
+      robotGroup.add(mesh);
+      // roller axis visual
+      const fr=wheelFrame(w);
+      const rl=new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(0,-cfg.R*0.35,0),
+          new THREE.Vector3(fr.ax*cfg.R*0.7, -cfg.R*0.35, -fr.ay*cfg.R*0.7)
+        ]),
+        new THREE.LineBasicMaterial({color:0xfbbf24,depthTest:false,depthWrite:false,renderOrder:910})
+      );
+      rl.position.set(w.x, cfg.R*0.5, -w.y);
+      robotGroup.add(rl);
+      rollerLines3d.push(rl);
+    });
+    // force arrows - per wheel (we'll update them each frame)
+    cfg.wheels.forEach(()=>{
+      const fric=new THREE.ArrowHelper(new THREE.Vector3(1,0,0), new THREE.Vector3(), 0.05, 0x4ade80);
+      fric.coneLength=0.015;fric.coneRadius=0.007;
+      robotGroup.add(fric);
+      const roll=new THREE.ArrowHelper(new THREE.Vector3(1,0,0), new THREE.Vector3(), 0.05, 0x8a90a2);
+      roll.coneLength=0.015;roll.coneRadius=0.007;
+      robotGroup.add(roll);
+      forceArrows3d.push({fric,roll});
+    });
+    // trajectory
+    const trajGeo=new THREE.BufferGeometry();
+    const trajMat=new THREE.LineBasicMaterial({color:0xa78bfa,transparent:true,opacity:0.7,depthTest:false,renderOrder:900});
+    trajLine=new THREE.Line(trajGeo,trajMat);
+    scene.add(trajLine);
+    update3DCamera();
+  }catch(e){console.warn("3D init failed (no WebGL?)",e)}
+}
+function update3DCamera(){
+  if(!camera)return;
+  if(currentCam==="rear"){
+    camera.position.set(-cfg.L*3, cfg.R*10, cfg.W*3); // rear perspective
+  }else{
+    camera.position.set(cfg.L*3, cfg.R*10, -cfg.W*3); // front perspective
+  }
+  camera.lookAt(0,0,0);
+}
+function syncThree(s){
+  if(!robotGroup||!s)return;
+  robotGroup.position.set(s.x,0,-s.y);
+  robotGroup.rotation.y=-s.yaw;
+  // force arrows
+  (s.snaps||[]).forEach((sn,i)=>{
+    const w=cfg.wheels[i];
+    const fr=wheelFrame(w);
+    // world direction of friction = (ax,ay) rotated by yaw
+    const cy=Math.cos(s.yaw), sy=Math.sin(s.yaw);
+    const fxD = sn.frictionForce.x*cy - sn.frictionForce.y*sy;
+    const fyD = sn.frictionForce.x*sy + sn.frictionForce.y*cy;
+    // three.js: world x=config x, world z=-config y (front)
+    const fx3=fxD, fz3=-fyD;
+    const fx_w=sn.x + sn.px, fz_w=-(sn.y + sn.py); // wheel world pos
+    const a=forceArrows3d[i];
+    // friction arrow (green)
+    const len=Math.hypot(sn.frictionForce.x,sn.frictionForce.y);
+    if(len>0.01){
+      const dir=new THREE.Vector3(fx3,0,fz3).normalize();
+      a.fric.setDirection(dir);
+      a.fric.setLength(Math.min(len*0.05, 0.15), 0.012, 0.006);
+      a.fric.position.set(fx_w, cfg.R*0.35, fz_w);
+      a.fric.visible=true;
+    }else{a.fric.visible=false}
+    // rolling resistance (gray)
+    const lenR=Math.hypot(sn.rollForce.x,sn.rollForce.y);
+    if(lenR>0.001){
+      const rx=sn.rollForce.x*cy - sn.rollForce.y*sy;
+      const ry=sn.rollForce.x*sy + sn.rollForce.y*cy;
+      const dirR=new THREE.Vector3(rx,0,-ry).normalize();
+      a.roll.setDirection(dirR);
+      a.roll.setLength(Math.min(lenR*0.1,0.05),0.008,0.004);
+      a.roll.position.set(fx_w, cfg.R*0.32, fz_w);
+      a.roll.visible=true;
+    }else{a.roll.visible=false}
+  });
+  // trajectory
+  if(traj.length>1){
+    const pts=new Float32Array(traj.length*3);
+    traj.forEach((p,i)=>{pts[i*3]=p.x;pts[i*3+1]=0.001;pts[i*3+2]=-p.y});
+    trajLine.geometry.setAttribute("position",new THREE.BufferAttribute(pts,3));
+    trajLine.geometry.computeBoundingSphere();
+  }
+  if(renderer)renderer.render(scene,camera);
+}
+function resize3D(){
+  const cv=document.getElementById("canvas3d");
+  if(!cv||!renderer)return;
+  const w=cv.clientWidth, h=cv.clientHeight;
+  camera.aspect=w/Math.max(h,1);
+  camera.updateProjectionMatrix();
+  renderer.setSize(w,h,false);
+}
+window.addEventListener("resize",resize3D);
+
+// ============= 2D CANVAS =============
+let cv2d, ctx2d, view2d={scale:300,tx:0,ty:0,drag:false,dragX:0,dragY:0};
+function init2D(){
+  cv2d=document.getElementById("canvas2d");
+  ctx2d=cv2d.getContext("2d");
+  cv2d.addEventListener("wheel",e=>{
+    e.preventDefault();
+    const factor=e.deltaY>0?0.9:1.1;
+    view2d.scale*=factor;
+    draw2D();
+  });
+  cv2d.addEventListener("mousedown",e=>{
+    view2d.drag=true;view2d.dragX=e.clientX;view2d.dragY=e.clientY;
+  });
+  window.addEventListener("mousemove",e=>{
+    if(!view2d.drag)return;
+    view2d.tx+=e.clientX-view2d.dragX;view2d.ty+=e.clientY-view2d.dragY;
+    view2d.dragX=e.clientX;view2d.dragY=e.clientY;
+    draw2D();
+  });
+  window.addEventListener("mouseup",()=>{view2d.drag=false});
+  cv2d.addEventListener("dblclick",()=>{
+    view2d.scale=300;view2d.tx=0;view2d.ty=0;draw2D();
+  });
+}
+function toScreen(x,y){
+  return {
+    sx:cv2d.width/2 + x*view2d.scale + view2d.tx,
+    sy:cv2d.height/2 - y*view2d.scale + view2d.ty  // y flipped for top-view
+  };
+}
+function draw2D(s){
+  if(!cv2d)return;
+  cv2d.width=cv2d.clientWidth*devicePixelRatio;
+  cv2d.height=cv2d.clientHeight*devicePixelRatio;
+  ctx2d.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  const w=cv2d.clientWidth, h=cv2d.clientHeight;
+  // bg
+  ctx2d.fillStyle="#1a1d26";ctx2d.fillRect(0,0,w,h);
+  // grid
+  ctx2d.strokeStyle="#2a2f3c";ctx2d.lineWidth=1;
+  const step=0.1; // meters
+  const halfW=w/2, halfH=h/2;
+  const ox=view2d.tx, oy=view2d.ty;
+  const gridStep=step*view2d.scale;
+  const startX=halfW+ox - (halfW+ox)%gridStep;
+  const startY=halfH+oy - (halfH+oy)%gridStep;
+  ctx2d.beginPath();
+  for(let x=startX;x<w;x+=gridStep){ctx2d.moveTo(x,0);ctx2d.lineTo(x,h)}
+  for(let y=startY;y<h;y+=gridStep){ctx2d.moveTo(0,y);ctx2d.lineTo(w,y)}
+  ctx2d.stroke();
+  // axes
+  ctx2d.strokeStyle="#4a9eff";ctx2d.lineWidth=2;
+  ctx2d.beginPath();
+  const o=toScreen(0,0);
+  ctx2d.moveTo(o.sx,o.sy);ctx2d.lineTo(o.sx+20,o.sy);
+  ctx2d.stroke();
+  ctx2d.strokeStyle="#fbbf24";
+  ctx2d.beginPath();
+  ctx2d.moveTo(o.sx,o.sy);ctx2d.lineTo(o.sx,o.sy-20);
+  ctx2d.stroke();
+  if(!s)return;
+  // transform for yaw rotation
+  ctx2d.save();
+  ctx2d.translate(toScreen(s.x, s.y).sx, toScreen(s.x, s.y).sy);
+  ctx2d.rotate(-s.yaw);  // screen y flipped, so negate yaw
+  // body rect
+  ctx2d.strokeStyle="#4a9eff";ctx2d.lineWidth=2;ctx2d.fillStyle="rgba(74,158,255,0.15)";
+  ctx2d.beginPath();
+  const hw=cfg.L/2*view2d.scale, hh=cfg.W/2*view2d.scale;
+  ctx2d.rect(-hw,-hh,hw*2,hh*2);ctx2d.fill();ctx2d.stroke();
+  // front arrow
+  ctx2d.fillStyle="#4a9eff";
+  ctx2d.beginPath();
+  ctx2d.moveTo(0,-hh-8);ctx2d.lineTo(-5,-hh);ctx2d.lineTo(5,-hh);ctx2d.closePath();ctx2d.fill();
+  // wheels
+  cfg.wheels.forEach((w,i)=>{
+    const fr=wheelFrame(w);
+    // wheel pos (in body frame)
+    const wx=w.x*view2d.scale, wy=w.y*view2d.scale;
+    // wheel circle
+    ctx2d.fillStyle="#3a4052";ctx2d.strokeStyle="#5a6072";ctx2d.lineWidth=1.5;
+    ctx2d.beginPath();ctx2d.arc(wx,wy,cfg.R*0.6*view2d.scale,0,Math.PI*2);ctx2d.fill();ctx2d.stroke();
+    // roller axis (amber)
+    ctx2d.strokeStyle="#fbbf24";ctx2d.lineWidth=2.5;
+    ctx2d.beginPath();
+    const raL=cfg.R*0.8*view2d.scale;
+    ctx2d.moveTo(wx-fr.ax*raL, wy-fr.ay*raL);
+    ctx2d.lineTo(wx+fr.ax*raL, wy+fr.ay*raL);
+    ctx2d.stroke();
+    // drive direction (blue dashed)
+    ctx2d.strokeStyle="#4a9eff";ctx2d.lineWidth=1.5;ctx2d.setLineDash([4,3]);
+    ctx2d.beginPath();
+    ctx2d.moveTo(wx-fr.dx*raL*0.6, wy-fr.dy*raL*0.6);
+    ctx2d.lineTo(wx+fr.dx*raL*0.6, wy+fr.dy*raL*0.6);
+    ctx2d.stroke();ctx2d.setLineDash([]);
+    // forces
+    const sn=s.snaps[i];
+    // friction force (green) along roller axis
+    const fLen=Math.hypot(sn.frictionForce.x,sn.frictionForce.y)*0.04*view2d.scale;
+    if(fLen>2){
+      drawArrow(ctx2d, wx, wy, wx+sn.frictionForce.x*0.04*view2d.scale, wy+sn.frictionForce.y*0.04*view2d.scale, "#4ade80", 2);
+    }
+    // rolling resistance (gray) perpendicular to roller axis
+    const rLen=Math.hypot(sn.rollForce.x,sn.rollForce.y)*0.08*view2d.scale;
+    if(rLen>0.5){
+      drawArrow(ctx2d, wx, wy, wx+sn.rollForce.x*0.08*view2d.scale, wy+sn.rollForce.y*0.08*view2d.scale, "#8a90a2", 1.5);
+    }
+    // label
+    ctx2d.fillStyle="#8a90a2";ctx2d.font="10px sans-serif";ctx2d.textAlign="center";
+    ctx2d.fillText(w.id, wx, wy+cfg.R*0.6*view2d.scale+12);
+    if(sn.isSlipping){
+      ctx2d.fillStyle="#f87171";ctx2d.fillText("⚡", wx, wy-cfg.R*0.6*view2d.scale-4);
+    }
+  });
+  ctx2d.restore();
+  // trajectory
+  if(traj.length>1){
+    ctx2d.strokeStyle="rgba(167,139,250,0.7)";ctx2d.lineWidth=2;
+    ctx2d.beginPath();
+    traj.forEach((p,i)=>{
+      const sp=toScreen(p.x,p.y);
+      if(i===0)ctx2d.moveTo(sp.sx,sp.sy);else ctx2d.lineTo(sp.sx,sp.sy);
+    });
+    ctx2d.stroke();
+  }
+}
+function drawArrow(ctx,x1,y1,x2,y2,color,width){
+  const dx=x2-x1, dy=y2-y1;const len=Math.hypot(dx,dy);if(len<1)return;
+  const a=Math.atan2(dy,dx);
+  ctx.strokeStyle=color;ctx2d.fillStyle=color;ctx2d.lineWidth=width;
+  ctx2d.beginPath();ctx2d.moveTo(x1,y1);ctx2d.lineTo(x2,y2);ctx2d.stroke();
+  ctx2d.beginPath();
+  ctx2d.moveTo(x2,y2);
+  ctx2d.lineTo(x2-8*Math.cos(a-Math.PI/6), y2-8*Math.sin(a-Math.PI/6));
+  ctx2d.lineTo(x2-8*Math.cos(a+Math.PI/6), y2-8*Math.sin(a+Math.PI/6));
+  ctx2d.closePath();ctx2d.fill();
+}
+
+// ============= SPEED CURVE VIEW =============
+let curveCanvas, curveCtx;
+function initCurve(){
+  curveCanvas=document.getElementById("canvasCurve");
+  curveCtx=curveCanvas.getContext("2d");
+}
+function drawCurve(s){
+  if(!curveCanvas||!cfg)return;
+  curveCanvas.width=curveCanvas.clientWidth*devicePixelRatio;
+  curveCanvas.height=curveCanvas.clientHeight*devicePixelRatio;
+  curveCtx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  const w=curveCanvas.clientWidth, h=curveCanvas.clientHeight;
+  curveCtx.fillStyle="#1a1d26";curveCtx.fillRect(0,0,w,h);
+  const endT=schemeEndT(cfg);
+  const vMax=Math.abs(cfg.profile?.vMax||8)*1.2;
+  const pad={l:50,r:20,t:20,b:40};
+  const pW=w-pad.l-pad.r, pH=h-pad.t-pad.b;
+  // grid
+  curveCtx.strokeStyle="#2a2f3c";curveCtx.lineWidth=1;
+  for(let i=0;i<=5;i++){
+    const y=pad.t+pH*i/5;curveCtx.beginPath();curveCtx.moveTo(pad.l,y);curveCtx.lineTo(w-pad.r,y);curveCtx.stroke();
+    curveCtx.fillStyle="#8a90a2";curveCtx.font="10px sans-serif";curveCtx.textAlign="right";
+    curveCtx.fillText((vMax*(1-i/5)).toFixed(1), pad.l-4,y+3);
+  }
+  for(let i=0;i<=8;i++){
+    const x=pad.l+pW*i/8;curveCtx.beginPath();curveCtx.moveTo(x,pad.t);curveCtx.lineTo(x,h-pad.b);curveCtx.stroke();
+    curveCtx.fillStyle="#8a90a2";curveCtx.font="10px sans-serif";curveCtx.textAlign="center";
+    curveCtx.fillText((endT*i/8).toFixed(1)+"s", x, h-pad.b+14);
+  }
+  // axis labels
+  curveCtx.fillStyle="#8a90a2";curveCtx.font="11px sans-serif";curveCtx.textAlign="center";
+  curveCtx.fillText("ω (rad/s)", 14, pad.t+pH/2);
+  // curve
+  curveCtx.strokeStyle="#4a9eff";curveCtx.lineWidth=2;curveCtx.beginPath();
+  for(let t=0;t<=endT;t+=endT/200){
+    const sp=driveAt(cfg,t);
+    const v=sp[0];
+    const sx=pad.l+pW*t/endT;
+    const sy=pad.t+pH*(1-v/vMax);
+    if(t===0)curveCtx.moveTo(sx,sy);else curveCtx.lineTo(sx,sy);
+  }
+  curveCtx.stroke();
+  // current time
+  if(s){
+    const sx=pad.l+pW*Math.min(s.t,endT)/endT;
+    curveCtx.strokeStyle="#fbbf24";curveCtx.lineWidth=1;curveCtx.setLineDash([4,3]);
+    curveCtx.beginPath();curveCtx.moveTo(sx,pad.t);curveCtx.lineTo(sx,h-pad.b);curveCtx.stroke();curveCtx.setLineDash([]);
+  }
+}
+function updateWheelTable(s){
+  if(!s)return;
+  const tbody=document.querySelector("#wheelTable tbody");
+  tbody.innerHTML="";
+  s.snaps.forEach((sn,i)=>{
+    const w=cfg.wheels[i];
+    const cmd=driveAt(cfg,s.t)[i];
+    const row=document.createElement("tr");
+    const slipM=Math.hypot(sn.slipP, sn.slipT);
+    const slipFlag=sn.isSlipping?'<span style="color:#f87171">⚡</span>':'<span style="color:#4ade80">—</span>';
+    row.innerHTML=`<td>${w.id}</td><td>${cmd.toFixed(2)}</td><td>${Math.hypot(sn.vcx,sn.vcy).toFixed(3)}</td><td>${slipM.toFixed(4)}</td><td>${Math.hypot(sn.frictionForce.x,sn.frictionForce.y).toFixed(3)}</td><td>${slipFlag}</td>`;
+    tbody.appendChild(row);
+  });
+}
+
+// ============= MAIN LOOP =============
+function tick(){
+  if(isPlaying){
+    worker.postMessage({type:"stepOnce"});
+  }
+  drawAll();
+  animId=requestAnimationFrame(tick);
+}
+function drawAll(){
+  if(!lastState)return;
+  // update outbar
+  document.getElementById("chT").textContent=lastState.t.toFixed(3);
+  document.getElementById("chV").textContent=Math.hypot(lastState.vx,lastState.vy).toFixed(3);
+  document.getElementById("chW").textContent=lastState.omega.toFixed(3);
+  const maxSlip=Math.max(...(lastState.snaps||[]).map(s=>Math.hypot(s.slipP,s.slipT)));
+  const slipChip=document.getElementById("chSlip");
+  slipChip.textContent=maxSlip.toFixed(4);
+  slipChip.parentElement.classList.remove("ok","warn","err");
+  if(maxSlip>0.05)slipChip.parentElement.classList.add("err");
+  else if(maxSlip>0.01)slipChip.parentElement.classList.add("warn");
+  else slipChip.parentElement.classList.add("ok");
+  // kpi
+  document.getElementById("kV").innerHTML=Math.hypot(lastState.vx,lastState.vy).toFixed(3)+'<span class="k-unit">m/s</span>';
+  document.getElementById("kW").innerHTML=lastState.omega.toFixed(3)+'<span class="k-unit">rad/s</span>';
+  document.getElementById("KYaw").innerHTML=lastState.yaw.toFixed(2)+'<span class="k-unit">rad</span>';
+  document.getElementById("KDst").innerHTML=lastState.dist.toFixed(3)+'<span class="k-unit">m</span>';
+  // time display
+  const endT=schemeEndT(cfg);
+  document.getElementById("timeDisplay").textContent=`t ${lastState.t.toFixed(2)} / ${endT.toFixed(2)} s`;
+  // seek bar (don't trigger events during drag)
+  document.getElementById("seek").value=Math.min(10000,lastState.t/endT*10000);
+  // views
+  if(document.getElementById("v3d").classList.contains("active"))syncThree(lastState);
+  if(document.getElementById("v2d").classList.contains("active"))draw2D(lastState);
+  if(document.getElementById("vcurve").classList.contains("active")){drawCurve(lastState);updateWheelTable(lastState)}
+}
+
+worker.onmessage=function(e){
+  if(e.data.type==="state"){
+    lastState=e.data.state;
+    // update trajectory
+    if(!isPlaying){
+      traj.push({x:lastState.x,y:lastState.y});
+      if(traj.length>20000)traj.shift();
+    }else{
+      // always add
+      traj.push({x:lastState.x,y:lastState.y});
+      if(traj.length>20000)traj.shift();
+    }
+  }
+};
+
+// ============= UI BINDINGS =============
+document.getElementById("btnPlay").addEventListener("click",()=>{
+  isPlaying=!isPlaying;
+  document.getElementById("btnPlay").textContent=isPlaying?"⏸":"▶";
+  if(isPlaying){worker.postMessage({type:"start"})}
+});
+document.getElementById("btnReset").addEventListener("click",()=>{
+  isPlaying=false;
+  document.getElementById("btnPlay").textContent="▶";
+  traj=[];
+  worker.postMessage({type:"reset"});
+  lastState=null;
+  setTimeout(()=>{
+    worker.postMessage({type:"stepOnce"});
+  },50);
+});
+document.getElementById("seek").addEventListener("input",e=>{
+  if(!cfg)return;
+  const endT=schemeEndT(cfg);
+  const t=e.target.value/10000*endT;
+  worker.postMessage({type:"seek",t});
+});
+// view tabs
+document.querySelectorAll(".view-tabs button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll(".view-tabs button").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    document.querySelectorAll(".viewpane").forEach(p=>p.classList.remove("active"));
+    document.getElementById(b.dataset.view).classList.add("active");
+    // redraw
+    drawAll();
+    setTimeout(()=>{resize3D();drawAll()},50);
+  });
+});
+// camera toggle
+document.querySelectorAll("#camToggle3D button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    currentCam=b.dataset.cam;
+    document.querySelectorAll("#camToggle3D button").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    update3DCamera();
+    drawAll();
+  });
+});
+// curve mode buttons
+document.querySelectorAll(".curve-mode button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll(".curve-mode button").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    const mode=b.dataset.mode;
+    document.querySelector(".profile-params").classList.toggle("hidden",mode!=="profile");
+    document.getElementById("keyRows").classList.toggle("hidden",mode!=="keys");
+    document.getElementById("addKey").classList.toggle("hidden",mode!=="keys");
+  });
+});
+// apply button
+let debounceTimer=null;
+function applyConfig(autoRun){
+  cfg=readUI();
+  // sync alpha overrides from wheel config
+  cfg.wheels.forEach(w=>{
+    const overridden=_alphaOverrides[w.id];
+    if(overridden!==undefined)w.alpha=overridden;
+  });
+  localStorage.setItem("mecanum.scheme",JSON.stringify(cfg));
+  worker.postMessage({type:"init",cfg});
+  traj=[];
+  lastState=null;
+  setTimeout(()=>{
+    worker.postMessage({type:"stepOnce"});
+    drawAll();
+  },30);
+  if(!autoRun){isPlaying=false;document.getElementById("btnPlay").textContent="▶"}
+}
+document.getElementById("btnApply").addEventListener("click",()=>{
+  // reinit 3D if exists
+  if(renderer){
+    renderer.dispose();
+    renderer=null;scene=null;camera=null;robotGroup=null;forceArrows3d=[];rollerLines3d=[];trajLine=null;
+  }
+  applyConfig(false);
+  setTimeout(()=>{init3D();init2D();initCurve();drawAll()},100);
+});
+// input changes debounce
+const inputsToDebounce=["inL","inW","inR","inMass","inIz","inMuS","inMuD","inMuR","vP0","vMax","aPos","tPeak","aNeg","vEnd"];
+inputsToDebounce.forEach(id=>{
+  document.getElementById(id).addEventListener("input",()=>{
+    if(debounceTimer)clearTimeout(debounceTimer);
+    debounceTimer=setTimeout(()=>{
+      renderWheelDiagram();
+      // auto-apply but no auto-play
+      cfg=readUI();
+      cfg.wheels.forEach(w=>{
+        const overridden=_alphaOverrides[w.id];
+        if(overridden!==undefined)w.alpha=overridden;
+      });
+      worker.postMessage({type:"init",cfg});
+      traj=[];
+      lastState=null;
+      worker.postMessage({type:"stepOnce"});
+      drawAll();
+    },280);
+  });
+});
+// wheel diagram render
+renderWheelDiagram();
+// sync checkbox behavior
+document.getElementById("chkSync").addEventListener("change",e=>{
+  // when sync is on, all wheels use same speed curve
+  // when off... for now let's keep it simple (same speed for all by design)
+});
+// scheme buttons
+document.querySelector('[data-i18n="saveScheme"]').addEventListener("click",()=>{
+  const name=prompt("方案名称","方案"+(Date.now()%1000));
+  if(!name)return;
+  const schemes=JSON.parse(localStorage.getItem("mecanum.schemes.v1")||"[]");
+  schemes.push({name,time:new Date().toISOString(),cfg:cfg});
+  localStorage.setItem("mecanum.schemes.v1",JSON.stringify(schemes));
+});
+document.querySelector('[data-i18n="manageScheme"]').addEventListener("click",()=>{
+  const modal=document.getElementById("modalScheme");
+  const list=document.getElementById("schemeList");
+  const schemes=JSON.parse(localStorage.getItem("mecanum.schemes.v1")||"[]");
+  list.innerHTML=schemes.map((s,i)=>`<div class="scheme-item"><span class="name">${s.name}</span><span class="time">${new Date(s.time).toLocaleString()}</span>
+    <button data-load="${i}" class="primary">${t("load")}</button>
+    <button data-del="${i}" style="background:#f87171;border-color:#f87171;color:#fff">${t("del")}</button></div>`).join("")||'<div style="color:#8a90a2">No schemes</div>';
+  list.querySelectorAll("button[data-load]").forEach(b=>b.onclick=()=>{
+    const idx=+b.dataset.load;const sch=schemes[idx];
+    applySchemeToUI(sch.cfg);
+    document.getElementById("modalScheme").classList.remove("active");
+  });
+  list.querySelectorAll("button[data-del]").forEach(b=>b.onclick=()=>{
+    const idx=+b.dataset.del;schemes.splice(idx,1);
+    localStorage.setItem("mecanum.schemes.v1",JSON.stringify(schemes));
+    document.querySelector('[data-i18n="manageScheme"]').click();
+  });
+  modal.classList.add("active");
+});
+document.getElementById("btnSchemeClose").addEventListener("click",()=>{
+  document.getElementById("modalScheme").classList.remove("active");
+});
+document.querySelector('[data-i18n="exportScheme"]').addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify(cfg,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");
+  a.href=url;a.download="mecanum-scheme.json";a.click();URL.revokeObjectURL(url);
+});
+document.querySelector('[data-i18n="importScheme"]').addEventListener("click",()=>{
+  const input=document.createElement("input");input.type="file";input.accept=".json";
+  input.onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      try{
+        const sc=JSON.parse(ev.target.result);
+        applySchemeToUI(sc);
+      }catch(err){alert("Invalid scheme")}
+    };
+    reader.readAsText(f);
+  };input.click();
+});
+function applySchemeToUI(c){
+  document.getElementById("inMass").value=c.mass;
+  document.getElementById("inIz").value=c.Iz;
+  document.getElementById("inMuS").value=c.muS;
+  document.getElementById("inMuD").value=c.muD;
+  document.getElementById("inMuR").value=c.muR;
+  document.getElementById("inL").value=Math.round(c.L*1000);
+  document.getElementById("inW").value=Math.round(c.W*1000);
+  document.getElementById("inR").value=Math.round(c.R*1000);
+  if(c.profile){
+    document.getElementById("vP0").value=c.profile.vP0;
+    document.getElementById("vMax").value=c.profile.vMax;
+    document.getElementById("aPos").value=c.profile.aPos;
+    document.getElementById("tPeak").value=c.profile.tPeak;
+    document.getElementById("aNeg").value=c.profile.aNeg;
+    document.getElementById("vEnd").value=c.profile.vEnd;
+  }
+  // alpha overrides from wheels
+  (c.wheels||[]).forEach(w=>{_alphaOverrides[w.id]=w.alpha});
+  renderWheelDiagram();
+  applyConfig(false);
+}
+// restore last scheme
+try{
+  const last=JSON.parse(localStorage.getItem("mecanum.scheme"));
+  if(last)applySchemeToUI(last);
+}catch(e){}
+
+// ============= INIT =============
+// default apply
+if(!cfg){
+  cfg=readUI();
+  worker.postMessage({type:"init",cfg});
+  setTimeout(()=>{
+    worker.postMessage({type:"stepOnce"});
+    init3D();init2D();initCurve();
+    resize3D();
+    tick();
+  },200);
+}
+</script>
+</body>
+</html>
