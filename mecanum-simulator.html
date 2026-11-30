@@ -133,6 +133,9 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
 .wrow .wdel{grid-column:3;justify-self:end;align-self:center;height:20px;padding:0 6px;font-size:10px}
 
 /* ---------- 轮选择按钮 ---------- */
+.chk{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--ink2);cursor:pointer}
+.chk input{width:13px;height:13px;margin:0;accent-color:#14568f}
+.chk span{font-size:9.5px;color:var(--ink3)}
 .wheelpick{display:flex;gap:5px;flex-wrap:wrap}
 .wpick{
   flex:1 1 0;min-width:52px;height:26px;font-size:11px;padding:0 4px;
@@ -315,6 +318,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:16px}
           <div id="kList"></div>
           <button class="mini" id="btnAddKey">+ 关键点</button>
         </div>
+        <label class="chk"><input type="checkbox" id="chkSync" checked>四轮同步编辑<span>关闭后可单独设置每个轮</span></label>
         <div id="wheelPick" class="wheelpick"></div>
         <button class="mini" id="btnSyncAll">把当前轮设置同步到所有轮</button>
         <div class="dirty-note" id="dirtyNote">参数已自动应用，仿真从头重新开始</div>
@@ -739,6 +743,16 @@ let cfg = defaultConfig();
 const CORNERS = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
 syncWheelPositions();
 let sel = 0;
+let syncAll = true;
+function eachDrive(fn) {
+  if (syncAll) cfg.wheels.forEach((w) => fn(w.drive));
+  else fn(cfg.wheels[sel].drive);
+}
+function syncDrives() {
+  if (!syncAll || !cfg.wheels.length) return;
+  const src = JSON.stringify(cfg.wheels[0].drive);
+  cfg.wheels.forEach((w) => { w.drive = JSON.parse(src); });
+}
 let snap = null;
 let paused = false;
 let snapCount = 0;
@@ -958,8 +972,8 @@ function renderCurveEditors() {
   });
 }
 
-$('tabProfile').onclick = () => { cfg.wheels[sel].drive.mode = 'profile'; renderCurveEditors(); drawCurve(); markDirty(); };
-$('tabKeys').onclick = () => { cfg.wheels[sel].drive.mode = 'keys'; renderCurveEditors(); drawCurve(); markDirty(); };
+$('tabProfile').onclick = () => { eachDrive((d) => { d.mode = 'profile'; }); renderCurveEditors(); drawCurve(); markDirty(); };
+$('tabKeys').onclick = () => { eachDrive((d) => { d.mode = 'keys'; }); renderCurveEditors(); drawCurve(); markDirty(); };
 
 ['pV0', 'pVMax', 'pAccel', 'pBrake', 'pDecel', 'pVEnd'].forEach((id) => {
   $(id).addEventListener('input', () => {
@@ -967,7 +981,7 @@ $('tabKeys').onclick = () => { cfg.wheels[sel].drive.mode = 'keys'; renderCurveE
     const key = map[id];
     const v = +$(id).value;
     if (!isFinite(v)) return;
-    cfg.wheels[sel].drive[key] = v;
+    eachDrive((d) => { d[key] = v; });
     drawCurve();
     markDirty();
   });
@@ -980,26 +994,41 @@ $('kList').addEventListener('input', (e) => {
   const f = el.dataset.f;
   const v = +el.value;
   if (!isFinite(v)) return;
-  const pts = cfg.wheels[sel].drive.points;
-  pts[i][f] = f === 't' ? Math.max(0, v) : v;
-  if (f === 't') pts.sort((a, b) => a.t - b.t);
+  eachDrive((d) => {
+    const pts = d.points;
+    if (!pts[i]) return;
+    pts[i][f] = f === 't' ? Math.max(0, v) : v;
+    if (f === 't') pts.sort((a, b) => a.t - b.t);
+  });
   drawCurve();
   markDirty();
 });
 $('kList').addEventListener('click', (e) => {
   if (e.target.dataset.kdel == null) return;
-  const pts = cfg.wheels[sel].drive.points;
-  if (pts.length <= 2) return;
-  pts.splice(+e.target.dataset.kdel, 1);
+  if (cfg.wheels[sel].drive.points.length <= 2) return;
+  eachDrive((d) => { d.points.splice(+e.target.dataset.kdel, 1); });
   renderCurveEditors();
   drawCurve();
   markDirty();
 });
 $('btnAddKey').onclick = () => {
-  const pts = cfg.wheels[sel].drive.points;
-  const last = pts[pts.length - 1] || { t: 0, v: 0 };
-  pts.push({ t: +(last.t + 0.5).toFixed(2), v: last.v });
+  eachDrive((d) => {
+    const pts = d.points;
+    const last = pts[pts.length - 1] || { t: 0, v: 0 };
+    pts.push({ t: +(last.t + 0.5).toFixed(2), v: last.v });
+  });
   renderCurveEditors();
+  drawCurve();
+  markDirty();
+};
+$('chkSync').onchange = () => {
+  syncAll = $('chkSync').checked;
+  if (syncAll) {
+    const src = JSON.parse(JSON.stringify(cfg.wheels[sel].drive));
+    cfg.wheels.forEach((w) => { w.drive = JSON.parse(JSON.stringify(src)); });
+  }
+  renderCurveEditors();
+  renderWheelSelect();
   drawCurve();
   markDirty();
 };
@@ -1763,6 +1792,7 @@ function applyScheme(sc) {
   cfg = sc;
   cfg.body = cfg.body || { length: 0.64, width: 0.48 };
   syncWheelPositions();
+  syncDrives();
   sel = 0;
   paused = false;
   ended = false;
@@ -1825,6 +1855,7 @@ try {
   const saved = localStorage.getItem(SCHEME_KEY);
   if (saved) { const sc = normalizeScheme(JSON.parse(saved)); if (sc) cfg = sc; }
 } catch (e) {}
+syncDrives();
 fillBodyInputs();
 renderWheelList();
 renderWheelSelect();
