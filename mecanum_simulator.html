@@ -947,6 +947,9 @@ function playbackLoop(now) {
     state.liveFrame = sampleAt(state.time);
     if (state.time >= state.duration) { state.playing = false; updateToolbarLabels(); }
     updateProgressUI(); renderStatus(); renderCurrentView(); drawCurveChart();
+  } else if (state.view === '3d') {
+    // 暂停时也要持续渲染 3D，否则 OrbitControls 的旋转/缩放/阻尼不会刷新到画面
+    render3D();
   }
   requestAnimationFrame(playbackLoop);
 }
