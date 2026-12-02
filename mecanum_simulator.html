@@ -248,6 +248,7 @@
           <div class="toolbar">
             <button id="play2d" data-act="play" data-l10n="play">播放</button>
             <button id="reset2d" data-act="reset" data-l10n="reset">复位</button>
+            <button id="follow2d" data-act="follow" data-l10n="followOn">跟随: 开</button>
             <input type="range" id="progress2d" min="0" max="1000" value="0" step="1">
             <span class="time-label" id="time2d">0.000 s</span>
           </div>
@@ -257,6 +258,7 @@
           <div class="toolbar">
             <button id="play3d" data-act="play" data-l10n="play">播放</button>
             <button id="reset3d" data-act="reset" data-l10n="reset">复位</button>
+            <button id="follow3d" data-act="follow" data-l10n="followOn">跟随: 开</button>
             <input type="range" id="progress3d" min="0" max="1000" value="0" step="1">
             <span class="time-label" id="time3d">0.000 s</span>
           </div>
@@ -310,7 +312,7 @@ const I18N = {
     status: '轮子实时状态', thWheel: '轮子', thHand: '旋向', thWheelSpeed: '轮子速度',
     thRollerSpeed: '辊子速度', thSlip: '滑移率', thForce: '驱动力', thSlipping: '是否打滑',
     demo: '演示视图', tabCurve: '轮速曲线', tab2D: '2D俯视', tab3D: '3D',
-    play: '播放', pause: '暂停', reset: '复位',
+    play: '播放', pause: '暂停', reset: '复位', followOn: '跟随: 开', followOff: '跟随: 关',
     saveTitle: '保存方案', schemeName: '方案名称', cancel: '取消', confirm: '保存',
     manageTitle: '方案管理', close: '关闭',
     constSpeed: '匀速', accel: '加速度', allWheels: '全部四轮',
@@ -336,7 +338,7 @@ const I18N = {
     status: 'Live Wheel Status', thWheel: 'Wheel', thHand: 'Roller', thWheelSpeed: 'Wheel speed',
     thRollerSpeed: 'Roller speed', thSlip: 'Slip ratio', thForce: 'Drive force', thSlipping: 'Slipping',
     demo: 'Demo View', tabCurve: 'Speed curves', tab2D: '2D top view', tab3D: '3D',
-    play: 'Play', pause: 'Pause', reset: 'Reset',
+    play: 'Play', pause: 'Pause', reset: 'Reset', followOn: 'Follow: on', followOff: 'Follow: off',
     saveTitle: 'Save scheme', schemeName: 'Scheme name', cancel: 'Cancel', confirm: 'Save',
     manageTitle: 'Scheme manager', close: 'Close',
     constSpeed: 'Constant', accel: 'Acceleration', allWheels: 'All four wheels',
@@ -362,7 +364,7 @@ const I18N = {
     status: 'ホイール状態', thWheel: 'ホイール', thHand: 'ローラ', thWheelSpeed: '車輪速度',
     thRollerSpeed: 'ローラ速度', thSlip: '滑り率', thForce: '駆動力', thSlipping: '滑り',
     demo: 'デモビュー', tabCurve: '速度曲線', tab2D: '2D平面', tab3D: '3D',
-    play: '再生', pause: '一時停止', reset: 'リセット',
+    play: '再生', pause: '一時停止', reset: 'リセット', followOn: '追従: オン', followOff: '追従: オフ',
     saveTitle: 'プランを保存', schemeName: 'プラン名', cancel: 'キャンセル', confirm: '保存',
     manageTitle: 'プラン管理', close: '閉じる',
     constSpeed: '等速', accel: '加速度', allWheels: '4輪すべて',
@@ -412,7 +414,8 @@ const state = {
   config: defaultConfig(), currentWheel: 'FL', frames: [], duration: 0, time: 0,
   playing: false, view: 'curve', simError: null, simBusy: false,
   three: null, layoutHover: null, liveFrame: null,
-  view2d: { zoom: 1, ox: 0, oy: 0 }
+  follow: true,
+  view2d: { scale: 0, ox: 0, oy: 0 }
 };
 function wheelCenters(cfg) {
   const L = cfg.carLength, W = cfg.carWidth;
@@ -690,7 +693,7 @@ function wheelPosBody(cfg, id) {
     { x: -cfg.carLength / 2, y: -cfg.carWidth / 2 };
 }
 // 理论运动学：四轮无滑约束 [cosα, sinα, x·sinα-y·cosα]·[vx,vy,wz]^T = ui·cosα（车体系），
-// 最小二乘求解，作为演示轨迹的速度来源（不引入滚动阻力/摩擦导致的轨迹偏离）。
+// 最小二乘求解。保留用于可选“理论无滑”模式；当前主循环使用力积分物理仿真，不调用此函数。
 function kinematicVelocity(cfg, us) {
   const A = [], b = [];
   IDS.forEach(id => {
@@ -793,13 +796,11 @@ self.onmessage = e => {
     for (let step = 0; step <= steps; step++) {
       const time = step * DT, us = {};
       IDS.forEach(id => { us[id] = profile(cfg.curves[id], cfg.segDur, time).u; });
-      // 按理论运动学求解车体系速度，旋转到世界系后驱动演示轨迹；接触力/打滑仅作可行性指示
-      const vb = kinematicVelocity(cfg, us);
-      const cw = Math.cos(s.th), sw = Math.sin(s.th);
-      s.vx = cw * vb.vx - sw * vb.vy;
-      s.vy = sw * vb.vx + cw * vb.vy;
-      s.wz = vb.wz;
+      // 力积分物理仿真：由接触力求 F=ma，半隐式欧拉；摩擦/打滑/滚动阻力/惯量真实影响轨迹
       const c = contacts(s, cfg, us);
+      s.vx += c.Fx / cfg.mass * DT;
+      s.vy += c.Fy / cfg.mass * DT;
+      s.wz += c.Mz / cfg.inertia * DT;
       if (step % REC === 0 || step === steps) frames.push(frame(time, s, c));
       if (step === steps) break;
       s.x += s.vx * DT;
@@ -832,7 +833,7 @@ function ensureWorker() {
     } else {
       state.simError = null; state.frames = msg.frames || []; state.duration = msg.duration || 0;
       state.time = 0; state.playing = false; state.liveFrame = sampleAt(0);
-      state.view2d = { zoom: 1, ox: 0, oy: 0 };
+      state.view2d.ox = 0; state.view2d.oy = 0;   // 保留用户缩放比例，仅重置平移
       resetThreeScene();
     }
     updateSimStatus(); updateToolbarLabels(); updateProgressUI(); renderStatus(); renderCurrentView(); drawCurveChart();
@@ -906,6 +907,27 @@ function renderStatus() {
 }
 function updateToolbarLabels() {
   document.querySelectorAll('[data-act="play"]').forEach(b => { b.textContent = t(state.playing ? 'pause' : 'play'); });
+  document.querySelectorAll('[data-act="follow"]').forEach(b => { b.textContent = t(state.follow ? 'followOn' : 'followOff'); });
+}
+function toggleFollow() {
+  state.follow = !state.follow;
+  const S = state.three;
+  if (state.follow && S && S.camera && S.controls) {
+    // 开启跟随时：把相机目标平移到当前小车，保持原有的距离与视角不变
+    const f = state.liveFrame || sampleAt(state.time);
+    if (f) {
+      const tx = f.x, tz = -f.y;
+      const off = new S.THREE.Vector3().subVectors(S.camera.position, S.controls.target);
+      S.controls.target.set(tx, 0, tz);
+      S.camera.position.copy(S.controls.target).add(off);
+      S.camera.lookAt(S.controls.target); S.controls.update();
+      S.lastCar = { x: tx, z: tz };
+    }
+  } else if (S) {
+    S.lastCar = null;
+  }
+  updateToolbarLabels();
+  renderCurrentView();
 }
 function updateProgressUI() {
   const ratio = state.duration > 0 ? state.time / state.duration : 0;
@@ -935,6 +957,7 @@ function bindPlayback() {
   ['2d', '3d'].forEach(v => {
     $('play' + v).addEventListener('click', togglePlay);
     $('reset' + v).addEventListener('click', resetPlayback);
+    $('follow' + v).addEventListener('click', toggleFollow);
     $('progress' + v).addEventListener('input', e => seekTo(Number(e.target.value) / 1000 * state.duration));
   });
 }
@@ -960,41 +983,67 @@ function toast(message) {
 
 /* ===== 2D VIEW ===== */
 const canvas2d = $('canvas2d'), curveCanvas = $('curveCanvas');
-function computeFit2D(w, h) {
-  const frames = state.frames, f = state.liveFrame || sampleAt(state.time);
+function trajectoryCenter2D() {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  const px = state.config.carLength / 2 + 0.10, py = state.config.carWidth / 2 + 0.10;
+  state.frames.forEach(p => {
+    minX = Math.min(minX, p.x - px); maxX = Math.max(maxX, p.x + px);
+    minY = Math.min(minY, p.y - py); maxY = Math.max(maxY, p.y + py);
+  });
+  if (!Number.isFinite(minX)) return { x: 0, y: 0 };
+  return { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
+}
+function fitScale2D(w, h) {
   let maxX = state.config.carLength / 2 + 0.12, maxY = state.config.carWidth / 2 + 0.12;
-  frames.forEach(p => {
+  state.frames.forEach(p => {
     maxX = Math.max(maxX, Math.abs(p.x) + state.config.carLength / 2 + 0.10);
     maxY = Math.max(maxY, Math.abs(p.y) + state.config.carWidth / 2 + 0.10);
   });
   const fit = Math.min((w - 52) / (2 * maxY), (h - 52) / (2 * maxX));
-  if (fit >= 62) return { scale: Math.min(190, fit), cx: w / 2, cy: h / 2 };
-  const scale = 62;
-  return f ? { scale, cx: w / 2 + f.y * scale, cy: h / 2 + f.x * scale } : { scale, cx: w / 2, cy: h / 2 };
+  return Math.max(8, Math.min(400, fit));
+}
+function ensureScale2D(w, h) { if (!state.view2d.scale) state.view2d.scale = fitScale2D(w, h); }
+// 屏幕中心对应世界点 (c.x, c.y)：sx = cx − y·scale, sy = cy − x·scale
+function transform2D(w, h) {
+  ensureScale2D(w, h);
+  const scale = state.view2d.scale;
+  const f = state.liveFrame || sampleAt(state.time);
+  const c = (state.follow && f) ? { x: f.x, y: f.y } : trajectoryCenter2D();
+  // 跟随模式：小车锁定屏幕中心，忽略手动平移（缩放仍由滚轮控制且被保留）
+  const ox = state.follow ? 0 : state.view2d.ox;
+  const oy = state.follow ? 0 : state.view2d.oy;
+  return { scale, cx: w / 2 + c.y * scale + ox, cy: h / 2 + c.x * scale + oy };
 }
 function worldTo2D(x, y, T) { return { x: T.cx - y * T.scale, y: T.cy - x * T.scale }; }
-function applyView2D(base) {
-  const z = state.view2d.zoom;
-  return { scale: base.scale * z, cx: base.cx + state.view2d.ox, cy: base.cy + state.view2d.oy };
-}
 function bind2DZoom() {
   canvas2d.addEventListener('wheel', e => {
     e.preventDefault();
     const rect = canvas2d.getBoundingClientRect();
-    const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
-    const base = computeFit2D(rect.width, rect.height);
-    const cur = applyView2D(base);
-    const worldX = (cur.cy - sy) / cur.scale, worldY = (cur.cx - sx) / cur.scale;
+    const w = rect.width, h = rect.height;
+    ensureScale2D(w, h);
     const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
-    const z2 = Math.max(0.2, Math.min(10, state.view2d.zoom * factor));
-    const ns = base.scale * z2;
-    state.view2d.zoom = z2;
-    state.view2d.ox = sx + worldY * ns - base.cx;
-    state.view2d.oy = sy + worldX * ns - base.cy;
+    const oldScale = state.view2d.scale;
+    const newScale = Math.max(8, Math.min(800, oldScale * factor));
+    if (state.follow) {
+      // 跟随模式：以小车为中心缩放，小车保持屏幕中心，不改变视角/平移
+      state.view2d.scale = newScale;
+    } else {
+      const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+      const cur = transform2D(w, h);
+      const worldX = (cur.cy - sy) / oldScale, worldY = (cur.cx - sx) / oldScale;
+      state.view2d.scale = newScale;
+      const c = trajectoryCenter2D();
+      const acx = w / 2 + c.y * newScale, acy = h / 2 + c.x * newScale;
+      state.view2d.ox = sx + worldY * newScale - acx;
+      state.view2d.oy = sy + worldX * newScale - acy;
+    }
     draw2D();
   }, { passive: false });
   canvas2d.addEventListener('dblclick', () => {
-    state.view2d = { zoom: 1, ox: 0, oy: 0 }; draw2D();
+    const rect = canvas2d.getBoundingClientRect();
+    state.view2d.scale = fitScale2D(rect.width, rect.height);
+    state.view2d.ox = 0; state.view2d.oy = 0;
+    draw2D();
   });
 }
 function drawGrid(ctx, w, h, T) {
@@ -1056,7 +1105,7 @@ function draw2D() {
   if (!state.frames.length) {
     ctx.fillStyle = '#8a9bac'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(t('emptyFrames'), w / 2, h / 2); return;
   }
-  const T = applyView2D(computeFit2D(w, h));
+  const T = transform2D(w, h);
   drawGrid(ctx, w, h, T);
   ctx.beginPath();
   state.frames.forEach((p, i) => { const q = worldTo2D(p.x, p.y, T); if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); });
@@ -1275,10 +1324,27 @@ function fitThreeCamera() {
   const pts = state.frames.length ? state.frames : [{ x: 0, y: 0 }];
   let minX = Math.min(...pts.map(p => p.x)), maxX = Math.max(...pts.map(p => p.x));
   let minY = Math.min(...pts.map(p => p.y)), maxY = Math.max(...pts.map(p => p.y));
-  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  let cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  // 跟随模式下以当前小车为取景中心，距离/视角仍按轨迹跨度选取
+  if (state.follow) { const f = state.liveFrame || sampleAt(state.time) || pts[0]; cx = f.x; cy = f.y; }
   const span = Math.max(1.25, maxX - minX + state.config.carLength, maxY - minY + state.config.carWidth);
   S.camera.position.set(cx + span * .72, span * .85, -cy + span * 1.05);
   S.controls.target.set(cx, 0, -cy); S.camera.lookAt(S.controls.target); S.controls.update();
+  S.lastCar = { x: cx, z: -cy };
+}
+function followThreeCamera() {
+  const S = state.three; if (!S || !S.camera || !S.controls) return;
+  if (!state.follow) { S.lastCar = null; return; }
+  const f = state.liveFrame || sampleAt(state.time); if (!f) return;
+  const tx = f.x, tz = -f.y;   // 车体中心 Three 坐标：(x, 0, -y)
+  if (!S.lastCar) { S.lastCar = { x: tx, z: tz }; return; }
+  const dx = tx - S.lastCar.x, dz = tz - S.lastCar.z;
+  if (dx || dz) {
+    // 只平移相机与目标，保持距离与视角不变；小车始终在视野中心
+    S.camera.position.x += dx; S.camera.position.z += dz;
+    S.controls.target.x += dx; S.controls.target.z += dz;
+    S.lastCar = { x: tx, z: tz };
+  }
 }
 function resizeThree() {
   const S = state.three, host = $('threeContainer'); if (!S || !S.renderer || !host) return;
@@ -1304,7 +1370,7 @@ function buildThreeTrajectory() {
 function render3D() {
   const S = state.three;
   if (!S || !S.renderer) { if (state.view === '3d' && !threeFailed) initThree(); return; }
-  refreshThreeCar(); S.controls.update(); S.renderer.render(S.scene, S.camera);
+  followThreeCamera(); refreshThreeCar(); S.controls.update(); S.renderer.render(S.scene, S.camera);
 }
 
 /* ===== SCHEMES / INITIALIZATION ===== */
