@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>麦克纳姆轮动力学仿真</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --panel:#ffffff; --border:#dde3ea; --title-bg:#e8eef5;
+    --header-bg:#cfd8e3; --header-btn:#e3e9f1; --text:#2c3e50;
+    --text-soft:#4a6076; --text-dim:#8a9bac; --table-line:#e6ebf0; --thead:#f0f4f8;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:13px; line-height:1.45; display:flex; flex-direction:column; overflow:hidden;
+  }
+  button,select,input{font-family:inherit;}
+  header{
+    flex:0 0 auto; height:54px; background:var(--header-bg); color:#fff;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 18px; box-shadow:0 1px 2px rgba(40,60,80,.10); z-index:10;
+  }
+  .brand{display:flex; align-items:center; gap:11px; min-width:0;}
+  .brand .logo{
+    width:28px;height:28px;border-radius:7px;background:#fff;color:#41618a;
+    display:grid;place-items:center;font-weight:800;font-size:15px;flex:0 0 auto;
+  }
+  .brand h1{font-size:16px;margin:0;font-weight:600;letter-spacing:.5px;white-space:nowrap;}
+  .top-actions{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;}
+  .top-actions button,.top-actions select{
+    background:var(--header-btn); color:#22303f; border:1px solid #d2dbe5;
+    border-radius:6px; padding:6px 11px; font-size:12px; cursor:pointer; white-space:nowrap;
+  }
+  .top-actions button:hover{background:#f4f7fa;}
+  #langSelect{min-width:74px;}
+  main{
+    flex:1 1 auto; min-height:0; display:grid;
+    grid-template-columns:410px minmax(0,1fr); gap:13px; padding:13px; overflow:hidden;
+  }
+  .left-col{overflow-y:auto; padding-right:3px; min-height:0;}
+  .right-col{display:flex; flex-direction:column; gap:13px; min-height:0; overflow:hidden;}
+  .panel{
+    background:var(--panel); border:1px solid var(--border); border-radius:9px;
+    box-shadow:0 1px 2px rgba(30,50,80,.05); overflow:hidden; margin-bottom:13px;
+  }
+  .left-col .panel:last-child{margin-bottom:0;}
+  .panel-title{
+    background:var(--title-bg); color:var(--text); font-weight:600; font-size:13px;
+    padding:8px 12px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+  }
+  .panel-title .sub{font-weight:400;font-size:11px;color:var(--text-soft);}
+  .panel-body{padding:11px 12px 12px;}
+  .field{display:flex; align-items:center; gap:8px; margin:7px 0;}
+  .field > label{width:142px; flex:0 0 142px; color:var(--text-soft); font-size:12px;}
+  .field input[type=number],.field input[type=text]{
+    width:100%; min-width:0; border:1px solid #cfd8e3; background:#fff; color:var(--text);
+    border-radius:5px; padding:5px 7px; font-size:12px; outline:none;
+  }
+  .field input:focus,select:focus{border-color:#8fb3d9; box-shadow:0 0 0 2px rgba(143,179,217,.22);}
+  .field .unit{flex:0 0 46px; color:var(--text-dim); font-size:11px;}
+  .field .grow{display:flex; align-items:center; gap:5px; flex:1; min-width:0;}
+  .field .grow .unit{flex:0 0 auto;}
+  .sub-row{display:flex; gap:8px; align-items:center; margin:7px 0;}
+  .sub-col{flex:1; min-width:0;}
+  .sub-col label{display:block; color:var(--text-dim); font-size:11px; margin-bottom:3px;}
+  .sub-col .inwrap{display:flex; align-items:center; gap:4px;}
+  .sub-col input{width:100%; min-width:0; border:1px solid #cfd8e3; border-radius:5px; padding:5px 6px; font-size:12px; outline:none;}
+  .sub-col .unit{font-size:11px;color:var(--text-dim);flex:0 0 auto;}
+  select{border:1px solid #cfd8e3; background:#fff; color:var(--text); border-radius:5px; padding:5px 6px; font-size:12px; outline:none;}
+  select:disabled,input:disabled{background:#f2f5f8; color:#9aa8b6; cursor:not-allowed;}
+  .switch{display:flex; align-items:center; gap:8px; cursor:pointer; user-select:none; font-size:12px; color:var(--text-soft);}
+  .switch input{width:34px; height:18px; appearance:none; -webkit-appearance:none; background:#ccd6e0; border-radius:9px; position:relative; cursor:pointer; outline:none; transition:.18s;}
+  .switch input::after{content:""; position:absolute; top:2px; left:2px; width:14px; height:14px; background:#fff; border-radius:50%; transition:.18s; box-shadow:0 1px 2px rgba(0,0,0,.2);}
+  .switch input:checked{background:#7fa8cd;}
+  .switch input:checked::after{transform:translateX(16px);}
+  .hint{color:var(--text-dim); font-size:11px; margin-top:7px; line-height:1.5;}
+  #layoutCanvas{width:100%; height:250px; display:block; background:#fbfcfe; border:1px solid #e3e9f0; border-radius:6px; cursor:pointer;}
+  .seg-head{display:grid; grid-template-columns:1fr 92px 42px 26px; gap:6px; color:var(--text-dim); font-size:11px; padding:0 1px 5px;}
+  .seg-row{display:grid; grid-template-columns:1fr 92px 42px 26px; gap:6px; align-items:center; margin-bottom:6px;}
+  .seg-row select,.seg-row input{width:100%; min-width:0; border:1px solid #cfd8e3; border-radius:5px; padding:4px 5px; font-size:12px; outline:none; background:#fff; color:var(--text);}
+  .seg-row .unit{font-size:11px;color:var(--text-dim);text-align:center;}
+  .btn-del{border:1px solid #e2c9c9; background:#fff; color:#b45b5b; border-radius:5px; width:24px; height:24px; line-height:20px; padding:0; cursor:pointer; font-size:13px;}
+  .btn-del:hover{background:#fdf2f2;}
+  .btn-add{border:1px dashed #b9c8d8; background:#f8fafc; color:#42658a; border-radius:6px; padding:5px 10px; font-size:12px; cursor:pointer; margin-top:2px;}
+  .btn-add:hover{background:#eef4f9;}
+  .status-panel .panel-body{padding:8px 10px 10px;}
+  table.status{width:100%; border-collapse:collapse; font-size:12px; table-layout:fixed;}
+  table.status th,table.status td{padding:6px 3px; text-align:center; border-bottom:1px solid var(--table-line); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  table.status th{background:var(--thead); color:#4c6278; font-weight:600; font-size:11.5px; border-bottom:1px solid var(--border);}
+  table.status tr:last-child td{border-bottom:none;}
+  table.status td.wheel{font-weight:700; color:#29486b; letter-spacing:.5px;}
+  .slip-yes{color:#c0392b; font-weight:700;}
+  .slip-no{color:#3e7d52;}
+  .rh{color:#3f6d9e; font-weight:600;}
+  .lh{color:#9a6a3a; font-weight:600;}
+  .tbl-empty{color:var(--text-dim); text-align:center; padding:16px 0;}
+  .demo-panel{flex:1 1 auto; display:flex; flex-direction:column; min-height:0; margin-bottom:0;}
+  .demo-panel .panel-body{flex:1 1 auto; display:flex; flex-direction:column; min-height:0; padding:10px 12px 12px;}
+  .tabs{display:inline-flex; background:#eef2f7; border:1px solid #e1e8f0; border-radius:7px; padding:3px; gap:3px; margin-bottom:9px; align-self:flex-start;}
+  .tab-btn{border:none; background:transparent; color:#5a6f84; border-radius:5px; padding:5px 14px; font-size:12px; cursor:pointer;}
+  .tab-btn.active{background:#fff; color:#2c3e50; font-weight:600; box-shadow:0 1px 3px rgba(40,60,90,.14);}
+  .view{display:none; flex:1 1 auto; flex-direction:column; min-height:0;}
+  .view.active{display:flex;}
+  .canvas-wrap{position:relative; flex:1 1 auto; min-height:0; border:1px solid #e3e9f0; border-radius:6px; overflow:hidden; background:#fbfcfe;}
+  .canvas-wrap > canvas{display:block; width:100%; height:100%;}
+  #threeContainer{position:relative; flex:1 1 auto; min-height:0; border:1px solid #e3e9f0; border-radius:6px; overflow:hidden; background:#fbfcfe;}
+  #threeContainer canvas{display:block;}
+  .toolbar{display:flex; align-items:center; gap:8px; margin-bottom:8px;}
+  .toolbar button{background:#f2f5f8; border:1px solid #cfd8e3; color:#2f4a66; border-radius:6px; padding:5px 12px; font-size:12px; cursor:pointer; min-width:62px;}
+  .toolbar button:hover{background:#e7edf4;}
+  .toolbar input[type=range]{flex:1 1 auto; min-width:60px; accent-color:#7fa8cd; cursor:pointer;}
+  .time-label{font-variant-numeric:tabular-nums; color:#4c6278; font-size:12px; min-width:72px; text-align:right;}
+  .legend{display:flex; gap:12px; flex-wrap:wrap; font-size:11px; color:var(--text-soft); margin-top:6px;}
+  .legend i{display:inline-block; width:14px; height:3px; border-radius:2px; vertical-align:middle; margin-right:4px;}
+  .modal-backdrop{position:fixed; inset:0; background:rgba(45,65,85,.32); display:none; align-items:center; justify-content:center; z-index:100;}
+  .modal-backdrop.show{display:flex;}
+  .modal{background:#fff; border-radius:10px; width:400px; max-width:92vw; max-height:80vh; box-shadow:0 16px 44px rgba(20,40,60,.24); overflow:hidden; display:flex; flex-direction:column; border:1px solid var(--border);}
+  .modal-head{background:var(--title-bg); padding:11px 15px; font-weight:600; font-size:14px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border);}
+  .modal-head .x{background:none;border:none;font-size:18px;line-height:1;color:#6b7f93;cursor:pointer;padding:0 2px;}
+  .modal-body{padding:15px; overflow-y:auto;}
+  .modal-foot{padding:0 15px 15px; display:flex; justify-content:flex-end; gap:8px;}
+  .modal-body input[type=text]{width:100%; border:1px solid #cfd8e3; border-radius:6px; padding:8px 10px; font-size:13px; outline:none; color:var(--text);}
+  .modal-foot button{border:1px solid #cfd8e3; background:#f2f5f8; color:#2f4a66; border-radius:6px; padding:7px 15px; font-size:12.5px; cursor:pointer;}
+  .modal-foot button.primary{background:#7fa8cd; border-color:#6d9ac2; color:#fff;}
+  .scheme-list{display:flex; flex-direction:column; gap:8px;}
+  .scheme-item{display:flex; align-items:center; gap:8px; border:1px solid var(--border); border-radius:7px; padding:8px 10px; background:#fcfdfe;}
+  .scheme-item .nm{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#33475b;}
+  .scheme-item .dt{font-size:10.5px; color:var(--text-dim); white-space:nowrap;}
+  .scheme-item button{border:1px solid #cfd8e3; background:#fff; border-radius:5px; padding:3px 9px; font-size:11.5px; cursor:pointer; color:#35577a;}
+  .scheme-item button.del{color:#b45b5b; border-color:#e5caca;}
+  .empty-note{color:var(--text-dim); text-align:center; padding:18px 0; font-size:12px;}
+  #toast{position:fixed; left:50%; bottom:28px; transform:translate(-50%,8px); background:#fff; border:1px solid var(--border); border-left:4px solid #7fa8cd; box-shadow:0 6px 22px rgba(30,50,80,.16); padding:9px 17px; border-radius:7px; opacity:0; transition:opacity .22s, transform .22s; pointer-events:none; z-index:200; color:var(--text); font-size:12.5px; max-width:80vw;}
+  #toast.show{opacity:1; transform:translate(-50%,0);}
+  #toast.err{border-left-color:#c0564e;}
+  .sim-status{font-size:11px; font-weight:400; color:#6b7f93;}
+  .sim-status.err{color:#c0392b;}
+  .left-col::-webkit-scrollbar,.modal-body::-webkit-scrollbar{width:7px;}
+  .left-col::-webkit-scrollbar-thumb,.modal-body::-webkit-scrollbar-thumb{background:#d3dce6; border-radius:4px;}
+  @media (max-width:1180px){ main{grid-template-columns:360px minmax(0,1fr);} .field > label{width:124px; flex-basis:124px;} }
+  @media (max-width:900px){
+    body{overflow:auto;} main{grid-template-columns:1fr; overflow:visible;}
+    .left-col{overflow:visible;} .right-col{overflow:visible;} .demo-panel{min-height:520px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">M</div>
+    <h1 data-l10n="appTitle">麦克纳姆轮动力学仿真</h1>
+  </div>
+  <div class="top-actions">
+    <button id="btnSave" data-l10n="save">保存方案</button>
+    <button id="btnManage" data-l10n="manage">方案管理</button>
+    <button id="btnDownload" data-l10n="download">下载方案</button>
+    <button id="btnImport" data-l10n="import">导入方案</button>
+    <select id="langSelect" data-l10n-title="language">
+      <option value="zh">中文</option>
+      <option value="en">English</option>
+      <option value="ja">日本語</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <aside class="left-col">
+    <section class="panel">
+      <div class="panel-title"><span data-l10n="wheelConfig">轮子配置</span></div>
+      <div class="panel-body">
+        <canvas id="layoutCanvas"></canvas>
+        <div class="sub-row" style="margin-top:9px;">
+          <div class="sub-col">
+            <label data-l10n="carWidth">车宽（mm）</label>
+            <div class="inwrap"><input id="carWidth" type="number" step="1" min="50" value="300"><span class="unit">mm</span></div>
+          </div>
+          <div class="sub-col">
+            <label data-l10n="carLength">车长（mm）</label>
+            <div class="inwrap"><input id="carLength" type="number" step="1" min="50" value="400"><span class="unit">mm</span></div>
+          </div>
+        </div>
+        <div class="field" style="margin-top:9px;">
+          <label data-l10n="wheelDia">麦轮直径（mm）</label>
+          <div class="grow"><input id="wheelDia" type="number" step="1" min="20" value="80"><span class="unit">mm</span></div>
+        </div>
+        <div class="hint" data-l10n="layoutHint">点击任一轮子可切换滚子旋向（LH ↔ RH），斜线随旋向翻转。</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title"><span data-l10n="material">基本物料参数</span></div>
+      <div class="panel-body">
+        <div class="field"><label data-l10n="mass">整车质量</label><div class="grow"><input id="mass" type="number" step="0.1" min="0.1" value="8"><span class="unit">kg</span></div></div>
+        <div class="field"><label data-l10n="inertia">整车转动惯量</label><div class="grow"><input id="inertia" type="number" step="0.01" min="0.001" value="0.16"><span class="unit">kg·m²</span></div></div>
+        <div class="field"><label data-l10n="muS">辊子与地面静摩擦系数</label><div class="grow"><input id="muS" type="number" step="0.01" min="0" max="2" value="0.70"><span class="unit">μs</span></div></div>
+        <div class="field"><label data-l10n="muK">辊子与地面动摩擦系数</label><div class="grow"><input id="muK" type="number" step="0.01" min="0" max="2" value="0.50"><span class="unit">μk</span></div></div>
+        <div class="field"><label data-l10n="muRoll">辊子与地面滚动阻力系数</label><div class="grow"><input id="muRoll" type="number" step="0.005" min="0" max="1" value="0.020"><span class="unit">μr</span></div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title"><span data-l10n="curves">轮速曲线</span></div>
+      <div class="panel-body">
+        <label class="switch" style="margin-bottom:9px;"><input type="checkbox" id="syncWheels" checked><span data-l10n="syncLabel">是否四轮同步</span></label>
+        <div class="field"><label data-l10n="selectWheel">选择对应的轮子</label><div class="grow"><select id="wheelSelect" style="width:100%;"></select></div></div>
+        <div class="field"><label data-l10n="segDuration">单段时长</label><div class="grow"><input id="segDuration" type="number" step="0.1" min="0.1" value="2"><span class="unit">s</span></div></div>
+        <div class="seg-head"><span data-l10n="colType">参数类型</span><span data-l10n="colValue">数值</span><span data-l10n="colUnit">单位</span><span></span></div>
+        <div id="segRows"></div>
+        <button class="btn-add" id="btnAddSeg">＋ <span data-l10n="addSeg">添加速度段</span></button>
+        <div class="hint" data-l10n="curveHint">每行代表一个连续速度段，按行序依次执行；最后一段结束后保持末速度。</div>
+      </div>
+    </section>
+  </aside>
+
+  <section class="right-col">
+    <section class="panel status-panel">
+      <div class="panel-title"><span data-l10n="status">轮子实时状态</span><span class="sim-status" id="simStatus">—</span></div>
+      <div class="panel-body">
+        <table class="status">
+          <colgroup><col style="width:9%"><col style="width:10%"><col style="width:14%"><col style="width:15%"><col style="width:14%"><col style="width:16%"><col style="width:12%"></colgroup>
+          <thead><tr>
+            <th data-l10n="thWheel">轮子</th><th data-l10n="thHand">旋向</th>
+            <th data-l10n="thWheelSpeed">轮子速度</th><th data-l10n="thRollerSpeed">辊子速度</th>
+            <th data-l10n="thSlip">滑移率</th><th data-l10n="thForce">驱动力</th><th data-l10n="thSlipping">是否打滑</th>
+          </tr></thead>
+          <tbody id="statusBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel demo-panel">
+      <div class="panel-title"><span data-l10n="demo">演示视图</span><span class="sub" id="demoSub"></span></div>
+      <div class="panel-body">
+        <div class="tabs" id="viewTabs">
+          <button class="tab-btn active" data-view="curve" data-l10n="tabCurve">轮速曲线</button>
+          <button class="tab-btn" data-view="2d" data-l10n="tab2D">2D俯视</button>
+          <button class="tab-btn" data-view="3d" data-l10n="tab3D">3D</button>
+        </div>
+        <div class="view active" id="view-curve">
+          <div class="canvas-wrap"><canvas id="curveCanvas"></canvas></div>
+          <div class="legend" id="curveLegend"></div>
+        </div>
+        <div class="view" id="view-2d">
+          <div class="toolbar">
+            <button id="play2d" data-act="play" data-l10n="play">播放</button>
+            <button id="reset2d" data-act="reset" data-l10n="reset">复位</button>
+            <input type="range" id="progress2d" min="0" max="1000" value="0" step="1">
+            <span class="time-label" id="time2d">0.000 s</span>
+          </div>
+          <div class="canvas-wrap"><canvas id="canvas2d"></canvas></div>
+        </div>
+        <div class="view" id="view-3d">
+          <div class="toolbar">
+            <button id="play3d" data-act="play" data-l10n="play">播放</button>
+            <button id="reset3d" data-act="reset" data-l10n="reset">复位</button>
+            <input type="range" id="progress3d" min="0" max="1000" value="0" step="1">
+            <span class="time-label" id="time3d">0.000 s</span>
+          </div>
+          <div id="threeContainer"></div>
+        </div>
+      </div>
+    </section>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="saveModal">
+  <div class="modal">
+    <div class="modal-head"><span data-l10n="saveTitle">保存方案</span><button class="x" data-close="saveModal">×</button></div>
+    <div class="modal-body">
+      <label style="display:block;margin-bottom:6px;color:#5a6f84;font-size:12px;" data-l10n="schemeName">方案名称</label>
+      <input type="text" id="schemeName" maxlength="40">
+    </div>
+    <div class="modal-foot">
+      <button data-close="saveModal" data-l10n="cancel">取消</button>
+      <button class="primary" id="confirmSave" data-l10n="confirm">保存</button>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="manageModal">
+  <div class="modal">
+    <div class="modal-head"><span data-l10n="manageTitle">方案管理</span><button class="x" data-close="manageModal">×</button></div>
+    <div class="modal-body"><div class="scheme-list" id="schemeList"></div></div>
+    <div class="modal-foot"><button data-close="manageModal" data-l10n="close">关闭</button></div>
+  </div>
+</div>
+<input type="file" id="importFile" accept=".json,application/json" style="display:none">
+<div id="toast"></div>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
+</script>
+<script>
+"use strict";
+/* ===== I18N ===== */
+const I18N = {
+  zh: {
+    appTitle: '麦克纳姆轮动力学仿真',
+    save: '保存方案', manage: '方案管理', download: '下载方案', import: '导入方案', language: '语言',
+    wheelConfig: '轮子配置', carWidth: '车宽（mm）', carLength: '车长（mm）', wheelDia: '麦轮直径（mm）',
+    layoutHint: '点击任一轮子可切换滚子旋向（LH ↔ RH），斜线随旋向翻转。', front: '前',
+    material: '基本物料参数', mass: '整车质量', inertia: '整车转动惯量',
+    muS: '辊子与地面静摩擦系数', muK: '辊子与地面动摩擦系数', muRoll: '辊子与地面滚动阻力系数',
+    curves: '轮速曲线', syncLabel: '是否四轮同步', selectWheel: '选择对应的轮子',
+    segDuration: '单段时长', colType: '参数类型', colValue: '数值', colUnit: '单位', addSeg: '添加速度段',
+    curveHint: '每行代表一个连续速度段，按行序依次执行；最后一段结束后保持末速度。',
+    status: '轮子实时状态', thWheel: '轮子', thHand: '旋向', thWheelSpeed: '轮子速度',
+    thRollerSpeed: '辊子速度', thSlip: '滑移率', thForce: '驱动力', thSlipping: '是否打滑',
+    demo: '演示视图', tabCurve: '轮速曲线', tab2D: '2D俯视', tab3D: '3D',
+    play: '播放', pause: '暂停', reset: '复位',
+    saveTitle: '保存方案', schemeName: '方案名称', cancel: '取消', confirm: '保存',
+    manageTitle: '方案管理', close: '关闭',
+    constSpeed: '匀速', accel: '加速度', allWheels: '全部四轮',
+    ready: '就绪', computing: '计算中…', computed: '已完成', diverged: '数值发散，请降低加速度或增大摩擦系数',
+    loading: '加载 3D 视图…', frames: '帧',
+    savedOk: '方案已保存', loadedOk: '方案已载入', importedOk: '方案导入成功', importErr: '方案文件解析失败',
+    noSchemes: '暂无已保存方案', schemeDel: '删除', schemeLoad: '载入', schemeDeleteConfirm: '再次点击确认删除',
+    slipYes: '是', slipNo: '否', noData: '暂无数据',
+    curveSpeed: '轮速 (m/s)', curveAccel: '加速度 (m/s²)', timeAxis: '时间 (s)',
+    emptyFrames: '修改参数后自动计算', threeFail: '3D 视图需要联网加载 Three.js',
+    webglFail: '当前环境不支持 WebGL，无法渲染 3D 视图'
+  },
+  en: {
+    appTitle: 'Mecanum Wheel Dynamics Simulator',
+    save: 'Save', manage: 'Schemes', download: 'Download', import: 'Import', language: 'Language',
+    wheelConfig: 'Wheel Layout', carWidth: 'Track width (mm)', carLength: 'Wheelbase (mm)', wheelDia: 'Wheel diameter (mm)',
+    layoutHint: 'Click a wheel to toggle roller handedness (LH ↔ RH).', front: 'FRONT',
+    material: 'Body Parameters', mass: 'Body mass', inertia: 'Moment of inertia',
+    muS: 'Static friction coefficient', muK: 'Kinetic friction coefficient', muRoll: 'Rolling resistance coefficient',
+    curves: 'Wheel Speed Profile', syncLabel: 'Synchronize all four wheels', selectWheel: 'Wheel',
+    segDuration: 'Segment duration', colType: 'Type', colValue: 'Value', colUnit: 'Unit', addSeg: 'Add segment',
+    curveHint: 'Each row is a consecutive speed segment, executed in order. The final speed is held after the last segment.',
+    status: 'Live Wheel Status', thWheel: 'Wheel', thHand: 'Roller', thWheelSpeed: 'Wheel speed',
+    thRollerSpeed: 'Roller speed', thSlip: 'Slip ratio', thForce: 'Drive force', thSlipping: 'Slipping',
+    demo: 'Demo View', tabCurve: 'Speed curves', tab2D: '2D top view', tab3D: '3D',
+    play: 'Play', pause: 'Pause', reset: 'Reset',
+    saveTitle: 'Save scheme', schemeName: 'Scheme name', cancel: 'Cancel', confirm: 'Save',
+    manageTitle: 'Scheme manager', close: 'Close',
+    constSpeed: 'Constant', accel: 'Acceleration', allWheels: 'All four wheels',
+    ready: 'Ready', computing: 'Computing…', computed: 'Ready', diverged: 'Numerical divergence: reduce acceleration or increase friction.',
+    loading: 'Loading 3D view…', frames: 'frames',
+    savedOk: 'Scheme saved', loadedOk: 'Scheme loaded', importedOk: 'Scheme imported', importErr: 'Invalid scheme file',
+    noSchemes: 'No saved schemes', schemeDel: 'Delete', schemeLoad: 'Load', schemeDeleteConfirm: 'Click again to confirm',
+    slipYes: 'Yes', slipNo: 'No', noData: 'No data',
+    curveSpeed: 'Wheel speed (m/s)', curveAccel: 'Acceleration (m/s²)', timeAxis: 'Time (s)',
+    emptyFrames: 'Parameters are computed automatically', threeFail: '3D view requires network access to load Three.js',
+    webglFail: 'WebGL is not available in this environment; the 3D view cannot be rendered'
+  },
+  ja: {
+    appTitle: 'メカナムホイール動力シミュレータ',
+    save: '保存', manage: 'プラン管理', download: 'ダウンロード', import: 'インポート', language: '言語',
+    wheelConfig: 'ホイール配置', carWidth: '車幅（mm）', carLength: 'ホイールベース（mm）', wheelDia: 'ホイール直径（mm）',
+    layoutHint: 'ホイールをクリックするとローラの向き（LH ↔ RH）を切り替えます。', front: '前',
+    material: '機体パラメータ', mass: '機体質量', inertia: '慣性モーメント',
+    muS: '静止摩擦係数', muK: '動摩擦係数', muRoll: '転がり抵抗係数',
+    curves: 'ホイール速度プロファイル', syncLabel: '4輪を同期', selectWheel: 'ホイール選択',
+    segDuration: '区間の長さ', colType: '種類', colValue: '値', colUnit: '単位', addSeg: '区間を追加',
+    curveHint: '各行は連続する速度区間で、上から順に実行されます。最後の区間の後は最終速度を保持します。',
+    status: 'ホイール状態', thWheel: 'ホイール', thHand: 'ローラ', thWheelSpeed: '車輪速度',
+    thRollerSpeed: 'ローラ速度', thSlip: '滑り率', thForce: '駆動力', thSlipping: '滑り',
+    demo: 'デモビュー', tabCurve: '速度曲線', tab2D: '2D平面', tab3D: '3D',
+    play: '再生', pause: '一時停止', reset: 'リセット',
+    saveTitle: 'プランを保存', schemeName: 'プラン名', cancel: 'キャンセル', confirm: '保存',
+    manageTitle: 'プラン管理', close: '閉じる',
+    constSpeed: '等速', accel: '加速度', allWheels: '4輪すべて',
+    ready: '準備完了', computing: '計算中…', computed: '準備完了', diverged: '数値が発散しました。加速度を下げるか摩擦係数を上げてください。',
+    loading: '3Dビューを読み込み中…', frames: 'フレーム',
+    savedOk: '保存しました', loadedOk: '読み込みました', importedOk: 'インポートしました', importErr: 'ファイルを解析できません',
+    noSchemes: '保存されたプランはありません', schemeDel: '削除', schemeLoad: '読込', schemeDeleteConfirm: 'もう一度クリックで削除',
+    slipYes: 'はい', slipNo: 'いいえ', noData: 'データなし',
+    curveSpeed: '車輪速度 (m/s)', curveAccel: '加速度 (m/s²)', timeAxis: '時間 (s)',
+    emptyFrames: 'パラメータは自動計算されます', threeFail: '3D表示にはThree.jsの読み込み（ネットワーク）が必要です',
+    webglFail: 'この環境ではWebGLが利用できないため、3D表示を描画できません'
+  }
+};
+let LANG = 'zh';
+function t(key) {
+  const d = I18N[LANG] || I18N.zh;
+  return (d[key] !== undefined) ? d[key] : (I18N.zh[key] !== undefined ? I18N.zh[key] : key);
+}
+function applyLang() {
+  document.documentElement.lang = (LANG === 'zh' ? 'zh-CN' : LANG);
+  document.querySelectorAll('[data-l10n]').forEach(el => {
+    const k = el.getAttribute('data-l10n');
+    if (k) el.textContent = t(k);
+  });
+  document.querySelectorAll('[data-l10n-title]').forEach(el => { el.title = t(el.getAttribute('data-l10n-title')); });
+  rebuildWheelSelect(); renderSegRows(); updateToolbarLabels(); updateCurveLegend();
+  renderStatus(); refreshSchemeList(); updateSimStatus(); drawLayout();
+}
+
+/* ===== CONFIG ===== */
+const $ = id => document.getElementById(id);
+const WHEEL_IDS = ['FL', 'FR', 'RL', 'RR'];
+const COLORS = { FL: '#3f6d9e', FR: '#c07a3c', RL: '#4f8a63', RR: '#8a5c9e' };
+function cloneCurve(c) { return c.map(s => ({ type: s.type, v: s.v })); }
+function defaultCurve() { return [{ type: 'a', v: 0.4 }, { type: 'v', v: 0.8 }, { type: 'a', v: -0.4 }]; }
+function defaultConfig() {
+  const c = defaultCurve();
+  return {
+    carWidth: 0.300, carLength: 0.400, wheelDia: 0.080,
+    mass: 8, inertia: 0.16, muS: 0.70, muK: 0.50, muRoll: 0.020,
+    segDur: 2.0, sync: true,
+    hands: { FL: -1, FR: 1, RL: 1, RR: -1 },
+    curves: { FL: cloneCurve(c), FR: cloneCurve(c), RL: cloneCurve(c), RR: cloneCurve(c) }
+  };
+}
+const state = {
+  config: defaultConfig(), currentWheel: 'FL', frames: [], duration: 0, time: 0,
+  playing: false, view: 'curve', simError: null, simBusy: false,
+  three: null, layoutHover: null, liveFrame: null
+};
+function wheelCenters(cfg) {
+  const L = cfg.carLength, W = cfg.carWidth;
+  return {
+    FL: { x: L / 2, y: W / 2 }, FR: { x: L / 2, y: -W / 2 },
+    RL: { x: -L / 2, y: W / 2 }, RR: { x: -L / 2, y: -W / 2 }
+  };
+}
+function wheelGeometry(cfg, id) {
+  const c = wheelCenters(cfg)[id];
+  const hand = cfg.hands[id] >= 0 ? 1 : -1;
+  const alpha = hand * Math.PI / 4; // 轮轴 β=(0,-1)，e_tangent=(1,0)
+  return { id, x: c.x, y: c.y, hand, alpha,
+    axis: { x: Math.cos(alpha), y: Math.sin(alpha) },
+    scroll: { x: -Math.sin(alpha), y: Math.cos(alpha) } };
+}
+function readInputs() {
+  const cfg = state.config;
+  const num = (id, def) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : def; };
+  cfg.carWidth = Math.max(0.05, num('carWidth', 300) / 1000);
+  cfg.carLength = Math.max(0.05, num('carLength', 400) / 1000);
+  cfg.wheelDia = Math.max(0.02, num('wheelDia', 80) / 1000);
+  cfg.mass = Math.max(0.1, num('mass', 8));
+  cfg.inertia = Math.max(0.001, num('inertia', 0.16));
+  cfg.muS = Math.max(0, num('muS', 0.7));
+  cfg.muK = Math.max(0, num('muK', 0.5));
+  cfg.muRoll = Math.max(0, num('muRoll', 0.02));
+  cfg.segDur = Math.max(0.1, num('segDuration', 2));
+  cfg.sync = $('syncWheels').checked;
+  return cfg;
+}
+function writeInputs() {
+  const cfg = state.config;
+  const setv = (id, v, d) => { const p = Math.pow(10, d); $(id).value = Math.round(v * p) / p; };
+  setv('carWidth', cfg.carWidth * 1000, 0); setv('carLength', cfg.carLength * 1000, 0);
+  setv('wheelDia', cfg.wheelDia * 1000, 0); setv('mass', cfg.mass, 2);
+  setv('inertia', cfg.inertia, 3); setv('muS', cfg.muS, 3); setv('muK', cfg.muK, 3);
+  setv('muRoll', cfg.muRoll, 3); setv('segDuration', cfg.segDur, 2);
+  $('syncWheels').checked = cfg.sync;
+}
+function collectConfig() {
+  const cfg = readInputs();
+  return {
+    carWidth: cfg.carWidth, carLength: cfg.carLength, wheelDia: cfg.wheelDia,
+    mass: cfg.mass, inertia: cfg.inertia, muS: cfg.muS, muK: cfg.muK, muRoll: cfg.muRoll,
+    segDur: cfg.segDur, sync: cfg.sync, hands: Object.assign({}, cfg.hands),
+    curves: { FL: cloneCurve(cfg.curves.FL), FR: cloneCurve(cfg.curves.FR), RL: cloneCurve(cfg.curves.RL), RR: cloneCurve(cfg.curves.RR) }
+  };
+}
+function onConfigChanged(redraw) { readInputs(); if (redraw !== false) drawLayout(); scheduleSim(); }
+function bindConfigInputs() {
+  ['carWidth', 'carLength', 'wheelDia'].forEach(id => $(id).addEventListener('input', () => onConfigChanged(true)));
+  ['mass', 'inertia', 'muS', 'muK', 'muRoll', 'segDuration'].forEach(id => $(id).addEventListener('input', () => onConfigChanged(false)));
+  $('syncWheels').addEventListener('change', () => { readInputs(); rbWheelSelectState(); renderSegRows(); scheduleSim(); });
+  $('wheelSelect').addEventListener('change', () => { state.currentWheel = $('wheelSelect').value; renderSegRows(); });
+}
+
+/* ===== WHEEL LAYOUT EDITOR ===== */
+const layoutCanvas = $('layoutCanvas');
+function fitCanvas(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+function layoutTransform() {
+  const cfg = state.config;
+  const w = Math.max(1, layoutCanvas.clientWidth), h = Math.max(1, layoutCanvas.clientHeight);
+  const R = cfg.wheelDia / 2;
+  const halfY = cfg.carWidth / 2 + R / 2, halfX = cfg.carLength / 2 + R;
+  const scale = Math.min((w - 52) / (2 * halfY), (h - 38) / (2 * halfX)) * 0.95;
+  return { scale, cx: w / 2, cy: h / 2 + 4, w, h, R };
+}
+function bodyToScreen(x, y, T) { return { sx: T.cx - y * T.scale, sy: T.cy - x * T.scale }; }
+function drawLayout() {
+  const { ctx, w, h } = fitCanvas(layoutCanvas);
+  const cfg = state.config, T = layoutTransform(), R = cfg.wheelDia / 2;
+  ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#fbfcfe'; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#eef3f8'; ctx.lineWidth = 1; ctx.beginPath();
+  ctx.moveTo(T.cx, 8); ctx.lineTo(T.cx, h - 8); ctx.moveTo(12, T.cy); ctx.lineTo(w - 12, T.cy); ctx.stroke();
+  const p1 = bodyToScreen(cfg.carLength / 2, cfg.carWidth / 2, T);
+  const p2 = bodyToScreen(cfg.carLength / 2, -cfg.carWidth / 2, T);
+  const p3 = bodyToScreen(-cfg.carLength / 2, -cfg.carWidth / 2, T);
+  const p4 = bodyToScreen(-cfg.carLength / 2, cfg.carWidth / 2, T);
+  ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.lineTo(p4.sx, p4.sy); ctx.closePath();
+  ctx.fillStyle = '#f7fafd'; ctx.fill(); ctx.strokeStyle = '#7c93aa'; ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.fillStyle = '#9aabbd'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(t('front'), T.cx, 13);
+  WHEEL_IDS.forEach(id => {
+    const g = wheelGeometry(cfg, id), c = bodyToScreen(g.x, g.y, T);
+    const halfW = (R / 2) * T.scale, halfH = R * T.scale; // 宽:直径 = 1:2
+    const hovered = state.layoutHover === id;
+    ctx.beginPath(); ctx.rect(c.sx - halfW, c.sy - halfH, halfW * 2, halfH * 2);
+    ctx.fillStyle = hovered ? '#e8f1fa' : '#ffffff'; ctx.fill();
+    ctx.strokeStyle = hovered ? '#3f6d9e' : '#5a7a9a'; ctx.lineWidth = 1.3; ctx.stroke();
+    const dx = -g.axis.y, dy = -g.axis.x;
+    let tt = Infinity;
+    if (Math.abs(dx) > 1e-6) tt = Math.min(tt, halfW / Math.abs(dx));
+    if (Math.abs(dy) > 1e-6) tt = Math.min(tt, halfH / Math.abs(dy));
+    tt *= 0.94;
+    ctx.beginPath(); ctx.moveTo(c.sx - dx * tt, c.sy - dy * tt); ctx.lineTo(c.sx + dx * tt, c.sy + dy * tt);
+    ctx.strokeStyle = g.hand > 0 ? '#3f6d9e' : '#a06a3a'; ctx.lineWidth = 1.7; ctx.stroke();
+    const outward = g.x >= 0 ? -1 : 1;
+    ctx.fillStyle = g.hand > 0 ? '#3f6d9e' : '#a06a3a'; ctx.font = '9.5px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(g.hand > 0 ? 'RH' : 'LH', c.sx, c.sy + outward * (halfH + 8));
+    ctx.textBaseline = 'alphabetic';
+  });
+}
+function layoutHit(clientX, clientY) {
+  const rect = layoutCanvas.getBoundingClientRect();
+  const mx = clientX - rect.left, my = clientY - rect.top;
+  const T = layoutTransform(), cfg = state.config, R = cfg.wheelDia / 2;
+  for (const id of WHEEL_IDS) {
+    const g = wheelGeometry(cfg, id), c = bodyToScreen(g.x, g.y, T);
+    if (Math.abs(mx - c.sx) <= (R / 2) * T.scale + 3 && Math.abs(my - c.sy) <= R * T.scale + 3) return id;
+  }
+  return null;
+}
+function bindLayoutEditor() {
+  layoutCanvas.addEventListener('click', e => {
+    const id = layoutHit(e.clientX, e.clientY);
+    if (!id) return;
+    state.config.hands[id] = -state.config.hands[id]; drawLayout(); scheduleSim();
+  });
+  layoutCanvas.addEventListener('mousemove', e => {
+    const id = layoutHit(e.clientX, e.clientY);
+    if (id !== state.layoutHover) {
+      state.layoutHover = id; layoutCanvas.style.cursor = id ? 'pointer' : 'default'; drawLayout();
+    }
+  });
+  layoutCanvas.addEventListener('mouseleave', () => { if (state.layoutHover !== null) { state.layoutHover = null; drawLayout(); } });
+}
+
+/* ===== CURVE UI ===== */
+function rebuildWheelSelect() {
+  const sel = $('wheelSelect');
+  if (state.config.sync) {
+    sel.innerHTML = '<option value="ALL">' + t('allWheels') + '</option>';
+    sel.value = 'ALL'; sel.disabled = true;
+  } else {
+    sel.innerHTML = WHEEL_IDS.map(id => '<option value="' + id + '">' + id + '</option>').join('');
+    if (WHEEL_IDS.indexOf(state.currentWheel) < 0) state.currentWheel = 'FL';
+    sel.value = state.currentWheel; sel.disabled = false;
+  }
+}
+function rbWheelSelectState() {
+  if (state.config.sync) {
+    const src = state.config.curves.FL;
+    WHEEL_IDS.forEach(id => { state.config.curves[id] = cloneCurve(src); });
+    state.currentWheel = 'FL';
+  }
+  rebuildWheelSelect();
+}
+function activeCurve() { return state.config.sync ? state.config.curves.FL : state.config.curves[state.currentWheel]; }
+function curveTargets() {
+  return state.config.sync ? WHEEL_IDS.map(id => state.config.curves[id]) : [state.config.curves[state.currentWheel]];
+}
+function setSegment(index, patch) {
+  curveTargets().forEach(c => { if (index >= 0 && index < c.length) Object.assign(c[index], patch); });
+}
+function segUnit(type) { return type === 'v' ? 'm/s' : 'm/s²'; }
+function renderSegRows() {
+  const host = $('segRows'); host.innerHTML = '';
+  activeCurve().forEach((seg, i) => {
+    const row = document.createElement('div'); row.className = 'seg-row';
+    const sel = document.createElement('select');
+    sel.innerHTML = '<option value="v">' + t('constSpeed') + '</option><option value="a">' + t('accel') + '</option>';
+    sel.value = seg.type;
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.step = seg.type === 'v' ? '0.01' : '0.05'; inp.value = seg.v;
+    const unit = document.createElement('span'); unit.className = 'unit'; unit.textContent = segUnit(seg.type);
+    const del = document.createElement('button'); del.className = 'btn-del'; del.type = 'button'; del.innerHTML = '×';
+    sel.addEventListener('change', () => {
+      setSegment(i, { type: sel.value }); inp.step = sel.value === 'v' ? '0.01' : '0.05';
+      unit.textContent = segUnit(sel.value); scheduleSim();
+    });
+    inp.addEventListener('input', () => {
+      const v = parseFloat(inp.value); setSegment(i, { v: Number.isFinite(v) ? v : 0 }); scheduleSim();
+    });
+    del.addEventListener('click', () => {
+      if (activeCurve().length <= 1) return;
+      curveTargets().forEach(cc => { if (cc.length > 1) cc.splice(i, 1); });
+      renderSegRows(); scheduleSim();
+    });
+    row.appendChild(sel); row.appendChild(inp); row.appendChild(unit); row.appendChild(del);
+    host.appendChild(row);
+  });
+}
+function bindCurveUI() {
+  $('btnAddSeg').addEventListener('click', () => {
+    curveTargets().forEach(c => c.push({ type: 'v', v: 0 })); renderSegRows(); scheduleSim();
+  });
+}
+function evalProfile(segs, segDur, time) {
+  let u = 0, a = 0, t0 = 0;
+  for (let i = 0; i < segs.length; i++) {
+    const s = segs[i], t1 = t0 + segDur;
+    if (time < t1) {
+      if (s.type === 'a') return { u: u + s.v * (time - t0), a: s.v };
+      return { u: s.v, a: 0 };
+    }
+    u = (s.type === 'a') ? u + s.v * segDur : s.v; a = 0; t0 = t1;
+  }
+  return { u, a };
+}
+function wheelProfileDuration(cfg, id) { return Math.max(1, cfg.curves[id].length) * cfg.segDur; }
+function simDuration(cfg) {
+  let d = 0; WHEEL_IDS.forEach(id => { d = Math.max(d, wheelProfileDuration(cfg, id)); });
+  return Math.min(60, Math.max(cfg.segDur, d));
+}
+
+/* ===== PHYSICS WORKER ===== */
+const WORKER_SOURCE = `
+'use strict';
+const DT = 0.001, REC = 4, GRAVITY = 9.81;
+const IDS = ['FL', 'FR', 'RL', 'RR'];
+function profile(segs, segDur, time) {
+  let u = 0, t0 = 0;
+  for (let i = 0; i < segs.length; i++) {
+    const s = segs[i], t1 = t0 + segDur;
+    if (time < t1) return { u: s.type === 'a' ? u + s.v * (time - t0) : s.v };
+    u = s.type === 'a' ? u + s.v * segDur : s.v;
+    t0 = t1;
+  }
+  return { u };
+}
+function durationOf(cfg) {
+  let d = 0;
+  IDS.forEach(id => { d = Math.max(d, Math.max(1, cfg.curves[id].length) * cfg.segDur); });
+  return Math.min(60, Math.max(cfg.segDur, d));
+}
+function rotate(x, y, th) {
+  const c = Math.cos(th), s = Math.sin(th);
+  return { x: c * x - s * y, y: s * x + c * y };
+}
+function linearSolve(A, b, n) {
+  const M = A.map((row, i) => row.slice().concat([b[i]]));
+  for (let col = 0; col < n; col++) {
+    let pivot = col;
+    for (let r = col + 1; r < n; r++) if (Math.abs(M[r][col]) > Math.abs(M[pivot][col])) pivot = r;
+    if (Math.abs(M[pivot][col]) < 1e-14) return null;
+    if (pivot !== col) { const q = M[pivot]; M[pivot] = M[col]; M[col] = q; }
+    const p = M[col][col];
+    for (let j = col; j <= n; j++) M[col][j] /= p;
+    for (let r = 0; r < n; r++) {
+      if (r === col) continue;
+      const f = M[r][col];
+      if (f === 0) continue;
+      for (let j = col; j <= n; j++) M[r][j] -= f * M[col][j];
+    }
+  }
+  return M.map(row => row[n]);
+}
+function contacts(s, cfg, us) {
+  const N = cfg.mass * GRAVITY / 4;
+  const wheels = IDS.map(id => {
+    const hand = cfg.hands[id] >= 0 ? 1 : -1;
+    const alpha = hand * Math.PI / 4;
+    const p = id === 'FL' ? { x: cfg.carLength / 2, y: cfg.carWidth / 2 } :
+      id === 'FR' ? { x: cfg.carLength / 2, y: -cfg.carWidth / 2 } :
+      id === 'RL' ? { x: -cfg.carLength / 2, y: cfg.carWidth / 2 } :
+      { x: -cfg.carLength / 2, y: -cfg.carWidth / 2 };
+    const r = rotate(p.x, p.y, s.th);
+    const e = rotate(Math.cos(alpha), Math.sin(alpha), s.th);
+    const q = rotate(-Math.sin(alpha), Math.cos(alpha), s.th);
+    const vg = { x: s.vx - s.wz * r.y, y: s.vy + s.wz * r.x };
+    const u = us[id];
+    const vrelA = vg.x * e.x + vg.y * e.y - u * Math.cos(alpha);
+    const vrelS = vg.x * q.x + vg.y * q.y + u * Math.sin(alpha);
+    const fs = Math.abs(vrelS) > 1e-4 ? -Math.sign(vrelS) * cfg.muRoll * N : 0;
+    return { id, r, e, q, u, vrelA, vrelS, fs, dynamic: false, fa: 0 };
+  });
+  // 先假设所有轮轴向不滑；越出静摩擦锥的轮切换为动摩擦后重解。
+  for (let pass = 0; pass < 6; pass++) {
+    const stat = wheels.filter(w => !w.dynamic);
+    const known = wheels.map(w => ({
+      x: w.e.x * (w.dynamic ? w.fa : 0) + w.q.x * w.fs,
+      y: w.e.y * (w.dynamic ? w.fa : 0) + w.q.y * w.fs
+    }));
+    if (stat.length) {
+      const n = stat.length;
+      const A = Array.from({ length: n }, () => Array(n).fill(0));
+      const b = Array(n).fill(0);
+      for (let i = 0; i < n; i++) {
+        const wi = stat[i], ri = wi.r, ei = wi.e;
+        const crossI = ri.x * ei.y - ri.y * ei.x;
+        const knownAx = known[i].x / cfg.mass - s.wz * 0;
+        const knownAy = known[i].y / cfg.mass;
+        const knownMz = wheels.reduce((sum, w, k) => sum + w.r.x * known[k].y - w.r.y * known[k].x, 0) / cfg.inertia;
+        const accelDot = knownAx * ei.x + knownAy * ei.y + knownMz * (ri.x * ei.y - ri.y * ei.x);
+        b[i] = -wi.vrelA / DT - accelDot;
+        for (let j = 0; j < n; j++) {
+          const wj = stat[j], rj = wj.r, ej = wj.e;
+          const crossJ = rj.x * ej.y - rj.y * ej.x;
+          A[i][j] = (ei.x * ej.x + ei.y * ej.y) / cfg.mass + crossI * crossJ / cfg.inertia;
+        }
+        A[i][i] += 1e-8;
+      }
+      let forces = linearSolve(A, b, n);
+      if (!forces) forces = stat.map((w, i) => b[i] / A[i][i]);
+      stat.forEach((w, i) => { w.fa = forces[i]; });
+    }
+    let changed = false;
+    wheels.forEach(w => {
+      if (!w.dynamic && Math.abs(w.fa) > cfg.muS * N + 1e-8) {
+        w.dynamic = true;
+        w.fa = -Math.sign(w.vrelA) * cfg.muK * N;
+        changed = true;
+      }
+    });
+    if (!changed) break;
+  }
+  let Fx = 0, Fy = 0, Mz = 0;
+  const data = wheels.map(w => {
+    const fx = w.e.x * w.fa + w.q.x * w.fs;
+    const fy = w.e.y * w.fa + w.q.y * w.fs;
+    Fx += fx; Fy += fy; Mz += w.r.x * fy - w.r.y * fx;
+    const denom = Math.abs(w.u) > 1e-6 ? Math.abs(w.u) : 1;
+    return {
+      u: w.u, rs: Math.abs(w.vrelS), slip: Math.abs(w.vrelA) / denom,
+      f: Math.hypot(fx, fy), fx, fy, sl: w.dynamic ? 1 : 0,
+      kind: w.dynamic ? 'kinetic' : 'static', vrelA: w.vrelA
+    };
+  });
+  return { Fx, Fy, Mz, wheels: data };
+}
+function frame(t, s, c) {
+  return { t, x: s.x, y: s.y, th: s.th, vx: s.vx, vy: s.vy, wz: s.wz, w: c.wheels };
+}
+self.onmessage = e => {
+  const msg = e.data || {};
+  if (msg.type !== 'run') return;
+  try {
+    const cfg = msg.config;
+    const duration = durationOf(cfg), steps = Math.round(duration / DT);
+    const s = { x: 0, y: 0, th: 0, vx: 0, vy: 0, wz: 0 };
+    const frames = [];
+    for (let step = 0; step <= steps; step++) {
+      const time = step * DT, us = {};
+      IDS.forEach(id => { us[id] = profile(cfg.curves[id], cfg.segDur, time).u; });
+      const c = contacts(s, cfg, us);
+      if (step % REC === 0 || step === steps) frames.push(frame(time, s, c));
+      if (step === steps) break;
+      s.vx += c.Fx / cfg.mass * DT;
+      s.vy += c.Fy / cfg.mass * DT;
+      s.wz += c.Mz / cfg.inertia * DT;
+      s.x += s.vx * DT;
+      s.y += s.vy * DT;
+      s.th += s.wz * DT;
+      if (![s.x, s.y, s.th, s.vx, s.vy, s.wz, c.Fx, c.Fy, c.Mz].every(Number.isFinite)) {
+        throw new Error('NON_FINITE_STATE');
+      }
+    }
+    self.postMessage({ type: 'result', token: msg.token, frames, duration });
+  } catch (err) {
+    self.postMessage({ type: 'error', token: msg.token, error: String(err && err.message || err) });
+  }
+};
+`;
+let simWorker = null, simToken = 0, simTimer = 0, toastTimer = 0;
+function ensureWorker() {
+  if (simWorker) return simWorker;
+  const blob = new Blob([WORKER_SOURCE], { type: 'text/javascript' });
+  const url = URL.createObjectURL(blob);
+  simWorker = new Worker(url);
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+  simWorker.onmessage = e => {
+    const msg = e.data || {};
+    if (msg.token !== simToken) return;
+    state.simBusy = false;
+    if (msg.type === 'error') {
+      state.simError = msg.error || 'Worker error';
+      state.frames = []; state.duration = 0; state.liveFrame = null;
+    } else {
+      state.simError = null; state.frames = msg.frames || []; state.duration = msg.duration || 0;
+      state.time = 0; state.playing = false; state.liveFrame = sampleAt(0);
+      resetThreeScene();
+    }
+    updateSimStatus(); updateToolbarLabels(); updateProgressUI(); renderStatus(); renderCurrentView(); drawCurveChart();
+  };
+  simWorker.onerror = e => {
+    state.simBusy = false; state.simError = e.message || 'Worker error';
+    state.frames = []; state.liveFrame = null;
+    updateSimStatus(); renderStatus();
+  };
+  return simWorker;
+}
+function updateSimStatus() {
+  const el = $('simStatus');
+  if (!el) return;
+  if (state.simBusy) el.textContent = t('computing');
+  else if (state.simError) el.textContent = t('diverged');
+  else if (state.frames.length) el.textContent = t('computed') + ' · ' + state.frames.length + ' ' + t('frames');
+  else el.textContent = t('ready');
+  el.title = state.simError || '';
+}
+function scheduleSim() {
+  clearTimeout(simTimer);
+  state.simBusy = true; state.playing = false; updateSimStatus(); updateToolbarLabels();
+  simTimer = setTimeout(runSimulation, 120);
+}
+function runSimulation() {
+  const cfg = collectConfig(), token = ++simToken;
+  state.simBusy = true; state.simError = null; state.playing = false;
+  updateSimStatus(); updateToolbarLabels(); drawCurveChart();
+  try { ensureWorker().postMessage({ type: 'run', token, config: cfg }); }
+  catch (err) {
+    state.simBusy = false; state.simError = String(err && err.message || err);
+    updateSimStatus();
+  }
+}
+function sampleAt(time) {
+  const frames = state.frames;
+  if (!frames.length) return null;
+  const tt = Math.max(0, Math.min(state.duration, Number.isFinite(time) ? time : 0));
+  let lo = 0, hi = frames.length - 1;
+  while (lo + 1 < hi) {
+    const mid = (lo + hi) >> 1;
+    if (frames[mid].t <= tt) lo = mid; else hi = mid;
+  }
+  const a = frames[lo], b = frames[hi];
+  const f = (lo === hi || b.t === a.t) ? 0 : Math.max(0, Math.min(1, (tt - a.t) / (b.t - a.t)));
+  const near = f < 0.5 ? a : b;
+  return {
+    t: tt, x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f,
+    th: a.th + (b.th - a.th) * f, vx: a.vx + (b.vx - a.vx) * f,
+    vy: a.vy + (b.vy - a.vy) * f, wz: a.wz + (b.wz - a.wz) * f, w: near.w
+  };
+}
+function renderStatus() {
+  const body = $('statusBody');
+  if (!body) return;
+  const f = state.liveFrame || sampleAt(state.time);
+  if (!f) {
+    body.innerHTML = '<tr><td colspan="7" class="tbl-empty">' + t('noData') + '</td></tr>';
+    return;
+  }
+  body.innerHTML = WHEEL_IDS.map((id, i) => {
+    const w = f.w[i] || { u: 0, rs: 0, slip: 0, f: 0, sl: 0 };
+    const hand = state.config.hands[id] >= 0 ? 'RH' : 'LH';
+    return '<tr><td class="wheel">' + id + '</td>' +
+      '<td class="' + (hand === 'RH' ? 'rh' : 'lh') + '">' + hand + '</td>' +
+      '<td>' + w.u.toFixed(3) + ' m/s</td><td>' + w.rs.toFixed(3) + ' m/s</td>' +
+      '<td>' + (w.slip * 100).toFixed(1) + '%</td><td>' + w.f.toFixed(3) + ' N</td>' +
+      '<td class="' + (w.sl ? 'slip-yes' : 'slip-no') + '">' + t(w.sl ? 'slipYes' : 'slipNo') + '</td></tr>';
+  }).join('');
+}
+function updateToolbarLabels() {
+  document.querySelectorAll('[data-act="play"]').forEach(b => { b.textContent = t(state.playing ? 'pause' : 'play'); });
+}
+function updateProgressUI() {
+  const ratio = state.duration > 0 ? state.time / state.duration : 0;
+  ['2d', '3d'].forEach(v => {
+    $('progress' + v).value = Math.round(Math.max(0, Math.min(1, ratio)) * 1000);
+    $('time' + v).textContent = state.time.toFixed(3) + ' s';
+  });
+  $('demoSub').textContent = state.frames.length ? state.time.toFixed(2) + ' / ' + state.duration.toFixed(2) + ' s' : t('emptyFrames');
+}
+function seekTo(time) {
+  state.playing = false;
+  state.time = Math.max(0, Math.min(state.duration, time));
+  state.liveFrame = sampleAt(state.time);
+  updateToolbarLabels(); updateProgressUI(); renderStatus(); renderCurrentView(); drawCurveChart();
+}
+function togglePlay() {
+  if (!state.frames.length) return;
+  if (!state.playing && state.time >= state.duration - 1e-6) state.time = 0;
+  state.playing = !state.playing;
+  updateToolbarLabels();
+}
+function resetPlayback() {
+  state.playing = false; state.time = 0; state.liveFrame = sampleAt(0);
+  updateToolbarLabels(); updateProgressUI(); renderStatus(); renderCurrentView(); drawCurveChart();
+}
+function bindPlayback() {
+  ['2d', '3d'].forEach(v => {
+    $('play' + v).addEventListener('click', togglePlay);
+    $('reset' + v).addEventListener('click', resetPlayback);
+    $('progress' + v).addEventListener('input', e => seekTo(Number(e.target.value) / 1000 * state.duration));
+  });
+}
+let lastPlaybackTime = 0;
+function playbackLoop(now) {
+  const dt = lastPlaybackTime ? Math.min(0.05, (now - lastPlaybackTime) / 1000) : 0;
+  lastPlaybackTime = now;
+  if (state.playing && state.frames.length) {
+    state.time = Math.min(state.duration, state.time + dt);
+    state.liveFrame = sampleAt(state.time);
+    if (state.time >= state.duration) { state.playing = false; updateToolbarLabels(); }
+    updateProgressUI(); renderStatus(); renderCurrentView(); drawCurveChart();
+  }
+  requestAnimationFrame(playbackLoop);
+}
+function toast(message) {
+  const el = $('toast'); el.textContent = message; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+/* ===== 2D VIEW ===== */
+const canvas2d = $('canvas2d'), curveCanvas = $('curveCanvas');
+function computeFit2D(w, h) {
+  const frames = state.frames, f = state.liveFrame || sampleAt(state.time);
+  let maxX = state.config.carLength / 2 + 0.12, maxY = state.config.carWidth / 2 + 0.12;
+  frames.forEach(p => {
+    maxX = Math.max(maxX, Math.abs(p.x) + state.config.carLength / 2 + 0.10);
+    maxY = Math.max(maxY, Math.abs(p.y) + state.config.carWidth / 2 + 0.10);
+  });
+  const fit = Math.min((w - 52) / (2 * maxY), (h - 52) / (2 * maxX));
+  if (fit >= 62) return { scale: Math.min(190, fit), cx: w / 2, cy: h / 2 };
+  const scale = 62;
+  return f ? { scale, cx: w / 2 + f.y * scale, cy: h / 2 + f.x * scale } : { scale, cx: w / 2, cy: h / 2 };
+}
+function worldTo2D(x, y, T) { return { x: T.cx - y * T.scale, y: T.cy - x * T.scale }; }
+function drawGrid(ctx, w, h, T) {
+  const choices = [0.1, 0.2, 0.5, 1, 2, 5, 10];
+  let step = choices.find(v => v * T.scale >= 34) || 10;
+  ctx.lineWidth = 1; ctx.strokeStyle = '#edf1f5'; ctx.fillStyle = '#a2b0be'; ctx.font = '10px sans-serif';
+  const minWorldX = (T.cy - h) / T.scale, maxWorldX = T.cy / T.scale;
+  const minWorldY = (T.cx - w) / T.scale, maxWorldY = T.cx / T.scale;
+  ctx.beginPath();
+  for (let x = Math.floor(minWorldX / step) * step; x <= maxWorldX + step; x += step) {
+    const p = worldTo2D(x, 0, T); ctx.moveTo(0, p.y); ctx.lineTo(w, p.y);
+  }
+  for (let y = Math.floor(minWorldY / step) * step; y <= maxWorldY + step; y += step) {
+    const p = worldTo2D(0, y, T); ctx.moveTo(p.x, 0); ctx.lineTo(p.x, h);
+  }
+  ctx.stroke();
+  const o = worldTo2D(0, 0, T);
+  ctx.strokeStyle = '#d4dee8'; ctx.beginPath(); ctx.moveTo(0, o.y); ctx.lineTo(w, o.y); ctx.moveTo(o.x, 0); ctx.lineTo(o.x, h); ctx.stroke();
+}
+function drawCar2D(ctx, f, T) {
+  if (!f) return;
+  const cfg = state.config;
+  const pos = (lx, ly) => {
+    const c = Math.cos(f.th), s = Math.sin(f.th);
+    return worldTo2D(f.x + c * lx - s * ly, f.y + s * lx + c * ly, T);
+  };
+  const L = cfg.carLength, W = cfg.carWidth;
+  const corners = [pos(L / 2, W / 2), pos(L / 2, -W / 2), pos(-L / 2, -W / 2), pos(-L / 2, W / 2)];
+  ctx.beginPath(); ctx.moveTo(corners[0].x, corners[0].y); corners.slice(1).forEach(p => ctx.lineTo(p.x, p.y)); ctx.closePath();
+  ctx.fillStyle = 'rgba(232,238,245,.92)'; ctx.fill(); ctx.strokeStyle = '#587795'; ctx.lineWidth = 1.6; ctx.stroke();
+  const nose = [pos(L / 2 + 0.07, 0), pos(L / 2 - 0.025, 0.045), pos(L / 2 - 0.025, -0.045)];
+  ctx.beginPath(); ctx.moveTo(nose[0].x, nose[0].y); nose.slice(1).forEach(p => ctx.lineTo(p.x, p.y)); ctx.closePath(); ctx.fillStyle = '#587795'; ctx.fill();
+  WHEEL_IDS.forEach((id, i) => {
+    const g = wheelGeometry(cfg, id), c = Math.cos(f.th), s = Math.sin(f.th);
+    const wx = f.x + c * g.x - s * g.y, wy = f.y + s * g.x + c * g.y;
+    const center = worldTo2D(wx, wy, T), R = cfg.wheelDia / 2;
+    const localCorners = [pos(g.x + R, g.y + R / 2), pos(g.x + R, g.y - R / 2), pos(g.x - R, g.y - R / 2), pos(g.x - R, g.y + R / 2)];
+    ctx.beginPath(); ctx.moveTo(localCorners[0].x, localCorners[0].y); localCorners.slice(1).forEach(p => ctx.lineTo(p.x, p.y)); ctx.closePath();
+    ctx.fillStyle = '#f8fafc'; ctx.fill(); ctx.strokeStyle = COLORS[id]; ctx.lineWidth = 1.5; ctx.stroke();
+    const rollerA = pos(g.x - g.axis.x * R * .72, g.y - g.axis.y * R * .72);
+    const rollerB = pos(g.x + g.axis.x * R * .72, g.y + g.axis.y * R * .72);
+    ctx.beginPath(); ctx.moveTo(rollerA.x, rollerA.y); ctx.lineTo(rollerB.x, rollerB.y); ctx.stroke();
+    const force = f.w[i];
+    if (force && Math.hypot(force.fx, force.fy) > 0.005) {
+      const mag = Math.hypot(force.fx, force.fy), len = Math.min(100, Math.max(7, mag * 4.0));
+      const dx = -force.fy / mag, dy = -force.fx / mag;
+      const ex = center.x + dx * len, ey = center.y + dy * len;
+      ctx.strokeStyle = '#e2bd38'; ctx.fillStyle = '#e2bd38'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(center.x, center.y); ctx.lineTo(ex, ey); ctx.stroke();
+      const nx = -dy, ny = dx;
+      ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - dx * 8 + nx * 4, ey - dy * 8 + ny * 4);
+      ctx.lineTo(ex - dx * 8 - nx * 4, ey - dy * 8 - ny * 4); ctx.closePath(); ctx.fill();
+    }
+  });
+}
+function draw2D() {
+  const { ctx, w, h } = fitCanvas(canvas2d);
+  ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#fbfcfe'; ctx.fillRect(0, 0, w, h);
+  if (!state.frames.length) {
+    ctx.fillStyle = '#8a9bac'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(t('emptyFrames'), w / 2, h / 2); return;
+  }
+  const T = computeFit2D(w, h);
+  drawGrid(ctx, w, h, T);
+  ctx.beginPath();
+  state.frames.forEach((p, i) => { const q = worldTo2D(p.x, p.y, T); if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); });
+  ctx.strokeStyle = '#8e2f2f'; ctx.lineWidth = Math.max(2, .002 * T.scale); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+  drawCar2D(ctx, state.liveFrame || sampleAt(state.time), T);
+}
+function bindViews() {
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+    state.view = btn.dataset.view;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + state.view));
+    if (state.view === '3d') initThree();
+    requestAnimationFrame(() => { resizeThree(); renderCurrentView(); });
+  }));
+}
+function renderCurrentView() {
+  if (state.view === '2d') draw2D();
+  else if (state.view === '3d') render3D();
+  else drawCurveChart();
+}
+
+/* ===== SPEED / ACCELERATION CHART ===== */
+let chartGeom = null, curveDragging = false;
+function buildSpeedPoints(id, duration) {
+  const cfg = state.config, pts = [], n = Math.max(240, Math.ceil(duration * 80));
+  for (let i = 0; i <= n; i++) {
+    const time = duration * i / n;
+    pts.push({ t: time, v: evalProfile(cfg.curves[id], cfg.segDur, time).u });
+  }
+  return pts;
+}
+function buildAccelSegments(id, duration) {
+  const cfg = state.config, out = [];
+  for (let i = 0; i < cfg.curves[id].length; i++) {
+    const t0 = i * cfg.segDur, t1 = Math.min(duration, (i + 1) * cfg.segDur);
+    if (t0 >= duration) break;
+    out.push({ t0, t1, a: cfg.curves[id][i].type === 'a' ? cfg.curves[id][i].v : 0 });
+  }
+  if (!out.length) out.push({ t0: 0, t1: duration, a: 0 });
+  return out;
+}
+function chartLabel(ctx, text, x, y, align) {
+  ctx.fillStyle = '#6b7e90'; ctx.font = '10px sans-serif'; ctx.textAlign = align || 'left'; ctx.fillText(text, x, y);
+}
+function drawCurveChart() {
+  if (!curveCanvas || !curveCanvas.clientWidth || state.view !== 'curve' && curveDragging === false && !state.frames.length) {
+    // 曲线仍需在非演示标签初始化时可用；仅跳过客尺寸为 0 的绘制。
+  }
+  const { ctx, w, h } = fitCanvas(curveCanvas);
+  ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#fbfcfe'; ctx.fillRect(0, 0, w, h);
+  const margin = { l: 50, r: 16, t: 23, b: 28 }, pw = Math.max(10, w - margin.l - margin.r);
+  const split = margin.t + (h - margin.t - margin.b) * .55;
+  const speedBottom = split - 13, accelTop = split + 16, accelBottom = h - margin.b;
+  const duration = simDuration(state.config), xOf = time => margin.l + (duration ? time / duration : 0) * pw;
+  const all = WHEEL_IDS.flatMap(id => buildSpeedPoints(id, duration));
+  const maxV = Math.max(.2, ...all.map(p => Math.abs(p.v))) * 1.12;
+  const accels = WHEEL_IDS.flatMap(id => buildAccelSegments(id, duration));
+  const maxA = Math.max(.2, ...accels.map(p => Math.abs(p.a))) * 1.18;
+  const yV = v => margin.t + (maxV - v) / (2 * maxV) * (speedBottom - margin.t);
+  const yA = a => accelTop + (maxA - a) / (2 * maxA) * (accelBottom - accelTop);
+  chartGeom = { margin, pw, duration, w };
+  ctx.strokeStyle = '#e4eaf0'; ctx.lineWidth = 1;
+  [margin.t, yV(0), speedBottom, accelTop, yA(0), accelBottom].forEach(y => { ctx.beginPath(); ctx.moveTo(margin.l, y); ctx.lineTo(w - margin.r, y); ctx.stroke(); });
+  for (let i = 0; i <= 6; i++) {
+    const x = margin.l + pw * i / 6;
+    ctx.beginPath(); ctx.moveTo(x, margin.t); ctx.lineTo(x, accelBottom); ctx.stroke();
+    chartLabel(ctx, (duration * i / 6).toFixed(1), x, h - 9, 'center');
+  }
+  chartLabel(ctx, t('curveSpeed'), margin.l, 13);
+  chartLabel(ctx, t('curveAccel'), margin.l, split + 8);
+  chartLabel(ctx, t('timeAxis'), w - margin.r, h - 9, 'right');
+  chartLabel(ctx, maxV.toFixed(2), margin.l - 6, margin.t + 4, 'right');
+  chartLabel(ctx, (-maxV).toFixed(2), margin.l - 6, speedBottom + 3, 'right');
+  chartLabel(ctx, maxA.toFixed(2), margin.l - 6, accelTop + 4, 'right');
+  chartLabel(ctx, (-maxA).toFixed(2), margin.l - 6, accelBottom + 3, 'right');
+  WHEEL_IDS.forEach(id => {
+    const pts = buildSpeedPoints(id, duration);
+    ctx.beginPath(); pts.forEach((p, i) => { const x = xOf(p.t), y = yV(p.v); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+    ctx.strokeStyle = COLORS[id]; ctx.lineWidth = 1.7; ctx.setLineDash([]); ctx.stroke();
+    ctx.beginPath(); buildAccelSegments(id, duration).forEach((s, i) => {
+      const x0 = xOf(s.t0), x1 = xOf(s.t1), y = yA(s.a);
+      ctx.moveTo(x0, y); ctx.lineTo(x1, y);
+      if (i) { const prev = buildAccelSegments(id, duration)[i - 1]; ctx.moveTo(x0, yA(prev.a)); ctx.lineTo(x0, y); }
+    });
+    ctx.strokeStyle = COLORS[id]; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
+  });
+  if (state.frames.length) {
+    const time = Math.max(0, Math.min(duration, state.time)), cx = xOf(time);
+    ctx.strokeStyle = '#c0653a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx, margin.t); ctx.lineTo(cx, accelBottom); ctx.stroke();
+    const values = WHEEL_IDS.map(id => {
+      const p = evalProfile(state.config.curves[id], state.config.segDur, time);
+      return { id, v: p.u, a: p.a };
+    });
+    const boxW = 142, boxH = 66, bx = cx + boxW + 10 < w ? cx + 7 : cx - boxW - 7, by = margin.t + 5;
+    ctx.fillStyle = 'rgba(255,255,255,.94)'; ctx.strokeStyle = '#d9e2eb'; ctx.lineWidth = 1;
+    ctx.fillRect(bx, by, boxW, boxH); ctx.strokeRect(bx, by, boxW, boxH);
+    chartLabel(ctx, 't = ' + time.toFixed(2) + ' s', bx + 6, by + 12);
+    values.forEach((p, i) => {
+      ctx.fillStyle = COLORS[p.id]; ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(p.id + '  v ' + p.v.toFixed(3) + '  a ' + p.a.toFixed(3), bx + 6, by + 25 + i * 12);
+    });
+  }
+}
+function updateCurveLegend() {
+  const host = $('curveLegend'); if (!host) return;
+  host.innerHTML = WHEEL_IDS.map(id => '<span style="color:' + COLORS[id] + '"><i style="background:' + COLORS[id] + '"></i>' + id + ' ' + t('curveSpeed') + '</span>').join('') +
+    '<span><i style="background:repeating-linear-gradient(90deg,#8092a5 0 4px,transparent 4px 7px)"></i>' + t('curveAccel') + '</span>';
+}
+function seekCurveEvent(e) {
+  if (!chartGeom || !state.frames.length) return;
+  const rect = curveCanvas.getBoundingClientRect();
+  const x = e.clientX - rect.left, ratio = (x - chartGeom.margin.l) / chartGeom.pw;
+  seekTo(Math.max(0, Math.min(1, ratio)) * state.duration);
+}
+function bindCurveCursor() {
+  curveCanvas.addEventListener('pointerdown', e => {
+    if (!state.frames.length) return;
+    curveDragging = true; curveCanvas.setPointerCapture(e.pointerId); seekCurveEvent(e);
+  });
+  curveCanvas.addEventListener('pointermove', e => { if (curveDragging) seekCurveEvent(e); });
+  curveCanvas.addEventListener('pointerup', e => { curveDragging = false; if (curveCanvas.hasPointerCapture(e.pointerId)) curveCanvas.releasePointerCapture(e.pointerId); });
+  curveCanvas.addEventListener('pointercancel', () => { curveDragging = false; });
+}
+
+/* ===== THREE.JS VIEW ===== */
+let threeInitPromise = null, threeFailed = false;
+function setThreeMessage(text) {
+  const host = $('threeContainer'); if (!host) return;
+  let el = host.querySelector('.three-message');
+  if (!text) { if (el) el.remove(); return; }
+  if (!el) {
+    el = document.createElement('div'); el.className = 'three-message';
+    el.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#71869a;background:#fbfcfe;z-index:2;';
+    host.appendChild(el);
+  }
+  el.textContent = text;
+}
+function initThree() {
+  if (state.three || threeFailed) { resizeThree(); render3D(); return threeInitPromise; }
+  if (threeInitPromise) return threeInitPromise;
+  setThreeMessage(t('loading'));
+  threeInitPromise = Promise.all([import('three'), import('three/addons/controls/OrbitControls.js')])
+    .catch(() => Promise.all([import('https://esm.sh/three@0.160.0'), import('https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js')]))
+    .then(([THREE, controls]) => {
+      state.three = { THREE, OrbitControls: controls.OrbitControls };
+      buildThree(); setThreeMessage(''); resetThreeScene(); resizeThree(); render3D();
+    }).catch(err => {
+      console.error(err); threeFailed = true; state.three = null;
+      setThreeMessage(/webgl|context/i.test(String(err)) ? t('webglFail') : t('threeFail'));
+    });
+  return threeInitPromise;
+}
+function buildThree() {
+  const S = state.three, T = S.THREE, host = $('threeContainer');
+  const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight);
+  S.renderer = new T.WebGLRenderer({ antialias: true });
+  S.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); S.renderer.setSize(w, h);
+  S.renderer.setClearColor(0xfbfcfe, 1);
+  host.appendChild(S.renderer.domElement);
+  S.scene = new T.Scene(); S.scene.background = new T.Color(0xfbfcfe);
+  S.camera = new T.PerspectiveCamera(42, w / h, .01, 200);
+  S.controls = new S.OrbitControls(S.camera, S.renderer.domElement);
+  S.controls.enableDamping = true; S.controls.dampingFactor = .08;
+  S.scene.add(new T.HemisphereLight(0xffffff, 0xc7d2df, 2.1));
+  const sun = new T.DirectionalLight(0xffffff, 2.0); sun.position.set(3, 6, 4); S.scene.add(sun);
+  const ground = new T.Mesh(new T.PlaneGeometry(30, 30), new T.MeshStandardMaterial({ color: 0xf7f9fc, roughness: 1 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.041; S.scene.add(ground);
+  const grid = new T.GridHelper(30, 60, 0xcbd6e1, 0xe8edf2); grid.position.y = -0.039; S.scene.add(grid);
+  S.car = createCarGroup(T); S.scene.add(S.car);
+  S.forceArrows = WHEEL_IDS.map(() => {
+    const a = new T.ArrowHelper(new T.Vector3(1, 0, 0), new T.Vector3(), .1, 0xe2bd38, .07, .035);
+    S.scene.add(a); return a;
+  });
+  S.trajectory = null;
+}
+function createCarGroup(T) {
+  const cfg = state.config, group = new T.Group();
+  const chassis = new T.Mesh(new T.BoxGeometry(cfg.carLength, .065, cfg.carWidth),
+    new T.MeshStandardMaterial({ color: 0xdce6f0, metalness: .15, roughness: .62 }));
+  chassis.position.y = .055; group.add(chassis);
+  const top = new T.Mesh(new T.BoxGeometry(cfg.carLength * .46, .045, cfg.carWidth * .48),
+    new T.MeshStandardMaterial({ color: 0xf8fafc, roughness: .5 })); top.position.y = .11; group.add(top);
+  const R = cfg.wheelDia / 2;
+  WHEEL_IDS.forEach(id => {
+    const g = wheelGeometry(cfg, id);
+    const wheel = new T.Mesh(new T.CylinderGeometry(R, R, R * .52, 24),
+      new T.MeshStandardMaterial({ color: COLORS[id], roughness: .72 }));
+    wheel.rotation.x = Math.PI / 2; wheel.position.set(g.x, 0, -g.y); group.add(wheel);
+    const roller = new T.Mesh(new T.BoxGeometry(R * 1.45, .012, .012),
+      new T.MeshStandardMaterial({ color: 0xf2f5f8, roughness: .6 }));
+    roller.position.set(g.x, R * .82, -g.y); roller.rotation.y = -g.alpha; group.add(roller);
+  });
+  return group;
+}
+function refreshThreeCar() {
+  const S = state.three, f = state.liveFrame || sampleAt(state.time);
+  if (!S || !S.car || !f) return;
+  S.car.position.set(f.x, 0, -f.y); S.car.rotation.y = f.th;
+  const cfg = state.config, c = Math.cos(f.th), s = Math.sin(f.th);
+  WHEEL_IDS.forEach((id, i) => {
+    const g = wheelGeometry(cfg, id), force = f.w[i];
+    const wx = f.x + c * g.x - s * g.y, wy = f.y + s * g.x + c * g.y;
+    const arrow = S.forceArrows[i], mag = force ? Math.hypot(force.fx, force.fy) : 0;
+    arrow.position.set(wx, .025, -wy);
+    if (mag > .005) {
+      const dir = new S.THREE.Vector3(force.fx, 0, -force.fy).normalize();
+      const len = Math.min(1.25, Math.max(.07, mag * .025));
+      arrow.setDirection(dir); arrow.setLength(len, Math.min(.10, len * .28), Math.min(.045, len * .13)); arrow.visible = true;
+    } else arrow.visible = false;
+  });
+}
+function fitThreeCamera() {
+  const S = state.three; if (!S || !S.camera) return;
+  const pts = state.frames.length ? state.frames : [{ x: 0, y: 0 }];
+  let minX = Math.min(...pts.map(p => p.x)), maxX = Math.max(...pts.map(p => p.x));
+  let minY = Math.min(...pts.map(p => p.y)), maxY = Math.max(...pts.map(p => p.y));
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  const span = Math.max(1.25, maxX - minX + state.config.carLength, maxY - minY + state.config.carWidth);
+  S.camera.position.set(cx + span * .72, span * .85, -cy + span * 1.05);
+  S.controls.target.set(cx, 0, -cy); S.camera.lookAt(S.controls.target); S.controls.update();
+}
+function resizeThree() {
+  const S = state.three, host = $('threeContainer'); if (!S || !S.renderer || !host) return;
+  const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
+  S.renderer.setSize(w, h, false); S.camera.aspect = w / h; S.camera.updateProjectionMatrix();
+}
+function resetThreeScene() {
+  const S = state.three; if (!S || !S.scene) return;
+  if (S.car) { S.scene.remove(S.car); S.car = createCarGroup(S.THREE); S.scene.add(S.car); }
+  buildThreeTrajectory(); fitThreeCamera(); refreshThreeCar();
+}
+function buildThreeTrajectory() {
+  const S = state.three; if (!S || !S.scene) return;
+  if (S.trajectory) { S.scene.remove(S.trajectory); S.trajectory.geometry.dispose(); S.trajectory.material.dispose(); S.trajectory = null; }
+  if (state.frames.length < 2) return;
+  const T = S.THREE, pts = state.frames.map(p => new T.Vector3(p.x, -.032, -p.y));
+  const curve = new T.CatmullRomCurve3(pts, false, 'centripetal', .1);
+  let span = 0; state.frames.forEach(p => { span = Math.max(span, Math.hypot(p.x, p.y)); });
+  const radius = Math.max(.002, Math.min(.008, span * .0004));
+  const geometry = new T.TubeGeometry(curve, Math.min(2400, Math.max(32, pts.length * 2)), radius, 6, false);
+  S.trajectory = new T.Mesh(geometry, new T.MeshBasicMaterial({ color: 0x8e2f2f })); S.scene.add(S.trajectory);
+}
+function render3D() {
+  const S = state.three;
+  if (!S || !S.renderer) { if (state.view === '3d' && !threeFailed) initThree(); return; }
+  refreshThreeCar(); S.controls.update(); S.renderer.render(S.scene, S.camera);
+}
+
+/* ===== SCHEMES / INITIALIZATION ===== */
+const SCHEME_KEY = 'mecanum_schemes_v1', LANG_KEY = 'mecanum_lang';
+function finite(v, fallback, min, max) {
+  const n = Number(v); return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+}
+function normalizeConfig(raw) {
+  const d = defaultConfig(), r = raw && typeof raw === 'object' ? raw : {};
+  const out = {
+    carWidth: finite(r.carWidth, d.carWidth, .05, 5), carLength: finite(r.carLength, d.carLength, .05, 5),
+    wheelDia: finite(r.wheelDia, d.wheelDia, .02, 2), mass: finite(r.mass, d.mass, .1, 10000),
+    inertia: finite(r.inertia, d.inertia, .001, 10000), muS: finite(r.muS, d.muS, 0, 3),
+    muK: finite(r.muK, d.muK, 0, 3), muRoll: finite(r.muRoll, d.muRoll, 0, 2),
+    segDur: finite(r.segDur, d.segDur, .1, 60), sync: r.sync !== false,
+    hands: {}, curves: {}
+  };
+  WHEEL_IDS.forEach(id => {
+    out.hands[id] = r.hands && Number(r.hands[id]) < 0 ? -1 : (r.hands ? 1 : d.hands[id]);
+    const src = r.curves && Array.isArray(r.curves[id]) ? r.curves[id] : d.curves[id];
+    out.curves[id] = src.slice(0, 30).map(s => ({ type: s && s.type === 'a' ? 'a' : 'v', v: finite(s && s.v, 0, -100, 100) }));
+    if (!out.curves[id].length) out.curves[id] = cloneCurve(d.curves[id]);
+  });
+  return out;
+}
+function applyConfig(raw) {
+  state.config = normalizeConfig(raw); state.currentWheel = 'FL';
+  writeInputs(); rbWheelSelectState(); renderSegRows(); drawLayout(); scheduleSim();
+}
+function getSchemes() {
+  try { const v = JSON.parse(localStorage.getItem(SCHEME_KEY) || '[]'); return Array.isArray(v) ? v : []; }
+  catch (_) { return []; }
+}
+function setSchemes(items) { localStorage.setItem(SCHEME_KEY, JSON.stringify(items)); }
+function openModal(id) { $(id).classList.add('show'); }
+function closeModal(id) { $(id).classList.remove('show'); }
+function refreshSchemeList() {
+  const host = $('schemeList'); if (!host) return;
+  const items = getSchemes(); host.innerHTML = '';
+  if (!items.length) { const p = document.createElement('div'); p.className = 'tbl-empty'; p.textContent = t('noSchemes'); host.appendChild(p); return; }
+  items.forEach((item, index) => {
+    const row = document.createElement('div'); row.className = 'scheme-item';
+    const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = item.name || ('Scheme ' + (index + 1)); nm.title = nm.textContent;
+    const dt = document.createElement('div'); dt.className = 'dt'; dt.textContent = item.date ? new Date(item.date).toLocaleDateString() : '';
+    const load = document.createElement('button'); load.type = 'button'; load.textContent = t('schemeLoad');
+    load.addEventListener('click', () => { applyConfig(item.config); closeModal('manageModal'); toast(t('loadedOk')); });
+    const del = document.createElement('button'); del.type = 'button'; del.textContent = t('schemeDel');
+    del.addEventListener('click', () => {
+      if (del.dataset.armed !== '1') {
+        del.dataset.armed = '1'; del.textContent = t('schemeDeleteConfirm');
+        setTimeout(() => { if (del.isConnected) { del.dataset.armed = '0'; del.textContent = t('schemeDel'); } }, 2500); return;
+      }
+      const next = getSchemes(); next.splice(index, 1); setSchemes(next); refreshSchemeList();
+    });
+    row.appendChild(nm); row.appendChild(dt); row.appendChild(load); row.appendChild(del); host.appendChild(row);
+  });
+}
+function bindSchemes() {
+  $('btnSave').addEventListener('click', () => { $('schemeName').value = t('saveTitle') + ' ' + new Date().toLocaleDateString(); openModal('saveModal'); $('schemeName').focus(); $('schemeName').select(); });
+  $('btnManage').addEventListener('click', () => { refreshSchemeList(); openModal('manageModal'); });
+  $('confirmSave').addEventListener('click', () => {
+    const name = $('schemeName').value.trim(); if (!name) { $('schemeName').focus(); return; }
+    const items = getSchemes(); items.unshift({ id: Date.now(), name, date: new Date().toISOString(), config: collectConfig() });
+    try { setSchemes(items); closeModal('saveModal'); toast(t('savedOk')); } catch (_) { toast(t('importErr')); }
+  });
+  $('btnDownload').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ app: 'mecanum-simulator', version: 1, config: collectConfig() }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'mecanum_scheme.json'; a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  });
+  $('btnImport').addEventListener('click', () => { $('importFile').value = ''; $('importFile').click(); });
+  $('importFile').addEventListener('change', async e => {
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    try { const data = JSON.parse(await file.text()); applyConfig(data.config || data); toast(t('importedOk')); }
+    catch (_) { toast(t('importErr')); }
+  });
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+  document.querySelectorAll('.modal-backdrop').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); }));
+  $('schemeName').addEventListener('keydown', e => { if (e.key === 'Enter') $('confirmSave').click(); });
+}
+function init() {
+  try { const saved = localStorage.getItem(LANG_KEY); if (['zh', 'en', 'ja'].includes(saved)) LANG = saved; } catch (_) {}
+  $('langSelect').value = LANG;
+  $('langSelect').addEventListener('change', () => { LANG = $('langSelect').value; try { localStorage.setItem(LANG_KEY, LANG); } catch (_) {} applyLang(); drawCurveChart(); renderCurrentView(); });
+  bindConfigInputs(); bindLayoutEditor(); bindCurveUI(); bindPlayback(); bindViews(); bindCurveCursor(); bindSchemes();
+  writeInputs(); rebuildWheelSelect(); renderSegRows(); applyLang(); updateProgressUI(); renderStatus();
+  window.addEventListener('resize', () => { drawLayout(); drawCurveChart(); if (state.view === '2d') draw2D(); resizeThree(); render3D(); });
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(() => { drawLayout(); if (state.view === 'curve') drawCurveChart(); if (state.view === '2d') draw2D(); resizeThree(); });
+    ro.observe($('layoutCanvas')); ro.observe($('curveCanvas')); ro.observe($('canvas2d')); ro.observe($('threeContainer'));
+  }
+  requestAnimationFrame(playbackLoop); runSimulation();
+}
+init();
+</script>
+</body>
+</html>
