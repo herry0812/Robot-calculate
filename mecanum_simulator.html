@@ -79,8 +79,8 @@
   .switch input:checked::after{transform:translateX(16px);}
   .hint{color:var(--text-dim); font-size:11px; margin-top:7px; line-height:1.5;}
   #layoutCanvas{width:100%; height:250px; display:block; background:#fbfcfe; border:1px solid #e3e9f0; border-radius:6px; cursor:pointer;}
-  .seg-head{display:grid; grid-template-columns:1fr 92px 42px 26px; gap:6px; color:var(--text-dim); font-size:11px; padding:0 1px 5px;}
-  .seg-row{display:grid; grid-template-columns:1fr 92px 42px 26px; gap:6px; align-items:center; margin-bottom:6px;}
+  .seg-head{display:grid; grid-template-columns:1fr 78px 60px 38px 26px; gap:6px; color:var(--text-dim); font-size:11px; padding:0 1px 5px;}
+  .seg-row{display:grid; grid-template-columns:1fr 78px 60px 38px 26px; gap:6px; align-items:center; margin-bottom:6px;}
   .seg-row select,.seg-row input{width:100%; min-width:0; border:1px solid #cfd8e3; border-radius:5px; padding:4px 5px; font-size:12px; outline:none; background:#fff; color:var(--text);}
   .seg-row .unit{font-size:11px;color:var(--text-dim);text-align:center;}
   .btn-del{border:1px solid #e2c9c9; background:#fff; color:#b45b5b; border-radius:5px; width:24px; height:24px; line-height:20px; padding:0; cursor:pointer; font-size:13px;}
@@ -208,7 +208,7 @@
         <label class="switch" style="margin-bottom:9px;"><input type="checkbox" id="syncWheels" checked><span data-l10n="syncLabel">是否四轮同步</span></label>
         <div class="field"><label data-l10n="selectWheel">选择对应的轮子</label><div class="grow"><select id="wheelSelect" style="width:100%;"></select></div></div>
         <div class="field"><label data-l10n="segDuration">单段时长</label><div class="grow"><input id="segDuration" type="number" step="0.1" min="0.1" value="2"><span class="unit">s</span></div></div>
-        <div class="seg-head"><span data-l10n="colType">参数类型</span><span data-l10n="colValue">数值</span><span data-l10n="colUnit">单位</span><span></span></div>
+        <div class="seg-head"><span data-l10n="colType">参数类型</span><span data-l10n="colValue">数值</span><span data-l10n="colDur">时长</span><span data-l10n="colUnit">单位</span><span></span></div>
         <div id="segRows"></div>
         <button class="btn-add" id="btnAddSeg">＋ <span data-l10n="addSeg">添加速度段</span></button>
         <div class="hint" data-l10n="curveHint">每行代表一个连续速度段，按行序依次执行；最后一段结束后保持末速度。</div>
@@ -305,8 +305,8 @@ const I18N = {
     material: '基本物料参数', mass: '整车质量', inertia: '整车转动惯量',
     muS: '辊子与地面静摩擦系数', muK: '辊子与地面动摩擦系数', muRoll: '辊子与地面滚动阻力系数',
     curves: '轮速曲线', syncLabel: '是否四轮同步', selectWheel: '选择对应的轮子',
-    segDuration: '单段时长', colType: '参数类型', colValue: '数值', colUnit: '单位', addSeg: '添加速度段',
-    curveHint: '每行代表一个连续速度段，按行序依次执行；最后一段结束后保持末速度。',
+    segDuration: '默认段时长', colType: '参数类型', colValue: '数值', colDur: '时长(s)', colUnit: '单位', addSeg: '添加速度段',
+    curveHint: '每行可单独设置时长(s)，按行序依次执行；最后一段结束后保持末速度。',
     status: '轮子实时状态', thWheel: '轮子', thHand: '旋向', thWheelSpeed: '轮子速度',
     thRollerSpeed: '辊子速度', thSlip: '滑移率', thForce: '驱动力', thSlipping: '是否打滑',
     demo: '演示视图', tabCurve: '轮速曲线', tab2D: '2D俯视', tab3D: '3D',
@@ -331,8 +331,8 @@ const I18N = {
     material: 'Body Parameters', mass: 'Body mass', inertia: 'Moment of inertia',
     muS: 'Static friction coefficient', muK: 'Kinetic friction coefficient', muRoll: 'Rolling resistance coefficient',
     curves: 'Wheel Speed Profile', syncLabel: 'Synchronize all four wheels', selectWheel: 'Wheel',
-    segDuration: 'Segment duration', colType: 'Type', colValue: 'Value', colUnit: 'Unit', addSeg: 'Add segment',
-    curveHint: 'Each row is a consecutive speed segment, executed in order. The final speed is held after the last segment.',
+    segDuration: 'Default seg. duration', colType: 'Type', colValue: 'Value', colDur: 'Dur.(s)', colUnit: 'Unit', addSeg: 'Add segment',
+    curveHint: 'Each row sets its own duration (s); segments run in order, then the final speed is held.',
     status: 'Live Wheel Status', thWheel: 'Wheel', thHand: 'Roller', thWheelSpeed: 'Wheel speed',
     thRollerSpeed: 'Roller speed', thSlip: 'Slip ratio', thForce: 'Drive force', thSlipping: 'Slipping',
     demo: 'Demo View', tabCurve: 'Speed curves', tab2D: '2D top view', tab3D: '3D',
@@ -357,8 +357,8 @@ const I18N = {
     material: '機体パラメータ', mass: '機体質量', inertia: '慣性モーメント',
     muS: '静止摩擦係数', muK: '動摩擦係数', muRoll: '転がり抵抗係数',
     curves: 'ホイール速度プロファイル', syncLabel: '4輪を同期', selectWheel: 'ホイール選択',
-    segDuration: '区間の長さ', colType: '種類', colValue: '値', colUnit: '単位', addSeg: '区間を追加',
-    curveHint: '各行は連続する速度区間で、上から順に実行されます。最後の区間の後は最終速度を保持します。',
+    segDuration: '既定区間長', colType: '種類', colValue: '値', colDur: '時間(s)', colUnit: '単位', addSeg: '区間を追加',
+    curveHint: '各行ごとに時間(s)を設定でき、上から順に実行。最後の区間後は最終速度を保持します。',
     status: 'ホイール状態', thWheel: 'ホイール', thHand: 'ローラ', thWheelSpeed: '車輪速度',
     thRollerSpeed: 'ローラ速度', thSlip: '滑り率', thForce: '駆動力', thSlipping: '滑り',
     demo: 'デモビュー', tabCurve: '速度曲線', tab2D: '2D平面', tab3D: '3D',
@@ -396,8 +396,8 @@ function applyLang() {
 const $ = id => document.getElementById(id);
 const WHEEL_IDS = ['FL', 'FR', 'RL', 'RR'];
 const COLORS = { FL: '#3f6d9e', FR: '#c07a3c', RL: '#4f8a63', RR: '#8a5c9e' };
-function cloneCurve(c) { return c.map(s => ({ type: s.type, v: s.v })); }
-function defaultCurve() { return [{ type: 'a', v: 0.4 }, { type: 'v', v: 0.8 }, { type: 'a', v: -0.4 }]; }
+function cloneCurve(c) { return c.map(s => ({ type: s.type, v: s.v, dur: s.dur })); }
+function defaultCurve() { return [{ type: 'a', v: 0.4, dur: 2 }, { type: 'v', v: 0.8, dur: 2 }, { type: 'a', v: -0.4, dur: 2 }]; }
 function defaultConfig() {
   const c = defaultCurve();
   return {
@@ -411,7 +411,8 @@ function defaultConfig() {
 const state = {
   config: defaultConfig(), currentWheel: 'FL', frames: [], duration: 0, time: 0,
   playing: false, view: 'curve', simError: null, simBusy: false,
-  three: null, layoutHover: null, liveFrame: null
+  three: null, layoutHover: null, liveFrame: null,
+  view2d: { zoom: 1, ox: 0, oy: 0 }
 };
 function wheelCenters(cfg) {
   const L = cfg.carLength, W = cfg.carWidth;
@@ -586,6 +587,8 @@ function renderSegRows() {
     sel.value = seg.type;
     const inp = document.createElement('input');
     inp.type = 'number'; inp.step = seg.type === 'v' ? '0.01' : '0.05'; inp.value = seg.v;
+    const dur = document.createElement('input');
+    dur.type = 'number'; dur.step = '0.1'; dur.min = '0.1'; dur.value = segDurOf(seg, state.config.segDur);
     const unit = document.createElement('span'); unit.className = 'unit'; unit.textContent = segUnit(seg.type);
     const del = document.createElement('button'); del.className = 'btn-del'; del.type = 'button'; del.innerHTML = '×';
     sel.addEventListener('change', () => {
@@ -595,33 +598,40 @@ function renderSegRows() {
     inp.addEventListener('input', () => {
       const v = parseFloat(inp.value); setSegment(i, { v: Number.isFinite(v) ? v : 0 }); scheduleSim();
     });
+    dur.addEventListener('input', () => {
+      const d = Math.max(0.1, parseFloat(dur.value) || 0); setSegment(i, { dur: d }); scheduleSim();
+    });
     del.addEventListener('click', () => {
       if (activeCurve().length <= 1) return;
       curveTargets().forEach(cc => { if (cc.length > 1) cc.splice(i, 1); });
       renderSegRows(); scheduleSim();
     });
-    row.appendChild(sel); row.appendChild(inp); row.appendChild(unit); row.appendChild(del);
+    row.appendChild(sel); row.appendChild(inp); row.appendChild(dur); row.appendChild(unit); row.appendChild(del);
     host.appendChild(row);
   });
 }
 function bindCurveUI() {
   $('btnAddSeg').addEventListener('click', () => {
-    curveTargets().forEach(c => c.push({ type: 'v', v: 0 })); renderSegRows(); scheduleSim();
+    curveTargets().forEach(c => c.push({ type: 'v', v: 0, dur: state.config.segDur })); renderSegRows(); scheduleSim();
   });
 }
-function evalProfile(segs, segDur, time) {
+function segDurOf(s, fb) { const d = Number(s && s.dur); return Number.isFinite(d) && d > 0 ? d : fb; }
+function evalProfile(segs, fallbackDur, time) {
   let u = 0, a = 0, t0 = 0;
   for (let i = 0; i < segs.length; i++) {
-    const s = segs[i], t1 = t0 + segDur;
+    const s = segs[i], dur = segDurOf(s, fallbackDur), t1 = t0 + dur;
     if (time < t1) {
       if (s.type === 'a') return { u: u + s.v * (time - t0), a: s.v };
       return { u: s.v, a: 0 };
     }
-    u = (s.type === 'a') ? u + s.v * segDur : s.v; a = 0; t0 = t1;
+    u = (s.type === 'a') ? u + s.v * dur : s.v; a = 0; t0 = t1;
   }
   return { u, a };
 }
-function wheelProfileDuration(cfg, id) { return Math.max(1, cfg.curves[id].length) * cfg.segDur; }
+function wheelProfileDuration(cfg, id) {
+  let t = 0; cfg.curves[id].forEach(s => { t += segDurOf(s, cfg.segDur); });
+  return Math.max(cfg.segDur, t);
+}
 function simDuration(cfg) {
   let d = 0; WHEEL_IDS.forEach(id => { d = Math.max(d, wheelProfileDuration(cfg, id)); });
   return Math.min(60, Math.max(cfg.segDur, d));
@@ -632,20 +642,24 @@ const WORKER_SOURCE = `
 'use strict';
 const DT = 0.001, REC = 4, GRAVITY = 9.81;
 const IDS = ['FL', 'FR', 'RL', 'RR'];
-function profile(segs, segDur, time) {
+function segDur(s, fallback) { const d = Number(s && s.dur); return Number.isFinite(d) && d > 0 ? d : fallback; }
+function profile(segs, fallbackDur, time) {
   let u = 0, t0 = 0;
   for (let i = 0; i < segs.length; i++) {
-    const s = segs[i], t1 = t0 + segDur;
+    const s = segs[i], dur = segDur(s, fallbackDur), t1 = t0 + dur;
     if (time < t1) return { u: s.type === 'a' ? u + s.v * (time - t0) : s.v };
-    u = s.type === 'a' ? u + s.v * segDur : s.v;
+    u = s.type === 'a' ? u + s.v * dur : s.v;
     t0 = t1;
   }
   return { u };
 }
 function durationOf(cfg) {
   let d = 0;
-  IDS.forEach(id => { d = Math.max(d, Math.max(1, cfg.curves[id].length) * cfg.segDur); });
-  return Math.min(60, Math.max(cfg.segDur, d));
+  IDS.forEach(id => {
+    let t = 0; cfg.curves[id].forEach(s => { t += segDur(s, cfg.segDur); });
+    d = Math.max(d, Math.max(cfg.segDur, t));
+  });
+  return Math.min(60, d);
 }
 function rotate(x, y, th) {
   const c = Math.cos(th), s = Math.sin(th);
@@ -668,6 +682,29 @@ function linearSolve(A, b, n) {
     }
   }
   return M.map(row => row[n]);
+}
+function wheelPosBody(cfg, id) {
+  return id === 'FL' ? { x: cfg.carLength / 2, y: cfg.carWidth / 2 } :
+    id === 'FR' ? { x: cfg.carLength / 2, y: -cfg.carWidth / 2 } :
+    id === 'RL' ? { x: -cfg.carLength / 2, y: cfg.carWidth / 2 } :
+    { x: -cfg.carLength / 2, y: -cfg.carWidth / 2 };
+}
+// 理论运动学：四轮无滑约束 [cosα, sinα, x·sinα-y·cosα]·[vx,vy,wz]^T = ui·cosα（车体系），
+// 最小二乘求解，作为演示轨迹的速度来源（不引入滚动阻力/摩擦导致的轨迹偏离）。
+function kinematicVelocity(cfg, us) {
+  const A = [], b = [];
+  IDS.forEach(id => {
+    const hand = cfg.hands[id] >= 0 ? 1 : -1;
+    const alpha = hand * Math.PI / 4, ci = Math.cos(alpha), si = Math.sin(alpha);
+    const p = wheelPosBody(cfg, id);
+    A.push([ci, si, p.x * si - p.y * ci]);
+    b.push(ci * us[id]);
+  });
+  const n = 3, ATA = [[0,0,0],[0,0,0],[0,0,0]], ATb = [0,0,0];
+  for (let i = 0; i < 4; i++) for (let r = 0; r < 3; r++) { ATb[r] += A[i][r] * b[i]; for (let c = 0; c < 3; c++) ATA[r][c] += A[i][r] * A[i][c]; }
+  for (let r = 0; r < 3; r++) ATA[r][r] += 1e-9;
+  const v = linearSolve(ATA, ATb, n) || [0, 0, 0];
+  return { vx: v[0], vy: v[1], wz: v[2] };
 }
 function contacts(s, cfg, us) {
   const N = cfg.mass * GRAVITY / 4;
@@ -756,12 +793,15 @@ self.onmessage = e => {
     for (let step = 0; step <= steps; step++) {
       const time = step * DT, us = {};
       IDS.forEach(id => { us[id] = profile(cfg.curves[id], cfg.segDur, time).u; });
+      // 按理论运动学求解车体系速度，旋转到世界系后驱动演示轨迹；接触力/打滑仅作可行性指示
+      const vb = kinematicVelocity(cfg, us);
+      const cw = Math.cos(s.th), sw = Math.sin(s.th);
+      s.vx = cw * vb.vx - sw * vb.vy;
+      s.vy = sw * vb.vx + cw * vb.vy;
+      s.wz = vb.wz;
       const c = contacts(s, cfg, us);
       if (step % REC === 0 || step === steps) frames.push(frame(time, s, c));
       if (step === steps) break;
-      s.vx += c.Fx / cfg.mass * DT;
-      s.vy += c.Fy / cfg.mass * DT;
-      s.wz += c.Mz / cfg.inertia * DT;
       s.x += s.vx * DT;
       s.y += s.vy * DT;
       s.th += s.wz * DT;
@@ -792,6 +832,7 @@ function ensureWorker() {
     } else {
       state.simError = null; state.frames = msg.frames || []; state.duration = msg.duration || 0;
       state.time = 0; state.playing = false; state.liveFrame = sampleAt(0);
+      state.view2d = { zoom: 1, ox: 0, oy: 0 };
       resetThreeScene();
     }
     updateSimStatus(); updateToolbarLabels(); updateProgressUI(); renderStatus(); renderCurrentView(); drawCurveChart();
@@ -929,6 +970,30 @@ function computeFit2D(w, h) {
   return f ? { scale, cx: w / 2 + f.y * scale, cy: h / 2 + f.x * scale } : { scale, cx: w / 2, cy: h / 2 };
 }
 function worldTo2D(x, y, T) { return { x: T.cx - y * T.scale, y: T.cy - x * T.scale }; }
+function applyView2D(base) {
+  const z = state.view2d.zoom;
+  return { scale: base.scale * z, cx: base.cx + state.view2d.ox, cy: base.cy + state.view2d.oy };
+}
+function bind2DZoom() {
+  canvas2d.addEventListener('wheel', e => {
+    e.preventDefault();
+    const rect = canvas2d.getBoundingClientRect();
+    const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    const base = computeFit2D(rect.width, rect.height);
+    const cur = applyView2D(base);
+    const worldX = (cur.cy - sy) / cur.scale, worldY = (cur.cx - sx) / cur.scale;
+    const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+    const z2 = Math.max(0.2, Math.min(10, state.view2d.zoom * factor));
+    const ns = base.scale * z2;
+    state.view2d.zoom = z2;
+    state.view2d.ox = sx + worldY * ns - base.cx;
+    state.view2d.oy = sy + worldX * ns - base.cy;
+    draw2D();
+  }, { passive: false });
+  canvas2d.addEventListener('dblclick', () => {
+    state.view2d = { zoom: 1, ox: 0, oy: 0 }; draw2D();
+  });
+}
 function drawGrid(ctx, w, h, T) {
   const choices = [0.1, 0.2, 0.5, 1, 2, 5, 10];
   let step = choices.find(v => v * T.scale >= 34) || 10;
@@ -988,7 +1053,7 @@ function draw2D() {
   if (!state.frames.length) {
     ctx.fillStyle = '#8a9bac'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(t('emptyFrames'), w / 2, h / 2); return;
   }
-  const T = computeFit2D(w, h);
+  const T = applyView2D(computeFit2D(w, h));
   drawGrid(ctx, w, h, T);
   ctx.beginPath();
   state.frames.forEach((p, i) => { const q = worldTo2D(p.x, p.y, T); if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); });
@@ -1021,11 +1086,11 @@ function buildSpeedPoints(id, duration) {
   return pts;
 }
 function buildAccelSegments(id, duration) {
-  const cfg = state.config, out = [];
+  const cfg = state.config, out = []; let t0 = 0;
   for (let i = 0; i < cfg.curves[id].length; i++) {
-    const t0 = i * cfg.segDur, t1 = Math.min(duration, (i + 1) * cfg.segDur);
-    if (t0 >= duration) break;
-    out.push({ t0, t1, a: cfg.curves[id][i].type === 'a' ? cfg.curves[id][i].v : 0 });
+    const s = cfg.curves[id][i], dur = segDurOf(s, cfg.segDur), t1 = Math.min(duration, t0 + dur);
+    if (t0 < duration) out.push({ t0, t1, a: s.type === 'a' ? s.v : 0 });
+    t0 += dur;
   }
   if (!out.length) out.push({ t0: 0, t1: duration, a: 0 });
   return out;
@@ -1152,6 +1217,8 @@ function buildThree() {
   S.camera = new T.PerspectiveCamera(42, w / h, .01, 200);
   S.controls = new S.OrbitControls(S.camera, S.renderer.domElement);
   S.controls.enableDamping = true; S.controls.dampingFactor = .08;
+  S.controls.enableZoom = true; // 鼠标滚轮缩放
+  if (T.MOUSE) S.controls.mouseButtons = { LEFT: T.MOUSE.ROTATE, MIDDLE: T.MOUSE.ROTATE, RIGHT: T.MOUSE.PAN };
   S.scene.add(new T.HemisphereLight(0xffffff, 0xc7d2df, 2.1));
   const sun = new T.DirectionalLight(0xffffff, 2.0); sun.position.set(3, 6, 4); S.scene.add(sun);
   const ground = new T.Mesh(new T.PlaneGeometry(30, 30), new T.MeshStandardMaterial({ color: 0xf7f9fc, roughness: 1 }));
@@ -1255,7 +1322,7 @@ function normalizeConfig(raw) {
   WHEEL_IDS.forEach(id => {
     out.hands[id] = r.hands && Number(r.hands[id]) < 0 ? -1 : (r.hands ? 1 : d.hands[id]);
     const src = r.curves && Array.isArray(r.curves[id]) ? r.curves[id] : d.curves[id];
-    out.curves[id] = src.slice(0, 30).map(s => ({ type: s && s.type === 'a' ? 'a' : 'v', v: finite(s && s.v, 0, -100, 100) }));
+    out.curves[id] = src.slice(0, 30).map(s => ({ type: s && s.type === 'a' ? 'a' : 'v', v: finite(s && s.v, 0, -100, 100), dur: finite(s && s.dur, finite(r.segDur, d.segDur, .1, 60), .1, 60) }));
     if (!out.curves[id].length) out.curves[id] = cloneCurve(d.curves[id]);
   });
   return out;
@@ -1319,7 +1386,7 @@ function init() {
   try { const saved = localStorage.getItem(LANG_KEY); if (['zh', 'en', 'ja'].includes(saved)) LANG = saved; } catch (_) {}
   $('langSelect').value = LANG;
   $('langSelect').addEventListener('change', () => { LANG = $('langSelect').value; try { localStorage.setItem(LANG_KEY, LANG); } catch (_) {} applyLang(); drawCurveChart(); renderCurrentView(); });
-  bindConfigInputs(); bindLayoutEditor(); bindCurveUI(); bindPlayback(); bindViews(); bindCurveCursor(); bindSchemes();
+  bindConfigInputs(); bindLayoutEditor(); bindCurveUI(); bindPlayback(); bindViews(); bindCurveCursor(); bind2DZoom(); bindSchemes();
   writeInputs(); rebuildWheelSelect(); renderSegRows(); applyLang(); updateProgressUI(); renderStatus();
   window.addEventListener('resize', () => { drawLayout(); drawCurveChart(); if (state.view === '2d') draw2D(); resizeThree(); render3D(); });
   if (window.ResizeObserver) {
