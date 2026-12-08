@@ -286,7 +286,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v1.8</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v1.9</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -2567,10 +2567,11 @@ const App = {
   },
 
   // 位置行的绝对基准：各层的初始高度。单层用当前参数；
-  // 复合时两层共用第 1 层初始高度作为统一基准，两条 s 曲线可直接对比。
+  // 复合时两层分别加各自的初始高度，在同一坐标系中显示绝对位置，
+  // 两条 s 曲线的纵向差即两层的实际高低差。
   _layerInitialHt(idx) {
     if (this.state.camType === 'compound') {
-      const ls = this.state.layerStore && this.state.layerStore[0];
+      const ls = this.state.layerStore && this.state.layerStore[idx];
       const v = ls && ls.params ? Number(ls.params.initialHt) : NaN;
       return isFinite(v) ? v : 0;
     }
