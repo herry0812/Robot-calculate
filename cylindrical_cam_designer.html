@@ -286,7 +286,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v2.1</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v2.2</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -1401,7 +1401,13 @@ const App = {
     document.title = this.t('title');
     this.localizeDefaultSegNames();
     if (this.state.segments && this.state.segments.length) this.renderSegTable(true);
-    if (this.state.alerts) this.renderAlerts(this.state.alerts);
+    // 校验/提示文案是在计算时按当时语言生成的，单靠 renderAlerts 重排旧字符串不会翻译，
+    // 因此切换语言后按新语言重算一遍（含输入自检与各项校核）。
+    if (this.state.params) {
+      this.compute();
+    } else if (this.state.alerts && this.state.alerts.length) {
+      this.renderAlerts(this.state.alerts);
+    }
     this.renderAllViz();
     if (this.renderCards) this.renderCards();
     if (this.updateStatus) this.updateStatus();
