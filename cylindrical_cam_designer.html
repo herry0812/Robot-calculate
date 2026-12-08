@@ -286,7 +286,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v2.0</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v2.1</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -2854,15 +2854,20 @@ const App = {
         } else {
           lines.push({ p: r.label + '₁ ', v: vL0, col: colL0 });
           lines.push({ p: r.label + '₂ ', v: vL1, col: colL1 });
+          // 位置行追加高度差 Δs = s₂ - s₁（含初始高度差的绝对位置差）
+          if (r.key === 's' && vL1 !== null && isFinite(vL1)) {
+            lines.push({ p: 'Δs ', v: vL1 - vL0, col: this.cssVar('--text-dim'), sign: true });
+          }
         }
       } else {
         lines.push({ p: r.label + ' ', v: vL0, col: colL0 });
       }
 
+      const fmtL = (l) => l.p + (l.sign && l.v > 0 ? '+' : '') + this.fmtProbe(l.v) + ' ' + r.unit;
       ctx.font = '600 12px sans-serif';
-      const textBody = lines.map(l => l.p + this.fmtProbe(l.v) + ' ' + r.unit).join('  ');
+      const textBody = lines.map(fmtL).join('  ');
       const tw = ctx.measureText(textBody).width + 22;
-      const boxH = isCompound && r.key !== 'torqueNmm' ? 30 : 20;
+      const boxH = lines.length > 1 ? 18 + (lines.length - 1) * 12 : 20;
       let tx = x + 10; if (tx + tw > right) tx = x - tw - 10;
       if (tx < 4) tx = 4;
 
@@ -2880,16 +2885,14 @@ const App = {
         ctx.textBaseline = 'middle';
         ctx.fillStyle = lines[0].col;
         ctx.fillRect(tx + 1, ty + 3, 3, 14);
-        ctx.fillText(lines[0].p + this.fmtProbe(lines[0].v) + ' ' + r.unit, tx + 10, ty + 10);
+        ctx.fillText(fmtL(lines[0]), tx + 10, ty + 10);
       } else {
-        ctx.fillStyle = colL0;
-        ctx.fillRect(tx + 1, ty + 3, 3, 10);
-        ctx.fillRect(tx + 1, ty + 16, 3, 10);
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = colL0;
-        ctx.fillText(lines[0].p + this.fmtProbe(lines[0].v) + ' ' + r.unit, tx + 10, ty + 9);
-        ctx.fillStyle = colL1;
-        ctx.fillText(lines[1].p + this.fmtProbe(lines[1].v) + ' ' + r.unit, tx + 10, ty + 21);
+        lines.forEach((l, i) => {
+          ctx.fillStyle = l.col;
+          ctx.fillRect(tx + 1, ty + 3 + i * 12, 3, 10);
+          ctx.fillText(fmtL(l), tx + 10, ty + 9 + i * 12);
+        });
       }
     });
     ctx.restore();
