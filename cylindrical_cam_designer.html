@@ -286,7 +286,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v1.9</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v2.0</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -2687,7 +2687,7 @@ const App = {
       ctx.setLineDash([]);
       ctx.beginPath();
       pts.forEach((pt, i) => {
-        const v = this._curveLayerVal(row, pt);
+        const v = this._curveLayerVal(row, pt, 0);
         const x = xToPx(pt.phi), y = yToPx(v);
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
@@ -2698,7 +2698,7 @@ const App = {
         ctx.setLineDash([5, 3]);
         ctx.beginPath();
         L1.forEach((pt, i) => {
-          const v = this._curveLayerVal(row, pt);
+          const v = this._curveLayerVal(row, pt, 1);
           const x = xToPx(pt.phi), y = yToPx(v);
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         });
