@@ -218,6 +218,9 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 .trans-lbl{color:var(--ink2)}
 .trans-eq,.trans-min,.trans-unit{font-family:var(--mono);color:var(--ink3)}
 .trans-warn{color:var(--bad);font-family:var(--mono)}
+.trans-sync{display:inline-flex;align-items:center;gap:2px;color:var(--ink2);white-space:nowrap}
+.trans-sync input{width:auto;max-width:none;padding:0;margin:0}
+.trans-end{color:var(--ink3)}
 .seg-trans.trans-bad{background:var(--badbg);border-color:#f2c2bc}
 .seg-sum{margin:6px 8px 2px;padding:3px 7px;border-radius:3px;font-family:var(--mono);font-size:11px}
 .sum-ok{background:var(--okbg);color:var(--ok);border:1px solid #b9e0c8}
@@ -286,7 +289,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v2.4</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v2.5</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -671,8 +674,11 @@ Object.assign(I18N.zh, {
   transByRatio: "比例",
   transByLength: "长度",
   transTooShort: "过渡 {l} mm < 最小 {d} mm",
-  transCap: "填写 {v} mm 超过本段上限 {max} mm（弧长的 {pct}%），实际按 {max} mm 计算",
-  transCapShort: "填写 {v} mm 超过本段上限 {max} mm（弧长的 {pct}%），仍小于最小 {d} mm，本段长度不足：请加大基圆直径或段转角，或减小随动器直径",
+  transCap: "填写 {v} mm 超过上限 {max} mm（两端合计 49% 均分），实际按 {max} mm 计算",
+  transCapShort: "填写 {v} mm 超过上限 {max} mm（两端合计 49% 均分），仍小于最小 {d} mm，本段长度不足：请加大基圆直径或段转角，或减小随动器直径",
+  transSync: "同步", transIn: "起始", transOut: "结束",
+  transSumCap: "两端过渡合计 {sum}% 超过 49% 上限，按 起始 {a}% / 结束 {b}% 计算",
+  transEndShort: "{end}过渡 {l} mm < 最小 {d} mm",
   transMin: "最小 {d} mm（≈{r}%）",
   legS: "位置", legV: "速度", legA: "加速度", legJ: "跃度", legAlpha: "压力角", legF: "受力",
   legFaxial: "沿运动方向", legN: "法向正压力", legTorque: "输入扭矩",
@@ -728,7 +734,8 @@ Object.assign(I18N.zh, {
   alertRollerAnglesSug: "只填数字并用逗号分隔，例如 120, 240。",
   alertTransValue: "第 {i} 段「过渡长度/比例」无效（{v}），必须大于 0。",
   alertTransValueSug: "填入大于 0 的过渡长度（mm）或过渡比例（%）。",
-  alertTransShort: "第 {seg} 段梯形过渡长度 {l} mm 小于最小允许值 {d} mm（由随动器直径决定），当前 {cur}%，建议不小于 {r}%。",
+  alertTransShort: "第 {seg} 段{end}梯形过渡长度 {l} mm 小于最小允许值 {d} mm（由随动器直径决定），当前 {cur}%，建议不小于 {r}%。",
+  alertTransSum: "第 {seg} 段两端过渡合计超过弧长的 49%，已按 起始 {a}% / 结束 {b}% 计算。",
   sugTransShort: "将过渡比例增大到 {r}% 以上，或增大该段转角/基圆直径，或减小随动器直径。",
   alertTransImpossible: "第 {seg} 段转角过小或随动器直径过大：最小过渡长度已超过该段弧长的 49%，无法形成有效梯形过渡（弧长 {arc} mm，随动器直径 {d} mm）。",
   sugTransImpossible: "增大该段转角或基圆直径，或减小随动器直径，或改用其他运动规律。",
@@ -781,8 +788,11 @@ Object.assign(I18N.en, {
   transByRatio: "Ratio",
   transByLength: "Length",
   transTooShort: "Blend {l} mm < min {d} mm",
-  transCap: "Entered {v} mm exceeds the segment limit {max} mm ({pct}% of arc); using {max} mm",
-  transCapShort: "Entered {v} mm exceeds the segment limit {max} mm ({pct}% of arc) and is still below the minimum {d} mm — lengthen the segment or increase the base diameter / reduce the follower diameter",
+  transCap: "Entered {v} mm exceeds the limit {max} mm (49% shared by both ends); using {max} mm",
+  transCapShort: "Entered {v} mm exceeds the limit {max} mm (49% shared by both ends) and is still below the minimum {d} mm — lengthen the segment or increase the base diameter / reduce the follower diameter",
+  transSync: "Sync", transIn: "In", transOut: "Out",
+  transSumCap: "Both transitions total {sum}% over the 49% limit; using in {a}% / out {b}%",
+  transEndShort: "{end} transition {l} mm < min {d} mm",
   transMin: "Min {d} mm (≈{r}%)",
   legS: "Position", legV: "Velocity", legA: "Acceleration", legJ: "Jerk", legAlpha: "Pressure angle", legF: "Force",
   legFaxial: "Axial (motion)", legN: "Normal force", legTorque: "Input torque",
@@ -838,7 +848,8 @@ Object.assign(I18N.en, {
   alertRollerAnglesSug: "Enter numbers only, separated by commas, e.g. 120, 240.",
   alertTransValue: "Segment {i}: blend length/ratio is invalid ({v}); it must be greater than 0.",
   alertTransValueSug: "Enter a blend length (mm) or ratio (%) greater than 0.",
-  alertTransShort: "Segment {seg}: trapezoid blend length {l} mm is below the minimum {d} mm (set by follower diameter); current {cur}%, recommended ≥ {r}%.",
+  alertTransShort: "Segment {seg}: {end}trapezoid blend length {l} mm is below the minimum {d} mm (set by follower diameter); current {cur}%, recommended ≥ {r}%.",
+  alertTransSum: "Segment {seg}: the two transitions total more than 49% of the arc; using in {a}% / out {b}%.",
   sugTransShort: "Increase the blend ratio to at least {r}%, or enlarge the segment angle / base diameter, or reduce the follower diameter.",
   alertTransImpossible: "Segment {seg}: the minimum blend length exceeds 49% of the segment arc, so a valid trapezoid cannot be formed (arc {arc} mm, follower dia {d} mm).",
   sugTransImpossible: "Increase the segment angle or base diameter, reduce the follower diameter, or choose another motion law.",
@@ -891,8 +902,11 @@ Object.assign(I18N.ja, {
   transByRatio: "比率",
   transByLength: "長さ",
   transTooShort: "遷移 {l} mm < 最小 {d} mm",
-  transCap: "入力 {v} mm は区間上限 {max} mm（弧長の {pct}%）を超えるため、{max} mm で計算します",
-  transCapShort: "入力 {v} mm は区間上限 {max} mm（弧長の {pct}%）を超え、最小 {d} mm 未満です。区間角度か基礎円径を大きくするか、フォロワ径を小さくしてください",
+  transCap: "入力 {v} mm は上限 {max} mm（両端合計 49% を均分）を超えるため、{max} mm で計算します",
+  transCapShort: "入力 {v} mm は上限 {max} mm（両端合計 49% を均分）を超え、最小 {d} mm 未満です。区間角度か基礎円径を大きくするか、フォロワ径を小さくしてください",
+  transSync: "同期", transIn: "始点", transOut: "終点",
+  transSumCap: "両端の遷移合計 {sum}% が上限 49% を超えるため、始点 {a}% / 終点 {b}% で計算します",
+  transEndShort: "{end}遷移 {l} mm < 最小 {d} mm",
   transMin: "最小 {d} mm（≈{r}%）",
   legS: "位置", legV: "速度", legA: "加速度", legJ: "躍度", legAlpha: "圧力角", legF: "荷重",
   legFaxial: "運動方向", legN: "法線方向の荷重", legTorque: "入力トルク",
@@ -948,7 +962,8 @@ Object.assign(I18N.ja, {
   alertRollerAnglesSug: "数値のみをカンマ区切りで入力してください（例：120, 240）。",
   alertTransValue: "第 {i} 区間の「遷移長さ/比率」が無効です（{v}）。0 より大きい必要があります。",
   alertTransValueSug: "0 より大きい遷移長さ（mm）または遷移比率（%）を入力してください。",
-  alertTransShort: "第 {seg} 区間：台形の遷移長さ {l} mm が最小値 {d} mm（フォロワ径で決定）未満です。現在 {cur}%、{r}% 以上を推奨。",
+  alertTransShort: "第 {seg} 区間：{end}台形の遷移長さ {l} mm が最小値 {d} mm（フォロワ径で決定）未満です。現在 {cur}%、{r}% 以上を推奨。",
+  alertTransSum: "第 {seg} 区間：両端の遷移合計が弧長の 49% を超えるため、始点 {a}% / 終点 {b}% で計算します。",
   sugTransShort: "遷移比率を {r}% 以上に増やすか、区間角度/基円径を大きくするか、フォロワ径を小さくしてください。",
   alertTransImpossible: "第 {seg} 区間：最小遷移長さが区間弧長の 49% を超え、有効な台形遷移を形成できません（弧長 {arc} mm、フォロワ径 {d} mm）。",
   sugTransImpossible: "区間角度または基円径を大きくするか、フォロワ径を小さくするか、別の運動規則を選択してください。",
@@ -1223,42 +1238,51 @@ const MotionLaws = {
 
   /* 梯形（三次过渡）Trapezoidal with cubic transitions
      速度曲线为梯形：两端用三次平滑（smoothstep）过渡，中间恒加速。
-     过渡区比例 tr（每端占整段比例，默认 0.125），e = 2*tr。
+     trIn / trOut：起始端、结束端过渡区各占整段的比例（默认相等 0.125）。
+     半段归一化过渡长度 eIn=2*trIn、eOut=2*trOut，需 eIn+eOut ≤ 0.98（两端合计 ≤ 49%）。
      位移/速度/加速度/跃度均首尾连续（s(0)=0, s(1)=h, v(0)=v(1)=0, a(0)=a(1)=0）。
   */
-  trap_cubic: (tau, h, phimax, tr = 0.125) => {
-    const e = Math.min(Math.max(2 * tr, 1e-4), 0.98);
+  trap_cubic: (tau, h, phimax, trIn = 0.125, trOut = null) => {
+    const clampE = (x) => Math.min(Math.max(x, 1e-4), 0.98);
+    let eIn = clampE(2 * trIn);
+    let eOut = clampE(2 * (trOut == null ? trIn : trOut));
+    const sumE = eIn + eOut;
+    if (sumE > 0.98) { const k = 0.98 / sumE; eIn *= k; eOut *= k; }
+    const A = 1 - (eIn + eOut) / 2;               // 半段加速度面积（速度峰值系数）
     const S = (x) => 3 * x * x - 2 * x * x * x;   // 三次 smoothstep 0→1
     const dS = (x) => 6 * x - 6 * x * x;          // dS/dx
+    const tMid = 1 - eOut;                        // 半段内减速过渡起点
+    const dMid = tMid - eIn;
+    const I2mid = 0.15 * eIn * eIn + 0.5 * eIn * dMid + 0.5 * dMid * dMid;
     const half = (t) => {                          // 前半段 0..1 的形状函数
       let I1, I2, g, dg;
-      if (t <= e) {
-        const u = t / e;
-        I1 = e * (u * u * u - u * u * u * u / 2);
-        I2 = e * e * (u * u * u * u / 4 - u * u * u * u * u / 10);
-        g = S(u); dg = dS(u) / e;
-      } else if (t <= 1 - e) {
-        const d = t - e;
-        I1 = 0.5 * e + d;
-        I2 = 0.15 * e * e + 0.5 * e * d + 0.5 * d * d;
+      if (t <= eIn) {
+        const u = t / eIn;
+        I1 = eIn * (u * u * u - u * u * u * u / 2);
+        I2 = eIn * eIn * (u * u * u * u / 4 - u * u * u * u * u / 10);
+        g = S(u); dg = dS(u) / eIn;
+      } else if (t <= tMid) {
+        const d = t - eIn;
+        I1 = 0.5 * eIn + d;
+        I2 = 0.15 * eIn * eIn + 0.5 * eIn * d + 0.5 * d * d;
         g = 1; dg = 0;
       } else {
-        const w = (1 - t) / e;
-        I1 = 1 - e - e * w * w * w + 0.5 * e * w * w * w * w;
-        I2 = (1.15 * e * e - 1.5 * e + 0.5) + e * (1 - e) * (1 - w)
-           - (e * e) * (1 - Math.pow(w, 4)) / 4 + 0.1 * e * e * (1 - Math.pow(w, 5));
-        g = S(w); dg = -dS(w) / e;
+        const w = (1 - t) / eOut;
+        I1 = A - eOut * (w * w * w - w * w * w * w / 2);
+        I2 = I2mid + eOut * (A * (1 - w) - eOut * (1 - Math.pow(w, 4)) / 4 + eOut * (1 - Math.pow(w, 5)) / 10);
+        g = S(w); dg = -dS(w) / eOut;
       }
       return { I1, I2, g, dg };
     };
     const firstHalf = tau <= 0.5;
     const t = firstHalf ? tau / 0.5 : (1 - tau) / 0.5;
     const r = half(t);
-    const norm = 1 - e;
-    const s1 = h * r.I2 / norm;
-    const v1 = 2 * h / (norm * phimax) * r.I1;
-    const a1 = 4 * h / (norm * phimax * phimax) * r.g;
-    const j1 = 8 * h / (norm * phimax * phimax * phimax) * r.dg;
+    // 半段位移形状总量（非对称时 ≠ A/2），据此归一化，保证 s(0.5)=h/2
+    const halfTotal = half(1).I2;
+    const s1 = h * r.I2 / (2 * halfTotal);
+    const v1 = h * r.I1 / (halfTotal * phimax);
+    const a1 = 2 * h * r.g / (halfTotal * phimax * phimax);
+    const j1 = 4 * h * r.dg / (halfTotal * phimax * phimax * phimax);
     if (firstHalf) return { s: s1, v: v1, a: a1, j: j1 };
     return { s: h - s1, v: v1, a: -a1, j: j1 };
   },
@@ -1269,7 +1293,8 @@ const MotionLaws = {
     if (!fn) { console.warn('Unknown law:', lawKey); return { s: 0, v: 0, a: 0, j: 0 }; }
     if (lawKey === 'mod_trap' || lawKey === 'trap_cubic') {
       const tr = (extra && extra.transitionRatio) || 0.125;
-      return MotionLaws[lawKey](tau, h, phimax, tr);
+      const tr2 = (extra && extra.transitionRatioOut != null) ? extra.transitionRatioOut : tr;
+      return MotionLaws[lawKey](tau, h, phimax, tr, tr2);
     }
     return fn(tau, h, phimax);
   }
@@ -1568,46 +1593,80 @@ const App = {
       const speedDisp = speedFollow ? defSpeed : seg.speed;
       const massDisp = massFollow ? (isNaN(defMass) ? '' : defMass) : seg.mass;
 
-      // 梯形过渡可编辑行（比例 / 长度）
+      // 梯形过渡可编辑行（比例 / 长度；梯形三次过渡可分别设起始/结束端并可选同步）
       let transRow = '';
       if (seg.law === 'trap_cubic' || seg.law === 'mod_trap') {
         const RbNow = (parseFloat((document.getElementById('p_baseDia') || {}).value) || 80) / 2;
         const rollerDia = parseFloat((document.getElementById('p_rollerDia') || {}).value) || 8;
         const arc = RbNow * Math.abs(seg.angle) * Math.PI / 180;
         const mode = seg.transitionMode === 'length' ? 'length' : 'ratio';
-        // 用户填写的比例（换算值）；tr 为钳制后的实际生效比例（上限 49%）
-        const wantTr = mode === 'length'
-          ? (seg.transitionLength > 0 && arc > 0 ? seg.transitionLength / arc : 0.125)
-          : (seg.transitionRatio != null ? seg.transitionRatio : 0.125);
-        const tr = this.getSegTr(seg, RbNow);
-        const lenMm = tr * arc;          // 实际生效的过渡长度
-        const lenWant = wantTr * arc;    // 用户填写的过渡长度
-        const capped = arc > 0 && wantTr > 0.49 + 1e-9;   // 超出 49% 被钳制
+        const isTrap = seg.law === 'trap_cubic';
+        const split = isTrap && seg.transSync === false;
+        const pair = this.getSegTrPair(seg, RbNow);
+        const trIn = pair.in, trOut = pair.out;
+        // 未钳制的用户值，用于提示（不静默改回）
+        const rawTr = (lenV, ratioV) => mode === 'length'
+          ? (lenV > 0 && arc > 0 ? lenV / arc : 0.125)
+          : (ratioV != null && ratioV > 0 ? ratioV : 0.125);
+        const rawIn = split ? rawTr(seg.transitionLengthIn, seg.transitionRatioIn)
+                            : rawTr(seg.transitionLength, seg.transitionRatio);
+        const rawOut = split ? rawTr(seg.transitionLengthOut, seg.transitionRatioOut) : rawIn;
+        const cappedSum = isTrap && rawIn + rawOut > 0.49 + 1e-9;
         const minPct = arc > 0 ? (rollerDia / arc * 100) : 0;
-        const bad = lenMm + 1e-9 < rollerDia;
-        const val = mode === 'length'
-          ? (seg.transitionLength > 0 ? seg.transitionLength : lenMm).toFixed(2)
-          : (tr * 100).toFixed(2);
-        const eq = mode === 'ratio'
-          ? '≈ ' + lenMm.toFixed(2) + ' mm'
-          : '≈ ' + (tr * 100).toFixed(1) + ' %' + (capped ? '（' + lenMm.toFixed(2) + ' mm）' : '');
+        const unit = mode === 'ratio' ? '%' : 'mm';
+        const valSingle = mode === 'length'
+          ? (seg.transitionLength > 0 ? seg.transitionLength : trIn * arc).toFixed(2)
+          : (trIn * 100).toFixed(2);
+        const valIn = mode === 'length'
+          ? (seg.transitionLengthIn > 0 ? seg.transitionLengthIn : trIn * arc).toFixed(2)
+          : (trIn * 100).toFixed(2);
+        const valOut = mode === 'length'
+          ? (seg.transitionLengthOut > 0 ? seg.transitionLengthOut : trOut * arc).toFixed(2)
+          : (trOut * 100).toFixed(2);
+        const eq = split
+          ? '≈ ' + (mode === 'ratio'
+              ? (trIn * arc).toFixed(2) + ' / ' + (trOut * arc).toFixed(2) + ' mm'
+              : (trIn * 100).toFixed(1) + ' / ' + (trOut * 100).toFixed(1) + ' %')
+          : '≈ ' + (trIn * 100).toFixed(1) + ' %' + (cappedSum ? '（' + (trIn * arc).toFixed(2) + ' mm）' : '');
+        const badIn = trIn * arc + 1e-9 < rollerDia;
+        const badOut = trOut * arc + 1e-9 < rollerDia;
         let warn = '';
-        if (capped) {
-          // 明确告知：填写值超上限、实际按上限计算；若上限仍小于最小长度则说明本段无解
-          warn = `<span class="trans-warn">⚠ ${this.t(bad ? 'transCapShort' : 'transCap', {
-            v: lenWant.toFixed(2), max: lenMm.toFixed(2), pct: '49', d: rollerDia.toFixed(2)
-          })}</span>`;
-        } else if (bad) {
-          warn = `<span class="trans-warn">⚠ ${this.t('transTooShort', { l: lenMm.toFixed(2), d: rollerDia.toFixed(2) })}</span>`;
+        if (cappedSum) {
+          if (split) {
+            warn = `<span class="trans-warn">⚠ ${this.t('transSumCap', {
+              sum: ((rawIn + rawOut) * 100).toFixed(1), a: (trIn * 100).toFixed(1), b: (trOut * 100).toFixed(1)
+            })}</span>`;
+          } else {
+            warn = `<span class="trans-warn">⚠ ${this.t((badIn || badOut) ? 'transCapShort' : 'transCap', {
+              v: (rawIn * arc).toFixed(2), max: (trIn * arc).toFixed(2), d: rollerDia.toFixed(2)
+            })}</span>`;
+          }
+        } else {
+          const parts = [];
+          if (split) {
+            if (badIn) parts.push(this.t('transEndShort', { end: this.t('transIn'), l: (trIn * arc).toFixed(2), d: rollerDia.toFixed(2) }));
+            if (badOut) parts.push(this.t('transEndShort', { end: this.t('transOut'), l: (trOut * arc).toFixed(2), d: rollerDia.toFixed(2) }));
+          } else if (badIn) {
+            parts.push(this.t('transTooShort', { l: (trIn * arc).toFixed(2), d: rollerDia.toFixed(2) }));
+          }
+          if (parts.length) warn = `<span class="trans-warn">⚠ ${parts.join('；')}</span>`;
         }
-        transRow = `<div class="seg-trans ${(bad || capped) ? 'trans-bad' : ''}">
+        transRow = `<div class="seg-trans ${(badIn || badOut || cappedSum) ? 'trans-bad' : ''}">
           <span class="trans-lbl">${this.t('segTransLbl')}</span>
           <select onchange="App.setTransMode(${i},this.value)">
             <option value="ratio" ${mode === 'ratio' ? 'selected' : ''}>${this.t('transByRatio')}</option>
             <option value="length" ${mode === 'length' ? 'selected' : ''}>${this.t('transByLength')}</option>
           </select>
-          <input type="number" min="0.01" step="0.5" value="${val}" onchange="App.setTransValue(${i},this.value)">
-          <span class="trans-unit">${mode === 'ratio' ? '%' : 'mm'}</span>
+          ${isTrap ? `<label class="trans-sync"><input type="checkbox" ${split ? '' : 'checked'} onchange="App.setTransSync(${i},this.checked)">${this.t('transSync')}</label>` : ''}
+          ${split ? `
+            <span class="trans-end">${this.t('transIn')}</span>
+            <input type="number" min="0.01" step="0.5" value="${valIn}" onchange="App.setTransValue(${i},this.value,'in')">
+            <span class="trans-unit">${unit}</span>
+            <span class="trans-end">${this.t('transOut')}</span>
+            <input type="number" min="0.01" step="0.5" value="${valOut}" onchange="App.setTransValue(${i},this.value,'out')">
+            <span class="trans-unit">${unit}</span>` : `
+            <input type="number" min="0.01" step="0.5" value="${valSingle}" onchange="App.setTransValue(${i},this.value)">
+            <span class="trans-unit">${unit}</span>`}
           <span class="trans-eq">${eq}</span>
           <span class="trans-min">${this.t('transMin', { d: rollerDia.toFixed(2), r: minPct.toFixed(1) })}</span>
           ${warn}
@@ -1679,17 +1738,72 @@ const App = {
     return Math.min(Math.max(tr, 0.001), 0.49);
   },
 
+  // 起始/结束端过渡比例（占整段）；trap_cubic 支持两端不同，合计 ≤ 49%
+  getSegTrPair(seg, Rb) {
+    const arc = Rb * Math.abs(seg.angle) * Math.PI / 180;
+    const toTr = (lenV, ratioV) => {
+      if (seg.transitionMode === 'length' && lenV > 0 && arc > 0) return lenV / arc;
+      return (ratioV != null && ratioV > 0) ? ratioV : 0.125;
+    };
+    const split = seg.law === 'trap_cubic' && seg.transSync === false;
+    let trIn = split ? toTr(seg.transitionLengthIn, seg.transitionRatioIn)
+                     : toTr(seg.transitionLength, seg.transitionRatio);
+    let trOut = split ? toTr(seg.transitionLengthOut, seg.transitionRatioOut)
+                      : toTr(seg.transitionLength, seg.transitionRatio);
+    const cap = (x) => Math.min(Math.max(x, 0.001), 0.49);
+    trIn = cap(trIn); trOut = cap(trOut);
+    let clamped = false;
+    if (seg.law === 'trap_cubic' && trIn + trOut > 0.49) {
+      const k = 0.49 / (trIn + trOut);
+      trIn *= k; trOut *= k; clamped = true;
+    }
+    return { in: trIn, out: trOut, clamped };
+  },
+
+  setTransSync(i, on) {
+    const seg = this.state.segments[i];
+    seg.transSync = !!on;
+    const Rb = (parseFloat((document.getElementById('p_baseDia') || {}).value) || 80) / 2;
+    const arc = Rb * Math.abs(seg.angle) * Math.PI / 180;
+    const tr = this.getSegTr(seg, Rb);
+    if (on) {
+      // 同步：把起始端值回写到单一字段
+      seg.transitionRatio = +tr.toFixed(4);
+      seg.transitionLength = +(tr * arc).toFixed(2);
+    } else {
+      // 拆分：两端都从当前单一值初始化
+      seg.transitionRatioIn = +(seg.transitionRatio != null ? seg.transitionRatio : tr).toFixed(4);
+      seg.transitionLengthIn = +(seg.transitionLength > 0 ? seg.transitionLength : tr * arc).toFixed(2);
+      seg.transitionRatioOut = seg.transitionRatioIn;
+      seg.transitionLengthOut = seg.transitionLengthIn;
+    }
+    seg.transAuto = false;
+    this.renderSegTable();
+    this.scheduleCompute();
+  },
+
   setTransMode(i, mode) {
     const seg = this.state.segments[i];
     const Rb = (parseFloat((document.getElementById('p_baseDia') || {}).value) || 80) / 2;
     const arc = Rb * Math.abs(seg.angle) * Math.PI / 180;
+    const split = seg.law === 'trap_cubic' && seg.transSync === false;
     if (mode === 'length') {
+      if (split) {
+        if (!(seg.transitionLengthIn > 0)) seg.transitionLengthIn = +(((seg.transitionRatioIn != null ? seg.transitionRatioIn : 0.125)) * arc).toFixed(2);
+        if (!(seg.transitionLengthOut > 0)) seg.transitionLengthOut = +(((seg.transitionRatioOut != null ? seg.transitionRatioOut : 0.125)) * arc).toFixed(2);
+      }
       if (!(seg.transitionLength > 0)) {
         const tr = (seg.transitionRatio != null ? seg.transitionRatio : 0.125);
         seg.transitionLength = +(tr * arc).toFixed(2);
       }
-    } else if (arc > 0 && !(seg.transitionRatio > 0)) {
-      seg.transitionRatio = +((seg.transitionLength || 0) / arc).toFixed(4);
+    } else {
+      if (split) {
+        if (arc > 0 && !(seg.transitionRatioIn > 0)) seg.transitionRatioIn = +((seg.transitionLengthIn || 0) / arc).toFixed(4);
+        if (arc > 0 && !(seg.transitionRatioOut > 0)) seg.transitionRatioOut = +((seg.transitionLengthOut || 0) / arc).toFixed(4);
+      }
+      if (arc > 0 && !(seg.transitionRatio > 0)) {
+        seg.transitionRatio = +((seg.transitionLength || 0) / arc).toFixed(4);
+      }
     }
     seg.transitionMode = (mode === 'length' ? 'length' : 'ratio');
     seg.transAuto = false;
@@ -1697,7 +1811,7 @@ const App = {
     this.scheduleCompute();
   },
 
-  setTransValue(i, val) {
+  setTransValue(i, val, which) {
     const seg = this.state.segments[i];
     const v = parseFloat(val);
     if (!isFinite(v) || v <= 0) {
@@ -1707,10 +1821,14 @@ const App = {
       return;
     }
     seg._transBad = null;
+    const split = seg.law === 'trap_cubic' && seg.transSync === false;
+    const end = which === 'out' ? 'Out' : 'In';
     if (seg.transitionMode === 'length') {
-      seg.transitionLength = v;
+      if (split) seg['transitionLength' + end] = v;
+      else seg.transitionLength = v;
     } else {
-      seg.transitionRatio = v / 100;
+      if (split) seg['transitionRatio' + end] = v / 100;
+      else seg.transitionRatio = v / 100;
     }
     seg.transAuto = false;
     this.renderSegTable();
@@ -1722,9 +1840,16 @@ const App = {
     const Rb = (parseFloat((document.getElementById('p_baseDia') || {}).value) || 80) / 2;
     const D = parseFloat((document.getElementById('p_rollerDia') || {}).value) || 8;
     const arc = Rb * Math.abs(seg.angle) * Math.PI / 180;
+    // 每端最小过渡长度为随动器直径；两端合计不超过弧长 49%，故单端上限 24.5%
+    const tr = arc > 0 ? Math.min(D / arc, 0.245) : 0.125;
+    const len = +(tr * arc).toFixed(2);
     seg.transitionMode = 'length';
-    seg.transitionLength = +(arc > 0 ? Math.min(D, arc * 0.49) : D).toFixed(2);
-    seg.transitionRatio = arc > 0 ? +Math.min(D / arc, 0.49).toFixed(4) : 0.125;
+    seg.transitionLength = len;
+    seg.transitionRatio = +tr.toFixed(4);
+    seg.transitionLengthIn = len;
+    seg.transitionLengthOut = len;
+    seg.transitionRatioIn = +tr.toFixed(4);
+    seg.transitionRatioOut = +tr.toFixed(4);
     seg.transAuto = true;
   },
 
@@ -1795,10 +1920,12 @@ const App = {
         const phi_in_seg = tau * phimax;
         const phi_abs = pts.length > 0 ? pts[pts.length - 1].phi + dphi : 0;
         // 用 MotionLaws 计算相对增量
-        // 梯形三次过渡公式仅在 e=2tr ≤ 0.5 时成立，tr 过大时位移会发散，这里做安全钳制
-        // （过渡长度不足仍由 validateInputs/过渡校核给出提示）
-        const trLaw = Math.min(this.getSegTr(seg, Rb), 0.25);
-        const rel = MotionLaws.compute(seg.law, tau, Math.abs(hSeg), phimax, { transitionRatio: trLaw });
+        // trap_cubic 支持起止端不同过渡；合计 ≤49% 已在 getSegTrPair 内钳制
+        const trp = this.getSegTrPair(seg, Rb);
+        const rel = MotionLaws.compute(seg.law, tau, Math.abs(hSeg), phimax,
+          seg.law === 'trap_cubic'
+            ? { transitionRatio: trp.in, transitionRatioOut: trp.out }
+            : { transitionRatio: Math.min(trp.in, 0.25) });
         // 位移: s0 ± 量
         let ds = rel.s;
         if (hSeg < 0) ds = -rel.s;
@@ -2354,26 +2481,45 @@ const App = {
       if (seg.law !== 'trap_cubic' && seg.law !== 'mod_trap') return;
       const arc = Rb * Math.abs(seg.angle) * Math.PI / 180;
       if (arc <= 0) return;
-      const tr = this.getSegTr(seg, Rb);
-      const L = tr * arc;
+      const pair = this.getSegTrPair(seg, Rb);
+      const split = seg.law === 'trap_cubic' && seg.transSync === false;
       const Lmin = p.rollerDia;
       const trMin = Lmin / arc;
-      if (trMin >= 0.49) {
+      // 梯形（三次过渡）两端各需 ≥ 随动器直径，合计上限为弧长的 49%
+      const impossible = seg.law === 'trap_cubic' ? (2 * trMin > 0.49) : (trMin >= 0.49);
+      if (impossible) {
         alerts.push({
           level: 'E',
           text: this.t('alertTransImpossible', { seg: si + 1, d: Lmin.toFixed(2), arc: arc.toFixed(2) }),
           suggestion: this.t('sugTransImpossible')
         });
-      } else if (L + 1e-6 < Lmin) {
+        return;
+      }
+      // 合计被钳制
+      if (pair.clamped && seg.law === 'trap_cubic') {
         alerts.push({
           level: 'W',
-          text: this.t('alertTransShort', {
-            seg: si + 1, l: L.toFixed(2), d: Lmin.toFixed(2),
-            cur: (tr * 100).toFixed(1), r: (trMin * 100).toFixed(1)
-          }),
+          text: this.t('alertTransSum', { seg: si + 1, a: (pair.in * 100).toFixed(1), b: (pair.out * 100).toFixed(1) }),
           suggestion: this.t('sugTransShort', { r: (trMin * 100).toFixed(1) })
         });
       }
+      const ends = split
+        ? [{ k: 'transIn', tr: pair.in }, { k: 'transOut', tr: pair.out }]
+        : [{ k: '', tr: pair.in }];
+      ends.forEach(nd => {
+        const L = nd.tr * arc;
+        if (L + 1e-6 < Lmin) {
+          alerts.push({
+            level: 'W',
+            text: this.t('alertTransShort', {
+              seg: si + 1, end: nd.k ? this.t(nd.k) : '',
+              l: L.toFixed(2), d: Lmin.toFixed(2),
+              cur: (nd.tr * 100).toFixed(1), r: (trMin * 100).toFixed(1)
+            }),
+            suggestion: this.t('sugTransShort', { r: (trMin * 100).toFixed(1) })
+          });
+        }
+      });
     });
 
     // 跃度不连续
