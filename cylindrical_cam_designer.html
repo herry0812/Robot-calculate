@@ -289,7 +289,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v2.6</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v2.7</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -354,6 +354,10 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
         <div class="form-row">
           <label><span data-i18n="rollerDia">随动器直径</span><span class="unit">mm</span></label>
           <input type="number" id="p_rollerDia" value="16" step="0.5" min="1">
+        </div>
+        <div class="form-row">
+          <label><span data-i18n="clearance">随动器与沟槽间隙</span><span class="unit">mm</span></label>
+          <input type="number" id="p_clearance" value="0.1" step="0.05" min="0">
         </div>
         <div class="form-row">
           <label><span data-i18n="rollerWidth">凸轮沟槽深度</span><span class="unit">mm</span></label>
@@ -577,7 +581,7 @@ const I18N = {
     secSegments: "运动分段", secForce: "工况与受力", secMultiRoller: "多随动器参数",
     secAlerts: "校验与提示", secViz: "可视化", secTable: "逐点数据表",
     baseDia: "基圆直径", camWidth: "凸轮高度", rollerDia: "随动器直径",
-    rollerWidth: "凸轮沟槽深度", initialHt: "初始高度", divRes: "分度分辨率",
+    rollerWidth: "凸轮沟槽深度", clearance: "随动器与沟槽间隙", initialHt: "初始高度", divRes: "分度分辨率",
     followerType: "从动件类型", followerTrans: "直动", followerSwing: "摆动",
     handedness: "旋向", handRH: "右旋", handLH: "左旋",
     offsetDist: "随动器中心距", motionDir: "运动方向",
@@ -607,7 +611,7 @@ const I18N = {
     secSegments: "Motion Segments", secForce: "Load & Force", secMultiRoller: "Multiple Followers",
     secAlerts: "Validation", secViz: "Visualization", secTable: "Point Data Table",
     baseDia: "Base diameter", camWidth: "Cam height", rollerDia: "Follower diameter",
-    rollerWidth: "Cam groove depth", initialHt: "Initial height", divRes: "Divisions/rev",
+    rollerWidth: "Cam groove depth", clearance: "Follower–groove clearance", initialHt: "Initial height", divRes: "Divisions/rev",
     followerType: "Follower type", followerTrans: "Translating", followerSwing: "Oscillating",
     handedness: "Handedness", handRH: "Right-hand", handLH: "Left-hand",
     offsetDist: "Follower center offset", motionDir: "Motion direction",
@@ -637,7 +641,7 @@ const I18N = {
     secSegments: "運動区間", secForce: "荷重・力", secMultiRoller: "複数フォロワ",
     secAlerts: "バリデーション", secViz: "可視化", secTable: "ポイントテーブル",
     baseDia: "基礎円径", camWidth: "カム高さ", rollerDia: "フォロワ径",
-    rollerWidth: "カム溝深さ", initialHt: "初期高さ", divRes: "分割/回転",
+    rollerWidth: "カム溝深さ", clearance: "フォロワと溝のすき間", initialHt: "初期高さ", divRes: "分割/回転",
     followerType: "従節種類", followerTrans: "直動", followerSwing: "揺動",
     handedness: "ねじれ", handRH: "右ねじ", handLH: "左ねじ",
     offsetDist: "フォロワ中心距離", motionDir: "運動方向",
@@ -677,6 +681,7 @@ Object.assign(I18N.zh, {
   transCap: "填写 {v} mm 超过上限 {max} mm（两端合计 100%，单端不超过 50%），实际按 {max} mm 计算",
   transCapShort: "填写 {v} mm 超过上限 {max} mm（两端合计 100%，单端不超过 50%），仍小于最小 {d} mm，本段长度不足：请加大基圆直径或段转角，或减小随动器直径",
   transSync: "同步", transIn: "起始", transOut: "结束",
+  transConvex: "凸", transConcave: "凹", transUpper: "上壁", transLower: "下壁",
   transSumCap: "两端过渡合计 {sum}% 超过 100% 上限，按 起始 {a}% / 结束 {b}% 计算",
   transEndShort: "{end}过渡 {l} mm < 最小 {d} mm",
   transMin: "最小 {d} mm（≈{r}%）",
@@ -736,6 +741,9 @@ Object.assign(I18N.zh, {
   alertTransValueSug: "填入大于 0 的过渡长度（mm）或过渡比例（%）。",
   alertTransShort: "第 {seg} 段{end}梯形过渡长度 {l} mm 小于最小允许值 {d} mm（由随动器直径决定），当前 {cur}%，建议不小于 {r}%。",
   alertTransSum: "第 {seg} 段两端过渡合计超过弧长的 100%，已按 起始 {a}% / 结束 {b}% 计算。",
+  alertTransConvexZero: "第 {seg} 段{end}凸角（{side}）过渡长度为 0：凸角处不能为 0，否则过渡区随动器与槽壁的间距不恒定。",
+  sugTransConvexZero: "给该端设置一个大于 0 的过渡长度（凹角端可为 0）。",
+  sugTransSum: "把两端过渡合计控制在 100% 以内（两端过渡区不重叠）。",
   sugTransShort: "将过渡比例增大到 {r}% 以上，或增大该段转角/基圆直径，或减小随动器直径。",
   alertTransImpossible: "第 {seg} 段转角过小或随动器直径过大：最小过渡长度两端合计已超过该段弧长的 100%，无法形成有效梯形过渡（弧长 {arc} mm，随动器直径 {d} mm）。",
   sugTransImpossible: "增大该段转角或基圆直径，或减小随动器直径，或改用其他运动规律。",
@@ -755,7 +763,7 @@ Object.assign(I18N.zh, {
   sugAccG: "① 降低凸轮转速；② 加长对应运动分段转角；③ 改用加速度峰值更低的运动规律（正弦 / 3-4-5 / 修正梯形）；④ 减小平缓段升程。",
   alertAlphaNear: "最大压力角 {max}° 接近限值 {lim}°",
   sugAlphaNear: "建议预留余量：轻微增大基圆直径，或调整运动规律降低速度峰值。",
-  alertCurvature: "工作轮廓（{side}）内圆角半径 {r} mm < 0：理论最小曲率半径 {rho} mm 小于随动器半径 {roller} mm（φ ≈ {phi}°），槽壁会自交",
+  alertCurvature: "工作轮廓（{side}）内圆角半径 {r} mm < 0：理论最小曲率半径 {rho} mm 小于槽壁偏移距离 {roller} mm（随动器半径 + 间隙/2，φ ≈ {phi}°），槽壁会自交",
   filletUpper: "上侧槽壁", filletLower: "下侧槽壁",
   sugCurvature: "① 增大基圆直径（最有效）；② 减小随动器直径；③ 降低升程或改用更平滑的运动规律；④ 加长分段以减小加速度峰值。",
   alertJerk: "转角 {phi}° 处跃度不连续：{prev} → {cur} mm/°³",
@@ -791,6 +799,7 @@ Object.assign(I18N.en, {
   transCap: "Entered {v} mm exceeds the limit {max} mm (transitions total 100%, max 50% per side); using {max} mm",
   transCapShort: "Entered {v} mm exceeds the limit {max} mm (transitions total 100%, max 50% per side) and is still below the minimum {d} mm — lengthen the segment or increase the base diameter / reduce the follower diameter",
   transSync: "Sync", transIn: "In", transOut: "Out",
+  transConvex: "convex", transConcave: "concave", transUpper: "upper wall", transLower: "lower wall",
   transSumCap: "Both transitions total {sum}% over the 100% limit; using in {a}% / out {b}%",
   transEndShort: "{end} transition {l} mm < min {d} mm",
   transMin: "Min {d} mm (≈{r}%)",
@@ -850,6 +859,9 @@ Object.assign(I18N.en, {
   alertTransValueSug: "Enter a blend length (mm) or ratio (%) greater than 0.",
   alertTransShort: "Segment {seg}: {end}trapezoid blend length {l} mm is below the minimum {d} mm (set by follower diameter); current {cur}%, recommended ≥ {r}%.",
   alertTransSum: "Segment {seg}: the two transitions total more than 100% of the arc; using in {a}% / out {b}%.",
+  alertTransConvexZero: "Segment {seg}: {end}convex corner ({side}) has a transition length of 0; it must be > 0 there, otherwise the follower–wall gap in the transition region is not constant.",
+  sugTransConvexZero: "Set a transition length greater than 0 for that end (0 is allowed at concave ends).",
+  sugTransSum: "Keep the two transitions within 100% in total (the transition regions must not overlap).",
   sugTransShort: "Increase the blend ratio to at least {r}%, or enlarge the segment angle / base diameter, or reduce the follower diameter.",
   alertTransImpossible: "Segment {seg}: the minimum blend lengths total more than 100% of the segment arc, so a valid trapezoid cannot be formed (arc {arc} mm, follower dia {d} mm).",
   sugTransImpossible: "Increase the segment angle or base diameter, reduce the follower diameter, or choose another motion law.",
@@ -869,7 +881,7 @@ Object.assign(I18N.en, {
   sugAccG: "① Reduce cam speed; ② lengthen that motion segment; ③ use a law with lower peak acceleration (sine / 3-4-5 / modified trapezoid); ④ reduce the lift of that segment.",
   alertAlphaNear: "Max pressure angle {max}° is close to limit {lim}°",
   sugAlphaNear: "Keep a margin: slightly increase the base diameter or adjust the motion law to lower peak velocity.",
-  alertCurvature: "Working profile ({side}) inner fillet radius {r} mm < 0: min profile radius {rho} mm < follower radius {roller} mm (at φ ≈ {phi}°); the groove wall self-intersects",
+  alertCurvature: "Working profile ({side}) inner fillet radius {r} mm < 0: min profile radius {rho} mm < wall offset {roller} mm (follower radius + clearance/2, at φ ≈ {phi}°); the groove wall self-intersects",
   filletUpper: "upper wall", filletLower: "lower wall",
   sugCurvature: "① Increase base diameter (most effective); ② reduce follower diameter; ③ lower the lift or use a smoother law; ④ lengthen the segment to reduce peak acceleration.",
   alertJerk: "Jerk discontinuity at {phi}°: {prev} → {cur} mm/°³",
@@ -905,6 +917,7 @@ Object.assign(I18N.ja, {
   transCap: "入力 {v} mm は上限 {max} mm（両端合計 100%・片端 50% まで）を超えるため、{max} mm で計算します",
   transCapShort: "入力 {v} mm は上限 {max} mm（両端合計 100%・片端 50% まで）を超え、最小 {d} mm 未満です。区間角度か基礎円径を大きくするか、フォロワ径を小さくしてください",
   transSync: "同期", transIn: "始点", transOut: "終点",
+  transConvex: "凸", transConcave: "凹", transUpper: "上壁", transLower: "下壁",
   transSumCap: "両端の遷移合計 {sum}% が上限 100% を超えるため、始点 {a}% / 終点 {b}% で計算します",
   transEndShort: "{end}遷移 {l} mm < 最小 {d} mm",
   transMin: "最小 {d} mm（≈{r}%）",
@@ -964,6 +977,9 @@ Object.assign(I18N.ja, {
   alertTransValueSug: "0 より大きい遷移長さ（mm）または遷移比率（%）を入力してください。",
   alertTransShort: "第 {seg} 区間：{end}台形の遷移長さ {l} mm が最小値 {d} mm（フォロワ径で決定）未満です。現在 {cur}%、{r}% 以上を推奨。",
   alertTransSum: "第 {seg} 区間：両端の遷移合計が弧長の 100% を超えるため、始点 {a}% / 終点 {b}% で計算します。",
+  alertTransConvexZero: "第 {seg} 区間：{end}凸角（{side}）の遷移長さが 0 です。凸角では 0 にできません（遷移区間でフォロワと溝壁のすき間が一定にならない）。",
+  sugTransConvexZero: "その端の遷移長さを 0 より大きくしてください（凹角端は 0 でも可）。",
+  sugTransSum: "両端の遷移合計を 100% 以内にしてください（遷移区間が重ならないように）。",
   sugTransShort: "遷移比率を {r}% 以上に増やすか、区間角度/基円径を大きくするか、フォロワ径を小さくしてください。",
   alertTransImpossible: "第 {seg} 区間：最小遷移長さの両端合計が区間弧長の 100% を超え、有効な台形遷移を形成できません（弧長 {arc} mm、フォロワ径 {d} mm）。",
   sugTransImpossible: "区間角度または基円径を大きくするか、フォロワ径を小さくするか、別の運動規則を選択してください。",
@@ -983,7 +999,7 @@ Object.assign(I18N.ja, {
   sugAccG: "① カム回転数を下げる；② 該当区間の角度を大きくする；③ 加速度ピークの低い法則（正弦 / 3-4-5 / 修正台形）に変更；④ リフト量を小さくする。",
   alertAlphaNear: "最大圧力角 {max}° が限界 {lim}° に接近",
   sugAlphaNear: "余裕を確保してください：基礎円径を少し大きくするか、運動法則を調整して速度ピークを下げます。",
-  alertCurvature: "実作輪郭（{side}）の内側フィレット半径 {r} mm < 0：理論最小曲率半径 {rho} mm がフォロワ半径 {roller} mm 未満（φ ≈ {phi}°）、溝壁が自己交差します",
+  alertCurvature: "実作輪郭（{side}）の内側フィレット半径 {r} mm < 0：理論最小曲率半径 {rho} mm が溝壁オフセット {roller} mm（フォロワ半径 + すき間/2、φ ≈ {phi}°）未満、溝壁が自己交差します",
   filletUpper: "上側壁", filletLower: "下側壁",
   sugCurvature: "① 基礎円径を大きくする（最も効果的）；② フォロワ径を小さくする；③ リフトを下げるか滑らかな法則に変更；④ 区間を長くして加速度ピークを下げる。",
   alertJerk: "角度 {phi}° で躍度が不連続：{prev} → {cur} mm/°³",
@@ -1500,6 +1516,7 @@ const App = {
     set('p_baseDia', 80);
     set('p_camWidth', 60);
     set('p_rollerDia', 16);
+    set('p_clearance', 0.1);
     set('p_rollerWidth', 20);
     set('p_initialHt', 20);
     set('p_resolution', 3600);
@@ -1551,6 +1568,7 @@ const App = {
       baseDia: n('p_baseDia'),
       camWidth: n('p_camWidth'),
       rollerDia: n('p_rollerDia'),
+      clearance: n('p_clearance'),
       rollerWidth: n('p_rollerWidth'),
       initialHt: n('p_initialHt'),
       resolution: n('p_resolution'),
@@ -1625,61 +1643,76 @@ const App = {
       let transRow = '';
       if (seg.law === 'trap_cubic' || seg.law === 'mod_trap') {
         const RbNow = (parseFloat((document.getElementById('p_baseDia') || {}).value) || 80) / 2;
-        const rollerDia = parseFloat((document.getElementById('p_rollerDia') || {}).value) || 8;
         const arc = RbNow * Math.abs(seg.angle) * Math.PI / 180;
         const mode = seg.transitionMode === 'length' ? 'length' : 'ratio';
         const isTrap = seg.law === 'trap_cubic';
         const split = isTrap && seg.transSync === false;
         const pair = this.getSegTrPair(seg, RbNow);
         const trIn = pair.in, trOut = pair.out;
-        // 未钳制的用户值，用于提示（不静默改回）
-        const rawTr = (lenV, ratioV) => mode === 'length'
-          ? (lenV > 0 && arc > 0 ? lenV / arc : 0.125)
-          : (ratioV != null && ratioV > 0 ? ratioV : 0.125);
+        // 未钳制的用户值，用于提示（不静默改回；trap_cubic 允许 0）
+        const rawTr = (lenV, ratioV) => {
+          const ok = (v) => v !== undefined && v !== null && isFinite(v) && (v > 0 || isTrap);
+          if (mode === 'length') {
+            if (arc > 0 && ok(lenV)) return lenV / arc;
+            if (ok(ratioV)) return ratioV;
+          } else {
+            if (ok(ratioV)) return ratioV;
+            if (arc > 0 && ok(lenV)) return lenV / arc;
+          }
+          return 0.125;
+        };
         const rawIn = split ? rawTr(seg.transitionLengthIn, seg.transitionRatioIn)
                             : rawTr(seg.transitionLength, seg.transitionRatio);
         const rawOut = split ? rawTr(seg.transitionLengthOut, seg.transitionRatioOut) : rawIn;
         const cappedSum = isTrap && rawIn + rawOut > 1.0 + 1e-9;
-        const minPct = arc > 0 ? (rollerDia / arc * 100) : 0;
         const unit = mode === 'ratio' ? '%' : 'mm';
+        const hasLen = (v) => v !== undefined && v !== null && isFinite(v) && v >= 0;
         const valSingle = mode === 'length'
-          ? (seg.transitionLength > 0 ? seg.transitionLength : trIn * arc).toFixed(2)
+          ? (hasLen(seg.transitionLength) ? seg.transitionLength : trIn * arc).toFixed(2)
           : (trIn * 100).toFixed(2);
         const valIn = mode === 'length'
-          ? (seg.transitionLengthIn > 0 ? seg.transitionLengthIn : trIn * arc).toFixed(2)
+          ? (hasLen(seg.transitionLengthIn) ? seg.transitionLengthIn : trIn * arc).toFixed(2)
           : (trIn * 100).toFixed(2);
         const valOut = mode === 'length'
-          ? (seg.transitionLengthOut > 0 ? seg.transitionLengthOut : trOut * arc).toFixed(2)
+          ? (hasLen(seg.transitionLengthOut) ? seg.transitionLengthOut : trOut * arc).toFixed(2)
           : (trOut * 100).toFixed(2);
         const eq = split
           ? '≈ ' + (mode === 'ratio'
               ? (trIn * arc).toFixed(2) + ' / ' + (trOut * arc).toFixed(2) + ' mm'
               : (trIn * 100).toFixed(1) + ' / ' + (trOut * 100).toFixed(1) + ' %')
           : '≈ ' + (trIn * 100).toFixed(1) + ' %' + (cappedSum ? '（' + (trIn * arc).toFixed(2) + ' mm）' : '');
-        const badIn = trIn * arc + 1e-9 < rollerDia;
-        const badOut = trOut * arc + 1e-9 < rollerDia;
-        let warn = '';
+        // 凹凸判定（判定对象是槽壁）：a>0 时上壁凹、下壁凸；a<0 时下壁凹、上壁凸；复合只保留下壁
+        const prevLift = i === 0 ? 0 : (this.state.segments[i - 1].lift || 0);
+        const hSign = Math.sign((seg.lift || 0) - prevLift);
+        const compound = this.state.camType === 'compound';
+        const endInfo = (aSign) => {
+          if (aSign > 0) return { convex: ['lower'], text: this.t('transConvex') + '·' + this.t('transLower') };
+          if (aSign < 0) return compound
+            ? { convex: [], text: this.t('transConcave') }
+            : { convex: ['upper'], text: this.t('transConvex') + '·' + this.t('transUpper') };
+          return { convex: [], text: '—' };
+        };
+        const infoIn = endInfo(hSign);
+        const infoOut = endInfo(-hSign);
+        const zeroIn = isTrap && infoIn.convex.length > 0 && trIn * arc <= 1e-9;
+        const zeroOut = isTrap && infoOut.convex.length > 0 && trOut * arc <= 1e-9;
+        const wallName = (arr) => arr.map(k => this.t(k === 'upper' ? 'transUpper' : 'transLower')).join('/');
+        const warnParts = [];
         if (cappedSum) {
           if (split) {
-            warn = `<span class="trans-warn">⚠ ${this.t('transSumCap', {
+            warnParts.push(this.t('transSumCap', {
               sum: ((rawIn + rawOut) * 100).toFixed(1), a: (trIn * 100).toFixed(1), b: (trOut * 100).toFixed(1)
-            })}</span>`;
+            }));
           } else {
-            warn = `<span class="trans-warn">⚠ ${this.t((badIn || badOut) ? 'transCapShort' : 'transCap', {
-              v: (rawIn * arc).toFixed(2), max: (trIn * arc).toFixed(2), d: rollerDia.toFixed(2)
-            })}</span>`;
+            warnParts.push(this.t('transCap', { v: (rawIn * arc).toFixed(2), max: (trIn * arc).toFixed(2) }));
           }
-        } else {
-          const parts = [];
-          if (split) {
-            if (badIn) parts.push(this.t('transEndShort', { end: this.t('transIn'), l: (trIn * arc).toFixed(2), d: rollerDia.toFixed(2) }));
-            if (badOut) parts.push(this.t('transEndShort', { end: this.t('transOut'), l: (trOut * arc).toFixed(2), d: rollerDia.toFixed(2) }));
-          } else if (badIn) {
-            parts.push(this.t('transTooShort', { l: (trIn * arc).toFixed(2), d: rollerDia.toFixed(2) }));
-          }
-          if (parts.length) warn = `<span class="trans-warn">⚠ ${parts.join('；')}</span>`;
         }
-        transRow = `<div class="seg-trans ${(badIn || badOut || cappedSum) ? 'trans-bad' : ''}">
+        if (zeroIn) warnParts.push(this.t('transConvexZero', { end: this.t('transIn'), side: wallName(infoIn.convex) }));
+        if (zeroOut) warnParts.push(this.t('transConvexZero', { end: this.t('transOut'), side: wallName(infoOut.convex) }));
+        const warn = warnParts.length ? `<span class="trans-warn">⚠ ${warnParts.join('；')}</span>` : '';
+        const typeTxt = `${this.t('transIn')} ${infoIn.text} · ${this.t('transOut')} ${infoOut.text}`;
+        const rowBad = cappedSum || zeroIn || zeroOut;
+        transRow = `<div class="seg-trans ${rowBad ? 'trans-bad' : ''}">
           <span class="trans-lbl">${this.t('segTransLbl')}</span>
           <select onchange="App.setTransMode(${i},this.value)">
             <option value="ratio" ${mode === 'ratio' ? 'selected' : ''}>${this.t('transByRatio')}</option>
@@ -1688,15 +1721,15 @@ const App = {
           ${isTrap ? `<label class="trans-sync"><input type="checkbox" ${split ? '' : 'checked'} onchange="App.setTransSync(${i},this.checked)">${this.t('transSync')}</label>` : ''}
           ${split ? `
             <span class="trans-end">${this.t('transIn')}</span>
-            <input type="number" min="0.01" step="0.5" value="${valIn}" onchange="App.setTransValue(${i},this.value,'in')">
+            <input type="number" min="0" step="0.5" value="${valIn}" onchange="App.setTransValue(${i},this.value,'in')">
             <span class="trans-unit">${unit}</span>
             <span class="trans-end">${this.t('transOut')}</span>
-            <input type="number" min="0.01" step="0.5" value="${valOut}" onchange="App.setTransValue(${i},this.value,'out')">
+            <input type="number" min="0" step="0.5" value="${valOut}" onchange="App.setTransValue(${i},this.value,'out')">
             <span class="trans-unit">${unit}</span>` : `
-            <input type="number" min="0.01" step="0.5" value="${valSingle}" onchange="App.setTransValue(${i},this.value)">
+            <input type="number" min="0" step="0.5" value="${valSingle}" onchange="App.setTransValue(${i},this.value)">
             <span class="trans-unit">${unit}</span>`}
           <span class="trans-eq">${eq}</span>
-          <span class="trans-min">${this.t('transMin', { d: rollerDia.toFixed(2), r: minPct.toFixed(1) })}</span>
+          <span class="trans-min">${typeTxt}</span>
           ${warn}
         </div>`;
       }
@@ -1767,11 +1800,20 @@ const App = {
   },
 
   // 起始/结束端过渡比例（占整段）；trap_cubic 支持两端不同，合计 ≤ 100%（两端过渡区不重叠）
+  // trap_cubic 允许 0（凹角可不设过渡）；其它规律保留最小值，避免公式退化
   getSegTrPair(seg, Rb) {
     const arc = Rb * Math.abs(seg.angle) * Math.PI / 180;
+    const allowZero = seg.law === 'trap_cubic';
+    const has = (v) => v !== undefined && v !== null && isFinite(v) && (v > 0 || allowZero);
     const toTr = (lenV, ratioV) => {
-      if (seg.transitionMode === 'length' && lenV > 0 && arc > 0) return lenV / arc;
-      return (ratioV != null && ratioV > 0) ? ratioV : 0.125;
+      if (seg.transitionMode === 'length') {
+        if (arc > 0 && has(lenV)) return lenV / arc;
+        if (has(ratioV)) return ratioV;
+      } else {
+        if (has(ratioV)) return ratioV;
+        if (arc > 0 && has(lenV)) return lenV / arc;
+      }
+      return 0.125;
     };
     const split = seg.law === 'trap_cubic' && seg.transSync === false;
     let trIn = split ? toTr(seg.transitionLengthIn, seg.transitionRatioIn)
@@ -1780,7 +1822,8 @@ const App = {
                       : toTr(seg.transitionLength, seg.transitionRatio);
     const isTrap = seg.law === 'trap_cubic';
     const capMax = isTrap ? 1.0 : 0.49;
-    const cap = (x) => Math.min(Math.max(x, 0.001), capMax);
+    const capMin = isTrap ? 0 : 0.001;
+    const cap = (x) => Math.min(Math.max(x, capMin), capMax);
     trIn = cap(trIn); trOut = cap(trOut);
     let clamped = false;
     if (isTrap && trIn + trOut > 1.0) {
@@ -1844,7 +1887,7 @@ const App = {
   setTransValue(i, val, which) {
     const seg = this.state.segments[i];
     const v = parseFloat(val);
-    if (!isFinite(v) || v <= 0) {
+    if (!isFinite(v) || v < 0) {
       // 不静默改回旧值：保留用户输入并报错，由校验面板说明问题
       seg._transBad = String(val);
       this.scheduleCompute();
@@ -1865,7 +1908,7 @@ const App = {
     this.scheduleCompute();
   },
 
-  // 过渡长度取允许的最小值（由随动器直径决定）
+  // 过渡长度默认取随动器直径（仅作默认值：凸角需 >0，凹角可改为 0）
   applyMinTransition(seg) {
     const Rb = (parseFloat((document.getElementById('p_baseDia') || {}).value) || 80) / 2;
     const D = parseFloat((document.getElementById('p_rollerDia') || {}).value) || 8;
@@ -1922,13 +1965,14 @@ const App = {
     const step = 360 / resolutions;
 
     const Rb = p.baseDia / 2;
-    const dR = p.rollerDia / 2;
-    // 工作轮廓半径（圆柱毛坯外径 = Rb + initialHt + 最大升程 / π 展开？这里取 Rb + maxLift/π 作为展开基准）
+    const clr = Number.isFinite(p.clearance) ? p.clearance : 0.1;
+    const dWall = p.rollerDia / 2 + clr / 2;
+    // 槽壁偏移距离 = 随动器半径 + 半间隙（间隙在上下槽壁均分）
     // 圆柱凸轮展开：圆弧长 = Rb * φ (φ in rad)，轴向位移 = s(φ)
-    // 随动器轨迹 = 理论轮廓 (Rb*φ, s(φ))，工作轮廓 = 理论轮廓 + 沿法线偏移 dR
+    // 随动器轨迹 = 理论轮廓 (Rb*φ, s(φ))，工作轮廓 = 理论轮廓 + 沿法线偏移 dWall
     // 注：圆柱凸轮通常用展开坐标 (x=弧长, y=轴向) 表示
     // 理论轮廓（随动器中心轨迹）: x_theory = Rb * φ_rad, y_theory = s(φ)  (直动情况)
-    // 工作轮廓: 理论轮廓沿法线向内偏移 dR（随动器半径）
+    // 工作轮廓: 理论轮廓沿法线偏移 dWall（随动器半径 + 半间隙）
     // 压力角 α = arctan( |ds/d(Rb·φ)| ) = arctan( |ds/(Rb·dφ)| )
 
     let cumLift = 0; // 段间升程累积（段末作为下一段起点）
@@ -1981,7 +2025,7 @@ const App = {
         const x_theory = Rb * (phi_abs * Math.PI / 180);
         const y_theory = s_abs;
 
-        // 工作轮廓: 理论轮廓沿法线向内偏移 dR
+        // 工作轮廓: 理论轮廓沿法线偏移 dWall
         // 法线方向: 对 (x_theory, y_theory)，切线方向由 ds/dφ 决定
         // 切线斜率 dy/dx = (ds/dφ) / (Rb) = v / Rb
         // 法线方向 = (-dy/dx, 1) 归一化
@@ -1990,8 +2034,8 @@ const App = {
         const norm = Math.sqrt(dxd * dxd + v * v);
         const nx = -v / norm;    // 法线 x
         const ny = dxd / norm;   // 法线 y
-        const x_work = x_theory + dR * nx;
-        const y_work = y_theory + dR * ny;
+        const x_work = x_theory + dWall * nx;
+        const y_work = y_theory + dWall * ny;
 
         // 三维坐标 (圆柱参数方程)
         // 理论: X=Rb·cos(φ), Y=Rb·sin(φ), Z=s_abs
@@ -2162,7 +2206,7 @@ const App = {
     const p = L.params;
     const set = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null) el.value = v; };
     set('p_baseDia', p.baseDia); set('p_camWidth', p.camWidth);
-    set('p_rollerDia', p.rollerDia); set('p_rollerWidth', p.rollerWidth);
+    set('p_rollerDia', p.rollerDia); set('p_clearance', p.clearance != null ? p.clearance : 0.1); set('p_rollerWidth', p.rollerWidth);
     set('p_initialHt', p.initialHt); set('p_resolution', p.resolution);
     set('p_camSpeed', p.camSpeed); set('p_followerType', p.followerType);
     set('p_handedness', p.handedness); set('p_offset', p.offset);
@@ -2306,6 +2350,7 @@ const App = {
       { id: 'p_baseDia', min: 1, unit: 'mm' },
       { id: 'p_camWidth', min: 1, unit: 'mm' },
       { id: 'p_rollerDia', min: 0.1, unit: 'mm' },
+      { id: 'p_clearance', min: 0, unit: 'mm' },
       { id: 'p_rollerWidth', min: 0.1, unit: 'mm' },
       { id: 'p_initialHt', min: 0, unit: 'mm' },
       { id: 'p_resolution', min: 36, max: 36000, integer: true },
@@ -2477,9 +2522,9 @@ const App = {
 
     // 过渡圆角（工作轮廓内圆角）校核：
     // 单层为封闭槽，上下两侧槽壁都要校核；复合为开口槽，只校核下侧槽壁。
-    // 只校核内圆角（凹侧）：半径 = 理论曲率半径 − 随动器半径；
-    // 另一侧为外圆角（凸侧）：半径 = 理论曲率半径 + 随动器半径，理论上可为 0，不参与校核。
-    const dRoller = p.rollerDia / 2;
+    // 只校核内圆角（凹侧）：半径 = 理论曲率半径 − 槽壁偏移距离 d（随动器半径 + 半间隙）；
+    // 另一侧为外圆角（凸侧）：半径 = 理论曲率半径 + d，不参与内圆角校核。
+    const dWall = p.rollerDia / 2 + (Number.isFinite(p.clearance) ? p.clearance : 0.1) / 2;
     const filletSides = this.state.camType === 'compound'
       ? [{ key: 'lower', sign: -1 }]
       : [{ key: 'upper', sign: 1 }, { key: 'lower', sign: -1 }];
@@ -2491,7 +2536,7 @@ const App = {
         if (side.sign > 0 ? !(aR > 0) : !(aR < 0)) continue;
         const rho = Math.pow(Rb * Rb + vR * vR, 1.5) / Math.max(Math.abs(Rb * aR), 1e-12);
         if (!isFinite(rho) || rho > 1e6) continue;
-        const rInner = rho - dRoller;
+        const rInner = rho - dWall;
         if (rInner < minInner) { minInner = rInner; minRho = rho; worstPt = pt; }
       }
       if (minInner < 0) {
@@ -2499,7 +2544,7 @@ const App = {
           level: 'E',
           text: this.t('alertCurvature', {
             side: this.t(side.key === 'upper' ? 'filletUpper' : 'filletLower'),
-            r: minInner.toFixed(2), rho: minRho.toFixed(2), roller: dRoller.toFixed(2),
+            r: minInner.toFixed(2), rho: minRho.toFixed(2), roller: dWall.toFixed(2),
             phi: worstPt ? worstPt.phi.toFixed(1) : '—'
           }),
           suggestion: this.t('sugCurvature')
@@ -2507,50 +2552,54 @@ const App = {
       }
     });
 
-    // 梯形过渡长度校核（按随动器直径）
+    // 梯形过渡长度校核（按槽壁凹凸角）：
+    // 凹角允许过渡长度为 0；凸角必须 > 0，否则过渡区随动器与槽壁的间距不恒定。
+    // 判定对象为槽壁：a>0 时上壁凹、下壁凸；a<0 时下壁凹、上壁凸；复合只保留下壁。
+    const compoundCam = this.state.camType === 'compound';
+    const convexSides = (aSign) => {
+      if (!aSign) return [];
+      if (aSign > 0) return ['lower'];
+      return compoundCam ? [] : ['upper'];
+    };
+    const sideNames = (sides) => sides.map(s => this.t(s === 'upper' ? 'transUpper' : 'transLower')).join('/');
     segs.forEach((seg, si) => {
-      if (seg.law !== 'trap_cubic' && seg.law !== 'mod_trap') return;
+      if (seg.law !== 'trap_cubic') return;
       const arc = Rb * Math.abs(seg.angle) * Math.PI / 180;
       if (arc <= 0) return;
       const pair = this.getSegTrPair(seg, Rb);
-      const split = seg.law === 'trap_cubic' && seg.transSync === false;
-      const Lmin = p.rollerDia;
-      const trMin = Lmin / arc;
-      // 梯形（三次过渡）两端各需 ≥ 随动器直径，两端合计上限为弧长的 100%
-      const impossible = seg.law === 'trap_cubic' ? (2 * trMin > 1.0) : (trMin >= 0.49);
-      if (impossible) {
-        alerts.push({
-          level: 'E',
-          text: this.t('alertTransImpossible', { seg: si + 1, d: Lmin.toFixed(2), arc: arc.toFixed(2) }),
-          suggestion: this.t('sugTransImpossible')
-        });
-        return;
-      }
-      // 合计被钳制
-      if (pair.clamped && seg.law === 'trap_cubic') {
+      const split = seg.transSync === false;
+      if (pair.clamped) {
         alerts.push({
           level: 'W',
           text: this.t('alertTransSum', { seg: si + 1, a: (pair.in * 100).toFixed(1), b: (pair.out * 100).toFixed(1) }),
-          suggestion: this.t('sugTransShort', { r: (trMin * 100).toFixed(1) })
+          suggestion: this.t('sugTransSum')
         });
       }
-      const ends = split
-        ? [{ k: 'transIn', tr: pair.in }, { k: 'transOut', tr: pair.out }]
-        : [{ k: '', tr: pair.in }];
-      ends.forEach(nd => {
-        const L = nd.tr * arc;
-        if (L + 1e-6 < Lmin) {
+      const prevLift = si === 0 ? 0 : (segs[si - 1].lift || 0);
+      const hSign = Math.sign((seg.lift || 0) - prevLift);
+      if (!hSign) return;
+      const pushZero = (tr, aSign, endKey) => {
+        const sides = convexSides(aSign);
+        if (!sides.length || tr * arc > 1e-9) return;
+        alerts.push({
+          level: 'W',
+          text: this.t('alertTransConvexZero', { seg: si + 1, end: endKey ? this.t(endKey) : '', side: sideNames(sides) }),
+          suggestion: this.t('sugTransConvexZero')
+        });
+      };
+      if (split) {
+        pushZero(pair.in, hSign, 'transIn');
+        pushZero(pair.out, -hSign, 'transOut');
+      } else {
+        const sides = Array.from(new Set([...convexSides(hSign), ...convexSides(-hSign)]));
+        if (sides.length && pair.in * arc <= 1e-9) {
           alerts.push({
             level: 'W',
-            text: this.t('alertTransShort', {
-              seg: si + 1, end: nd.k ? this.t(nd.k) : '',
-              l: L.toFixed(2), d: Lmin.toFixed(2),
-              cur: (nd.tr * 100).toFixed(1), r: (trMin * 100).toFixed(1)
-            }),
-            suggestion: this.t('sugTransShort', { r: (trMin * 100).toFixed(1) })
+            text: this.t('alertTransConvexZero', { seg: si + 1, end: '', side: sideNames(sides) }),
+            suggestion: this.t('sugTransConvexZero')
           });
         }
-      });
+      }
     });
 
     // 跃度不连续
@@ -3758,7 +3807,7 @@ const App = {
           const p = data.params;
           const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
           set('p_baseDia', p.baseDia); set('p_camWidth', p.camWidth);
-          set('p_rollerDia', p.rollerDia); set('p_rollerWidth', p.rollerWidth);
+          set('p_rollerDia', p.rollerDia); set('p_clearance', p.clearance != null ? p.clearance : 0.1); set('p_rollerWidth', p.rollerWidth);
           set('p_initialHt', p.initialHt); set('p_resolution', p.resolution);
           set('p_camSpeed', p.camSpeed != null ? p.camSpeed : 60);
           set('p_followerType', p.followerType); set('p_handedness', p.handedness);
@@ -3807,7 +3856,7 @@ const App = {
     pts = pts || [];
     const open = !!openTop;
     const R = p.baseDia / 2;
-    const halfW = (p.rollerDia + 0.2) / 2;   // 沟槽轴向半宽（随动器直径 + 0.2 间隙）
+    const halfW = (p.rollerDia + (Number.isFinite(p.clearance) ? p.clearance : 0.1)) / 2;   // 沟槽轴向半宽（随动器直径 + 间隙）
     const depth = p.rollerWidth;              // 沟槽径向深度（用户直接输入，不再额外加余量）
     const rIn = Math.max(1, R - depth);       // 槽底半径
     const zLow = 0, zHigh = p.camWidth;
@@ -4271,6 +4320,7 @@ Object.assign(App, {
     const p = data.params || {};
     const map = [
       ['p_baseDia', p.baseDia], ['p_camWidth', p.camWidth], ['p_rollerDia', p.rollerDia],
+      ['p_clearance', p.clearance != null ? p.clearance : 0.1],
       ['p_rollerWidth', p.rollerWidth], ['p_initialHt', p.initialHt], ['p_resolution', p.resolution],
       ['p_handedness', p.handedness], ['p_followerType', p.followerType],
       ['p_offset', p.offset], ['p_motionDir', p.motionDir], ['p_tiltAngle', p.tiltAngle],
@@ -4625,7 +4675,7 @@ Object.assign(App, {
       '</td><td class="pu">' + escHtml(u || '') + '</td></tr>';
     const rows = [
       [this.t('baseDia'), p.baseDia, 'mm'], [this.t('camWidth'), p.camWidth, 'mm'],
-      [this.t('rollerDia'), p.rollerDia, 'mm'], [this.t('rollerWidth'), p.rollerWidth, 'mm'],
+      [this.t('rollerDia'), p.rollerDia, 'mm'], [this.t('clearance'), p.clearance, 'mm'], [this.t('rollerWidth'), p.rollerWidth, 'mm'],
       [this.t('initialHt'), p.initialHt, 'mm'], [this.t('divRes'), p.resolution, 'pts/rev'],
       [this.t('handedness'), p.handedness === 'lh' ? this.t('handLH') : this.t('handRH'), ''],
       [this.t('followerType'), p.followerType === 'swing' ? this.t('followerSwing') : this.t('followerTrans'), ''],
