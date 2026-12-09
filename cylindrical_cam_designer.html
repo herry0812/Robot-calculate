@@ -289,7 +289,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v2.5</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v2.6</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -674,10 +674,10 @@ Object.assign(I18N.zh, {
   transByRatio: "比例",
   transByLength: "长度",
   transTooShort: "过渡 {l} mm < 最小 {d} mm",
-  transCap: "填写 {v} mm 超过上限 {max} mm（两端合计 49% 均分），实际按 {max} mm 计算",
-  transCapShort: "填写 {v} mm 超过上限 {max} mm（两端合计 49% 均分），仍小于最小 {d} mm，本段长度不足：请加大基圆直径或段转角，或减小随动器直径",
+  transCap: "填写 {v} mm 超过上限 {max} mm（两端合计 100%，单端不超过 50%），实际按 {max} mm 计算",
+  transCapShort: "填写 {v} mm 超过上限 {max} mm（两端合计 100%，单端不超过 50%），仍小于最小 {d} mm，本段长度不足：请加大基圆直径或段转角，或减小随动器直径",
   transSync: "同步", transIn: "起始", transOut: "结束",
-  transSumCap: "两端过渡合计 {sum}% 超过 49% 上限，按 起始 {a}% / 结束 {b}% 计算",
+  transSumCap: "两端过渡合计 {sum}% 超过 100% 上限，按 起始 {a}% / 结束 {b}% 计算",
   transEndShort: "{end}过渡 {l} mm < 最小 {d} mm",
   transMin: "最小 {d} mm（≈{r}%）",
   legS: "位置", legV: "速度", legA: "加速度", legJ: "跃度", legAlpha: "压力角", legF: "受力",
@@ -735,9 +735,9 @@ Object.assign(I18N.zh, {
   alertTransValue: "第 {i} 段「过渡长度/比例」无效（{v}），必须大于 0。",
   alertTransValueSug: "填入大于 0 的过渡长度（mm）或过渡比例（%）。",
   alertTransShort: "第 {seg} 段{end}梯形过渡长度 {l} mm 小于最小允许值 {d} mm（由随动器直径决定），当前 {cur}%，建议不小于 {r}%。",
-  alertTransSum: "第 {seg} 段两端过渡合计超过弧长的 49%，已按 起始 {a}% / 结束 {b}% 计算。",
+  alertTransSum: "第 {seg} 段两端过渡合计超过弧长的 100%，已按 起始 {a}% / 结束 {b}% 计算。",
   sugTransShort: "将过渡比例增大到 {r}% 以上，或增大该段转角/基圆直径，或减小随动器直径。",
-  alertTransImpossible: "第 {seg} 段转角过小或随动器直径过大：最小过渡长度已超过该段弧长的 49%，无法形成有效梯形过渡（弧长 {arc} mm，随动器直径 {d} mm）。",
+  alertTransImpossible: "第 {seg} 段转角过小或随动器直径过大：最小过渡长度两端合计已超过该段弧长的 100%，无法形成有效梯形过渡（弧长 {arc} mm，随动器直径 {d} mm）。",
   sugTransImpossible: "增大该段转角或基圆直径，或减小随动器直径，或改用其他运动规律。",
   phRollerAngles: "留空则自动均布，例如 0, 180",
   segHint: "勾选「跟随」沿用工况与受力中的转速/负载质量；取消后可单独设置，再次勾选恢复默认。",
@@ -788,10 +788,10 @@ Object.assign(I18N.en, {
   transByRatio: "Ratio",
   transByLength: "Length",
   transTooShort: "Blend {l} mm < min {d} mm",
-  transCap: "Entered {v} mm exceeds the limit {max} mm (49% shared by both ends); using {max} mm",
-  transCapShort: "Entered {v} mm exceeds the limit {max} mm (49% shared by both ends) and is still below the minimum {d} mm — lengthen the segment or increase the base diameter / reduce the follower diameter",
+  transCap: "Entered {v} mm exceeds the limit {max} mm (transitions total 100%, max 50% per side); using {max} mm",
+  transCapShort: "Entered {v} mm exceeds the limit {max} mm (transitions total 100%, max 50% per side) and is still below the minimum {d} mm — lengthen the segment or increase the base diameter / reduce the follower diameter",
   transSync: "Sync", transIn: "In", transOut: "Out",
-  transSumCap: "Both transitions total {sum}% over the 49% limit; using in {a}% / out {b}%",
+  transSumCap: "Both transitions total {sum}% over the 100% limit; using in {a}% / out {b}%",
   transEndShort: "{end} transition {l} mm < min {d} mm",
   transMin: "Min {d} mm (≈{r}%)",
   legS: "Position", legV: "Velocity", legA: "Acceleration", legJ: "Jerk", legAlpha: "Pressure angle", legF: "Force",
@@ -849,9 +849,9 @@ Object.assign(I18N.en, {
   alertTransValue: "Segment {i}: blend length/ratio is invalid ({v}); it must be greater than 0.",
   alertTransValueSug: "Enter a blend length (mm) or ratio (%) greater than 0.",
   alertTransShort: "Segment {seg}: {end}trapezoid blend length {l} mm is below the minimum {d} mm (set by follower diameter); current {cur}%, recommended ≥ {r}%.",
-  alertTransSum: "Segment {seg}: the two transitions total more than 49% of the arc; using in {a}% / out {b}%.",
+  alertTransSum: "Segment {seg}: the two transitions total more than 100% of the arc; using in {a}% / out {b}%.",
   sugTransShort: "Increase the blend ratio to at least {r}%, or enlarge the segment angle / base diameter, or reduce the follower diameter.",
-  alertTransImpossible: "Segment {seg}: the minimum blend length exceeds 49% of the segment arc, so a valid trapezoid cannot be formed (arc {arc} mm, follower dia {d} mm).",
+  alertTransImpossible: "Segment {seg}: the minimum blend lengths total more than 100% of the segment arc, so a valid trapezoid cannot be formed (arc {arc} mm, follower dia {d} mm).",
   sugTransImpossible: "Increase the segment angle or base diameter, reduce the follower diameter, or choose another motion law.",
   phRollerAngles: "Blank = auto distribute, e.g. 0, 180",
   segHint: "Check Follow to inherit speed/load mass from Load & Force; uncheck to set separately, re-check to restore the default.",
@@ -902,10 +902,10 @@ Object.assign(I18N.ja, {
   transByRatio: "比率",
   transByLength: "長さ",
   transTooShort: "遷移 {l} mm < 最小 {d} mm",
-  transCap: "入力 {v} mm は上限 {max} mm（両端合計 49% を均分）を超えるため、{max} mm で計算します",
-  transCapShort: "入力 {v} mm は上限 {max} mm（両端合計 49% を均分）を超え、最小 {d} mm 未満です。区間角度か基礎円径を大きくするか、フォロワ径を小さくしてください",
+  transCap: "入力 {v} mm は上限 {max} mm（両端合計 100%・片端 50% まで）を超えるため、{max} mm で計算します",
+  transCapShort: "入力 {v} mm は上限 {max} mm（両端合計 100%・片端 50% まで）を超え、最小 {d} mm 未満です。区間角度か基礎円径を大きくするか、フォロワ径を小さくしてください",
   transSync: "同期", transIn: "始点", transOut: "終点",
-  transSumCap: "両端の遷移合計 {sum}% が上限 49% を超えるため、始点 {a}% / 終点 {b}% で計算します",
+  transSumCap: "両端の遷移合計 {sum}% が上限 100% を超えるため、始点 {a}% / 終点 {b}% で計算します",
   transEndShort: "{end}遷移 {l} mm < 最小 {d} mm",
   transMin: "最小 {d} mm（≈{r}%）",
   legS: "位置", legV: "速度", legA: "加速度", legJ: "躍度", legAlpha: "圧力角", legF: "荷重",
@@ -963,9 +963,9 @@ Object.assign(I18N.ja, {
   alertTransValue: "第 {i} 区間の「遷移長さ/比率」が無効です（{v}）。0 より大きい必要があります。",
   alertTransValueSug: "0 より大きい遷移長さ（mm）または遷移比率（%）を入力してください。",
   alertTransShort: "第 {seg} 区間：{end}台形の遷移長さ {l} mm が最小値 {d} mm（フォロワ径で決定）未満です。現在 {cur}%、{r}% 以上を推奨。",
-  alertTransSum: "第 {seg} 区間：両端の遷移合計が弧長の 49% を超えるため、始点 {a}% / 終点 {b}% で計算します。",
+  alertTransSum: "第 {seg} 区間：両端の遷移合計が弧長の 100% を超えるため、始点 {a}% / 終点 {b}% で計算します。",
   sugTransShort: "遷移比率を {r}% 以上に増やすか、区間角度/基円径を大きくするか、フォロワ径を小さくしてください。",
-  alertTransImpossible: "第 {seg} 区間：最小遷移長さが区間弧長の 49% を超え、有効な台形遷移を形成できません（弧長 {arc} mm、フォロワ径 {d} mm）。",
+  alertTransImpossible: "第 {seg} 区間：最小遷移長さの両端合計が区間弧長の 100% を超え、有効な台形遷移を形成できません（弧長 {arc} mm、フォロワ径 {d} mm）。",
   sugTransImpossible: "区間角度または基円径を大きくするか、フォロワ径を小さくするか、別の運動規則を選択してください。",
   phRollerAngles: "空欄なら自動等配、例：0, 180",
   segHint: "「追従」をオンにすると荷重・力の回転数/負荷質量を継承します。オフで個別設定、再度オンで既定に戻ります。",
@@ -1239,41 +1239,69 @@ const MotionLaws = {
   /* 梯形（三次过渡）Trapezoidal with cubic transitions
      速度曲线为梯形：两端用三次平滑（smoothstep）过渡，中间恒加速。
      trIn / trOut：起始端、结束端过渡区各占整段的比例（默认相等 0.125）。
-     半段归一化过渡长度 eIn=2*trIn、eOut=2*trOut，需 eIn+eOut ≤ 0.98（两端合计 ≤ 49%）。
+     半段归一化过渡长度 eIn=2*trIn、eOut=2*trOut；两端过渡区不重叠即可，
+     即 trIn+trOut ≤ 1.0（eIn+eOut ≤ 2.0）。无恒加速平台时按三角形加速度平滑过渡。
      位移/速度/加速度/跃度均首尾连续（s(0)=0, s(1)=h, v(0)=v(1)=0, a(0)=a(1)=0）。
   */
   trap_cubic: (tau, h, phimax, trIn = 0.125, trOut = null) => {
-    const clampE = (x) => Math.min(Math.max(x, 1e-4), 0.98);
+    const clampE = (x) => Math.min(Math.max(x, 1e-4), 2.0);
     let eIn = clampE(2 * trIn);
     let eOut = clampE(2 * (trOut == null ? trIn : trOut));
+    const sumE0 = eIn + eOut;
+    if (sumE0 > 2.0) { const k = 2.0 / sumE0; eIn *= k; eOut *= k; }
     const sumE = eIn + eOut;
-    if (sumE > 0.98) { const k = 0.98 / sumE; eIn *= k; eOut *= k; }
-    const A = 1 - (eIn + eOut) / 2;               // 半段加速度面积（速度峰值系数）
     const S = (x) => 3 * x * x - 2 * x * x * x;   // 三次 smoothstep 0→1
     const dS = (x) => 6 * x - 6 * x * x;          // dS/dx
-    const tMid = 1 - eOut;                        // 半段内减速过渡起点
-    const dMid = tMid - eIn;
-    const I2mid = 0.15 * eIn * eIn + 0.5 * eIn * dMid + 0.5 * dMid * dMid;
-    const half = (t) => {                          // 前半段 0..1 的形状函数
-      let I1, I2, g, dg;
-      if (t <= eIn) {
-        const u = t / eIn;
-        I1 = eIn * (u * u * u - u * u * u * u / 2);
-        I2 = eIn * eIn * (u * u * u * u / 4 - u * u * u * u * u / 10);
-        g = S(u); dg = dS(u) / eIn;
-      } else if (t <= tMid) {
-        const d = t - eIn;
-        I1 = 0.5 * eIn + d;
-        I2 = 0.15 * eIn * eIn + 0.5 * eIn * d + 0.5 * d * d;
-        g = 1; dg = 0;
-      } else {
-        const w = (1 - t) / eOut;
-        I1 = A - eOut * (w * w * w - w * w * w * w / 2);
-        I2 = I2mid + eOut * (A * (1 - w) - eOut * (1 - Math.pow(w, 4)) / 4 + eOut * (1 - Math.pow(w, 5)) / 10);
-        g = S(w); dg = -dS(w) / eOut;
-      }
-      return { I1, I2, g, dg };
-    };
+    let half;
+    if (sumE <= 1 + 1e-12) {
+      // 两端过渡区之间仍有恒加速平台
+      const A = 1 - sumE / 2;                     // 半段加速度面积（速度峰值系数）
+      const tMid = 1 - eOut;                      // 半段内减速过渡起点
+      const dMid = tMid - eIn;
+      const I2mid = 0.15 * eIn * eIn + 0.5 * eIn * dMid + 0.5 * dMid * dMid;
+      half = (t) => {                             // 前半段 0..1 的形状函数
+        let I1, I2, g, dg;
+        if (t <= eIn) {
+          const u = t / eIn;
+          I1 = eIn * (u * u * u - u * u * u * u / 2);
+          I2 = eIn * eIn * (u * u * u * u / 4 - u * u * u * u * u / 10);
+          g = S(u); dg = dS(u) / eIn;
+        } else if (t <= tMid) {
+          const d = t - eIn;
+          I1 = 0.5 * eIn + d;
+          I2 = 0.15 * eIn * eIn + 0.5 * eIn * d + 0.5 * d * d;
+          g = 1; dg = 0;
+        } else {
+          const w = (1 - t) / eOut;
+          I1 = A - eOut * (w * w * w - w * w * w * w / 2);
+          I2 = I2mid + eOut * (A * (1 - w) - eOut * (1 - Math.pow(w, 4)) / 4 + eOut * (1 - Math.pow(w, 5)) / 10);
+          g = S(w); dg = -dS(w) / eOut;
+        }
+        return { I1, I2, g, dg };
+      };
+    } else {
+      // 平台消失：升降两段过渡在 tX 处相接，形成三角形加速度（仍连续、单调）
+      const sX = 1 / sumE;                        // 相接点的归一化坐标
+      const tX = eIn * sX;
+      const P = sX * sX * sX * sX / 4 - Math.pow(sX, 5) / 10;
+      const A = sumE * (sX * sX * sX - sX * sX * sX * sX / 2);
+      const I2t = (eIn * eIn - eOut * eOut) * P + eOut * (sX * sX * sX - sX * sX * sX * sX / 2);
+      half = (t) => {
+        let I1, I2, g, dg;
+        if (t <= tX) {
+          const u = t / eIn;
+          I1 = eIn * (u * u * u - u * u * u * u / 2);
+          I2 = eIn * eIn * (u * u * u * u / 4 - Math.pow(u, 5) / 10);
+          g = S(u); dg = dS(u) / eIn;
+        } else {
+          const w = (1 - t) / eOut;
+          I1 = A - eOut * (w * w * w - w * w * w * w / 2);
+          I2 = I2t - eOut * (A * w - eOut * (Math.pow(w, 4) / 4 - Math.pow(w, 5) / 10));
+          g = S(w); dg = -dS(w) / eOut;
+        }
+        return { I1, I2, g, dg };
+      };
+    }
     const firstHalf = tau <= 0.5;
     const t = firstHalf ? tau / 0.5 : (1 - tau) / 0.5;
     const r = half(t);
@@ -1611,7 +1639,7 @@ const App = {
         const rawIn = split ? rawTr(seg.transitionLengthIn, seg.transitionRatioIn)
                             : rawTr(seg.transitionLength, seg.transitionRatio);
         const rawOut = split ? rawTr(seg.transitionLengthOut, seg.transitionRatioOut) : rawIn;
-        const cappedSum = isTrap && rawIn + rawOut > 0.49 + 1e-9;
+        const cappedSum = isTrap && rawIn + rawOut > 1.0 + 1e-9;
         const minPct = arc > 0 ? (rollerDia / arc * 100) : 0;
         const unit = mode === 'ratio' ? '%' : 'mm';
         const valSingle = mode === 'length'
@@ -1735,10 +1763,10 @@ const App = {
     } else {
       tr = (seg.transitionRatio != null ? seg.transitionRatio : 0.125);
     }
-    return Math.min(Math.max(tr, 0.001), 0.49);
+    return Math.min(Math.max(tr, 0.001), 0.5);
   },
 
-  // 起始/结束端过渡比例（占整段）；trap_cubic 支持两端不同，合计 ≤ 49%
+  // 起始/结束端过渡比例（占整段）；trap_cubic 支持两端不同，合计 ≤ 100%（两端过渡区不重叠）
   getSegTrPair(seg, Rb) {
     const arc = Rb * Math.abs(seg.angle) * Math.PI / 180;
     const toTr = (lenV, ratioV) => {
@@ -1750,11 +1778,13 @@ const App = {
                      : toTr(seg.transitionLength, seg.transitionRatio);
     let trOut = split ? toTr(seg.transitionLengthOut, seg.transitionRatioOut)
                       : toTr(seg.transitionLength, seg.transitionRatio);
-    const cap = (x) => Math.min(Math.max(x, 0.001), 0.49);
+    const isTrap = seg.law === 'trap_cubic';
+    const capMax = isTrap ? 1.0 : 0.49;
+    const cap = (x) => Math.min(Math.max(x, 0.001), capMax);
     trIn = cap(trIn); trOut = cap(trOut);
     let clamped = false;
-    if (seg.law === 'trap_cubic' && trIn + trOut > 0.49) {
-      const k = 0.49 / (trIn + trOut);
+    if (isTrap && trIn + trOut > 1.0) {
+      const k = 1.0 / (trIn + trOut);
       trIn *= k; trOut *= k; clamped = true;
     }
     return { in: trIn, out: trOut, clamped };
@@ -1840,8 +1870,9 @@ const App = {
     const Rb = (parseFloat((document.getElementById('p_baseDia') || {}).value) || 80) / 2;
     const D = parseFloat((document.getElementById('p_rollerDia') || {}).value) || 8;
     const arc = Rb * Math.abs(seg.angle) * Math.PI / 180;
-    // 每端最小过渡长度为随动器直径；两端合计不超过弧长 49%，故单端上限 24.5%
-    const tr = arc > 0 ? Math.min(D / arc, 0.245) : 0.125;
+    // 每端最小过渡长度为随动器直径；梯形三次过渡两端合计不超过弧长 100%（同步时单端 ≤ 50%）
+    const capTr = seg.law === 'trap_cubic' ? 0.5 : 0.245;
+    const tr = arc > 0 ? Math.min(D / arc, capTr) : 0.125;
     const len = +(tr * arc).toFixed(2);
     seg.transitionMode = 'length';
     seg.transitionLength = len;
@@ -1920,7 +1951,7 @@ const App = {
         const phi_in_seg = tau * phimax;
         const phi_abs = pts.length > 0 ? pts[pts.length - 1].phi + dphi : 0;
         // 用 MotionLaws 计算相对增量
-        // trap_cubic 支持起止端不同过渡；合计 ≤49% 已在 getSegTrPair 内钳制
+        // trap_cubic 支持起止端不同过渡；合计 ≤100% 已在 getSegTrPair 内钳制
         const trp = this.getSegTrPair(seg, Rb);
         const rel = MotionLaws.compute(seg.law, tau, Math.abs(hSeg), phimax,
           seg.law === 'trap_cubic'
@@ -2485,8 +2516,8 @@ const App = {
       const split = seg.law === 'trap_cubic' && seg.transSync === false;
       const Lmin = p.rollerDia;
       const trMin = Lmin / arc;
-      // 梯形（三次过渡）两端各需 ≥ 随动器直径，合计上限为弧长的 49%
-      const impossible = seg.law === 'trap_cubic' ? (2 * trMin > 0.49) : (trMin >= 0.49);
+      // 梯形（三次过渡）两端各需 ≥ 随动器直径，两端合计上限为弧长的 100%
+      const impossible = seg.law === 'trap_cubic' ? (2 * trMin > 1.0) : (trMin >= 0.49);
       if (impossible) {
         alerts.push({
           level: 'E',
