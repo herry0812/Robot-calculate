@@ -289,7 +289,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v2.8</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v2.9</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -767,9 +767,9 @@ Object.assign(I18N.zh, {
   sugAccG: "① 降低凸轮转速；② 加长对应运动分段转角；③ 改用加速度峰值更低的运动规律（正弦 / 3-4-5 / 修正梯形）；④ 减小平缓段升程。",
   alertAlphaNear: "最大压力角 {max}° 接近限值 {lim}°",
   sugAlphaNear: "建议预留余量：轻微增大基圆直径，或调整运动规律降低速度峰值。",
-  alertCurvature: "工作轮廓（{side}）内圆角半径 {r} mm < 0：理论最小曲率半径 {rho} mm 小于槽壁偏移距离 {roller} mm（随动器半径 + 间隙/2，φ ≈ {phi}°），槽壁会自交",
+  alertCurvature: "工作轮廓（{side}）过渡区中心线曲率半径 {rho} mm 小于槽壁偏移 {roller} mm（随动器半径 + 间隙/2，φ ≈ {phi}°）：该处槽壁已按随动器包络生成标准圆弧，槽壁间距不再恒定。",
   filletUpper: "上侧槽壁", filletLower: "下侧槽壁",
-  sugCurvature: "① 增大基圆直径（最有效）；② 减小随动器直径；③ 降低升程或改用更平滑的运动规律；④ 加长分段以减小加速度峰值。",
+  sugCurvature: "增大该处过渡圆弧直径或减小弯角曲率，使中心线曲率半径大于随动器半径 + 间隙/2（①②③④仍可作为改善手段：增大基圆、减小随动器、降低升程、加长分段）。",
   alertJerk: "转角 {phi}° 处跃度不连续：{prev} → {cur} mm/°³",
   sugJerk: "① 两端改用正弦加速度、3-4-5 多项式或梯形（圆弧过渡）等跃度连续的规律；② 增大过渡圆弧直径；③ 高速工况下必须消除跃度跳变以避免冲击。",
   alertCloseMismatch: "首尾位移不连续：s(0) = {s0} mm，s(360°) = {s1} mm",
@@ -889,9 +889,9 @@ Object.assign(I18N.en, {
   sugAccG: "① Reduce cam speed; ② lengthen that motion segment; ③ use a law with lower peak acceleration (sine / 3-4-5 / modified trapezoid); ④ reduce the lift of that segment.",
   alertAlphaNear: "Max pressure angle {max}° is close to limit {lim}°",
   sugAlphaNear: "Keep a margin: slightly increase the base diameter or adjust the motion law to lower peak velocity.",
-  alertCurvature: "Working profile ({side}) inner fillet radius {r} mm < 0: min profile radius {rho} mm < wall offset {roller} mm (follower radius + clearance/2, at φ ≈ {phi}°); the groove wall self-intersects",
+  alertCurvature: "Working profile ({side}) transition radius {rho} mm < wall offset {roller} mm (follower radius + clearance/2, at φ ≈ {phi}°): the wall is generated as a roller-envelope arc there, so the wall gap is no longer constant.",
   filletUpper: "upper wall", filletLower: "lower wall",
-  sugCurvature: "① Increase base diameter (most effective); ② reduce follower diameter; ③ lower the lift or use a smoother law; ④ lengthen the segment to reduce peak acceleration.",
+  sugCurvature: "Increase the transition arc diameter or reduce the bend curvature so the centerline radius exceeds follower radius + clearance/2 (increasing base diameter, reducing follower diameter, lowering lift or lengthening the segment also help).",
   alertJerk: "Jerk discontinuity at {phi}°: {prev} → {cur} mm/°³",
   sugJerk: "① Use laws with continuous jerk (sine acceleration, 3-4-5 poly, trapezoidal with arc transitions); ② increase the transition arc diameter; ③ high-speed applications must remove jerk jumps to avoid impact.",
   alertCloseMismatch: "Displacement not closed: s(0) = {s0} mm, s(360°) = {s1} mm",
@@ -1011,9 +1011,9 @@ Object.assign(I18N.ja, {
   sugAccG: "① カム回転数を下げる；② 該当区間の角度を大きくする；③ 加速度ピークの低い法則（正弦 / 3-4-5 / 修正台形）に変更；④ リフト量を小さくする。",
   alertAlphaNear: "最大圧力角 {max}° が限界 {lim}° に接近",
   sugAlphaNear: "余裕を確保してください：基礎円径を少し大きくするか、運動法則を調整して速度ピークを下げます。",
-  alertCurvature: "実作輪郭（{side}）の内側フィレット半径 {r} mm < 0：理論最小曲率半径 {rho} mm が溝壁オフセット {roller} mm（フォロワ半径 + すき間/2、φ ≈ {phi}°）未満、溝壁が自己交差します",
+  alertCurvature: "実作輪郭（{side}）の遷移区中心線曲率半径 {rho} mm が溝壁オフセット {roller} mm（フォロワ半径 + すき間/2、φ ≈ {phi}°）未満です：その溝壁はフォロワ包絡の標準円弧で生成されるため、壁間隔は一定になりません。",
   filletUpper: "上側壁", filletLower: "下側壁",
-  sugCurvature: "① 基礎円径を大きくする（最も効果的）；② フォロワ径を小さくする；③ リフトを下げるか滑らかな法則に変更；④ 区間を長くして加速度ピークを下げる。",
+  sugCurvature: "遷移円弧径を大きくするか曲がりを緩くして、中心線の曲率半径をフォロワ半径 + すき間/2 より大きくしてください（基礎円拡大・フォロワ径縮小・リフト低減・区間延長も有効）。",
   alertJerk: "角度 {phi}° で躍度が不連続：{prev} → {cur} mm/°³",
   sugJerk: "① 躍度が連続な法則（正弦加速度、3-4-5 多項式、円弧遷移付き台形）を使用；② 遷移円弧径を大きくする；③ 高速では躍度の跳びを必ず除去して衝撃を避ける。",
   alertCloseMismatch: "変位が閉じていません：s(0) = {s0} mm、s(360°) = {s1} mm",
@@ -2020,6 +2020,50 @@ const App = {
       } catch (e) { console.error(e); }
     }, 300);
   },
+  /* 槽壁包络：随动器圆盘（半径 = 随动器半径 + 间隙/2）沿中心线扫掠，
+     取扫掠带的上/下边界作为上/下槽壁。
+     直接用“理论轮廓沿法线偏移”时，若中心线曲率半径小于随动器半径，
+     偏移曲线会在凹侧自交形成小环；扫掠包络会自动把该处变成以尖点为圆心、
+     半径为随动器半径的标准圆弧，真实反映随动器直径的影响。
+     中心线为单值高度曲线，故包络可表示为 x 上的上下边界函数。 */
+  computeWallEnvelope(pts, Rwall) {
+    const n = pts.length;
+    if (!n || !(Rwall > 0)) return null;
+    const x = pts.map(q => q.x_theory);
+    const y = pts.map(q => q.s);
+    const per = x[n - 1] - x[0];
+    if (!(per > 0)) return null;
+    // 圆周周期：把前后各复制一圈，保证 φ=0/360 接缝处包络连续
+    const X = [], Y = [];
+    for (let rep = -1; rep <= 1; rep++) {
+      for (let i = 0; i < n; i++) { X.push(x[i] + rep * per); Y.push(y[i]); }
+    }
+    const bisectL = (v) => {
+      let lo = 0, hi = X.length;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (X[m] < v) lo = m + 1; else hi = m; }
+      return lo;
+    };
+    const up = new Array(n), low = new Array(n);
+    for (let i = 0; i < n; i++) {
+      const xc = x[i];
+      const j0 = bisectL(xc - Rwall);
+      const j1 = bisectL(xc + Rwall + 1e-9);
+      let lo = Infinity, hi = -Infinity;
+      for (let j = j0; j < j1; j++) {
+        const dx = xc - X[j];
+        const q = Rwall * Rwall - dx * dx;
+        if (q < 0) continue;
+        const h = Math.sqrt(q);
+        const v1 = Y[j] - h, v2 = Y[j] + h;
+        if (v1 < lo) lo = v1;
+        if (v2 > hi) hi = v2;
+      }
+      low[i] = isFinite(lo) ? lo : y[i] - Rwall;
+      up[i] = isFinite(hi) ? hi : y[i] + Rwall;
+    }
+    return { up, low };
+  },
+
   /* 由参数 + 分段生成整周点列（纯计算，不写 state） */
   buildPoints(p, segs) {
     const totalAngle = segs.reduce((a, s) => a + s.angle, 0);
@@ -2170,6 +2214,20 @@ const App = {
         });
       }
       cumLift = seg.lift; // 本段末升程作为下一段起点
+    }
+
+    // 用随动器圆盘扫掠包络生成上下槽壁（自动处理凹角/自交）
+    const env = this.computeWallEnvelope(pts, dWall);
+    if (env) {
+      for (let i = 0; i < pts.length; i++) {
+        const pt = pts[i];
+        pt.x_wall = pt.x_theory;
+        pt.y_wall_up = env.up[i];
+        pt.y_wall_low = env.low[i];
+        // 兼容原字段：x_work/y_work 表示 +法向侧（上侧）槽壁
+        pt.x_work = pt.x_theory;
+        pt.y_work = env.up[i];
+      }
     }
 
     return pts;
@@ -2607,7 +2665,7 @@ const App = {
       }
       if (minInner < 0) {
         alerts.push({
-          level: 'E',
+          level: 'W',
           text: this.t('alertCurvature', {
             side: this.t(side.key === 'upper' ? 'filletUpper' : 'filletLower'),
             r: minInner.toFixed(2), rho: minRho.toFixed(2), roller: dWall.toFixed(2),
@@ -3307,11 +3365,15 @@ const App = {
     // 单层为封闭槽：上下两侧槽壁都要显示；复合为开口槽：只有下侧槽壁
     const isCompound = this.state.camType === 'compound';
     const pad = { l: 66, r: 24, t: isCompound ? 60 : 82, b: 44 };
-    // 槽壁 = 理论轮廓沿法线偏移随动器半径；sgn=+1 上侧，-1 下侧
-    const wall = (pt, sgn) => ({
-      x: pt.x_theory + sgn * (pt.x_work - pt.x_theory),
-      y: pt.s + sgn * (pt.y_work - pt.y_theory)
-    });
+    // 槽壁 = 随动器圆盘沿中心线扫掠的包络（已包含随动器直径 + 间隙/2）
+    const wall = (pt, sgn) => {
+      const has = pt.y_wall_up != null && pt.y_wall_low != null;
+      return {
+        x: has ? pt.x_wall : pt.x_theory,
+        y: has ? (sgn > 0 ? pt.y_wall_up : pt.y_wall_low)
+               : pt.s + sgn * (pt.y_work - pt.y_theory)
+      };
+    };
 
     // 收集理论/工作轮廓绝对坐标，自动适配范围，确保完整显示
     let xMin = 0, xMax = 0, yMin = 0, yMax = 0;
