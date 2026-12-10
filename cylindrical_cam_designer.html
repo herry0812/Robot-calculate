@@ -289,7 +289,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v2.9</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v3.0</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -1673,7 +1673,7 @@ const App = {
         const typeTxt = `${this.t('transIn')} ${infoIn.text} · ${this.t('transOut')} ${infoOut.text}`;
 
         if (isTrap) {
-          const dia = this.getSegArcDiam(seg);
+          const dia = this.getSegArcDiam(seg, this.state.segments, i);
           const zeroIn = infoIn.convex.length > 0 && dia.in <= 1e-9;
           const zeroOut = infoOut.convex.length > 0 && dia.out <= 1e-9;
           const infeasible = hSign !== 0 && arc > 0 && (dia.in + dia.out) / 2 >= arc - 1e-9;
@@ -1810,9 +1810,12 @@ const App = {
 
   // 梯形（圆弧过渡）：取起始/结束端过渡圆弧直径 D（mm）
   // 未填写时取默认值 2×随动器直径（可通过校核/UI 调整为 0 或其它值）
-  getSegArcDiam(seg) {
+  getSegArcDiam(seg, segs, idx) {
     const Droller = parseFloat((document.getElementById('p_rollerDia') || {}).value) || 8;
     const def = Math.max(2 * Droller, 1);
+    // 自动过渡（transAuto 未显式关闭）：按随动器直径给出默认圆弧直径，
+    // 避免旧方案中沿用“过渡长度”数值被误当成直径，导致圆弧半径小于随动器半径。
+    if (seg.transAuto !== false) return { in: def, out: def, def };
     const ok = (v) => v !== undefined && v !== null && isFinite(v) && v >= 0;
     let inV, outV;
     if (seg.transSync === false) {
@@ -1821,6 +1824,28 @@ const App = {
     } else {
       const v = ok(seg.transitionLength) ? seg.transitionLength : def;
       inV = v; outV = v;
+    }
+    // 凸角端的最小圆弧直径：R = D/2 必须大于槽壁偏移（随动器半径 + 间隙/2），
+    // 否则随动器与槽壁间距不恒定。这里按 2×随动器直径 取安全值。
+    if (seg.law === 'trap_cubic') {
+      const list = segs || (this.state && this.state.segments) || [];
+      const si = (typeof idx === 'number' && idx >= 0) ? idx : list.indexOf(seg);
+      if (si >= 0) {
+        const prevLift = si === 0 ? 0 : (list[si - 1].lift || 0);
+        const hSign = Math.sign((seg.lift || 0) - prevLift);
+        if (hSign !== 0) {
+          const compound = this.state.camType === 'compound';
+          const needIn = !compound || hSign > 0;
+          const needOut = !compound || hSign < 0;
+          // 取 2×随动器直径，但不超过该段弧长的 90%，避免把短分段强制成不可行圆弧
+          const RbNow = (parseFloat((document.getElementById('p_baseDia') || {}).value) || 80) / 2;
+          const arcLen = RbNow * Math.abs(seg.angle || 0) * Math.PI / 180;
+          const Dmin = Math.min(2 * Droller, Math.max(0, arcLen * 0.9));
+          if (needIn) inV = Math.max(inV, Dmin);
+          if (needOut) outV = Math.max(outV, Dmin);
+          if (seg.transSync !== false) { inV = Math.max(inV, outV); outV = inV; }
+        }
+      }
     }
     return { in: Math.max(0, inV), out: Math.max(0, outV), def };
   },
@@ -1864,7 +1889,7 @@ const App = {
     seg.transSync = !!on;
     if (seg.law === 'trap_cubic') {
       // 圆弧过渡：同步时起止共用同一圆弧直径
-      const dia = this.getSegArcDiam(seg);
+      const dia = this.getSegArcDiam(seg, this.state.segments, i);
       const vIn = dia.in;
       const vOut = on ? dia.in : dia.out;
       seg.transitionLength = +vIn.toFixed(2);
@@ -2096,7 +2121,7 @@ const App = {
       const nSteps = Math.max(2, Math.round(phimax / step));
       const dphi = phimax / nSteps;
       // 过渡参数按段预取：梯形（圆弧过渡）为起止圆弧直径（mm）；修正梯形为起止过渡比例
-      const arcDia = seg.law === 'trap_cubic' ? this.getSegArcDiam(seg) : null;
+      const arcDia = seg.law === 'trap_cubic' ? this.getSegArcDiam(seg, segs, segIdx) : null;
       const trp = seg.law === 'mod_trap' ? this.getSegTrPair(seg, Rb) : null;
 
       for (let k = 0; k <= nSteps; k++) {
@@ -2691,7 +2716,7 @@ const App = {
       if (seg.law !== 'trap_cubic') return;
       const arc = Rb * Math.abs(seg.angle) * Math.PI / 180;
       if (arc <= 0) return;
-      const dia = this.getSegArcDiam(seg);
+      const dia = this.getSegArcDiam(seg, segs, si);
       const split = seg.transSync === false;
       const prevLift = si === 0 ? 0 : (segs[si - 1].lift || 0);
       const hSign = Math.sign((seg.lift || 0) - prevLift);
