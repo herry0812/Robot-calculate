@@ -289,7 +289,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v3.1</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v3.4</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -767,9 +767,10 @@ Object.assign(I18N.zh, {
   sugAccG: "① 降低凸轮转速；② 加长对应运动分段转角；③ 改用加速度峰值更低的运动规律（正弦 / 3-4-5 / 修正梯形）；④ 减小平缓段升程。",
   alertAlphaNear: "最大压力角 {max}° 接近限值 {lim}°",
   sugAlphaNear: "建议预留余量：轻微增大基圆直径，或调整运动规律降低速度峰值。",
-  alertCurvature: "工作轮廓（{side}）内圆角半径 {r} mm < 0：理论最小曲率半径 {rho} mm 小于槽壁偏移距离 {roller} mm（随动器半径 + 间隙/2，φ ≈ {phi}°），槽壁会自交",
+  alertCurvature: "工作轮廓（{side}）内圆角半径 {r} mm < 0：理论最小曲率半径 {rho} mm 小于槽壁偏移距离 {roller} mm（随动器半径 + 间隙/2，φ ≈ {phi}°），等距线自交，该处中心线到槽壁的最小距离不再等于 {roller} mm",
   filletUpper: "上侧槽壁", filletLower: "下侧槽壁",
   sugCurvature: "① 增大基圆直径（最有效）；② 减小随动器直径；③ 降低升程或改用更平滑的运动规律；④ 加长分段以减小加速度峰值。",
+  sugCurvatureD: "该处过渡圆弧直径需 ≥ {dmin} mm（= 2×槽壁偏移），否则等距线必然自交。",
   alertJerk: "转角 {phi}° 处跃度不连续：{prev} → {cur} mm/°³",
   sugJerk: "① 两端改用正弦加速度、3-4-5 多项式或梯形（圆弧过渡）等跃度连续的规律；② 增大过渡圆弧直径；③ 高速工况下必须消除跃度跳变以避免冲击。",
   alertCloseMismatch: "首尾位移不连续：s(0) = {s0} mm，s(360°) = {s1} mm",
@@ -779,7 +780,7 @@ Object.assign(I18N.zh, {
   cvPhi: "凸轮转角 φ (°)", cvArc: "展开弧长 (mm)", cvAxial: "轴向位移 s (mm)",
   cvProbeHint: "在曲线上移动或拖动鼠标，查看该角度各参数数值", cvFoldMin: "最小", cvFoldMax: "最大", cvShow: "显示",
   cvTheory: "理论轮廓（随动器中心轨迹）",
-  cvWorkUpper: "工作轮廓（上侧槽壁）", cvWorkLower: "工作轮廓（下侧槽壁）",
+  cvWorkUpper: "工作轮廓（上侧槽壁）", cvWorkLower: "工作轮廓（下侧槽壁）", cvSelfIntersect: "（自交：该处等距线不存在）",
   cvBaseCircle: "基圆", cvPhase: "相位 φ",
   needCompute: "请先点击\"计算\"",
   tStepRev: "步进反转", tBack: "连续反转", tStop: "停止", tFwd: "连续正转", tStepFwd: "步进正转",
@@ -889,9 +890,10 @@ Object.assign(I18N.en, {
   sugAccG: "① Reduce cam speed; ② lengthen that motion segment; ③ use a law with lower peak acceleration (sine / 3-4-5 / modified trapezoid); ④ reduce the lift of that segment.",
   alertAlphaNear: "Max pressure angle {max}° is close to limit {lim}°",
   sugAlphaNear: "Keep a margin: slightly increase the base diameter or adjust the motion law to lower peak velocity.",
-  alertCurvature: "Working profile ({side}) inner fillet radius {r} mm < 0: min profile radius {rho} mm < wall offset {roller} mm (follower radius + clearance/2, at φ ≈ {phi}°); the groove wall self-intersects",
+  alertCurvature: "Working profile ({side}) inner fillet radius {r} mm < 0: min profile radius {rho} mm < wall offset {roller} mm (follower radius + clearance/2, at φ ≈ {phi}°); the equidistant curve self-intersects and the minimum centerline-to-wall distance is no longer {roller} mm",
   filletUpper: "upper wall", filletLower: "lower wall",
   sugCurvature: "① Increase base diameter (most effective); ② reduce follower diameter; ③ lower the lift or use a smoother law; ④ lengthen the segment to reduce peak acceleration.",
+  sugCurvatureD: "The transition arc diameter here must be ≥ {dmin} mm (= 2× wall offset); otherwise the equidistant curve necessarily self-intersects.",
   alertJerk: "Jerk discontinuity at {phi}°: {prev} → {cur} mm/°³",
   sugJerk: "① Use laws with continuous jerk (sine acceleration, 3-4-5 poly, trapezoidal with arc transitions); ② increase the transition arc diameter; ③ high-speed applications must remove jerk jumps to avoid impact.",
   alertCloseMismatch: "Displacement not closed: s(0) = {s0} mm, s(360°) = {s1} mm",
@@ -901,7 +903,7 @@ Object.assign(I18N.en, {
   cvPhi: "Cam angle φ (°)", cvArc: "Unrolled arc (mm)", cvAxial: "Axial displacement s (mm)",
   cvProbeHint: "Move or drag over the chart to read values at that angle", cvFoldMin: "min", cvFoldMax: "max", cvShow: "Show",
   cvTheory: "Theoretical profile (follower center)",
-  cvWorkUpper: "Working profile (upper wall)", cvWorkLower: "Working profile (lower wall)",
+  cvWorkUpper: "Working profile (upper wall)", cvWorkLower: "Working profile (lower wall)", cvSelfIntersect: " (self-intersecting: no equidistant wall here)",
   cvBaseCircle: "Base circle", cvPhase: "Phase φ",
   needCompute: "Please click \"Compute\" first",
   tStepRev: "Step reverse", tBack: "Continuous reverse", tStop: "Stop", tFwd: "Continuous forward", tStepFwd: "Step forward",
@@ -1011,9 +1013,10 @@ Object.assign(I18N.ja, {
   sugAccG: "① カム回転数を下げる；② 該当区間の角度を大きくする；③ 加速度ピークの低い法則（正弦 / 3-4-5 / 修正台形）に変更；④ リフト量を小さくする。",
   alertAlphaNear: "最大圧力角 {max}° が限界 {lim}° に接近",
   sugAlphaNear: "余裕を確保してください：基礎円径を少し大きくするか、運動法則を調整して速度ピークを下げます。",
-  alertCurvature: "実作輪郭（{side}）の内側フィレット半径 {r} mm < 0：理論最小曲率半径 {rho} mm が溝壁オフセット {roller} mm（フォロワ半径 + すき間/2、φ ≈ {phi}°）未満、溝壁が自己交差します",
+  alertCurvature: "実作輪郭（{side}）の内側フィレット半径 {r} mm < 0：理論最小曲率半径 {rho} mm が溝壁オフセット {roller} mm（フォロワ半径 + すき間/2、φ ≈ {phi}°）未満、等距線が自己交差し、中心線から溝壁までの最小距離は {roller} mm ではなくなります",
   filletUpper: "上側壁", filletLower: "下側壁",
   sugCurvature: "① 基礎円径を大きくする（最も効果的）；② フォロワ径を小さくする；③ リフトを下げるか滑らかな法則に変更；④ 区間を長くして加速度ピークを下げる。",
+  sugCurvatureD: "この位置の遷移円弧径は {dmin} mm 以上（= 2×溝壁オフセット）が必要です。そうでないと等距線は必ず自己交差します。",
   alertJerk: "角度 {phi}° で躍度が不連続：{prev} → {cur} mm/°³",
   sugJerk: "① 躍度が連続な法則（正弦加速度、3-4-5 多項式、円弧遷移付き台形）を使用；② 遷移円弧径を大きくする；③ 高速では躍度の跳びを必ず除去して衝撃を避ける。",
   alertCloseMismatch: "変位が閉じていません：s(0) = {s0} mm、s(360°) = {s1} mm",
@@ -1023,7 +1026,7 @@ Object.assign(I18N.ja, {
   cvPhi: "カム角度 φ (°)", cvArc: "展開弧長 (mm)", cvAxial: "軸方向変位 s (mm)",
   cvProbeHint: "グラフ上でマウスを移動・ドラッグすると各値を表示します", cvFoldMin: "最小", cvFoldMax: "最大", cvShow: "表示",
   cvTheory: "理論輪郭（フォロワ中心軌跡）",
-  cvWorkUpper: "実作輪郭（上側壁）", cvWorkLower: "実作輪郭（下側壁）",
+  cvWorkUpper: "実作輪郭（上側壁）", cvWorkLower: "実作輪郭（下側壁）", cvSelfIntersect: "（自己交差：この位置に等距線は存在しません）",
   cvBaseCircle: "基礎円", cvPhase: "位相 φ",
   needCompute: "先に「計算」を押してください",
   tStepRev: "逆ステップ", tBack: "連続逆転", tStop: "停止", tFwd: "連続正転", tStepFwd: "正ステップ",
@@ -2594,6 +2597,7 @@ const App = {
     const filletSides = this.state.camType === 'compound'
       ? [{ key: 'lower', sign: -1 }]
       : [{ key: 'upper', sign: 1 }, { key: 'lower', sign: -1 }];
+    let innerMinAll = Infinity;
     filletSides.forEach(side => {
       let minInner = Infinity, minRho = Infinity, worstPt = null;
       for (const pt of pts) {
@@ -2603,6 +2607,7 @@ const App = {
         const rho = Math.pow(Rb * Rb + vR * vR, 1.5) / Math.max(Math.abs(Rb * aR), 1e-12);
         if (!isFinite(rho) || rho > 1e6) continue;
         const rInner = rho - dWall;
+        if (rInner < innerMinAll) innerMinAll = rInner;
         if (rInner < minInner) { minInner = rInner; minRho = rho; worstPt = pt; }
       }
       if (minInner < 0) {
@@ -2613,10 +2618,11 @@ const App = {
             r: minInner.toFixed(2), rho: minRho.toFixed(2), roller: dWall.toFixed(2),
             phi: worstPt ? worstPt.phi.toFixed(1) : '—'
           }),
-          suggestion: this.t('sugCurvature')
+          suggestion: this.t('sugCurvature') + ' ' + this.t('sugCurvatureD', { dmin: (2 * dWall).toFixed(2) })
         });
       }
     });
+    this.state.minInnerWall = innerMinAll;
 
     // 梯形（圆弧过渡）校核（按槽壁凹凸角）：
     // 过渡区为随动器中心线 x–s 上的圆弧，半径 R=D/2；两端圆弧半径之和必须小于段弧长；
@@ -3330,19 +3336,24 @@ const App = {
     xMin -= xPad; xMax += xPad; yMin -= yPad; yMax += yPad;
 
     const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
-    const xToPx = (x) => pad.l + ((x - xMin) / (xMax - xMin)) * plotW;
-    const yToPx = (y) => pad.t + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+    // 等比例坐标：x/y 用同一 mm→px 比例，否则斜面上的法向等距会被视觉拉伸成“不等距”
+    const scale = Math.min(plotW / Math.max(xMax - xMin, 1e-9), plotH / Math.max(yMax - yMin, 1e-9));
+    const usedW = (xMax - xMin) * scale, usedH = (yMax - yMin) * scale;
+    const ox = pad.l + (plotW - usedW) / 2;
+    const oy = pad.t + (plotH - usedH) / 2;
+    const xToPx = (x) => ox + (x - xMin) * scale;
+    const yToPx = (y) => oy + usedH - (y - yMin) * scale;
     const gridC = this.cssVar('--grid');
     const textC = this.cssVar('--text');
     const mutedC = this.cssVar('--text-muted');
 
-    // 背景网格
+    // 背景网格（覆盖实际绘图区）
     ctx.strokeStyle = gridC; ctx.lineWidth = 1;
     for (let k = 0; k <= 8; k++) {
-      ctx.beginPath(); ctx.moveTo(pad.l + k * plotW / 8, pad.t); ctx.lineTo(pad.l + k * plotW / 8, pad.t + plotH); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ox + k * usedW / 8, oy); ctx.lineTo(ox + k * usedW / 8, oy + usedH); ctx.stroke();
     }
     for (let k = 0; k <= 5; k++) {
-      ctx.beginPath(); ctx.moveTo(pad.l, pad.t + k * plotH / 5); ctx.lineTo(pad.l + plotW, pad.t + k * plotH / 5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ox, oy + k * usedH / 5); ctx.lineTo(ox + usedW, oy + k * usedH / 5); ctx.stroke();
     }
 
     // 理论轮廓
@@ -3368,8 +3379,9 @@ const App = {
       ctx.stroke();
       ctx.setLineDash([]);
     };
-    if (!isCompound) drawWall(1, '#c850c0');
-    drawWall(-1, '#2f9e44');
+    const wallBad = Number.isFinite(this.state.minInnerWall) && this.state.minInnerWall < 0;
+    if (!isCompound) drawWall(1, wallBad ? '#e03131' : '#c850c0');
+    drawWall(-1, wallBad ? '#e03131' : '#2f9e44');
 
     // 基圆参考线（y = 0）
     ctx.strokeStyle = mutedC; ctx.lineWidth = 1; ctx.setLineDash([6, 4]);
@@ -3388,8 +3400,8 @@ const App = {
     // 图例（顶部独立区域，不与曲线重叠）
     ctx.font = '12px sans-serif'; ctx.textAlign = 'left';
     const legend = [{ c: '#4158d0', t: this.t('cvTheory') }];
-    if (!isCompound) legend.push({ c: '#c850c0', t: this.t('cvWorkUpper') });
-    legend.push({ c: '#2f9e44', t: this.t('cvWorkLower') });
+    if (!isCompound) legend.push({ c: wallBad ? '#e03131' : '#c850c0', t: this.t('cvWorkUpper') + (wallBad ? this.t('cvSelfIntersect') : '') });
+    legend.push({ c: wallBad ? '#e03131' : '#2f9e44', t: this.t('cvWorkLower') + (wallBad ? this.t('cvSelfIntersect') : '') });
     legend.forEach((it, i) => {
       const ly = 19 + i * 22;
       ctx.fillStyle = it.c; ctx.fillRect(pad.l, ly - 5, 16, 4);
