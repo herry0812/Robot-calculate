@@ -289,7 +289,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v3.5</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v3.6</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -2909,6 +2909,35 @@ const App = {
     return this.state.camType === 'compound' && L0 && L1 && L0.length && L1.length;
   },
 
+  // 每层旋向：右旋按 φ 正向展开；左旋按 φ → 360−φ 镜像，
+  // 这样运动曲线的横坐标才是该层凸轮的实际工作角度。
+  _layerHand(idx) {
+    if (this.state.camType === 'compound') {
+      const ls = this.state.layerStore && this.state.layerStore[idx];
+      const h = ls && ls.params ? ls.params.handedness : null;
+      if (h) return h;
+    }
+    return (this.state.params && this.state.params.handedness) || 'rh';
+  },
+  _dispPhi(phi, idx) {
+    const p = ((phi % 360) + 360) % 360;
+    return this._layerHand(idx) === 'lh' ? (360 - p) % 360 : p;
+  },
+  _curveValAt(arr, worldPhi, row, layerIdx) {
+    const pt = this._curvePointAt(arr, worldPhi, layerIdx);
+    return pt ? this._curveLayerVal(row, pt, layerIdx) : NaN;
+  },
+  _curvePointAt(arr, worldPhi, layerIdx) {
+    if (!arr || !arr.length) return null;
+    const target = this._dispPhi(worldPhi, layerIdx);
+    let best = arr[0], bd = Infinity;
+    for (let k = 0; k < arr.length; k++) {
+      const d = Math.abs(arr[k].phi - target);
+      if (d < bd) { bd = d; best = arr[k]; }
+    }
+    return best;
+  },
+
   _curveRowCfg() {
     const t = (k) => this.t(k);
     return [
@@ -2994,10 +3023,16 @@ const App = {
       ctx.moveTo(0, y0); ctx.lineTo(W, y0); ctx.stroke();
 
       // 取值：单层直接 state.points；复合逐点分别 L0 和 L1；torque 行走 _curveVal 求和
-      const vals = pts.map((p, i) => {
-        const p1 = isCompound ? (L1 && L1[i]) : null;
-        return this._curveVal(row, p, p1);
-      });
+      const vals = row.key === 'torqueNmm'
+        ? pts.map((p) => {
+            let v = this._curveValAt(L0, p.phi, row, 0);
+            if (isCompound) v += this._curveValAt(L1, p.phi, row, 1);
+            return v;
+          })
+        : pts.map((p, i) => {
+            const p1 = isCompound ? (L1 && L1[i]) : null;
+            return this._curveVal(row, p, p1);
+          });
       // 联合值域（复合非 torque 行），用 L0+L1 的值合起来算 min/max
       let joinedVals = vals;
       if (isCompound && row.key !== 'torqueNmm') {
@@ -3038,29 +3073,42 @@ const App = {
       const colL0 = this.cssVar(row.v);
       const colL1 = this.withAlpha(colL0, 0.45);
       const lineIsLayerCombo = row.key === 'torqueNmm'; // 复合 torque 是求和
-      // --- L0 ---
-      ctx.strokeStyle = colL0;
-      ctx.lineWidth = (isCompound && !lineIsLayerCombo) ? 1.8 : 2;
-      ctx.setLineDash([]);
-      ctx.beginPath();
-      pts.forEach((pt, i) => {
-        const v = this._curveLayerVal(row, pt, 0);
-        const x = xToPx(pt.phi), y = yToPx(v);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-      // --- L1（仅复合 && 非 torque 行）---
-      if (isCompound && !lineIsLayerCombo && L1) {
-        ctx.strokeStyle = colL1; ctx.lineWidth = 1.6;
-        ctx.setLineDash([5, 3]);
+      if (lineIsLayerCombo) {
+        // 扭矩按“同一实际角度”叠加；各层左旋时按 φ→360−φ 取值
+        ctx.strokeStyle = colL0;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([]);
         ctx.beginPath();
-        L1.forEach((pt, i) => {
-          const v = this._curveLayerVal(row, pt, 1);
-          const x = xToPx(pt.phi), y = yToPx(v);
+        pts.forEach((pt, i) => {
+          const x = xToPx(pt.phi), y = yToPx(vals[i]);
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         });
         ctx.stroke();
+      } else {
+        // --- L0 ---
+        ctx.strokeStyle = colL0;
+        ctx.lineWidth = isCompound ? 1.8 : 2;
         ctx.setLineDash([]);
+        ctx.beginPath();
+        pts.forEach((pt, i) => {
+          const v = this._curveLayerVal(row, pt, 0);
+          const x = xToPx(this._dispPhi(pt.phi, 0)), y = yToPx(v);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        // --- L1（仅复合 && 非 torque 行）---
+        if (isCompound && L1) {
+          ctx.strokeStyle = colL1; ctx.lineWidth = 1.6;
+          ctx.setLineDash([5, 3]);
+          ctx.beginPath();
+          L1.forEach((pt, i) => {
+            const v = this._curveLayerVal(row, pt, 1);
+            const x = xToPx(this._dispPhi(pt.phi, 1)), y = yToPx(v);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
       }
 
       // 左侧图例
@@ -3144,14 +3192,11 @@ const App = {
     const L1 = isCompound ? (this.state.ptsByLayer[1] || []) : null;
     if (!L0 || !L0.length) return;
 
-    // 在 L0 中找最近 phi（两层 phi 序列相同）
-    let best = L0[0], bd = Infinity, bestIdx = 0;
-    for (let i = 0; i < L0.length; i++) {
-      const d = Math.abs(L0[i].phi - phi);
-      if (d < bd) { bd = d; best = L0[i]; bestIdx = i; }
-    }
-    const best1 = isCompound ? L1[bestIdx] : null;
-    const x = geo.pad.l + (best.phi / geo.maxPhi) * geo.plotW;
+    // 各层按自己的旋向取对应实际角度：左旋按 360−φ
+    const best0 = this._curvePointAt(L0, phi, 0);
+    const best1 = isCompound ? this._curvePointAt(L1, phi, 1) : null;
+    if (!best0) return;
+    const x = geo.pad.l + (phi / geo.maxPhi) * geo.plotW;
     const right = geo.pad.l + geo.plotW;
     const rr = (c, bx, by, bw, bh, rad) => {
       c.beginPath();
@@ -3174,7 +3219,7 @@ const App = {
       const colL0 = this.cssVar(r.v);
       // L0 圆点（所有行都画）
       ctx.beginPath(); ctx.fillStyle = colL0;
-      ctx.arc(x, r.yToPx(this._curveLayerVal(r, best, 0)), 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.arc(x, r.yToPx(this._curveLayerVal(r, best0, 0)), 3.6, 0, Math.PI * 2); ctx.fill();
       // L1 圆点（复合非 torque）
       if (isCompound && r.key !== 'torqueNmm' && best1) {
         const colL1 = this.withAlpha(colL0, 0.55);
@@ -3184,7 +3229,7 @@ const App = {
     });
 
     // 角度标签
-    const head = best.phi.toFixed(1) + '°';
+    const head = phi.toFixed(1) + '°';
     ctx.font = '600 12px sans-serif';
     const hw = ctx.measureText(head).width + 16;
     let hx = x + 9; if (hx + hw > right) hx = x - hw - 9;
@@ -3200,9 +3245,9 @@ const App = {
       if (!r.yToPx) return;
       const colL0 = this.cssVar(r.v);
       const colL1 = this.withAlpha(colL0, 0.7);
-      const vL0 = this._curveLayerVal(r, best, 0);
+      const vL0 = this._curveLayerVal(r, best0, 0);
       const vL1 = isCompound && best1 ? this._curveLayerVal(r, best1, 1) : null;
-      const vSum = isCompound ? this._curveVal(r, best, best1) : null;
+      const vSum = isCompound ? this._curveVal(r, best0, best1) : null;
 
       let lines = []; // [{prefix, val, col}]
       if (isCompound) {
@@ -3430,7 +3475,6 @@ const App = {
 
     const pts = this.state.points;
     const p = this.state.params;
-    const lh3d = p.handedness === 'lh';   // 左旋：凸轮槽沿角向镜像（φ → -φ）
     const vls = this.vizLayers();
     const RbBase = p.baseDia / 2;
     const Rb = (this.state.camType === 'compound' && this.state.layerStore[0] && this.state.layerStore[0].params)
@@ -3536,6 +3580,7 @@ const App = {
       if (g.overflow) return;
       const oc = LCOL[li] || LCOL[0], ic = LCOLIN[li] || LCOLIN[0];
       const kk = vl.active ? 1 : 0.85;
+      const lhL = vl.p.handedness === 'lh';
       const curves = g.openTop ? [
         { r: g.R, dz: -g.halfW, color: oc, w: 1.8 * kk },    // 下工作面外缘
         { r: g.rIn, dz: -g.halfW, color: ic, w: 1.2 * kk }   // 下工作面内缘
@@ -3549,7 +3594,7 @@ const App = {
         ctx.strokeStyle = c.color; ctx.lineWidth = c.w;
         ctx.beginPath();
         vl.pts.forEach((pt, i) => {
-          const ph = (lh3d ? -pt.phi : pt.phi) * Math.PI / 180;
+          const ph = (lhL ? -pt.phi : pt.phi) * Math.PI / 180;
           const { X, Y } = rotate(c.r * Math.cos(ph), c.r * Math.sin(ph));
           const pr = project(X, Y, g.z0 + pt.s + c.dz);
           if (i === 0) ctx.moveTo(pr.x, pr.y); else ctx.lineTo(pr.x, pr.y);
@@ -3561,10 +3606,11 @@ const App = {
     // 当前层随动器理论轨迹
     const al = vls.find(v => v.active) || vls[0];
     const gg = al.gg;
+    const lhAl = al.p.handedness === 'lh';
     ctx.strokeStyle = '#4158d0'; ctx.lineWidth = 2;
     ctx.beginPath();
     al.pts.forEach((pt, i) => {
-      const { X, Y } = rotate(pt.x3d_th, lh3d ? -pt.y3d_th : pt.y3d_th);
+      const { X, Y } = rotate(pt.x3d_th, lhAl ? -pt.y3d_th : pt.y3d_th);
       const pr = project(X, Y, gg.z0 + pt.z3d_th);
       if (i === 0) ctx.moveTo(pr.x, pr.y); else ctx.lineTo(pr.x, pr.y);
     });
@@ -3640,9 +3686,10 @@ const App = {
     vls.forEach((vl) => {
       const g = vl.gg, pL = vl.p, ptsL = vl.pts, NPL = ptsL.length;
       const nR = Math.max(1, pL.rollerCount || 1);
+      const lhL = pL.handedness === 'lh';
       const liftAt = (worldDeg) => {
         const phi0 = ((worldDeg - this.state.anim.phase) % 360 + 360) % 360;
-        const phi = lh3d ? (360 - phi0) % 360 : phi0;
+        const phi = lhL ? (360 - phi0) % 360 : phi0;
         const idx = Math.round(phi / 360 * (NPL - 1));
         const q = ptsL[Math.min(Math.max(idx, 0), NPL - 1)];
         return q ? q.z3d_th + g.z0 : g.z0;
@@ -4016,10 +4063,10 @@ const App = {
     const compound = this.state.camType === 'compound' && this.state.layerStore[0]
       && this.state.layerStore[1] && this.state.ptsByLayer[0] && this.state.ptsByLayer[1];
     const N = compound ? 240 : 360; // 每 1.5° / 1° 一段
-    const lhStep = this.state.params.handedness === 'lh';
-    const mkSAt = (arr) => (deg) => {
+    const lhStep0 = this.state.params.handedness === 'lh';
+    const mkSAt = (arr, lh) => (deg) => {
       const d0 = ((deg % 360) + 360) % 360;
-      const d = lhStep ? (360 - d0) % 360 : d0;   // 左旋：角向镜像
+      const d = lh ? (360 - d0) % 360 : d0;   // 左旋：角向镜像
       const i = Math.min(arr.length - 2, Math.floor(d / 360 * (arr.length - 1)));
       const a = arr[i], b = arr[i + 1] || a;
       const t = (d - a.phi) / ((b.phi - a.phi) || 1);
@@ -4071,13 +4118,13 @@ const App = {
         name: 'CamLayer1_Ring', ring: true, openTop: true,
         R_out: g1.R, R_in: g2.R,
         halfW: g1.halfW, zLow: 0, zHigh: L1.params.camWidth, z0: g1.z0,
-        sAt: mkSAt(this.state.ptsByLayer[0])
+        sAt: mkSAt(this.state.ptsByLayer[0], L1.params.handedness === 'lh')
       });
       bodies.push({
         name: 'CamLayer2_Core', ring: false, openTop: true,
         R_out: g2.R, R_in: g2.rIn,
         halfW: g2.halfW, zLow: 0, zHigh: L2.params.camWidth, z0: g2.z0,
-        sAt: mkSAt(this.state.ptsByLayer[1])
+        sAt: mkSAt(this.state.ptsByLayer[1], L2.params.handedness === 'lh')
       });
     } else {
       const geom = this.camGrooveGeom();
@@ -4100,7 +4147,7 @@ const App = {
         name: 'CamGroove', ring: false,
         R_out: geom.R, R_in: geom.rIn,
         halfW: geom.halfW, zLow: geom.zLow, zHigh: geom.zHigh, z0: geom.z0,
-        sAt: mkSAt(pts)
+        sAt: mkSAt(pts, lhStep0)
       });
     }
 
