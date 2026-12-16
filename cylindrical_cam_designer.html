@@ -289,7 +289,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v3.6</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v3.7</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -3001,7 +3001,7 @@ const App = {
     const totalWeight = rows.reduce((a, r) => a + (r.weight || 1), 0);
     const unitH = plotH / totalWeight;
     const gridC = this.cssVar('--grid');
-    const borderC = this.cssVar('--border');
+    const borderC = this.cssVar('--border') || '#d3dae4';
     const dimC = this.cssVar('--text-dim');
     const mutedC = this.cssVar('--text-muted');
     const layer1Col = '#14568f';
@@ -3064,10 +3064,7 @@ const App = {
         const x = pad.l + (k / 6) * plotW;
         ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
       }
-      if (zeroY !== null) {
-        ctx.beginPath(); ctx.strokeStyle = borderC;
-        ctx.moveTo(pad.l, zeroY); ctx.lineTo(pad.l + plotW, zeroY); ctx.stroke();
-      }
+      // 不画零基准横线：各层曲线自身的水平段就是真实规律，避免被误认为多出的曲线
 
       // 曲线（可能两条：L0 实线，L1 虚线；torque 复合只一条实线）
       const colL0 = this.cssVar(row.v);
