@@ -289,7 +289,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v3.4</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v3.5</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -3430,6 +3430,7 @@ const App = {
 
     const pts = this.state.points;
     const p = this.state.params;
+    const lh3d = p.handedness === 'lh';   // 左旋：凸轮槽沿角向镜像（φ → -φ）
     const vls = this.vizLayers();
     const RbBase = p.baseDia / 2;
     const Rb = (this.state.camType === 'compound' && this.state.layerStore[0] && this.state.layerStore[0].params)
@@ -3548,7 +3549,7 @@ const App = {
         ctx.strokeStyle = c.color; ctx.lineWidth = c.w;
         ctx.beginPath();
         vl.pts.forEach((pt, i) => {
-          const ph = pt.phi * Math.PI / 180;
+          const ph = (lh3d ? -pt.phi : pt.phi) * Math.PI / 180;
           const { X, Y } = rotate(c.r * Math.cos(ph), c.r * Math.sin(ph));
           const pr = project(X, Y, g.z0 + pt.s + c.dz);
           if (i === 0) ctx.moveTo(pr.x, pr.y); else ctx.lineTo(pr.x, pr.y);
@@ -3563,7 +3564,7 @@ const App = {
     ctx.strokeStyle = '#4158d0'; ctx.lineWidth = 2;
     ctx.beginPath();
     al.pts.forEach((pt, i) => {
-      const { X, Y } = rotate(pt.x3d_th, pt.y3d_th);
+      const { X, Y } = rotate(pt.x3d_th, lh3d ? -pt.y3d_th : pt.y3d_th);
       const pr = project(X, Y, gg.z0 + pt.z3d_th);
       if (i === 0) ctx.moveTo(pr.x, pr.y); else ctx.lineTo(pr.x, pr.y);
     });
@@ -3640,7 +3641,8 @@ const App = {
       const g = vl.gg, pL = vl.p, ptsL = vl.pts, NPL = ptsL.length;
       const nR = Math.max(1, pL.rollerCount || 1);
       const liftAt = (worldDeg) => {
-        const phi = ((worldDeg - this.state.anim.phase) % 360 + 360) % 360;
+        const phi0 = ((worldDeg - this.state.anim.phase) % 360 + 360) % 360;
+        const phi = lh3d ? (360 - phi0) % 360 : phi0;
         const idx = Math.round(phi / 360 * (NPL - 1));
         const q = ptsL[Math.min(Math.max(idx, 0), NPL - 1)];
         return q ? q.z3d_th + g.z0 : g.z0;
@@ -4014,8 +4016,10 @@ const App = {
     const compound = this.state.camType === 'compound' && this.state.layerStore[0]
       && this.state.layerStore[1] && this.state.ptsByLayer[0] && this.state.ptsByLayer[1];
     const N = compound ? 240 : 360; // 每 1.5° / 1° 一段
+    const lhStep = this.state.params.handedness === 'lh';
     const mkSAt = (arr) => (deg) => {
-      const d = ((deg % 360) + 360) % 360;
+      const d0 = ((deg % 360) + 360) % 360;
+      const d = lhStep ? (360 - d0) % 360 : d0;   // 左旋：角向镜像
       const i = Math.min(arr.length - 2, Math.floor(d / 360 * (arr.length - 1)));
       const a = arr[i], b = arr[i + 1] || a;
       const t = (d - a.phi) / ((b.phi - a.phi) || 1);
