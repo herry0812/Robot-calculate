@@ -289,7 +289,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v4.4</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v4.5</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -3073,43 +3073,40 @@ const App = {
       const colL0 = this.cssVar(row.v);
       const colL1 = this.withAlpha(colL0, 0.45);
       const lineIsLayerCombo = row.key === 'torqueNmm'; // 复合 torque 是求和
-      // 非位移行：零值停歇段不画线，避免形成横贯全宽的“零基准线”视觉效果
-      const skipZero = row.key !== 's';
-      const zeroTol = Math.max(1e-6, Math.abs(vMax) * 0.01);
-      const drawSeq = (seq, valFn, xFn) => {
-        let pen = false, prevZero = false;
-        ctx.beginPath();
-        seq.forEach((pt, i) => {
-          const v = valFn(pt, i);
-          const isZero = skipZero && Math.abs(v) <= zeroTol;
-          if (isZero && prevZero) { pen = false; return; }
-          const x = xFn(pt, i), y = yToPx(v);
-          if (!pen) { ctx.moveTo(x, y); pen = true; } else { ctx.lineTo(x, y); }
-          prevZero = isZero;
-        });
-        ctx.stroke();
-      };
       if (lineIsLayerCombo) {
         // 扭矩按“同一实际角度”叠加；各层左旋时按 φ→360−φ 取值
         ctx.strokeStyle = colL0;
         ctx.lineWidth = 2;
         ctx.setLineDash([]);
-        drawSeq(pts, (pt, i) => vals[i], (pt) => xToPx(pt.phi));
+        ctx.beginPath();
+        pts.forEach((pt, i) => {
+          const x = xToPx(pt.phi), y = yToPx(vals[i]);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
       } else {
         // --- L0 ---
         ctx.strokeStyle = colL0;
         ctx.lineWidth = isCompound ? 1.8 : 2;
         ctx.setLineDash([]);
-        drawSeq(pts,
-          (pt) => this._curveLayerVal(row, pt, 0),
-          (pt) => xToPx(this._dispPhi(pt.phi, 0)));
+        ctx.beginPath();
+        pts.forEach((pt, i) => {
+          const v = this._curveLayerVal(row, pt, 0);
+          const x = xToPx(this._dispPhi(pt.phi, 0)), y = yToPx(v);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
         // --- L1（仅复合 && 非 torque 行）---
         if (isCompound && L1) {
           ctx.strokeStyle = colL1; ctx.lineWidth = 1.6;
           ctx.setLineDash([5, 3]);
-          drawSeq(L1,
-            (pt) => this._curveLayerVal(row, pt, 1),
-            (pt) => xToPx(this._dispPhi(pt.phi, 1)));
+          ctx.beginPath();
+          L1.forEach((pt, i) => {
+            const v = this._curveLayerVal(row, pt, 1);
+            const x = xToPx(this._dispPhi(pt.phi, 1)), y = yToPx(v);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
           ctx.setLineDash([]);
         }
       }
@@ -3158,16 +3155,6 @@ const App = {
         ctx.font = '11px sans-serif'; ctx.fillStyle = mutedC;
         ctx.fillText(this.t('cvFoldMin') + ' ' + this.fmtProbe(vMin) + ' ' + row.unit, lx, cy);
         ctx.fillText(this.t('cvFoldMax') + ' ' + this.fmtProbe(vRealMax) + ' ' + row.unit, lx, cy + 18);
-      }
-      // 擦除行内零位横线：只保留实际曲线，避免遗留/参考线被误认为零基准线
-      if (!row.fold && !row.foldT) {
-        const zy = yToPx(0);
-        if (isFinite(zy)) {
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(pad.l, zy - 1.5, plotW, 3);
-          ctx.fillStyle = this.withAlpha(this.cssVar(row.v), 0.07);
-          ctx.fillRect(pad.l, zy - 1.5, plotW, 3);
-        }
       }
       ctx.textBaseline = 'alphabetic';
     });
