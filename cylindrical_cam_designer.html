@@ -289,7 +289,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v4.5</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v4.6</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -3004,7 +3004,7 @@ const App = {
     const totalWeight = rows.reduce((a, r) => a + (r.weight || 1), 0);
     const unitH = plotH / totalWeight;
     const gridC = this.cssVar('--grid');
-    const borderC = this.cssVar('--border') || '#d3dae4';
+    const borderC = this.cssVar('--border');
     const dimC = this.cssVar('--text-dim');
     const mutedC = this.cssVar('--text-muted');
     const layer1Col = '#14568f';
@@ -3026,16 +3026,10 @@ const App = {
       ctx.moveTo(0, y0); ctx.lineTo(W, y0); ctx.stroke();
 
       // 取值：单层直接 state.points；复合逐点分别 L0 和 L1；torque 行走 _curveVal 求和
-      const vals = row.key === 'torqueNmm'
-        ? pts.map((p) => {
-            let v = this._curveValAt(L0, p.phi, row, 0);
-            if (isCompound) v += this._curveValAt(L1, p.phi, row, 1);
-            return v;
-          })
-        : pts.map((p, i) => {
-            const p1 = isCompound ? (L1 && L1[i]) : null;
-            return this._curveVal(row, p, p1);
-          });
+      const vals = pts.map((p, i) => {
+        const p1 = isCompound ? (L1 && L1[i]) : null;
+        return this._curveVal(row, p, p1);
+      });
       // 联合值域（复合非 torque 行），用 L0+L1 的值合起来算 min/max
       let joinedVals = vals;
       if (isCompound && row.key !== 'torqueNmm') {
@@ -3067,48 +3061,38 @@ const App = {
         const x = pad.l + (k / 6) * plotW;
         ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
       }
-      // 不画零基准横线：各层曲线自身的水平段就是真实规律，避免被误认为多出的曲线
+      if (zeroY !== null) {
+        ctx.beginPath(); ctx.strokeStyle = borderC;
+        ctx.moveTo(pad.l, zeroY); ctx.lineTo(pad.l + plotW, zeroY); ctx.stroke();
+      }
 
       // 曲线（可能两条：L0 实线，L1 虚线；torque 复合只一条实线）
       const colL0 = this.cssVar(row.v);
       const colL1 = this.withAlpha(colL0, 0.45);
       const lineIsLayerCombo = row.key === 'torqueNmm'; // 复合 torque 是求和
-      if (lineIsLayerCombo) {
-        // 扭矩按“同一实际角度”叠加；各层左旋时按 φ→360−φ 取值
-        ctx.strokeStyle = colL0;
-        ctx.lineWidth = 2;
-        ctx.setLineDash([]);
+      // --- L0 ---
+      ctx.strokeStyle = colL0;
+      ctx.lineWidth = (isCompound && !lineIsLayerCombo) ? 1.8 : 2;
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      pts.forEach((pt, i) => {
+        const v = this._curveLayerVal(row, pt, 0);
+        const x = xToPx(pt.phi), y = yToPx(v);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      // --- L1（仅复合 && 非 torque 行）---
+      if (isCompound && !lineIsLayerCombo && L1) {
+        ctx.strokeStyle = colL1; ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 3]);
         ctx.beginPath();
-        pts.forEach((pt, i) => {
-          const x = xToPx(pt.phi), y = yToPx(vals[i]);
+        L1.forEach((pt, i) => {
+          const v = this._curveLayerVal(row, pt, 1);
+          const x = xToPx(pt.phi), y = yToPx(v);
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         });
         ctx.stroke();
-      } else {
-        // --- L0 ---
-        ctx.strokeStyle = colL0;
-        ctx.lineWidth = isCompound ? 1.8 : 2;
         ctx.setLineDash([]);
-        ctx.beginPath();
-        pts.forEach((pt, i) => {
-          const v = this._curveLayerVal(row, pt, 0);
-          const x = xToPx(this._dispPhi(pt.phi, 0)), y = yToPx(v);
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-        // --- L1（仅复合 && 非 torque 行）---
-        if (isCompound && L1) {
-          ctx.strokeStyle = colL1; ctx.lineWidth = 1.6;
-          ctx.setLineDash([5, 3]);
-          ctx.beginPath();
-          L1.forEach((pt, i) => {
-            const v = this._curveLayerVal(row, pt, 1);
-            const x = xToPx(this._dispPhi(pt.phi, 1)), y = yToPx(v);
-            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          });
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
       }
 
       // 左侧图例
@@ -3192,11 +3176,14 @@ const App = {
     const L1 = isCompound ? (this.state.ptsByLayer[1] || []) : null;
     if (!L0 || !L0.length) return;
 
-    // 各层按自己的旋向取对应实际角度：左旋按 360−φ
-    const best0 = this._curvePointAt(L0, phi, 0);
-    const best1 = isCompound ? this._curvePointAt(L1, phi, 1) : null;
-    if (!best0) return;
-    const x = geo.pad.l + (phi / geo.maxPhi) * geo.plotW;
+    // 在 L0 中找最近 phi（两层 phi 序列相同）
+    let best = L0[0], bd = Infinity, bestIdx = 0;
+    for (let i = 0; i < L0.length; i++) {
+      const d = Math.abs(L0[i].phi - phi);
+      if (d < bd) { bd = d; best = L0[i]; bestIdx = i; }
+    }
+    const best1 = isCompound ? L1[bestIdx] : null;
+    const x = geo.pad.l + (best.phi / geo.maxPhi) * geo.plotW;
     const right = geo.pad.l + geo.plotW;
     const rr = (c, bx, by, bw, bh, rad) => {
       c.beginPath();
@@ -3219,7 +3206,7 @@ const App = {
       const colL0 = this.cssVar(r.v);
       // L0 圆点（所有行都画）
       ctx.beginPath(); ctx.fillStyle = colL0;
-      ctx.arc(x, r.yToPx(this._curveLayerVal(r, best0, 0)), 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.arc(x, r.yToPx(this._curveLayerVal(r, best, 0)), 3.6, 0, Math.PI * 2); ctx.fill();
       // L1 圆点（复合非 torque）
       if (isCompound && r.key !== 'torqueNmm' && best1) {
         const colL1 = this.withAlpha(colL0, 0.55);
@@ -3229,7 +3216,7 @@ const App = {
     });
 
     // 角度标签
-    const head = phi.toFixed(1) + '°';
+    const head = best.phi.toFixed(1) + '°';
     ctx.font = '600 12px sans-serif';
     const hw = ctx.measureText(head).width + 16;
     let hx = x + 9; if (hx + hw > right) hx = x - hw - 9;
@@ -3240,6 +3227,63 @@ const App = {
     ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText(head, hx + 8, hy + 10);
 
+    // 每行数值框
+    rows.forEach(r => {
+      if (!r.yToPx) return;
+      const colL0 = this.cssVar(r.v);
+      const colL1 = this.withAlpha(colL0, 0.7);
+      const vL0 = this._curveLayerVal(r, best, 0);
+      const vL1 = isCompound && best1 ? this._curveLayerVal(r, best1, 1) : null;
+      const vSum = isCompound ? this._curveVal(r, best, best1) : null;
+
+      let lines = []; // [{prefix, val, col}]
+      if (isCompound) {
+        if (r.key === 'torqueNmm') {
+          lines.push({ p: 'Σ' + r.label + ' ', v: vSum, col: colL0 });
+        } else {
+          lines.push({ p: r.label + '₁ ', v: vL0, col: colL0 });
+          lines.push({ p: r.label + '₂ ', v: vL1, col: colL1 });
+          // 位置行追加高度差 Δs = s₂ - s₁（含初始高度差的绝对位置差）
+          if (r.key === 's' && vL1 !== null && isFinite(vL1)) {
+            lines.push({ p: 'Δs ', v: vL1 - vL0, col: this.cssVar('--text-dim'), sign: true });
+          }
+        }
+      } else {
+        lines.push({ p: r.label + ' ', v: vL0, col: colL0 });
+      }
+
+      const fmtL = (l) => l.p + (l.sign && l.v > 0 ? '+' : '') + this.fmtProbe(l.v) + ' ' + r.unit;
+      ctx.font = '600 12px sans-serif';
+      const textBody = lines.map(fmtL).join('  ');
+      const tw = ctx.measureText(textBody).width + 22;
+      const boxH = lines.length > 1 ? 18 + (lines.length - 1) * 12 : 20;
+      let tx = x + 10; if (tx + tw > right) tx = x - tw - 10;
+      if (tx < 4) tx = 4;
+
+      const yvL0 = r.yToPx(vL0);
+      const top = r.rowY0 + 2, bot = r.rowY0 + r.rowH - boxH - 2;
+      const yvRef = r.key === 'torqueNmm' && isCompound
+        ? r.yToPx(vSum) : yvL0;
+      const ty = Math.max(top, Math.min(bot, yvRef - boxH / 2));
+
+      ctx.fillStyle = 'rgba(255,255,255,0.96)';
+      ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 1;
+      rr(ctx, tx, ty, tw, boxH, 4); ctx.fill(); ctx.stroke();
+      ctx.textAlign = 'left';
+      if (lines.length === 1) {
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = lines[0].col;
+        ctx.fillRect(tx + 1, ty + 3, 3, 14);
+        ctx.fillText(fmtL(lines[0]), tx + 10, ty + 10);
+      } else {
+        ctx.textBaseline = 'middle';
+        lines.forEach((l, i) => {
+          ctx.fillStyle = l.col;
+          ctx.fillRect(tx + 1, ty + 3 + i * 12, 3, 10);
+          ctx.fillText(fmtL(l), tx + 10, ty + 9 + i * 12);
+        });
+      }
+    });
     ctx.restore();
   },
 
