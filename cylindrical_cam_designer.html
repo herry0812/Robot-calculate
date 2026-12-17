@@ -289,7 +289,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v4.7</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v4.8</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -2923,8 +2923,9 @@ const App = {
     return (this.state.params && this.state.params.handedness) || 'rh';
   },
   _dispPhi(phi, idx) {
-    const p = ((phi % 360) + 360) % 360;
-    return this._layerHand(idx) === 'lh' ? (360 - p) % 360 : p;
+    // 不做 %360 归一化：保留 0..360.3 的原始顺序。
+    // 左旋 0→360、360.3→-0.3，曲线从右向左连续画，首尾不会跳回 0 形成横线。
+    return this._layerHand(idx) === 'lh' ? 360 - phi : phi;
   },
   _curveValAt(arr, worldPhi, row, layerIdx) {
     const pt = this._curvePointAt(arr, worldPhi, layerIdx);
