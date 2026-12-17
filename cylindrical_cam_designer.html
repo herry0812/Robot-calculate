@@ -289,7 +289,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v5.0</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v5.1</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -3744,7 +3744,7 @@ const App = {
     let x0 = Math.max(46, Math.min(70, W * 0.07));
     let x1 = W - x0;
     const cvEl = ctx.canvas;
-    const cRect = cvEl ? cvEl.getBoundingClientRect() : null;
+    const cRect = (cvEl && typeof cvEl.getBoundingClientRect === 'function') ? cvEl.getBoundingClientRect() : null;
     const slEl = document.getElementById('animSlider');
     if (cRect && cRect.width > 0 && slEl) {
       const sr = slEl.getBoundingClientRect();
@@ -3757,23 +3757,30 @@ const App = {
     const y1 = H - 30;
     if (x1 - x0 < 220 || y1 - y0 < 50 || !vls || !vls.length) return;
 
-    const series = vls.map((vl, li) => {
+    // 每个随动器一条高度曲线（单层多随动器、复合凸轮各层均适用）
+    const SCOL = ['#d9480f', '#7048e8', '#0b7285', '#1c7a45', '#b45309', '#c026d3'];
+    const series = [];
+    vls.forEach((vl, li) => {
       const lh = vl.p.handedness === 'lh';
       const ra = vl.p.rollerAngles;
-      const theta = (ra && ra.length && ra[0] !== '' && isFinite(Number(ra[0]))) ? Number(ra[0]) : 0;
+      const nR = Math.max(1, Number(vl.p.rollerCount) || 1);
       const NPL = vl.pts.length;
-      const arr = [];
-      for (let deg = 0; deg <= 360; deg += 1) {
-        // 实际随动器中心高：随动器固定在其相对角度 theta，凸轮转过 deg 后
-        // 对应凸轮局部角度 = theta − deg（左旋再按 360−… 镜像）
-        const local0 = theta - deg;
-        const local = lh ? (360 - local0) : local0;
-        const target = ((local % 360) + 360) % 360;
-        const idx = Math.min(NPL - 1, Math.max(0, Math.round(target / 360 * (NPL - 1))));
-        arr.push({ phi: deg, h: vl.gg.z0 + vl.pts[idx].s - (Number(vl.p.initialHt) || 0) });
+      for (let r = 0; r < nR; r++) {
+        const theta = (ra && ra[r] != null && ra[r] !== '' && isFinite(Number(ra[r])))
+          ? Number(ra[r]) : (360 / nR * r);
+        const arr = [];
+        for (let deg = 0; deg <= 360; deg += 1) {
+          // 实际随动器中心高：随动器固定在其相对角度 theta，凸轮转过 deg 后
+          // 对应凸轮局部角度 = theta − deg（左旋再按 360−… 镜像）
+          const local0 = theta - deg;
+          const local = lh ? (360 - local0) : local0;
+          const target = ((local % 360) + 360) % 360;
+          const idx = Math.min(NPL - 1, Math.max(0, Math.round(target / 360 * (NPL - 1))));
+          arr.push({ phi: deg, h: vl.gg.z0 + vl.pts[idx].s - (Number(vl.p.initialHt) || 0) });
+        }
+        series.push({ arr, lh, theta, layer: li, roller: r, color: SCOL[series.length % SCOL.length] });
       }
-      return { arr, lh, theta, color: li === 0 ? '#d9480f' : '#7048e8' };
-    }).filter(s => s.arr.length);
+    });
 
     let hmin = Infinity, hmax = -Infinity;
     series.forEach(s => s.arr.forEach(q => { hmin = Math.min(hmin, q.h); hmax = Math.max(hmax, q.h); }));
@@ -3812,19 +3819,38 @@ const App = {
 
     // 标题
     ctx.font = '600 11px sans-serif'; ctx.fillStyle = this.cssVar('--text'); ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillText(this.t('heightChart') + ' h−h₀ (mm)', x0 + 44, y0 + 4);
+    const chartTitle = this.t('heightChart') + ' h−h₀ (mm)';
+    ctx.fillText(chartTitle, x0 + 44, y0 + 4);
+    const titleEnd = x0 + 44 + ctx.measureText(chartTitle).width;
+
+    // 图例：每个随动器对应的角度（同一层有多个随动器时显示）
+    const multiFollower = vls.some(vl => Math.max(1, Number(vl.p.rollerCount) || 1) > 1);
+    if (multiFollower && series.length > 1) {
+      ctx.font = '9px monospace'; ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
+      let lx = x1 - 4;
+      for (let i = series.length - 1; i >= 0; i--) {
+        const th = series[i].theta;
+        const txt = `${th % 1 === 0 ? th.toFixed(0) : th.toFixed(1)}°`;
+        const twd = ctx.measureText(txt).width;
+        if (lx - (twd + 15) < titleEnd + 8) break;
+        lx -= twd;
+        ctx.fillStyle = '#5b6676'; ctx.fillText(txt, lx, y0 + 10);
+        lx -= 4;
+        ctx.strokeStyle = series[i].color; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(lx - 9, y0 + 10); ctx.lineTo(lx, y0 + 10); ctx.stroke();
+        lx -= 15;
+      }
+    }
 
     // 高度曲线
-    series.forEach((s, si) => {
+    series.forEach((s) => {
       ctx.beginPath();
-      ctx.strokeStyle = s.color; ctx.lineWidth = si === 0 ? 1.8 : 1.5;
-      ctx.setLineDash(si === 0 ? [] : [5, 3]);
+      ctx.strokeStyle = s.color; ctx.lineWidth = 1.6;
       s.arr.forEach((q, i) => {
         const px = X(q.phi), py = Y(q.h);
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       });
       ctx.stroke();
-      ctx.setLineDash([]);
     });
 
     // 当前进度点（与动画相位对齐）
@@ -3851,8 +3877,9 @@ const App = {
 
     let label = '';
     if (hs.length >= 2) {
-      const d = hs[1] - hs[0];
-      label = `${this.t('heightDiff')} = ${d >= 0 ? '+' : ''}${d.toFixed(2)} mm`;
+      // 多个随动器（或多层）：显示当前相位下各随动器中心高的最大差值
+      const d = Math.max(...hs) - Math.min(...hs);
+      label = `${this.t('heightDiff')} = ${d.toFixed(2)} mm`;
     } else {
       label = `h = ${hs[0].toFixed(2)} mm`;
     }
