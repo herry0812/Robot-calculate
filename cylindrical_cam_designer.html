@@ -289,7 +289,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v3.9</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v4.0</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -3240,63 +3240,6 @@ const App = {
     ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText(head, hx + 8, hy + 10);
 
-    // 每行数值框
-    rows.forEach(r => {
-      if (!r.yToPx) return;
-      const colL0 = this.cssVar(r.v);
-      const colL1 = this.withAlpha(colL0, 0.7);
-      const vL0 = this._curveLayerVal(r, best0, 0);
-      const vL1 = isCompound && best1 ? this._curveLayerVal(r, best1, 1) : null;
-      const vSum = isCompound ? this._curveVal(r, best0, best1) : null;
-
-      let lines = []; // [{prefix, val, col}]
-      if (isCompound) {
-        if (r.key === 'torqueNmm') {
-          lines.push({ p: 'Σ' + r.label + ' ', v: vSum, col: colL0 });
-        } else {
-          lines.push({ p: r.label + '₁ ', v: vL0, col: colL0 });
-          lines.push({ p: r.label + '₂ ', v: vL1, col: colL1 });
-          // 位置行追加高度差 Δs = s₂ - s₁（含初始高度差的绝对位置差）
-          if (r.key === 's' && vL1 !== null && isFinite(vL1)) {
-            lines.push({ p: 'Δs ', v: vL1 - vL0, col: this.cssVar('--text-dim'), sign: true });
-          }
-        }
-      } else {
-        lines.push({ p: r.label + ' ', v: vL0, col: colL0 });
-      }
-
-      const fmtL = (l) => l.p + (l.sign && l.v > 0 ? '+' : '') + this.fmtProbe(l.v) + ' ' + r.unit;
-      ctx.font = '600 12px sans-serif';
-      const textBody = lines.map(fmtL).join('  ');
-      const tw = ctx.measureText(textBody).width + 22;
-      const boxH = lines.length > 1 ? 18 + (lines.length - 1) * 12 : 20;
-      let tx = x + 10; if (tx + tw > right) tx = x - tw - 10;
-      if (tx < 4) tx = 4;
-
-      const yvL0 = r.yToPx(vL0);
-      const top = r.rowY0 + 2, bot = r.rowY0 + r.rowH - boxH - 2;
-      const yvRef = r.key === 'torqueNmm' && isCompound
-        ? r.yToPx(vSum) : yvL0;
-      const ty = Math.max(top, Math.min(bot, yvRef - boxH / 2));
-
-      ctx.fillStyle = 'rgba(255,255,255,0.96)';
-      ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 1;
-      rr(ctx, tx, ty, tw, boxH, 4); ctx.fill(); ctx.stroke();
-      ctx.textAlign = 'left';
-      if (lines.length === 1) {
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = lines[0].col;
-        ctx.fillRect(tx + 1, ty + 3, 3, 14);
-        ctx.fillText(fmtL(lines[0]), tx + 10, ty + 10);
-      } else {
-        ctx.textBaseline = 'middle';
-        lines.forEach((l, i) => {
-          ctx.fillStyle = l.col;
-          ctx.fillRect(tx + 1, ty + 3 + i * 12, 3, 10);
-          ctx.fillText(fmtL(l), tx + 10, ty + 9 + i * 12);
-        });
-      }
-    });
     ctx.restore();
   },
 
@@ -3737,11 +3680,20 @@ const App = {
 
     const series = vls.map((vl, li) => {
       const lh = vl.p.handedness === 'lh';
-      const arr = vl.pts.map((pt) => {
-        const raw = ((pt.phi % 360) + 360) % 360;
-        return { phi: lh ? (360 - raw) % 360 : raw, h: vl.gg.z0 + pt.s };
-      }).sort((a, b) => a.phi - b.phi);
-      return { arr, lh, color: li === 0 ? '#d9480f' : '#7048e8' };
+      const ra = vl.p.rollerAngles;
+      const theta = (ra && ra.length && ra[0] !== '' && isFinite(Number(ra[0]))) ? Number(ra[0]) : 0;
+      const NPL = vl.pts.length;
+      const arr = [];
+      for (let deg = 0; deg <= 360; deg += 1) {
+        // 实际随动器中心高：随动器固定在其相对角度 theta，凸轮转过 deg 后
+        // 对应凸轮局部角度 = theta − deg（左旋再按 360−… 镜像）
+        const local0 = theta - deg;
+        const local = lh ? (360 - local0) : local0;
+        const target = ((local % 360) + 360) % 360;
+        const idx = Math.min(NPL - 1, Math.max(0, Math.round(target / 360 * (NPL - 1))));
+        arr.push({ phi: deg, h: vl.gg.z0 + vl.pts[idx].s });
+      }
+      return { arr, lh, theta, color: li === 0 ? '#d9480f' : '#7048e8' };
     }).filter(s => s.arr.length);
 
     let hmin = Infinity, hmax = -Infinity;
