@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OKS-4W System Throughput Simulator v0.1 — 四向穿梭车系统产能仿真 — 四方向シャトル システム能力シミュレータ</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#f1f3f6; --card:#ffffff; --line:#d7dde6; --line-soft:#e6eaf0;
+    --ink:#1b2430; --muted:#5d6b7d; --muted-2:#7c8898;
+    --accent:#1f5fd0; --accent-soft:#e8effb;
+    --ok:#0b7a4b; --ok-soft:#e6f5ee;
+    --warn:#b54708; --warn-soft:#fdf1e3;
+    --bad:#b42318; --bad-soft:#fdeceb;
+    --teal:#0f8a7a; --teal-soft:#e4f4f1;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:14px/1.5 system-ui,-apple-system,"Segoe UI","Noto Sans SC","Hiragino Sans","Yu Gothic",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .tri{display:block}
+  .tri .en{display:block}
+  .tri .zh{display:block;font-size:11px;color:var(--muted);line-height:1.35}
+  .tri .ja{display:block;font-size:10.5px;color:var(--muted-2);line-height:1.3}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+  /* ---------- header ---------- */
+  .app-head{
+    background:var(--card); border-bottom:1px solid var(--line);
+    padding:18px 26px 16px; display:flex; gap:24px; justify-content:space-between; flex-wrap:wrap;
+  }
+  .kicker{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .kicker .zh,.kicker .ja{display:inline;font-size:11px;margin-left:10px;letter-spacing:0}
+  h1{font-size:22px;margin:0 0 4px;font-weight:650;letter-spacing:-.01em}
+  h1 .ver{font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);
+    border:1px solid #c7d8f5;border-radius:5px;padding:2px 7px;vertical-align:middle;margin-left:8px}
+  .hsub{margin:0;max-width:900px}
+  .head-r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  .head-r .meta{font-size:11.5px;color:var(--muted)}
+  .badge{display:inline-block;font-size:10.5px;font-weight:600;border-radius:999px;padding:3px 10px;border:1px solid}
+  .badge.draft{color:var(--accent);background:var(--accent-soft);border-color:#c7d8f5}
+  .badge.tbd{color:var(--warn);background:var(--warn-soft);border-color:#f0d3ae}
+  .badge.pending{color:#5b4b8a;background:#f0ebfa;border-color:#d8cff0}
+
+  /* ---------- notice ---------- */
+  .notice{
+    background:#fffdf6;border-bottom:1px solid #ece2c9;padding:10px 26px;
+    font-size:12px;color:#6b5b2e;display:flex;gap:10px;align-items:flex-start;
+  }
+  .notice b{color:#5b4a1c}
+
+  /* ---------- summary strip ---------- */
+  .strip{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+    background:var(--card);border-bottom:1px solid var(--line);
+  }
+  .strip .cell{padding:12px 22px;border-right:1px solid var(--line-soft)}
+  .strip .cell:last-child{border-right:none}
+  .strip .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+  .strip .v{font-size:20px;font-weight:660;margin-top:2px;font-variant-numeric:tabular-nums}
+  .strip .s{font-size:11px;color:var(--muted)}
+  .v.ok{color:var(--ok)} .v.bad{color:var(--bad)} .v.warn{color:var(--warn)}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:minmax(430px,0.86fr) minmax(520px,1.14fr);gap:16px;padding:16px 22px 8px;align-items:start}
+  @media (max-width:1180px){.layout{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:14px;overflow:hidden}
+  .card-h{
+    padding:11px 16px;border-bottom:1px solid var(--line-soft);display:flex;justify-content:space-between;
+    align-items:baseline;gap:12px;background:#fbfcfd
+  }
+  .card-h h2{font-size:14px;margin:0;font-weight:640}
+  .card-h h2 .zh,.card-h h2 .ja{font-size:11px;color:var(--muted);font-weight:400;margin-left:8px}
+  .card-h .hint{font-size:11px;color:var(--muted)}
+  .card-b{padding:14px 16px}
+
+  /* ---------- form ---------- */
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line-soft);background:#fbfcfd}
+  button{
+    font:inherit;font-size:12px;padding:5px 11px;border-radius:6px;border:1px solid var(--line);
+    background:#fff;color:var(--ink);cursor:pointer;
+  }
+  button:hover{background:#f4f7fa;border-color:#c3ccd9}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.primary:hover{background:#1a51b4}
+  .grp{border-top:1px solid var(--line-soft)}
+  .grp:first-child{border-top:none}
+  .grp-h{padding:9px 16px 7px;background:#f7f9fb;display:flex;justify-content:space-between;align-items:baseline}
+  .grp-h .t{font-size:12px;font-weight:650;letter-spacing:.02em}
+  .grp-h .t .zh,.grp-h .t .ja{font-weight:400;color:var(--muted);font-size:10.5px;margin-left:6px}
+  .grp-h .note{font-size:10.5px;color:var(--muted-2)}
+  .rowhead,.field{
+    display:grid;grid-template-columns:1fr 92px 92px 54px 58px;
+    gap:8px;align-items:center;padding:5px 16px;
+  }
+  .rowhead{padding-top:6px;padding-bottom:4px;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .rowhead .c{font-weight:700;color:#33404f;letter-spacing:0}
+  .field:hover{background:#fafbfd}
+  .field .flabel .en{font-size:12.5px;line-height:1.3}
+  .field .flabel .zh{font-size:10.5px;line-height:1.25}
+  .field .flabel .ja{font-size:10px;line-height:1.2}
+  .field input,.field select{
+    width:100%;font:inherit;font-size:12.5px;padding:4px 6px;border:1px solid var(--line);border-radius:5px;
+    background:#fff;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums
+  }
+  .field select{text-align:left;font-size:11.5px;padding:4px 2px}
+  .field input:focus,.field select:focus{outline:2px solid #bcd2f4;outline-offset:-1px;border-color:var(--accent)}
+  .field input.err{border-color:var(--bad);background:var(--bad-soft)}
+  .funit{font-size:11px;color:var(--muted);white-space:nowrap}
+  .fstat .chip{font-size:9.5px}
+  .chip{display:inline-block;font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;border:1px solid;white-space:nowrap}
+  .chip.tbd{color:var(--warn);background:var(--warn-soft);border-color:#f0d3ae}
+  .chip.def{color:var(--muted);background:#f2f5f8;border-color:var(--line)}
+  .chip.ok{color:var(--ok);background:var(--ok-soft);border-color:#bfe3d1}
+  .chip.bad{color:var(--bad);background:var(--bad-soft);border-color:#f3c9c5}
+  .chip.na{color:#5b4b8a;background:#f0ebfa;border-color:#d8cff0}
+
+  /* ---------- results ---------- */
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .kpi{border:1px solid var(--line);border-radius:8px;padding:11px 13px;background:#fcfdfe}
+  .kpi .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .kpi .tag{font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--muted)}
+  .kpi .name{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .kpi .big{font-size:27px;font-weight:680;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi .big small{font-size:12px;font-weight:500;color:var(--muted);margin-left:3px}
+  .kpi .sub{font-size:11px;color:var(--muted);margin-top:2px}
+  .kpi .bot{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:11.5px;color:#33404f}
+  .kpi .bot b{font-variant-numeric:tabular-nums}
+  .kpi.a{border-left:3px solid var(--accent)}
+  .kpi.b{border-left:3px solid var(--teal)}
+  .ebb{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:11.5px}
+  .ebb .l{color:var(--muted)} .ebb .r{font-variant-numeric:tabular-nums;font-weight:600}
+
+  .warnbox{margin:0 0 12px;border:1px solid #f0c9b8;background:var(--warn-soft);border-radius:7px;padding:10px 12px;font-size:12px;color:#7a3c07}
+  .warnbox .ttl{font-weight:700;margin-bottom:3px}
+  .warnbox .zh,.warnbox .ja{display:block;font-size:11px;color:#8a5320}
+  .warnbox.bad{border-color:#f0c0bb;background:var(--bad-soft);color:#7a1c14}
+  .warnbox.bad .zh,.warnbox.bad .ja{color:#8c2c22}
+  .warnbox ul{margin:6px 0 0 16px;padding:0}
+  .warnbox li{margin:1px 0}
+
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{padding:6px 8px;border-bottom:1px solid var(--line-soft);text-align:right;font-variant-numeric:tabular-nums}
+  th:first-child,td:first-child{text-align:left;font-variant-numeric:normal}
+  th{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;background:#fbfcfd}
+  tr.btm td{background:#fff7f6;font-weight:650}
+  td .mini{display:block;font-size:10px;color:var(--muted-2);font-variant-numeric:normal}
+  .up{color:var(--ok)} .down{color:var(--bad)} .flat{color:var(--muted)}
+  .bar{height:6px;border-radius:3px;background:#e9edf3;overflow:hidden;min-width:46px}
+  .bar>i{display:block;height:100%;background:var(--accent)}
+  .bar.b>i{background:var(--teal)}
+  .bar>i.over{background:var(--bad)}
+
+  .chartwrap{position:relative;height:230px}
+  .chartwrap.tall{height:250px}
+  .charts{display:grid;grid-template-columns:1fr;gap:6px}
+  .chart-t{font-size:12px;font-weight:640;margin:2px 0 6px}
+  .chart-t .zh,.chart-t .ja{font-weight:400;color:var(--muted);font-size:10.5px;margin-left:6px}
+  .legend{font-size:10.5px;color:var(--muted);margin-top:4px}
+
+  /* ---------- full width sections ---------- */
+  .wide{padding:4px 22px 26px}
+  .doc{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:14px}
+  .doc h2{font-size:15px;margin:0 0 3px;font-weight:650}
+  .doc h2 .zh,.doc h2 .ja{font-size:11.5px;color:var(--muted);font-weight:400;margin-left:8px}
+  .doc h3{font-size:12.5px;margin:16px 0 6px;color:#2a3644;letter-spacing:.01em}
+  .doc p,.doc li{font-size:12.5px;color:#2f3b4a}
+  .doc ul,.doc ol{margin:4px 0 0 18px;padding:0}
+  .doc li{margin:3px 0}
+  .doc .zh,.doc .ja{display:block;font-size:11px;color:var(--muted)}
+  .doc .ja{color:var(--muted-2);font-size:10.5px}
+  pre.f{
+    background:#f7f9fb;border:1px solid var(--line-soft);border-left:3px solid var(--accent);
+    border-radius:5px;padding:10px 12px;overflow-x:auto;font-size:12px;line-height:1.55;margin:6px 0 10px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#22303f
+  }
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:1000px){.grid2{grid-template-columns:1fr}}
+  .tagline{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .foot{padding:0 22px 30px;font-size:11px;color:var(--muted)}
+  .kv{display:grid;grid-template-columns:150px 1fr;gap:4px 10px;font-size:12px}
+  .kv .k{color:var(--muted)}
+  .card-b.tight{padding:10px 16px}
+  .note-inline{font-size:11px;color:var(--muted);margin:6px 0 0}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+
+<header class="app-head">
+  <div class="head-l">
+    <div class="kicker">System-level capacity model · 系统级产能模型 · システム能力モデル</div>
+    <h1>OKS-4W System Throughput Simulator <span class="ver">v0.1</span></h1>
+    <div class="hsub tri">
+      <span class="en">Four-way shuttle (tote) cold-chain warehouse — analytical throughput, bottleneck and cost model</span>
+      <span class="zh">四向穿梭车（料箱式）冷链仓储系统 — 产能、瓶颈与成本解析模型</span>
+      <span class="ja">四方向シャトル（トート式）冷鏈倉庫 — 処理能力・ボトルネック・コスト解析モデル</span>
+    </div>
+  </div>
+  <div class="head-r">
+    <div>
+      <span class="badge draft">DRAFT v0.1</span>
+      <span class="badge tbd">TBD 暂定 / 仮値</span>
+      <span class="badge pending">待客户确认 / 顧客確認待ち</span>
+    </div>
+    <div class="meta">2026-12-19 · SE 系统工程师 · project OKS-4W · ref. PM《产品方案评估架构 v0.1》</div>
+    <div class="meta">deliverables/system/OKS-4W/2026-12-19/</div>
+  </div>
+</header>
+
+<div class="notice">
+  <div class="tri">
+    <span class="en"><b>Status:</b> all inputs are placeholders derived from PM baseline v0.3 (11 hard constraints / 13 provisional / 8 open / 7 on hold). Nothing here is a customer-confirmed figure. Frozen variables F01–F10 stay constant between schemes; only V01–V13 (design variables) may differ.</span>
+    <span class="zh"><b>状态：</b>全部输入均为 PM v0.3 基线（11 项硬约束 / 13 项暂定 / 8 项开放 / 7 项挂起）的占位值，不代表客户已确认。评估时冻结变量 F01–F10 在两个方案间保持不变，仅允许自变量 V01–V13 变化。</span>
+    <span class="ja"><b>状態：</b>入力値はすべて PM v0.3 基線の仮値です（ハード制約 11 / 暫定 13 / 未確定 8 / 保留 7）。顧客確認済みの数値ではありません。凍結変数 F01–F10 は方案間で固定し、設計変数 V01–V13 のみ変更可。</span>
+  </div>
+</div>
+
+<div class="strip" id="strip"></div>
+
+<div class="layout">
+  <!-- ============ INPUTS ============ -->
+  <div>
+    <section class="card">
+      <div class="card-h">
+        <h2>Inputs <span class="zh">输入参数</span><span class="ja">入力</span></h2>
+        <span class="hint">A / B 两方案并排编辑 · 实时重算</span>
+      </div>
+      <div class="toolbar">
+        <button class="primary" id="btnCopyAB">Copy A → B <span style="opacity:.75">复制A到B</span></button>
+        <button id="btnReset">Reset defaults <span style="opacity:.75">恢复默认</span></button>
+        <button id="btnExport">Export JSON <span style="opacity:.75">导出</span></button>
+      </div>
+      <div class="rowhead">
+        <div>Parameter <span class="zh" style="display:inline">参数</span></div>
+        <div class="c" style="text-align:right">Scheme A</div>
+        <div class="c" style="text-align:right">Scheme B</div>
+        <div class="c">Unit</div>
+        <div class="c">Status</div>
+      </div>
+      <div id="formHost"></div>
+    </section>
+  </div>
+
+  <!-- ============ RESULTS ============ -->
+  <div>
+    <div id="warnHost"></div>
+
+    <section class="card">
+      <div class="card-h">
+        <h2>System result <span class="zh">系统结果</span><span class="ja">システム結果</span></h2>
+        <span class="hint">Q_sys = min(robot, lift, station, port, charger)</span>
+      </div>
+      <div class="card-b"><div class="kpis" id="kpiHost"></div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-h">
+        <h2>Capacity breakdown <span class="zh">能力分解</span><span class="ja">能力内訳</span></h2>
+        <span class="hint">totes/h at the design point</span>
+      </div>
+      <div class="card-b">
+        <div class="chart-t">Element capacity vs design demand <span class="zh">各环节产能对比</span><span class="ja">要素別能力比較</span></div>
+        <div class="chartwrap"><canvas id="chartCap"></canvas></div>
+        <div class="legend" id="chartCapNote"></div>
+        <div style="height:14px"></div>
+        <div class="chart-t">Utilisation of each element <span class="zh">各环节利用率</span><span class="ja">各要素の稼働率</span></div>
+        <div class="chartwrap"><canvas id="chartUtil"></canvas></div>
+        <div style="height:14px"></div>
+        <div class="chart-t">Q_sys vs. number of robots <span class="zh">产能-车数敏感度</span><span class="ja">台数感度</span></div>
+        <div class="chartwrap"><canvas id="chartSens"></canvas></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h">
+        <h2>Element detail <span class="zh">环节明细</span><span class="ja">要素明細</span></h2>
+        <span class="hint">installed vs. required</span>
+      </div>
+      <div class="card-b" style="padding:0">
+        <div id="elemTable"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h">
+        <h2>Scheme comparison &amp; cost <span class="zh">方案对比与成本</span><span class="ja">方案比較・コスト</span></h2>
+        <span class="hint">Δ = B vs A</span>
+      </div>
+      <div class="card-b" style="padding:0">
+        <div id="cmpTable"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h">
+        <h2>Fleet requirement <span class="zh">设备需求</span><span class="ja">設備所要量</span></h2>
+        <span class="hint">for the design demand</span>
+      </div>
+      <div class="card-b" style="padding:0">
+        <div id="needTable"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="wide">
+  <div class="doc">
+    <h2>Model definition <span class="zh">模型定义</span><span class="ja">モデル定義</span></h2>
+    <p class="tri">
+      <span class="en">Analytical (deterministic, steady-state) capacity model. v0.1 is not a discrete-event simulation: no queueing, no stochastic task mix, no WCS scheduling logic. Every element is sized on an average cycle and the system capacity is the minimum over all elements.</span>
+      <span class="zh">解析式（确定性、稳态）产能模型。v0.1 不是离散事件仿真：不考虑排队、任务随机分布与 WCS 调度逻辑。各环节按平均作业周期计算，系统产能取所有环节的最小值。</span>
+      <span class="ja">解析的（決定論・定常）能力モデル。v0.1 は離散事象シミュレーションではありません。待ち行列・タスク分布・WCS スケジューリングは未考慮。各要素の平均サイクルから算出し、システム能力は全要素の最小値。</span>
+    </p>
+
+    <h3>1 · Robot cycle time</h3>
+<pre class="f">t(d, v, a) = d/v + v/a            if d ≥ v²/a      (trapezoidal profile)
+t(d, v, a) = 2·√(d/a)             if d &lt;  v²/a      (triangular profile)
+
+d_long = L_aisle / 2                          average in-aisle travel
+d_lat  = s_aisle · N_aisle / 4                average cross-aisle travel
+z_avg  = (N_level + 1) / 2                    average level index
+h_avg  = z_avg · h_level                      average lift height
+
+CT_robot = 2·[ t(d_long,v_long,a) + t(d_lat,v_lat,a) + z_avg·t_hoist ] + 2·t_fork + 2·t_switch
+Q_robot  = N_robot · A_tech · f_env · A_chg · 3600 / CT_robot        [totes/h]</pre>
+
+    <h3>2 · Other elements</h3>
+<pre class="f">Q_lift    = N_lift   · A_lift   · 3600 / ( 2·H_lift/v_lift + 2·t_handling )
+Q_station = N_station· A_station· 3600 / t_station_cycle
+Q_port    = N_port   · A_port   · 3600 / t_port_cycle
+Q_chg     = min( N_chg·P_chg / E_task ,
+                 N_chg · 3600/(t_charge + t_plug) · (t_run · Q_robot_single ) )
+
+Q_sys     = min( Q_robot, Q_lift, Q_station, Q_port, Q_chg )
+utilisation_i = Q_design / Q_i        ( &gt;100 % → element is over-saturated )</pre>
+
+    <h3>3 · Energy and charging</h3>
+<pre class="f">E_roll  = (m_robot + m_tote)·g·C_rr·2·(d_long + d_lat)          [J]
+E_lift  = (m_robot + m_tote)·g·h_avg·(1 − k_regen)              [J]
+E_task  = (E_roll + E_lift)/3600/η_drive + P_idle·CT_robot/3600 [Wh]
+
+E_hour  = Q_robot_single · E_task                                [Wh/h per robot]
+t_run   = B_Wh·DoD / E_hour                                      [h]
+t_charge= B_Wh·DoD / (P_chg·η_chg)                               [h]
+A_chg   = t_run / (t_run + t_charge)   (on-board charging; = 1 for battery swap)
+
+Q_design = (N_task_day / H_op) · k_peak · k_season
+H_op     = N_shift·H_shift − t_break</pre>
+
+    <h3>4 · Cost</h3>
+<pre class="f">CAPEX      = Σ ( installed units × unit price )
+OPEX_year  = CAPEX · k_maint + (annual totes × E_task/1000) · price_kWh
+unit cost  = [ CAPEX / n_years + OPEX_year ] / (N_task_day · n_days_year)   [CNY/tote]</pre>
+
+    <div class="grid2" style="margin-top:16px">
+      <div>
+        <h3>Assumptions (v0.1)</h3>
+        <ul>
+          <li>Single deep, single-load tote shuttle; one tote per task; symmetric storage/retrieval mix at 50/50 and identical cycle time for both.</li>
+          <li>Average-travel (random storage) task generation — no ABC/zoning, no task batching, no pre-positioning.</li>
+          <li>Every task is counted against lift, station, port and charger capacity (worst case: 100 % of totes pass every resource). Real systems split flows between outbound and replenishment.</li>
+          <li>Own hoist (on-board lift) is the only vertical motion inside the rack, 1 level per step; no vertical transfer to other levels via lifts inside tasks.</li>
+          <li>Charging is sequential per robot; charger contention is modelled by the duty factor A_chg, not by queueing.</li>
+          <li>Cold store 0…+8 °C is represented by a single throughput derating factor f_env (default 0.90) — not yet validated by test data.</li>
+          <li>All elements assumed independent and balanced; no buffer/WIP limit modelled.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Boundary &amp; known limitations</h3>
+        <ul>
+          <li>Valid only in the linear, non-congested region; utilisation above ~85 % will in reality degrade faster than the model predicts (queueing, deadlock, rescue events).</li>
+          <li>No WCS policy (F07 frozen variable) effects: task sequencing, dwell point, double-cycle, opportunistic charging are all ignored.</li>
+          <li>Does not model rescue/recovery (target 30 min), availability losses from faults, or shift start/end peaks.</li>
+          <li>No temperature-dependent battery derating beyond f_env; no charger efficiency vs. state-of-charge curve.</li>
+          <li>Cost model is a first-order LCC estimate; it is <b>not</b> a quotation and must not be used for a commercial proposal.</li>
+          <li>When the bottleneck is not the robot fleet, any "robot productivity ranking" is <b>invalid</b> until that bottleneck is removed.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="doc">
+    <h2>Status tags &amp; open items for PM <span class="zh">状态标记与待确认项</span><span class="ja">状態タグ・確認事項</span></h2>
+    <div class="grid2">
+      <div>
+        <h3>Tag legend</h3>
+        <ul>
+          <li><span class="chip tbd">TBD</span> provisional / 暂定 / 仮値 — value is a placeholder, not customer-confirmed.</li>
+          <li><span class="chip na">待仿真</span> to be validated by discrete-event simulation (DES) in a later version.</li>
+          <li><span class="chip na">待客户确认</span> pending customer confirmation — must not be frozen.</li>
+          <li><span class="chip def">DEF</span> default engineering assumption of the tool, safe to override.</li>
+        </ul>
+        <h3>Model version</h3>
+        <div class="kv">
+          <div class="k">Document</div><div>系统仿真工具_v0.1_2026-12-19.html</div>
+          <div class="k">Model type</div><div>Analytical, deterministic</div>
+          <div class="k">Owner</div><div>SE / 系统工程师</div>
+          <div class="k">Review</div><div>Mechanical / Electrical cross-check pending</div>
+        </div>
+      </div>
+      <div>
+        <h3>Requires confirmation before v0.2</h3>
+        <ol>
+          <li>Is 35 totes/h a system average or a peak figure? Current default uses 800 totes/day ÷ 22.5 h × 1.2 peak = 42.7 totes/h design point.</li>
+          <li>Task mix split: outbound vs. replenishment vs. relocation (affects port and lift duty).</li>
+          <li>Cold-zone derating factor f_env for 0…+8 °C (battery, actuators, lubrication) — needs mechanical + electrical input.</li>
+          <li>Charging strategy: on-board charging vs. battery swap, and whether charging is allowed in the cold zone.</li>
+          <li>Realistic lift count and whether lifts are inside or outside the cold zone (F01).</li>
+          <li>Whether the 10,000 h design life is calendar life, operating hours, or MTBF — see 寿命折算表 v0.1.</li>
+          <li>Cost inputs (unit prices, electricity tariff, maintenance rate) are illustrative only.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="foot">
+  <div class="tri">
+    <span class="en">Generated for internal engineering evaluation. Not a customer deliverable. Numbers are model outputs based on provisional inputs; author self-test only, cross-review by mechanical / electrical pending.</span>
+    <span class="zh">内部工程评估用途，非客户交付物。数值为基于暂定输入的模型输出；仅完成作者自测，机械/电气交叉复核待进行。</span>
+    <span class="ja">社内エンジニアリング評価用。顧客向け成果物ではありません。数値は暫定入力に基づくモデル出力です。作成者自主テストのみ実施、機械・電気による相互レビューは未実施。</span>
+  </div>
+</div>
+
+<!-- ================= MODEL CORE (DOM-free, unit-testable) ================= -->
+<script id="sim-core">
+(function (global) {
+  'use strict';
+
+  var G = 9.81;
+
+  var FIELDS = [
+    { id:'geometry', en:'Warehouse & rack geometry', zh:'仓库与货架几何', ja:'倉庫・ラック形状', fields:[
+      {k:'aisles',        en:'Aisle count',              zh:'巷道数',            ja:'通路数',          unit:'ea',    min:1,   max:64,  step:1,    tbd:true},
+      {k:'levels',        en:'Levels per aisle',         zh:'每巷道层数',        ja:'通路あたり段数',  unit:'lvl',   min:1,   max:30,  step:1,    tbd:true},
+      {k:'binsPerLevel',  en:'Bins per level',           zh:'每层货位数',        ja:'1段あたり棚数',   unit:'ea',    min:10,  max:500, step:1,    tbd:true},
+      {k:'aisleLength',   en:'Aisle length',             zh:'巷道长度',          ja:'通路長さ',        unit:'m',     min:5,   max:200, step:1,    tbd:true},
+      {k:'levelHeight',   en:'Level pitch',              zh:'层高',              ja:'段ピッチ',        unit:'m',     min:0.2, max:2,   step:0.05, tbd:true},
+      {k:'aisleSpacing',  en:'Aisle spacing',            zh:'巷道间距',          ja:'通路間隔',        unit:'m',     min:2,   max:10,  step:0.1,  tbd:true}
+    ]},
+    { id:'robot', en:'Shuttle robot', zh:'四向穿梭车', ja:'シャトル', fields:[
+      {k:'robotCount',    en:'Robots installed',         zh:'机器人数量',        ja:'台数',            unit:'ea',    min:1,   max:60,  step:1},
+      {k:'vLong',         en:'Longitudinal speed',       zh:'纵向速度',          ja:'縦走行速度',      unit:'m/s',   min:0.3, max:5,   step:0.1,  tbd:true},
+      {k:'vLat',          en:'Lateral speed',            zh:'横向速度',          ja:'横走行速度',      unit:'m/s',   min:0.2, max:3,   step:0.1,  tbd:true},
+      {k:'accel',         en:'Acceleration',             zh:'加速度',            ja:'加速度',          unit:'m/s²',  min:0.2, max:3,   step:0.1},
+      {k:'tSwitch',       en:'Direction-change time',    zh:'换向时间',          ja:'方向転換時間',    unit:'s',     min:0,   max:20,  step:0.5,  tbd:true},
+      {k:'tHoist',        en:'Own hoist, per level',     zh:'单层举升时间',      ja:'1段昇降時間',     unit:'s/lvl', min:0.05,max:3,   step:0.05, tbd:true},
+      {k:'tFork',         en:'Fork / transfer time',     zh:'取放货时间',        ja:'移載時間',        unit:'s',     min:1,   max:30,  step:0.5},
+      {k:'techAvail',     en:'Technical availability',   zh:'技术可用度',        ja:'技術稼働率',      unit:'-',     min:0.5, max:1,   step:0.01, tbd:true},
+      {k:'envFactor',     en:'Cold-environment factor',  zh:'低温环境系数',      ja:'低温環境係数',    unit:'-',     min:0.5, max:1,   step:0.01, tbd:true},
+      {k:'mRobot',        en:'Robot mass',               zh:'机器人自重',        ja:'自重',            unit:'kg',    min:50,  max:600, step:5,    tbd:true},
+      {k:'mTote',         en:'Payload per tote',         zh:'单箱载荷',          ja:'荷重',            unit:'kg',    min:1,   max:60,  step:1},
+      {k:'crr',           en:'Rolling resistance coeff.',zh:'滚动阻力系数',      ja:'転がり抵抗係数',  unit:'-',     min:0.005,max:0.05,step:0.001,tbd:true},
+      {k:'pIdle',         en:'Auxiliary power (avg.)',   zh:'辅助平均功率',      ja:'補機平均電力',    unit:'W',     min:0,   max:1000,step:10,   tbd:true},
+      {k:'etaDrive',      en:'Drive efficiency',         zh:'驱动系统效率',      ja:'駆動効率',        unit:'-',     min:0.4, max:0.95,step:0.01},
+      {k:'regen',         en:'Hoist energy recovery',    zh:'举升能量回收率',    ja:'回生率',          unit:'-',     min:0,   max:0.6, step:0.05}
+    ]},
+    { id:'lift', en:'Lifts (F01, frozen var.)', zh:'提升机（冻结变量F01）', ja:'リフト（凍結変数F01）', fields:[
+      {k:'liftCount',     en:'Lifts installed',          zh:'提升机数量',        ja:'リフト台数',      unit:'ea',    min:1,   max:12,  step:1},
+      {k:'liftSpeed',     en:'Lift vertical speed',      zh:'提升速度',          ja:'昇降速度',        unit:'m/s',   min:0.1, max:3,   step:0.05, tbd:true},
+      {k:'liftHeight',    en:'Lift travel height',       zh:'提升行程',          ja:'昇降ストローク',  unit:'m',     min:2,   max:40,  step:0.5,  tbd:true},
+      {k:'liftHandling',  en:'Handling time per transfer',zh:'单次交接时间',     ja:'1回受渡時間',     unit:'s',     min:2,   max:60,  step:0.5,  tbd:true},
+      {k:'liftAvail',     en:'Lift availability',        zh:'提升机可用度',      ja:'リフト稼働率',    unit:'-',     min:0.5, max:1,   step:0.01}
+    ]},
+    { id:'station', en:'Sorting & replenishment', zh:'分拣位与补货口', ja:'仕分け・補充口', fields:[
+      {k:'stationCount',  en:'Sorting stations',         zh:'分拣位数量',        ja:'仕分け台数',      unit:'ea',    min:1,   max:20,  step:1,    tbd:true},
+      {k:'stationCycle',  en:'Station cycle per tote',   zh:'分拣节拍',          ja:'仕分けサイクル',  unit:'s',     min:5,   max:300, step:1,    tbd:true},
+      {k:'stationAvail',  en:'Station availability',     zh:'分拣位可用度',      ja:'仕分け稼働率',    unit:'-',     min:0.5, max:1,   step:0.01},
+      {k:'portCount',     en:'Replenishment ports',      zh:'补货口数量',        ja:'補充口数',        unit:'ea',    min:1,   max:20,  step:1,    tbd:true},
+      {k:'portCycle',     en:'Port cycle per tote',      zh:'补货节拍',          ja:'補充サイクル',    unit:'s',     min:5,   max:300, step:1,    tbd:true},
+      {k:'portAvail',     en:'Port availability',        zh:'补货口可用度',      ja:'補充口稼働率',    unit:'-',     min:0.5, max:1,   step:0.01}
+    ]},
+    { id:'charging', en:'Battery & charging', zh:'电池与充电', ja:'バッテリ・充電', fields:[
+      {k:'chargerCount',  en:'Chargers installed',       zh:'充电桩数量',        ja:'充電器台数',      unit:'ea',    min:1,   max:40,  step:1,    tbd:true},
+      {k:'chargerPower',  en:'Charger power',            zh:'单桩充电功率',      ja:'充電電力',        unit:'W',     min:100, max:20000,step:50,   tbd:true},
+      {k:'chargerEff',    en:'Charging efficiency',      zh:'充电效率',          ja:'充電効率',        unit:'-',     min:0.7, max:1,   step:0.01},
+      {k:'plugTime',      en:'Plug / dock time',         zh:'插枪/对接时间',     ja:'接続時間',        unit:'s',     min:0,   max:600, step:10},
+      {k:'batteryWh',     en:'Battery capacity',         zh:'电池容量',          ja:'バッテリ容量',    unit:'Wh',    min:200, max:20000,step:50,   tbd:true},
+      {k:'dod',           en:'Usable depth of discharge',zh:'可用放电深度',      ja:'使用可能DOD',     unit:'-',     min:0.4, max:1,   step:0.05},
+      {k:'chargeMode',    en:'Charging strategy',        zh:'充电策略',          ja:'充電方式',        unit:'',      type:'select', tbd:true,
+        options:[{v:'onboard',en:'On-board charging',zh:'车载充电',ja:'車載充電'},
+                 {v:'swap',   en:'Battery swap',     zh:'电池换电',ja:'バッテリ交換'}]}
+    ]},
+    { id:'demand', en:'Demand & shift pattern', zh:'任务量与班次', ja:'需要・シフト', fields:[
+      {k:'dailyTasks',    en:'Demand per day',           zh:'日任务量',          ja:'1日需要',         unit:'totes/d',min:50, max:200000,step:10,  tbd:true},
+      {k:'shifts',        en:'Shifts per day',           zh:'每日班次',          ja:'1日シフト数',     unit:'-',     min:1,   max:4,   step:1,    tbd:true},
+      {k:'hoursPerShift', en:'Hours per shift',          zh:'每班工时',          ja:'1シフト時間',     unit:'h',     min:4,   max:12,  step:0.5,  tbd:true},
+      {k:'breakMin',      en:'Break / non-productive time per day', zh:'每日非作业时间', ja:'1日非稼働時間', unit:'min', min:0, max:180, step:5,   tbd:true},
+      {k:'peakFactor',    en:'Peak factor',              zh:'峰值系数',          ja:'ピーク係数',      unit:'-',     min:1,   max:2,   step:0.05, tbd:true},
+      {k:'seasonFactor',  en:'Season factor',            zh:'季节系数',          ja:'季節係数',        unit:'-',     min:1,   max:2,   step:0.05, tbd:true},
+      {k:'opDays',        en:'Operating days per year',  zh:'年作业天数',        ja:'年間稼働日数',    unit:'d',     min:1,   max:365, step:1,    tbd:true}
+    ]},
+    { id:'cost', en:'Cost inputs (illustrative only)', zh:'成本输入（仅示意）', ja:'コスト入力（参考値）', fields:[
+      {k:'priceRobot',    en:'Robot unit price',         zh:'单台机器人价格',    ja:'シャトル単価',    unit:'CNY',   min:0,   max:2000000,step:1000, tbd:true},
+      {k:'priceLift',     en:'Lift unit price',          zh:'单台提升机价格',    ja:'リフト単価',      unit:'CNY',   min:0,   max:5000000,step:1000, tbd:true},
+      {k:'priceStation',  en:'Sorting station price',    zh:'单个分拣位价格',    ja:'仕分け台単価',    unit:'CNY',   min:0,   max:2000000,step:1000, tbd:true},
+      {k:'pricePort',     en:'Replenishment port price', zh:'单个补货口价格',    ja:'補充口単価',      unit:'CNY',   min:0,   max:2000000,step:1000, tbd:true},
+      {k:'priceCharger',  en:'Charger unit price',       zh:'单桩价格',          ja:'充電器単価',      unit:'CNY',   min:0,   max:500000,step:500,  tbd:true},
+      {k:'elecPrice',     en:'Electricity price',        zh:'电价',              ja:'電力単価',        unit:'CNY/kWh',min:0,  max:5,   step:0.05, tbd:true},
+      {k:'maintRate',     en:'Maintenance rate',         zh:'年维护费率',        ja:'年間維持率',      unit:'%/y',   min:0,   max:20,  step:0.5,  tbd:true},
+      {k:'amortYears',    en:'Amortisation period',      zh:'折旧年限',          ja:'償却年数',        unit:'y',     min:1,   max:20,  step:1}
+    ]}
+  ];
+
+  var DEFAULTS = {
+    A:{aisles:6, levels:10, binsPerLevel:80, aisleLength:45, levelHeight:0.45, aisleSpacing:3.6,
+       robotCount:2, vLong:3.0, vLat:1.2, accel:1.0, tSwitch:4, tHoist:0.35, tFork:3.0,
+       techAvail:0.95, envFactor:0.90, mRobot:280, mTote:25, crr:0.015, pIdle:130, etaDrive:0.72, regen:0.30,
+       liftCount:2, liftSpeed:0.8, liftHeight:12, liftHandling:8, liftAvail:0.95,
+       stationCount:2, stationCycle:30, stationAvail:0.97,
+       portCount:2, portCycle:30, portAvail:0.95,
+       chargerCount:2, chargerPower:600, chargerEff:0.92, plugTime:300, batteryWh:1920, dod:0.80, chargeMode:'onboard',
+       dailyTasks:800, shifts:3, hoursPerShift:8, breakMin:30, peakFactor:1.2, seasonFactor:1.0, opDays:350,
+       priceRobot:180000, priceLift:350000, priceStation:120000, pricePort:80000, priceCharger:25000,
+       elecPrice:0.75, maintRate:4, amortYears:8},
+    B:{aisles:6, levels:10, binsPerLevel:80, aisleLength:45, levelHeight:0.45, aisleSpacing:3.6,
+       robotCount:2, vLong:3.0, vLat:1.2, accel:1.0, tSwitch:4, tHoist:0.35, tFork:3.0,
+       techAvail:0.95, envFactor:0.90, mRobot:280, mTote:25, crr:0.015, pIdle:130, etaDrive:0.72, regen:0.30,
+       liftCount:1, liftSpeed:0.8, liftHeight:12, liftHandling:8, liftAvail:0.95,
+       stationCount:1, stationCycle:90, stationAvail:0.97,
+       portCount:1, portCycle:90, portAvail:0.95,
+       chargerCount:1, chargerPower:400, chargerEff:0.92, plugTime:300, batteryWh:1920, dod:0.80, chargeMode:'onboard',
+       dailyTasks:800, shifts:3, hoursPerShift:8, breakMin:30, peakFactor:1.2, seasonFactor:1.0, opDays:350,
+       priceRobot:180000, priceLift:350000, priceStation:120000, pricePort:80000, priceCharger:25000,
+       elecPrice:0.75, maintRate:4, amortYears:8}
+  };
+
+  function travelTime(d, v, a) {
+    if (!(d > 0) || !(v > 0) || !(a > 0)) return 0;
+    var dAcc = v * v / a;
+    if (d >= dAcc) return d / v + v / a;
+    return 2 * Math.sqrt(d / a);
+  }
+
+  function safeDiv(a, b, fallback) {
+    if (!isFinite(a) || !isFinite(b) || b === 0) return (fallback === undefined ? 0 : fallback);
+    return a / b;
+  }
+
+  function compute(s) {
+    var opHours = Math.max(0.5, s.shifts * s.hoursPerShift - s.breakMin / 60);
+    var qReq = s.dailyTasks / opHours;
+    var qDesign = qReq * s.peakFactor * s.seasonFactor;
+
+    var dLong = s.aisleLength / 2;
+    var dLat = s.aisleSpacing * s.aisles / 4;
+    var zAvg = (s.levels + 1) / 2;
+    var hAvg = zAvg * s.levelHeight;
+
+    var tx = travelTime(dLong, s.vLong, s.accel);
+    var ty = travelTime(dLat, s.vLat, s.accel);
+    var tz = zAvg * s.tHoist;
+    var ct = 2 * (tx + ty + tz) + 2 * s.tFork + 2 * s.tSwitch;
+
+    var qSingle = 3600 / ct;                       // tasks/h, 100 % availability
+    var robotRate = qSingle * s.techAvail * s.envFactor;
+
+    var mTotal = s.mRobot + s.mTote;
+    var eRoll = mTotal * G * s.crr * 2 * (dLong + dLat);        // J
+    var eLift = mTotal * G * hAvg * (1 - s.regen);              // J
+    var eTask = (eRoll + eLift) / 3600 / s.etaDrive + s.pIdle * ct / 3600;
+
+    var eHourRobot = robotRate * eTask;
+    var usableWh = s.batteryWh * s.dod;
+    var tRun = safeDiv(usableWh, eHourRobot, 0);
+    var tChargeH = safeDiv(usableWh, s.chargerPower * s.chargerEff, 0);
+    var tChargeS = tChargeH * 3600;
+    var aCharge = (s.chargeMode === 'swap') ? 1 : safeDiv(tRun, tRun + tChargeH, 0);
+
+    var qRobot = s.robotCount * robotRate * aCharge;
+
+    var ctLift = 2 * s.liftHeight / s.liftSpeed + 2 * s.liftHandling;
+    var qLiftOne = 3600 / ctLift;
+    var qLift = s.liftCount * qLiftOne * s.liftAvail;
+
+    var qStationOne = 3600 / s.stationCycle;
+    var qStation = s.stationCount * qStationOne * s.stationAvail;
+
+    var qPortOne = 3600 / s.portCycle;
+    var qPort = s.portCount * qPortOne * s.portAvail;
+
+    var sessionsPerH = safeDiv(3600, tChargeS + s.plugTime, 0);
+    var tasksPerSession = tRun * robotRate;
+    var qChgPower = safeDiv(s.chargerCount * s.chargerPower, eTask, 0);
+    var qChgSession = s.chargerCount * sessionsPerH * tasksPerSession;
+    var qChg = Math.min(qChgPower, qChgSession);
+
+    var elements = [
+      {key:'robot',   en:'Shuttle robot',        zh:'四向穿梭车',      ja:'シャトル',        installed:s.robotCount,   q:qRobot,   perUnit:robotRate * aCharge},
+      {key:'lift',    en:'Lift',                 zh:'提升机',          ja:'リフト',          installed:s.liftCount,    q:qLift,    perUnit:qLiftOne * s.liftAvail},
+      {key:'station', en:'Sorting station',      zh:'分拣位',          ja:'仕分け台',        installed:s.stationCount, q:qStation, perUnit:qStationOne * s.stationAvail},
+      {key:'port',    en:'Replenishment port',   zh:'补货口',          ja:'補充口',          installed:s.portCount,    q:qPort,    perUnit:qPortOne * s.portAvail},
+      {key:'charger', en:'Charger',              zh:'充电桩',          ja:'充電器',          installed:s.chargerCount, q:qChg,     perUnit:s.chargerCount > 0 ? qChg / s.chargerCount : 0}
+    ];
+    var qSys = Infinity, bKey = 'robot';
+    elements.forEach(function (e) { if (e.q < qSys) { qSys = e.q; bKey = e.key; } });
+    if (!isFinite(qSys)) qSys = 0;
+    var bottleneck = elements.filter(function (e) { return e.key === bKey; })[0];
+
+    elements.forEach(function (e) {
+      e.util = safeDiv(qDesign, e.q, 0);
+      e.isBottleneck = (e.key === bKey);
+    });
+
+    // marginal gain of one more robot
+    var sPlus = Object.assign({}, s, {robotCount: s.robotCount + 1});
+    var qPlus = computeQtyOnly(sPlus);
+    var marginalRobot = safeDiv(qPlus - qSys, qSys, 0);
+
+    var need = {
+      robots:   Math.max(1, Math.ceil(safeDiv(qDesign, robotRate * aCharge, 1))),
+      lifts:    Math.max(1, Math.ceil(safeDiv(qDesign, qLiftOne * s.liftAvail, 1))),
+      stations: Math.max(1, Math.ceil(safeDiv(qDesign, qStationOne * s.stationAvail, 1))),
+      ports:    Math.max(1, Math.ceil(safeDiv(qDesign, qPortOne * s.portAvail, 1))),
+      chargers: Math.max(1, Math.ceil(safeDiv(qDesign, s.chargerCount > 0 ? qChg / s.chargerCount : 0, 1)))
+    };
+
+    var capex = s.robotCount * s.priceRobot + s.liftCount * s.priceLift + s.stationCount * s.priceStation +
+                s.portCount * s.pricePort + s.chargerCount * s.priceCharger;
+    var annualTotes = s.dailyTasks * s.opDays;
+    var annualKwh = annualTotes * eTask / 1000;
+    var annualOpex = capex * s.maintRate / 100 + annualKwh * s.elecPrice;
+    var unitCost = safeDiv(capex / Math.max(1, s.amortYears) + annualOpex, annualTotes, 0);
+
+    return {
+      opHours: opHours, qReq: qReq, qDesign: qDesign,
+      geom: {dLong:dLong, dLat:dLat, zAvg:zAvg, hAvg:hAvg, locations: s.aisles * s.levels * s.binsPerLevel},
+      cycle: {tx:tx, ty:ty, tz:tz, ct:ct, qSingle:qSingle},
+      energy: {eTask:eTask, eHourRobot:eHourRobot, usableWh:usableWh, tRun:tRun, tChargeH:tChargeH, aCharge:aCharge},
+      elements: elements, qSys: qSys, bottleneck: bottleneck, robotBound: (bKey === 'robot'),
+      marginalRobot: marginalRobot,
+      need: need,
+      cost: {capex:capex, annualTotes:annualTotes, annualKwh:annualKwh, annualOpex:annualOpex, unitCost:unitCost,
+             energyCostPerTote: eTask / 1000 * s.elecPrice},
+      ratio: safeDiv(qSys, qDesign, 0),
+      status: (safeDiv(qSys, qDesign, 0) >= 1 ? 'PASS' : 'FAIL')
+    };
+  }
+
+  // capacity only (used for sensitivity / marginal gain)
+  function computeQtyOnly(s) {
+    var r = computeCore(s);
+    return r;
+  }
+  function computeCore(s) {
+    var c = computeNoRecursion(s);
+    return c;
+  }
+  function computeNoRecursion(s) {
+    var opHours = Math.max(0.5, s.shifts * s.hoursPerShift - s.breakMin / 60);
+    var qDesign = (s.dailyTasks / opHours) * s.peakFactor * s.seasonFactor;
+    var tx = travelTime(s.aisleLength / 2, s.vLong, s.accel);
+    var ty = travelTime(s.aisleSpacing * s.aisles / 4, s.vLat, s.accel);
+    var zAvg = (s.levels + 1) / 2;
+    var ct = 2 * (tx + ty + zAvg * s.tHoist) + 2 * s.tFork + 2 * s.tSwitch;
+    var qSingle = 3600 / ct;
+    var robotRate = qSingle * s.techAvail * s.envFactor;
+    var mTotal = s.mRobot + s.mTote;
+    var eRoll = mTotal * G * s.crr * 2 * ((s.aisleLength / 2) + (s.aisleSpacing * s.aisles / 4));
+    var eLift = mTotal * G * (zAvg * s.levelHeight) * (1 - s.regen);
+    var eTask = (eRoll + eLift) / 3600 / s.etaDrive + s.pIdle * ct / 3600;
+    var usableWh = s.batteryWh * s.dod;
+    var tRun = safeDiv(usableWh, robotRate * eTask, 0);
+    var tChargeH = safeDiv(usableWh, s.chargerPower * s.chargerEff, 0);
+    var aCharge = (s.chargeMode === 'swap') ? 1 : safeDiv(tRun, tRun + tChargeH, 0);
+    var qRobot = s.robotCount * robotRate * aCharge;
+    var qLift = s.liftCount * 3600 / (2 * s.liftHeight / s.liftSpeed + 2 * s.liftHandling) * s.liftAvail;
+    var qStation = s.stationCount * 3600 / s.stationCycle * s.stationAvail;
+    var qPort = s.portCount * 3600 / s.portCycle * s.portAvail;
+    var qChg = Math.min(safeDiv(s.chargerCount * s.chargerPower, eTask, 0),
+                        s.chargerCount * safeDiv(3600, tChargeH * 3600 + s.plugTime, 0) * tRun * robotRate);
+    return Math.min(qRobot, qLift, qStation, qPort, qChg);
+  }
+
+  function sensitivity(s, maxExtra) {
+    var out = [];
+    for (var i = -1; i <= (maxExtra || 6); i++) {
+      var n = Math.max(1, s.robotCount + i);
+      var tmp = Object.assign({}, s, {robotCount: n});
+      out.push({robots: n, q: computeNoRecursion(tmp)});
+    }
+    return out;
+  }
+
+  function validateOne(s) {
+    var msgs = [];
+    if (s.liftHeight < s.levels * s.levelHeight * 0.9) {
+      msgs.push({k:'liftHeight', en:'Lift travel height is smaller than the rack height (levels × level pitch = ' +
+        (s.levels * s.levelHeight).toFixed(2) + ' m). Check F01.', zh:'提升行程小于货架总高（层数×层高），请核对提升机 F01。', ja:'昇降ストロークがラック高さより小さい。F01 を確認してください。'});
+    }
+    if (s.aisleLength < s.aisles * s.aisleSpacing) {
+      msgs.push({k:'aisleLength', en:'Aisle length is smaller than the total cross-aisle span — geometry is inconsistent.',
+        zh:'巷道长度小于总巷道跨度，几何参数不一致。', ja:'通路長さが全通路幅より小さく、形状が矛盾しています。'});
+    }
+    if (s.techAvail * s.envFactor < 0.6) {
+      msgs.push({k:'techAvail', en:'Combined availability below 60 %; capacity will be dominated by availability, not mechanics.',
+        zh:'综合可用度低于 60%，产能主要受可用度约束而非机构能力。', ja:'総合稼働率が60%未満。能力は機構ではなく稼働率で決まります。'});
+    }
+    if (s.chargeMode === 'onboard' && s.chargerCount < s.robotCount) {
+      msgs.push({k:'chargerCount', en:'Fewer chargers than robots with on-board charging — charging duty strongly reduces fleet availability.',
+        zh:'充电桩数量少于机器人数量且为车载充电，充电占时会显著降低车队可用度。', ja:'充電器台数がシャトル台数より少なく、稼働率が大きく低下します。'});
+    }
+    return msgs;
+  }
+
+  global.OKS_SIM = {
+    FIELDS: FIELDS, DEFAULTS: DEFAULTS, G: G,
+    travelTime: travelTime, compute: compute, computeNoRecursion: computeNoRecursion,
+    sensitivity: sensitivity, validate: validateOne
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<!-- ================= UI ================= -->
+<script>
+(function () {
+  'use strict';
+  var S = window.OKS_SIM;
+  var state = { A: Object.assign({}, S.DEFAULTS.A), B: Object.assign({}, S.DEFAULTS.B) };
+  var charts = {};
+
+  var fmt = function (v, d) {
+    if (!isFinite(v)) return '–';
+    var n = (d === undefined ? 1 : d);
+    return Number(v).toLocaleString('en-US', {minimumFractionDigits:n, maximumFractionDigits:n});
+  };
+  var pct = function (v, d) { return fmt(v * 100, d === undefined ? 0 : d) + ' %'; };
+  var L = function (en, zh, ja) {
+    return '<span class="en">' + en + '</span><span class="zh">' + zh + '</span><span class="ja">' + ja + '</span>';
+  };
+
+  var ALL_FIELDS = {};
+  S.FIELDS.forEach(function (g) {
+    g.fields.forEach(function (f) { ALL_FIELDS[f.k] = f; });
+  });
+
+  /* ---------- build form ---------- */
+  var host = document.getElementById('formHost');
+  var html = '';
+  S.FIELDS.forEach(function (g) {
+    html += '<div class="grp"><div class="grp-h"><span class="t">' + g.en +
+            '<span class="zh">' + g.zh + '</span><span class="ja">' + g.ja + '</span></span></div>';
+    g.fields.forEach(function (f) {
+      html += '<div class="field" data-k="' + f.k + '">' +
+        '<div class="flabel tri">' + L(f.en, f.zh, f.ja) + '</div>' +
+        ctl(f, 'A') + ctl(f, 'B') +
+        '<div class="funit">' + (f.unit || '') + '</div>' +
+        '<div class="fstat">' + (f.tbd ? '<span class="chip tbd">TBD</span>' : '<span class="chip def">DEF</span>') + '</div>' +
+        '</div>';
+    });
+    html += '</div>';
+  });
+  host.innerHTML = html;
+
+  function ctl(f, scheme) {
+    var id = 'in_' + scheme + '_' + f.k;
+    if (f.type === 'select') {
+      var o = f.options.map(function (op) {
+        return '<option value="' + op.v + '"' + (S.DEFAULTS[scheme][f.k] === op.v ? ' selected' : '') + '>' + op.en + '</option>';
+      }).join('');
+      return '<select id="' + id + '" data-scheme="' + scheme + '" data-k="' + f.k + '">' + o + '</select>';
+    }
+    return '<input id="' + id + '" type="number" data-scheme="' + scheme + '" data-k="' + f.k +
+      '" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" value="' + S.DEFAULTS[scheme][f.k] + '">';
+  }
+
+  host.addEventListener('input', function (ev) {
+    var el = ev.target;
+    if (!el.dataset || !el.dataset.k) return;
+    var k = el.dataset.k, sc = el.dataset.scheme, f = ALL_FIELDS[k];
+    if (f.type === 'select') { state[sc][k] = el.value; render(); return; }
+    var v = parseFloat(el.value);
+    if (!isFinite(v)) { el.classList.add('err'); return; }
+    el.classList.remove('err');
+    if (v < f.min) { v = f.min; el.value = v; flashErr(el); }
+    if (v > f.max) { v = f.max; el.value = v; flashErr(el); }
+    state[sc][k] = v;
+    render();
+  });
+  function flashErr(el) {
+    el.classList.add('err');
+    setTimeout(function () { el.classList.remove('err'); }, 900);
+  }
+
+  document.getElementById('btnCopyAB').addEventListener('click', function () {
+    var a = state.A;
+    Object.keys(a).forEach(function (k) {
+      state.B[k] = a[k];
+      var el = document.getElementById('in_B_' + k);
+      if (el) el.value = a[k];
+    });
+    render();
+  });
+  document.getElementById('btnReset').addEventListener('click', function () {
+    state.A = Object.assign({}, S.DEFAULTS.A);
+    state.B = Object.assign({}, S.DEFAULTS.B);
+    Object.keys(ALL_FIELDS).forEach(function (k) {
+      ['A', 'B'].forEach(function (sc) {
+        var el = document.getElementById('in_' + sc + '_' + k);
+        if (el) el.value = S.DEFAULTS[sc][k];
+      });
+    });
+    render();
+  });
+  document.getElementById('btnExport').addEventListener('click', function () {
+    var payload = {tool:'OKS-4W system simulator v0.1', date:'2026-12-19', inputs:state,
+                   results:{A:S.compute(state.A), B:S.compute(state.B)}};
+    var blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'oks4w_sim_v0.1_' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  });
+
+  /* ---------- render ---------- */
+  function render() {
+    var A = S.compute(state.A), B = S.compute(state.B);
+    renderStrip(A, B);
+    renderWarnings(A, B);
+    renderKpi(A, B);
+    renderElemTable(A, B);
+    renderCompare(A, B);
+    renderNeed(A, B);
+    renderCharts(A, B);
+  }
+
+  function renderStrip(A, B) {
+    var cells = [
+      {k:'System capacity Q_sys', zh:'系统产能', ja:'システム能力',
+       v: fmt(A.qSys,1) + ' / ' + fmt(B.qSys,1), s:'totes/h · A / B', cls: A.status==='PASS'&&B.status==='PASS'?'ok':(A.status==='PASS'||B.status==='PASS'?'warn':'bad')},
+      {k:'Design demand', zh:'设计需求', ja:'設計需要',
+       v: fmt(A.qDesign,1), s:'totes/h (peak-adjusted)', cls:'flat'},
+      {k:'Headroom', zh:'产能余量', ja:'余裕',
+       v: pct(A.ratio-1,0) + ' / ' + pct(B.ratio-1,0), s:'A / B vs. demand', cls:(A.ratio>=1&&B.ratio>=1)?'ok':'bad'},
+      {k:'Bottleneck', zh:'瓶颈环节', ja:'ボトルネック',
+       v: A.bottleneck.en + ' / ' + B.bottleneck.en, s:'A / B', cls:'warn'}
+    ];
+    document.getElementById('strip').innerHTML = cells.map(function (c) {
+      return '<div class="cell"><div class="k">' + c.k + ' · <span style="font-size:10px">' + c.zh + '</span></div>' +
+             '<div class="v ' + (c.cls==='ok'?'ok':c.cls==='bad'?'bad':c.cls==='warn'?'warn':'') + '" style="' +
+             (c.k==='Bottleneck' ? 'font-size:15px;padding-top:5px' : '') + '">' + c.v + '</div>' +
+             '<div class="s">' + c.s + '</div></div>';
+    }).join('');
+  }
+
+  function renderWarnings(A, B) {
+    var out = '';
+    // bottleneck warnings
+    [['A', A], ['B', B]].forEach(function (p) {
+      var sc = p[0], R = p[1];
+      if (!R.robotBound) {
+        out += '<div class="warnbox"><div class="ttl">⚠ Scheme ' + sc + ' — bottleneck is not the robot fleet: "' +
+          R.bottleneck.en + '"</div>' +
+          '<span class="en">Robot productivity ranking is <b>invalid</b> for this scheme: adding robots will not raise Q_sys. Remove the "' +
+          R.bottleneck.en + '" bottleneck first. Marginal gain of one extra robot: <b>' + pct(R.marginalRobot,1) + '</b>.</span>' +
+          '<span class="zh">方案 ' + sc + ' 瓶颈不是机器人（' + R.bottleneck.zh + '），机器人排名<b>无效</b>；增加车辆不会提升系统产能。须先消除该瓶颈。再加 1 台车的边际收益：' + pct(R.marginalRobot,1) + '。</span>' +
+          '<span class="ja">方案 ' + sc + ' のボトルネックはロボットではありません（' + R.bottleneck.ja + '）。ロボット順位は<b>無効</b>で、台数を増やしても能力は上がりません。まず当該ボトルネックを解消してください。1台追加の限界効果：' + pct(R.marginalRobot,1) + '。</span>' +
+          '</div>';
+      }
+      if (R.status === 'FAIL') {
+        out += '<div class="warnbox bad"><div class="ttl">✕ Scheme ' + sc + ' cannot meet the design demand</div>' +
+          '<span class="en">Q_sys = ' + fmt(R.qSys,1) + ' totes/h &lt; Q_design = ' + fmt(R.qDesign,1) +
+          ' totes/h (shortfall ' + fmt(R.qDesign - R.qSys,1) + '). The binding element "' + R.bottleneck.en +
+          '" is at ' + pct(R.bottleneck.util,0) + ' utilisation — physically impossible (>100 %).</span>' +
+          '<span class="zh">系统产能 ' + fmt(R.qSys,1) + ' 箱/h 低于设计需求 ' + fmt(R.qDesign,1) + ' 箱/h（缺口 ' +
+          fmt(R.qDesign - R.qSys,1) + '）。瓶颈环节「' + R.bottleneck.zh + '」利用率 ' + pct(R.bottleneck.util,0) + '，超过 100%，物理上不可行。</span>' +
+          '<span class="ja">システム能力 ' + fmt(R.qSys,1) + ' 個/h は設計需要 ' + fmt(R.qDesign,1) + ' 個/h を下回ります（不足 ' +
+          fmt(R.qDesign - R.qSys,1) + '）。ボトルネック「' + R.bottleneck.ja + '」の稼働率 ' + pct(R.bottleneck.util,0) + ' は実現不可能です。</span>' +
+          '</div>';
+      }
+    });
+    var msgs = S.validate(state.A).concat(S.validate(state.B));
+    if (msgs.length) {
+      out += '<div class="warnbox"><div class="ttl">Input consistency check</div><ul>' +
+        msgs.map(function (m) { return '<li>' + m.en + '<span class="zh">' + m.zh + '</span><span class="ja">' + m.ja + '</span></li>'; }).join('') +
+        '</ul></div>';
+    }
+    document.getElementById('warnHost').innerHTML = out;
+  }
+
+  function kpiCard(tag, name, R, cls, s) {
+    var st = R.status === 'PASS' ? (R.ratio > 1.35 ? 'Oversized / 富余过大' : 'PASS / 满足') : 'FAIL / 不满足';
+    var stCls = R.status === 'PASS' ? 'ok' : 'bad';
+    return '<div class="kpi ' + cls + '">' +
+      '<div class="top"><span class="tag">' + tag + '</span><span class="chip ' + stCls + '">' + st + '</span></div>' +
+      '<div class="name">' + name + '</div>' +
+      '<div class="big">' + fmt(R.qSys,1) + '<small>totes/h</small></div>' +
+      '<div class="sub">Bottleneck: <b>' + R.bottleneck.en + '</b> (' + R.bottleneck.zh + ')</div>' +
+      '<div class="bot">' +
+        ebb('Design demand / 设计需求', fmt(R.qDesign,1) + ' /h') +
+        ebb('Utilisation of bottleneck / 瓶颈利用率', pct(R.bottleneck.util,0)) +
+        ebb('Robots needed / 所需车数', R.need.robots + ' (installed ' + s.robotCount + ')') +
+        ebb('Chargers needed / 所需充电桩', R.need.chargers + ' (installed ' + s.chargerCount + ')') +
+        ebb('Energy per tote / 单箱能耗', fmt(R.energy.eTask,2) + ' Wh') +
+        ebb('Unit cost / 单箱成本', fmt(R.cost.unitCost,2) + ' CNY') +
+        ebb('Robot duty during charging / 充电占时', pct(1 - R.energy.aCharge,0)) +
+      '</div></div>';
+  }
+  function ebb(l, r) { return '<div class="ebb"><span class="l">' + l + '</span><span class="r">' + r + '</span></div>'; }
+
+  function renderKpi(A, B) {
+    document.getElementById('kpiHost').innerHTML =
+      kpiCard('SCHEME A', 'Baseline · 基线方案 · ベースライン', A, 'a', state.A) +
+      kpiCard('SCHEME B', 'Cost-down · 降本方案 · コスト削減案', B, 'b', state.B);
+  }
+
+  function renderElemTable(A, B) {
+    var rows = A.elements.map(function (e, i) {
+      var eb = B.elements[i];
+      var flagA = e.isBottleneck ? '<span class="chip bad">Bottleneck</span>' : '<span class="chip ok">OK</span>';
+      var flagB = eb.isBottleneck ? '<span class="chip bad">Bottleneck</span>' : '<span class="chip ok">OK</span>';
+      return '<tr><td>' + e.en + '<span class="mini">' + e.zh + '</span></td>' +
+        '<td>' + e.installed + '</td><td>' + fmt(e.q,1) + '</td>' +
+        '<td>' + fmt(e.util*100,0) + ' %<div class="bar"><i class="' + (e.util>1?'over':'') + '" style="width:' + Math.min(100, e.util*100) + '%"></i></div></td>' +
+        '<td>' + flagA + '</td>' +
+        '<td>' + eb.installed + '</td><td>' + fmt(eb.q,1) + '</td>' +
+        '<td>' + fmt(eb.util*100,0) + ' %<div class="bar b"><i class="' + (eb.util>1?'over':'') + '" style="width:' + Math.min(100, eb.util*100) + '%"></i></div></td>' +
+        '<td>' + flagB + '</td></tr>';
+    }).join('');
+    document.getElementById('elemTable').innerHTML =
+      '<table><thead><tr><th>Element</th>' +
+      '<th colspan="4" style="text-align:center">Scheme A</th>' +
+      '<th colspan="4" style="text-align:center">Scheme B</th></tr>' +
+      '<tr><th></th><th>Inst.</th><th>Cap. /h</th><th>Util.</th><th></th>' +
+      '<th>Inst.</th><th>Cap. /h</th><th>Util.</th><th></th></tr></thead><tbody>' + rows +
+      '<tr class="btm"><td>Q_sys (system) <span class="mini">系统产能</span></td><td colspan="4" style="text-align:right;padding-right:14px">' + fmt(A.qSys,1) + ' /h</td>' +
+      '<td colspan="4" style="text-align:right;padding-right:14px">' + fmt(B.qSys,1) + ' /h</td></tr></tbody></table>';
+  }
+
+  function dlt(a, b, digits) {
+    if (!isFinite(a) || !isFinite(b) || a === 0) return '<span class="flat">–</span>';
+    var d = (b - a) / a;
+    var cls = d > 0.001 ? 'up' : (d < -0.001 ? 'down' : 'flat');
+    return '<span class="' + cls + '">' + (d >= 0 ? '+' : '') + fmt(d*100, digits === undefined ? 1 : digits) + ' %</span>';
+  }
+  function renderCompare(A, B) {
+    var rows = [
+      ['System capacity Q_sys', '系统产能', fmt(A.qSys,1), fmt(B.qSys,1), dlt(A.qSys,B.qSys)],
+      ['Design demand Q_design', '设计需求', fmt(A.qDesign,1), fmt(B.qDesign,1), dlt(A.qDesign,B.qDesign)],
+      ['Bottleneck element', '瓶颈环节', A.bottleneck.en, B.bottleneck.en, '<span class="flat">–</span>'],
+      ['Robot cycle time', '单车作业周期', fmt(A.cycle.ct,1)+' s', fmt(B.cycle.ct,1)+' s', dlt(A.cycle.ct,B.cycle.ct)],
+      ['Single-robot capacity', '单台车产能', fmt(A.cycle.qSingle,1)+' /h', fmt(B.cycle.qSingle,1)+' /h', dlt(A.cycle.qSingle,B.cycle.qSingle)],
+      ['Robots installed / needed', '车数 装机/所需', A.elements[0].installed+' / '+A.need.robots, B.elements[0].installed+' / '+B.need.robots, '<span class="flat">–</span>'],
+      ['Chargers installed / needed', '充电桩 装机/所需', A.elements[4].installed+' / '+A.need.chargers, B.elements[4].installed+' / '+B.need.chargers, '<span class="flat">–</span>'],
+      ['Charging duty (time share)', '充电占时比', pct(1-A.energy.aCharge,0), pct(1-B.energy.aCharge,0), dlt(1-A.energy.aCharge,1-B.energy.aCharge)],
+      ['Energy per tote', '单箱能耗', fmt(A.energy.eTask,2)+' Wh', fmt(B.energy.eTask,2)+' Wh', dlt(A.energy.eTask,B.energy.eTask)],
+      ['Energy per year', '年耗电量', fmt(A.cost.annualKwh,0)+' kWh', fmt(B.cost.annualKwh,0)+' kWh', dlt(A.cost.annualKwh,B.cost.annualKwh)],
+      ['CAPEX', '设备投资', fmt(A.cost.capex/10000,1)+' 万元', fmt(B.cost.capex/10000,1)+' 万元', dlt(A.cost.capex,B.cost.capex)],
+      ['OPEX per year', '年运营成本', fmt(A.cost.annualOpex/10000,2)+' 万元', fmt(B.cost.annualOpex/10000,2)+' 万元', dlt(A.cost.annualOpex,B.cost.annualOpex)],
+      ['Unit cost per tote', '单箱成本', fmt(A.cost.unitCost,2)+' CNY', fmt(B.cost.unitCost,2)+' CNY', dlt(A.cost.unitCost,B.cost.unitCost)],
+      ['Result vs demand', '达标判定', A.status, B.status, '<span class="flat">–</span>']
+    ];
+    document.getElementById('cmpTable').innerHTML =
+      '<table><thead><tr><th>Metric</th><th>A</th><th>B</th><th>Δ B vs A</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr><td>' + r[0] + '<span class="mini">' + r[1] + '</span></td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  function renderNeed(A, B) {
+    var items = [
+      ['Shuttle robots', '四向穿梭车', 'robot', A.need.robots, B.need.robots, state.A.robotCount, state.B.robotCount],
+      ['Lifts', '提升机', 'lift', A.need.lifts, B.need.lifts, state.A.liftCount, state.B.liftCount],
+      ['Sorting stations', '分拣位', 'station', A.need.stations, B.need.stations, state.A.stationCount, state.B.stationCount],
+      ['Replenishment ports', '补货口', 'port', A.need.ports, B.need.ports, state.A.portCount, state.B.portCount],
+      ['Chargers', '充电桩', 'charger', A.need.chargers, B.need.chargers, state.A.chargerCount, state.B.chargerCount]
+    ];
+    document.getElementById('needTable').innerHTML =
+      '<table><thead><tr><th>Equipment</th><th>A inst.</th><th>A needed</th><th>B inst.</th><th>B needed</th></tr></thead><tbody>' +
+      items.map(function (r) {
+        var flagA = r[5] < r[3] ? '<span class="chip bad">under</span>' : (r[5] > r[3] * 1.6 ? '<span class="chip tbd">over</span>' : '<span class="chip ok">ok</span>');
+        var flagB = r[6] < r[4] ? '<span class="chip bad">under</span>' : (r[6] > r[4] * 1.6 ? '<span class="chip tbd">over</span>' : '<span class="chip ok">ok</span>');
+        return '<tr><td>' + r[0] + '<span class="mini">' + r[1] + '</span></td><td>' + r[5] + ' ' + flagA + '</td><td>' + r[3] +
+               '</td><td>' + r[6] + ' ' + flagB + '</td><td>' + r[4] + '</td></tr>';
+      }).join('') + '</tbody></table>' +
+      '<div class="card-b tight note-inline">Required counts are the minimum to meet Q_design; they ignore redundancy, maintenance standby and rescue response (30 min target). ' +
+      '「所需数量」仅满足设计需求的最小值，未考虑冗余、检修备用与 30 min 救援响应。</div>';
+  }
+
+  /* ---------- charts ---------- */
+  var hasChart = (typeof Chart !== 'undefined');
+  if (!hasChart) {
+    document.getElementById('chartCapNote').innerHTML =
+      '<span style="color:#b42318">Chart.js could not be loaded (offline / blocked). Numeric tables above remain valid. ' +
+      '图表库未加载，上方数据表仍然有效。</span>';
+  }
+
+  function renderCharts(A, B) {
+    if (!hasChart) return;
+    var labels = A.elements.map(function (e) { return e.en; });
+    var capA = A.elements.map(function (e) { return +e.q.toFixed(2); });
+    var capB = B.elements.map(function (e) { return +e.q.toFixed(2); });
+    var dem = labels.map(function () { return +A.qDesign.toFixed(2); });
+
+    if (!charts.cap) {
+      charts.cap = new Chart(document.getElementById('chartCap'), {
+        data: {
+          labels: labels,
+          datasets: [
+            {type:'bar', label:'Scheme A', data:capA, backgroundColor:'#9dbdf0', borderColor:'#3f79d6', borderWidth:1, borderRadius:3},
+            {type:'bar', label:'Scheme B', data:capB, backgroundColor:'#96cfc6', borderColor:'#0f8a7a', borderWidth:1, borderRadius:3},
+            {type:'line', label:'Design demand', data:dem, borderColor:'#b42318', borderDash:[6,4], borderWidth:1.5,
+             pointRadius:0, fill:false}
+          ]
+        },
+        options: chartOpts('totes / h')
+      });
+      document.getElementById('chartCapNote').innerHTML =
+        'Bars = element capacity; dashed line = peak-adjusted design demand. The lowest bar sets Q_sys. ' +
+        '柱=各环节产能，虚线=峰值设计需求，最低者决定 Q_sys。';
+    } else {
+      charts.cap.data.datasets[0].data = capA;
+      charts.cap.data.datasets[1].data = capB;
+      charts.cap.data.datasets[2].data = dem;
+      charts.cap.update('none');
+    }
+
+    var uA = A.elements.map(function (e) { return +(e.util*100).toFixed(1); });
+    var uB = B.elements.map(function (e) { return +(e.util*100).toFixed(1); });
+    var uMax = Math.max(110, Math.ceil(Math.max.apply(null, uA.concat(uB)) * 1.1 / 10) * 10);
+    var uOpts = chartOpts('% of design demand');
+    uOpts.scales.y.suggestedMax = uMax;
+    if (!charts.util) {
+      charts.util = new Chart(document.getElementById('chartUtil'), {
+        data: {
+          labels: labels,
+          datasets: [
+            {type:'bar', label:'Scheme A', data:uA, backgroundColor:'#9dbdf0', borderColor:'#3f79d6', borderWidth:1, borderRadius:3},
+            {type:'bar', label:'Scheme B', data:uB, backgroundColor:'#96cfc6', borderColor:'#0f8a7a', borderWidth:1, borderRadius:3},
+            {type:'line', label:'100 % limit', data:labels.map(function(){return 100;}), borderColor:'#b42318',
+             borderDash:[5,4], borderWidth:1.5, pointRadius:0, fill:false}
+          ]
+        },
+        options: uOpts
+      });
+    } else {
+      charts.util.data.datasets[0].data = uA;
+      charts.util.data.datasets[1].data = uB;
+      charts.util.options.scales.y.suggestedMax = uMax;
+      charts.util.update('none');
+    }
+
+    var sensA = S.sensitivity(state.A, 6);
+    var sensB = S.sensitivity(state.B, 6);
+    var xs = sensA.map(function (p) { return p.robots; });
+    if (!charts.sens) {
+      charts.sens = new Chart(document.getElementById('chartSens'), {
+        type:'line',
+        data: {
+          labels: xs,
+          datasets: [
+            {label:'Scheme A', data:sensA.map(function(p){return +p.q.toFixed(2);}), borderColor:'#3f79d6',
+             backgroundColor:'rgba(63,121,214,.10)', fill:true, tension:.25, pointRadius:3, borderWidth:2},
+            {label:'Scheme B', data:sensB.map(function(p){return +p.q.toFixed(2);}), borderColor:'#0f8a7a',
+             backgroundColor:'rgba(15,138,122,.08)', fill:false, tension:.25, pointRadius:3, borderWidth:2},
+            {label:'Design demand', data:xs.map(function(){return +A.qDesign.toFixed(2);}), borderColor:'#b42318',
+             borderDash:[6,4], borderWidth:1.5, pointRadius:0, fill:false}
+          ]
+        },
+        options: Object.assign(chartOpts('totes / h'), {
+          scales: {x:{title:{display:true, text:'Robots installed / 装机台数', color:'#5d6b7d', font:{size:11}},
+                      ticks:{color:'#5d6b7d'}, grid:{color:'#eef1f5'}},
+                   y:{beginAtZero:true, title:{display:true, text:'Q_sys (totes/h)', color:'#5d6b7d', font:{size:11}},
+                      ticks:{color:'#5d6b7d'}, grid:{color:'#eef1f5'}}}
+        })
+      });
+    } else {
+      charts.sens.data.labels = xs;
+      charts.sens.data.datasets[0].data = sensA.map(function(p){return +p.q.toFixed(2);});
+      charts.sens.data.datasets[1].data = sensB.map(function(p){return +p.q.toFixed(2);});
+      charts.sens.data.datasets[2].data = xs.map(function(){return +A.qDesign.toFixed(2);});
+      charts.sens.update('none');
+    }
+  }
+
+  function chartOpts(yTitle) {
+    return {
+      responsive:true, maintainAspectRatio:false,
+      interaction:{mode:'index', intersect:false},
+      plugins:{
+        legend:{labels:{boxWidth:10, boxHeight:10, font:{size:11}, color:'#3b4757'}},
+        tooltip:{backgroundColor:'#ffffff', titleColor:'#1b2430', bodyColor:'#3b4757', borderColor:'#d7dde6',
+                 borderWidth:1, padding:8, displayColors:true}
+      },
+      scales:{
+        x:{ticks:{color:'#5d6b7d', font:{size:10.5}, maxRotation:30, minRotation:0}, grid:{display:false}},
+        y:{beginAtZero:true, title:{display:true, text:yTitle, color:'#5d6b7d', font:{size:11}},
+           ticks:{color:'#5d6b7d', font:{size:10.5}}, grid:{color:'#eef1f5'}}
+      }
+    };
+  }
+
+  render();
+  window.__OKS_READY__ = true;
+})();
+</script>
+</body>
+</html>
