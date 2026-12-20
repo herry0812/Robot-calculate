@@ -1,0 +1,2334 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OKS-robot Scheme Scoring Tool v0.1</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#f1f3f6; --card:#fff; --line:#d7dde6; --line-soft:#e6eaf0;
+    --ink:#1b2430; --muted:#5d6b7d; --muted2:#7c8898;
+    --accent:#1f5fd0; --accent-soft:#e8effb;
+    --ok:#0b7a4b; --ok-soft:#e6f5ee;
+    --warn:#b54708; --warn-soft:#fdf1e3;
+    --bad:#b42318; --bad-soft:#fdeceb;
+    --demo:#6b4fa8; --demo-soft:#f1ecfa;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);
+    font:14px/1.5 system-ui,-apple-system,"Segoe UI","Noto Sans SC","Hiragino Sans","Yu Gothic",sans-serif}
+  .app-head{background:var(--card);border-bottom:1px solid var(--line);padding:14px 24px;
+    display:flex;gap:20px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;padding-right:210px}
+  .kicker{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  h1{font-size:21px;margin:0 0 3px;font-weight:650;letter-spacing:-.01em}
+  h1 .ver{font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);
+    border:1px solid #c7d8f5;border-radius:5px;padding:2px 7px;vertical-align:middle;margin-left:8px}
+  .sub{font-size:12.5px;color:var(--muted);max-width:900px}
+  .lang{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;
+    position:fixed;top:10px;right:14px;z-index:50;box-shadow:0 2px 8px rgba(16,24,40,.10)}
+  .lang button{border:none;background:#fff;font:inherit;font-size:12.5px;padding:4px 10px;cursor:pointer;color:var(--muted);
+    border-right:1px solid var(--line-soft)}
+  .lang button:last-child{border-right:none}
+  .lang button.on{background:var(--accent);color:#fff;font-weight:600}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+  .badge{font-size:10.5px;font-weight:600;border-radius:999px;padding:2px 9px;border:1px solid}
+  .badge.b1{color:var(--accent);background:var(--accent-soft);border-color:#c7d8f5}
+  .badge.b2{color:var(--warn);background:var(--warn-soft);border-color:#f0d3ae}
+  .badge.b3{color:var(--ok);background:var(--ok-soft);border-color:#bfe3d1}
+  .badge.b4{color:var(--demo);background:var(--demo-soft);border-color:#d6c9f0}
+  .badge.b5{color:var(--muted);background:#f2f5f8;border-color:var(--line)}
+  .notice{background:#fffdf6;border-bottom:1px solid #ece2c9;padding:8px 24px;font-size:12px;color:#6b5b2e}
+  .strip{display:grid;background:var(--card);border-bottom:1px solid var(--line)}
+  .strip .cell{padding:9px 18px;border-right:1px solid var(--line-soft);min-width:0}
+  .strip .cell:last-child{border-right:none}
+  .strip .k{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .strip .v{font-size:15px;font-weight:660;margin-top:1px;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .strip .s{font-size:10.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tabs{display:flex;gap:4px;padding:10px 20px 0;flex-wrap:wrap}
+  .tabs button{font:inherit;font-size:12.5px;padding:6px 13px;border:1px solid var(--line);border-bottom:none;
+    border-radius:7px 7px 0 0;background:#e9edf3;color:var(--muted);cursor:pointer}
+  .tabs button.on{background:var(--card);color:var(--accent);font-weight:650;border-color:var(--line);
+    box-shadow:0 -2px 0 var(--accent) inset}
+  .pane{display:none}
+  .pane.on{display:block}
+  .panels{padding:14px 20px 4px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:12px;overflow:hidden}
+  .card-h{padding:9px 14px;border-bottom:1px solid var(--line-soft);display:flex;justify-content:space-between;
+    align-items:center;gap:10px;background:#fbfcfd;flex-wrap:wrap}
+  .card-h h2{font-size:13.5px;margin:0;font-weight:640}
+  .card-h .hint{font-size:11px;color:var(--muted);font-weight:400}
+  .card-b{padding:12px 14px}
+  .toolbar{display:flex;gap:7px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line-soft);
+    background:#fbfcfd;align-items:center}
+  .toolbar .sp{flex:1}
+  button.btn{font:inherit;font-size:12px;padding:5px 10px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+  button.btn:hover{background:#f4f7fa;border-color:#c3ccd9}
+  button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.btn.primary:hover{background:#1a51b4}
+  button.btn.danger{color:var(--bad);border-color:#f0c0bb}
+  button.btn:disabled{opacity:.45;cursor:not-allowed}
+  button.btn.sm{font-size:11px;padding:3px 7px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+  .seg button{border:none;background:#fff;font:inherit;font-size:11px;padding:3px 9px;cursor:pointer;color:var(--muted)}
+  .seg button.on{background:#e8effb;color:var(--accent);font-weight:650}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{padding:5px 7px;border-bottom:1px solid var(--line-soft);text-align:right;font-variant-numeric:tabular-nums;vertical-align:middle}
+  th:first-child,td:first-child{text-align:left;font-variant-numeric:normal}
+  th{font-size:10.5px;letter-spacing:.03em;color:var(--muted);font-weight:600;background:#fbfcfd;text-align:right;white-space:nowrap}
+  th:first-child{text-align:left}
+  tbody tr:hover{background:#fafbfd}
+  tr.hl{background:#fffdf5}
+  tr.out{opacity:.62}
+  .num-in{width:100%;font:inherit;font-size:12px;padding:3px 5px;border:1px solid var(--line);border-radius:5px;
+    background:#fff;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;min-width:0}
+  .num-in:focus{outline:2px solid #bcd2f4;outline-offset:-1px;border-color:var(--accent)}
+  .num-in[readonly]{background:#f5f7fa;color:#5d6b7d;border-style:dashed}
+  .txt-in{width:100%;font:inherit;font-size:12px;padding:3px 5px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink)}
+  .chip{display:inline-block;font-size:10px;font-weight:650;padding:1px 6px;border-radius:4px;border:1px solid;white-space:nowrap}
+  .chip.pass{color:var(--ok);background:var(--ok-soft);border-color:#bfe3d1}
+  .chip.cond{color:var(--warn);background:var(--warn-soft);border-color:#f0d3ae}
+  .chip.fail{color:var(--bad);background:var(--bad-soft);border-color:#f3c9c5}
+  .chip.demo{color:var(--demo);background:var(--demo-soft);border-color:#d6c9f0}
+  .chip.mute{color:var(--muted);background:#f2f5f8;border-color:var(--line)}
+  .chip.calc{color:#0d7490;background:#e7f5f9;border-color:#bfe0ea}
+  .chip.gate{color:#7a3c07;background:#fdf1e3;border-color:#f0d3ae}
+  .grp-title{font-size:12px;font-weight:660;padding:8px 14px;background:#f6f8fb;border-top:1px solid var(--line-soft);
+    display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+  .grp-title:first-child{border-top:none}
+  .grp-title .w{font-size:11px;color:var(--muted);font-weight:500}
+  .bar{height:5px;border-radius:3px;background:#e9edf3;overflow:hidden;min-width:40px;margin-top:3px}
+  .bar>i{display:block;height:100%;background:var(--accent)}
+  .bar.lg{height:8px;border-radius:4px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+  .kpi{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fcfdfe;border-left:3px solid var(--accent);min-width:0}
+  .kpi.win{border-left-color:var(--ok);background:#fbfefc}
+  .kpi.out{border-left-color:var(--bad);background:#fffbfa}
+  .kpi.cond{border-left-color:var(--warn);background:#fffdf8}
+  .kpi .top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .kpi .tag{font-size:11.5px;font-weight:700;color:var(--ink)}
+  .kpi .rk{font-size:10.5px;color:var(--muted)}
+  .kpi .big{font-size:24px;font-weight:680;line-height:1.15;margin-top:3px;font-variant-numeric:tabular-nums}
+  .kpi .big small{font-size:12px;font-weight:500;color:var(--muted);margin-left:3px}
+  .kpi .sub2{font-size:11px;color:var(--muted);margin-top:2px;min-height:15px}
+  .kpi .bot{margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);font-size:11.5px}
+  .ebb{display:flex;justify-content:space-between;gap:8px;padding:1px 0}
+  .ebb .l{color:var(--muted)} .ebb .r{font-variant-numeric:tabular-nums;font-weight:600}
+  .warnbox{margin:0 0 10px;border:1px solid #f0c9b8;background:var(--warn-soft);border-radius:7px;padding:8px 11px;font-size:12px;color:#7a3c07}
+  .warnbox .ttl{font-weight:700;margin-bottom:2px}
+  .warnbox.bad{border-color:#f0c0bb;background:var(--bad-soft);color:#7a1c14}
+  .warnbox.ok{border-color:#bfe3d1;background:#e9f7f0;color:#0b5c3b}
+  .warnbox.info{border-color:#c7d8f5;background:var(--accent-soft);color:#17458f}
+  .warnbox ul{margin:4px 0 0 16px;padding:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media (max-width:1150px){.grid2,.grid3{grid-template-columns:1fr}}
+  .chart-t{font-size:12px;font-weight:650;margin:0 0 5px}
+  .legend-note{font-size:10.5px;color:var(--muted);margin-top:5px}
+  .chartwrap{position:relative;background:#fff;border:1px solid var(--line-soft);border-radius:7px;padding:6px}
+  .doc{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 17px;margin-bottom:12px}
+  .doc h2{font-size:14.5px;margin:0 0 6px;font-weight:650}
+  .doc h3{font-size:12.5px;margin:13px 0 5px;color:#2a3644}
+  .doc p,.doc li{font-size:12.5px;color:#2f3b4a}
+  .doc ul,.doc ol{margin:4px 0 0 18px;padding:0}
+  .doc li{margin:2px 0}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;background:#f4f6f9;padding:1px 4px;border-radius:3px}
+  pre.f{background:#f7f9fb;border:1px solid var(--line-soft);border-left:3px solid var(--accent);border-radius:5px;
+    padding:9px 11px;overflow-x:auto;font-size:11.5px;line-height:1.5;margin:5px 0 9px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#22303f}
+  .foot{padding:6px 20px 26px;font-size:11px;color:var(--muted)}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,12px);background:#1b2430;color:#fff;
+    font-size:12.5px;padding:9px 15px;border-radius:7px;box-shadow:0 6px 18px rgba(16,24,40,.22);
+    opacity:0;pointer-events:none;transition:.22s;max-width:min(760px,90vw);z-index:60}
+  .toast.on{opacity:.96;transform:translate(-50%,0)}
+  .scroll-x{overflow-x:auto}
+  .scheme-tabs{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+  .scheme-tabs .st{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 9px;font-size:12px;cursor:pointer;display:flex;gap:6px;align-items:center}
+  .scheme-tabs .st.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:650}
+  .scheme-tabs .st i{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .scheme-tabs .st b{font-weight:650}
+  .scheme-tabs .st .x{border:none;background:none;color:var(--muted2);cursor:pointer;font-size:11px;padding:0 0 0 2px}
+  .scheme-tabs .st .x:hover{color:var(--bad)}
+  .inline-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+  .fld{min-width:0}
+  .fld label{display:block;font-size:11px;color:var(--muted);margin-bottom:2px;line-height:1.3}
+  .fld .u{font-size:10px;color:var(--muted2)}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:6px}
+  .legend span i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+  @page{size:A3 landscape;margin:9mm}
+  @media print{
+    body{background:#fff}
+    .tabs,.lang,.toolbar,.notice,.toast,.badges,.btn{display:none!important}
+    .pane{display:block!important}
+    .pane+.pane .panels{padding-top:0}
+    .card,.doc,.kpi{break-inside:avoid;page-break-inside:avoid;border-color:#c9d1dc}
+    .num-in,.txt-in{border:none;background:#fff!important;padding:0;font-weight:600}
+    .app-head{padding-right:24px}
+    .chartwrap{border:1px solid #d7dde6}
+    .strip .cell{padding:6px 12px}
+  }
+</style>
+</head>
+<body>
+
+<header class="app-head">
+  <div class="head-l">
+    <div class="kicker" id="kicker"></div>
+    <h1><span id="appTitle"></span><span class="ver">v0.1</span></h1>
+    <div class="sub" id="sub"></div>
+    <div class="badges" id="badges"></div>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="zh">中文</button>
+    <button type="button" data-lang="en">English</button>
+    <button type="button" data-lang="ja">日本語</button>
+  </div>
+</header>
+
+<div class="notice" id="notice"></div>
+<div class="strip" id="strip"></div>
+<div class="tabs" id="tabs"></div>
+
+<main id="panes">
+  <section class="pane on" data-pane="dict"><div class="panels" id="dictHost"></div></section>
+  <section class="pane" data-pane="schemes"><div class="panels" id="schemeHost"></div></section>
+  <section class="pane" data-pane="results"><div class="panels" id="resultHost"></div></section>
+  <section class="pane" data-pane="cost"><div class="panels" id="costHost"></div></section>
+  <section class="pane" data-pane="tradeoff"><div class="panels" id="tradeHost"></div></section>
+  <section class="pane" data-pane="sensitivity"><div class="panels" id="sensHost"></div></section>
+  <section class="pane" data-pane="doc"><div class="panels" id="docHost"></div></section>
+</main>
+
+<div class="foot" id="foot"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileIn" accept=".json,.csv,application/json,text/csv" hidden>
+<input type="file" id="dictIn" accept=".json,application/json" hidden>
+<script>
+'use strict';
+/* ==================================================================
+   OKS-robot · Scheme scoring tool v0.1
+   data-driven scoring engine (metric dictionary JSON)
+   ================================================================== */
+
+var LANGS = ['en', 'zh', 'ja'], LI = { en: 0, zh: 1, ja: 2 };
+var COLORS = ['#1f5fd0', '#b54708', '#0b7a4b', '#6b4fa8', '#0d7490', '#9b1c6b', '#5d6b7d', '#a15c00'];
+
+var STATE = {
+  lang: 'zh',
+  dict: null,
+  schemes: [],
+  scenario: null,
+  ui: { tab: 'dict', scheme: 0, metricGroup: 'all', metricSort: 'contrib', sensParam: 'elecPrice', showOut: true },
+  results: null,
+  sensitivity: null,
+  dictOrigin: 'placeholder'
+};
+
+/* ---------- tiny helpers ---------- */
+function L(en, zh, ja) { var a = [en, zh, ja]; return a[LI[STATE.lang]] || en; }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function toNum(v) {
+  if (v === null || v === undefined || v === '') return null;
+  var x = Number(v);
+  return isFinite(x) ? x : null;
+}
+function fmt(v, d) {
+  if (v === null || v === undefined || !isFinite(v)) return '—';
+  var a = Math.abs(v);
+  if (d === undefined || d === null) {
+    d = a >= 1000 ? 0 : a >= 100 ? 1 : a >= 1 ? 2 : a >= 0.01 ? 3 : 4;
+  }
+  var s = Number(v).toFixed(d);
+  var p = s.split('.');
+  p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return p.join('.');
+}
+function fmtPct(v, d) { return v == null || !isFinite(v) ? '—' : fmt(v, d === undefined ? 1 : d) + '%'; }
+function fmtG(v) {
+  if (v == null || !isFinite(v)) return '—';
+  if (Number.isInteger(v)) return String(v);
+  return fmt(v).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+}
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function el(id) { return document.getElementById(id); }
+function num(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
+function deep(o) { return JSON.parse(JSON.stringify(o)); }
+
+var toastTimer = null;
+function toast(msg) {
+  var t = el('toast');
+  t.textContent = msg;
+  t.className = 'toast on';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.className = 'toast'; }, 4200);
+}
+
+/* ---------- placeholder metric dictionary (aligned to PM fields) ---------- */
+function mm(id, key, gid, w, dir, unit, en, zh, ja, o) {
+  o = o || {};
+  var d = {
+    id: id, key: key, group: gid, weight: w, direction: dir, unit: unit,
+    name: { en: en, zh: zh, ja: ja },
+    norm: o.norm || 'minmax',
+    formula: o.f || '',
+    source: o.s || 'est',
+    gate: o.gate || null
+  };
+  if (o.target !== undefined && o.target !== null) {
+    d.norm = 'target'; d.target = o.target;
+    d.tol = (o.tol === undefined || o.tol === null) ? Math.abs(o.target) * 0.2 : o.tol;
+  }
+  if (o.best !== undefined && o.best !== null && o.worst !== undefined && o.worst !== null) {
+    d.norm = 'fixed'; d.best = o.best; d.worst = o.worst;
+  }
+  if (o.note) d.note = o.note;
+  return d;
+}
+
+var PH_GROUPS = [
+  { id: 'G1', weight: 30, code: 'EFF', name: { en: 'Efficiency & throughput', zh: '效率与产能', ja: '効率・処理能力' } },
+  { id: 'G2', weight: 30, code: 'COST', name: { en: 'Life-cycle cost', zh: '全生命周期成本', ja: 'ライフサイクルコスト' } },
+  { id: 'G3', weight: 10, code: 'EN', name: { en: 'Energy & sustainability', zh: '能耗与可持续', ja: 'エネルギー・持続性' } },
+  { id: 'G4', weight: 20, code: 'REL', name: { en: 'Reliability & maintainability', zh: '可靠性与可维护性', ja: '信頼性・保全性' } },
+  { id: 'G5', weight: 10, code: 'FLX', name: { en: 'Flexibility & scalability', zh: '灵活性与可扩展性', ja: '柔軟性・拡張性' } },
+  { id: 'G6', weight: 0, code: 'SAF', gate_only: true, name: { en: 'Safety & compliance (gate only)', zh: '安全与合规（仅门控）', ja: '安全・適合（ゲートのみ）' } }
+];
+
+var PH_METRICS = [
+  /* ---- G1 efficiency & throughput (16, intra weights 100) ---- */
+  mm('M01', 'boxes_per_hour', 'G1', 14, 'up', 'boxes/h', 'System throughput', '系统产能', 'システム処理能力', { f: 'boxes_completed ÷ simulation_hours', s: 'sim', gate: { op: '>=', value: 25 }, note: 'Gate placeholder: minimum throughput 25 boxes/h' }),
+  mm('M02', 'outbound_boxes_per_hour', 'G1', 8, 'up', 'boxes/h', 'Outbound throughput', '出库产能', '出庫処理能力', { f: 'outbound_boxes ÷ simulation_hours', s: 'sim' }),
+  mm('M03', 'inbound_boxes_per_hour', 'G1', 5, 'up', 'boxes/h', 'Inbound throughput', '入库产能', '入庫処理能力', { f: 'inbound_boxes ÷ simulation_hours', s: 'sim' }),
+  mm('M04', 'avg_cycle_time_s', 'G1', 7, 'down', 's', 'Average cycle time per box', '单箱平均周期', '1箱平均サイクル', { f: 'Σ cycle_time ÷ boxes', s: 'sim' }),
+  mm('M05', 'avg_wait_time_s', 'G1', 7, 'down', 's', 'Average wait time per box', '单箱平均等待', '1箱平均待ち時間', { f: 'Σ wait_time ÷ boxes', s: 'sim' }),
+  mm('M06', 'robot_utilisation', 'G1', 7, 'up', '%', 'OKS-robot utilisation', 'OKS-robot 利用率', 'OKS-robot 稼働率', { target: 85, tol: 15, s: 'sim', note: 'Target 85%: too high means no headroom, too low means over-investment' }),
+  mm('M07', 'elevator_utilisation', 'G1', 5, 'up', '%', 'Elevator utilisation', '提升机利用率', 'エレベータ稼働率', { s: 'sim' }),
+  mm('M08', 'station_utilisation', 'G1', 4, 'up', '%', 'Station utilisation', '站台利用率', 'ステーション稼働率', { s: 'sim' }),
+  mm('M09', 'avg_queue', 'G1', 5, 'down', 'ea', 'Average queue length', '平均排队长度', '平均待ち行列', { s: 'sim' }),
+  mm('M10', 'max_queue', 'G1', 4, 'down', 'ea', 'Peak queue length', '峰值排队长度', '最大待ち行列', { s: 'sim' }),
+  mm('M11', 'boxes_completed', 'G1', 6, 'up', 'boxes', 'Boxes completed', '完成箱数', '完了箱数', { s: 'sim' }),
+  mm('M12', 'order_completion_h', 'G1', 5, 'down', 'h', 'Order completion time', '订单完成时间', '注文完了時間', { s: 'sim' }),
+  mm('M13', 'fleet_size', 'G1', 8, 'down', 'ea', 'OKS-robot fleet size', 'OKS-robot 台数', 'OKS-robot 台数', { s: 'sim' }),
+  mm('M14', 'elevator_count', 'G1', 4, 'down', 'ea', 'Elevator count', '提升机数量', 'エレベータ台数', { s: 'sim' }),
+  mm('M15', 'avg_distance_per_box_m', 'G1', 8, 'down', 'm', 'Travel distance per box', '单箱行走距离', '1箱走行距離', { s: 'sim' }),
+  mm('M16', 'avg_lifts_per_box', 'G1', 3, 'down', 'ea', 'Lift actions per box', '单箱顶升次数', '1箱昇降回数', { s: 'sim' }),
+
+  /* ---- G2 life-cycle cost (16) ---- */
+  mm('M17', 'capex_total', 'G2', 12, 'down', 'CNY', 'CAPEX (total)', '初始投资（总额）', '初期投資（総額）', { f: 'capex_base × BOM_index + installation', s: 'bom', best: 1000000, worst: 2800000 }),
+  mm('M18', 'capex_per_robot', 'G2', 6, 'down', 'CNY/ea', 'CAPEX per OKS-robot', '单台 OKS-robot 投资', 'OKS-robot 1台当たり投資', { f: 'capex_total ÷ fleet_size', s: 'calc', best: 200000, worst: 480000 }),
+  mm('M19', 'cost_per_box', 'G2', 12, 'down', 'CNY/box', 'Levelised cost per box', '单箱成本', '1箱当たりコスト', { f: 'TCO_10y ÷ boxes_10y', s: 'calc', gate: { op: '<=', value: 8 }, note: 'Gate placeholder: 8 CNY/box ceiling', best: 0.5, worst: 1.5 }),
+  mm('M20', 'energy_cost_10y', 'G2', 6, 'down', 'CNY', 'Energy cost (10 y)', '10 年电费', '10年電力費', { f: 'energy_per_box_kwh × boxes_10y × price', s: 'calc', best: 5000, worst: 30000 }),
+  mm('M21', 'maintenance_cost_10y', 'G2', 7, 'down', 'CNY', 'Maintenance cost (10 y)', '10 年维护费', '10年保守費', { f: 'capex_base × rate_yr × years', s: 'calc', best: 300000, worst: 1100000 }),
+  mm('M22', 'replacement_cost_10y', 'G2', 7, 'down', 'CNY', 'Replacement cost (10 y)', '10 年更换费', '10年交換費', { s: 'life', best: 150000, worst: 600000 }),
+  mm('M23', 'tco_10y', 'G2', 14, 'down', 'CNY', 'TCO (10 y)', '10 年总拥有成本', '10年TCO', { f: 'capex + Σ(maint + energy) + replacement', s: 'calc', best: 1800000, worst: 4500000 }),
+  mm('M24', 'tco_per_box_10y', 'G2', 10, 'down', 'CNY/box', 'TCO per box (10 y)', '10 年单箱 TCO', '10年1箱TCO', { f: 'TCO_10y ÷ boxes_10y', s: 'calc', best: 0.5, worst: 1.5 }),
+  mm('M25', 'payback_years', 'G2', 8, 'down', 'years', 'Payback period', '回收期', '投資回収期間', { f: 'capex_total ÷ net_benefit_yr', s: 'calc', best: 1.0, worst: 4.0 }),
+  mm('M26', 'roi_10y', 'G2', 6, 'up', '%', 'ROI (10 y)', '10 年 ROI', '10年ROI', { f: '(net_yr × years − capex) ÷ capex', s: 'calc', best: 600, worst: 100 }),
+  mm('M27', 'spare_parts_ratio', 'G2', 3, 'down', '%', 'Spare parts ratio of CAPEX', '备件占投资比', '予備品比率', { s: 'life' }),
+  mm('M28', 'battery_replacement_count', 'G2', 3, 'down', 'ea', 'Battery replacements (10 y)', '10 年电池更换次数', '10年バッテリ交換回数', { s: 'life' }),
+  mm('M29', 'installation_cost', 'G2', 2, 'down', 'CNY', 'Installation cost', '安装成本', '設置コスト', { s: 'bom' }),
+  mm('M30', 'commissioning_time_days', 'G2', 2, 'down', 'days', 'Commissioning time', '调试周期', '立上げ期間', { s: 'pm' }),
+  mm('M31', 'floor_space_m2', 'G2', 1, 'down', 'm²', 'Floor space occupied', '占用面积', '占有面積', { s: 'pm' }),
+  mm('M32', 'cost_uncertainty_pct', 'G2', 1, 'down', '%', 'Cost estimate uncertainty', '成本估算不确定度', 'コスト不確実性', { s: 'pm' }),
+
+  /* ---- G3 energy (10) ---- */
+  mm('M33', 'avg_energy_per_box_j', 'G3', 20, 'down', 'J', 'Energy per box', '单箱能耗', '1箱エネルギー', { f: 'distance×e_m + lifts×e_lift + turns×e_turn', s: 'sim', gate: { op: '<=', value: 60000 }, note: 'Gate placeholder: 60 kJ/box ceiling' }),
+  mm('M34', 'energy_per_day_kwh', 'G3', 14, 'down', 'kWh/day', 'Daily energy', '日能耗', '日次エネルギー', { f: 'energy_per_box_kwh × boxes_per_hour × h/day', s: 'calc' }),
+  mm('M35', 'energy_per_box_wh', 'G3', 8, 'down', 'Wh', 'Energy per box (Wh)', '单箱能耗（Wh）', '1箱エネルギー（Wh）', { f: 'avg_energy_per_box_j ÷ 3600', s: 'calc' }),
+  mm('M36', 'peak_power_kw', 'G3', 10, 'down', 'kW', 'Peak power demand', '峰值功率', 'ピーク電力', { s: 'life' }),
+  mm('M37', 'energy_cost_per_box', 'G3', 14, 'down', 'CNY/box', 'Energy cost per box', '单箱电费', '1箱電力費', { f: 'energy_per_box_kwh × price', s: 'calc' }),
+  mm('M38', 'co2_per_box_kg', 'G3', 10, 'down', 'kg/box', 'CO₂ per box', '单箱碳排放', '1箱CO₂', { f: 'energy_per_box_kwh × grid_factor', s: 'calc' }),
+  mm('M39', 'regenerative_share_pct', 'G3', 8, 'up', '%', 'Regenerative energy share', '能量回收占比', '回生エネルギー比率', { s: 'life' }),
+  mm('M40', 'battery_cycles_per_year', 'G3', 8, 'down', 'cycles/yr', 'Battery cycles per year', '电池年循环次数', '年間バッテリサイクル', { s: 'life' }),
+  mm('M41', 'energy_efficiency_ratio', 'G3', 5, 'up', 'ratio', 'Energy efficiency ratio', '能效比', 'エネルギー効率比', { s: 'life' }),
+  mm('M42', 'idle_energy_share_pct', 'G3', 3, 'down', '%', 'Idle energy share', '待机能耗占比', '待機エネルギー比率', { s: 'life' }),
+
+  /* ---- G4 reliability (13) ---- */
+  mm('M43', 'mtbf_h', 'G4', 14, 'up', 'h', 'MTBF', '平均无故障时间', '平均故障間隔', { s: 'life' }),
+  mm('M44', 'mttr_h', 'G4', 10, 'down', 'h', 'MTTR', '平均修复时间', '平均修復時間', { s: 'life' }),
+  mm('M45', 'availability_pct', 'G4', 16, 'up', '%', 'Availability', '可用度', '可用率', { target: 98, tol: 4, s: 'life', gate: { op: '>=', value: 95 }, note: 'Gate placeholder: availability ≥ 95%' }),
+  mm('M46', 'annual_downtime_h', 'G4', 10, 'down', 'h', 'Annual downtime', '年停机时间', '年間停止時間', { s: 'life' }),
+  mm('M47', 'maintenance_interval_h', 'G4', 7, 'up', 'h', 'Preventive maintenance interval', '预防维护间隔', '予防保全間隔', { s: 'life' }),
+  mm('M48', 'preventive_maintenance_h_per_year', 'G4', 6, 'down', 'h', 'Preventive maintenance hours per year', '年预防维护工时', '年間予防保全工数', { s: 'life' }),
+  mm('M49', 'critical_spare_count', 'G4', 6, 'down', 'ea', 'Critical spare part types', '关键备件种类', '重要予備品種数', { s: 'life' }),
+  mm('M50', 'single_point_failures', 'G4', 9, 'down', 'ea', 'Single points of failure', '单点故障数', '単一障害点', { s: 'pm' }),
+  mm('M51', 'fault_rate_per_1000h', 'G4', 8, 'down', '/1000h', 'Fault rate per 1 000 h', '千小时故障率', '1000時間故障率', { s: 'life' }),
+  mm('M52', 'diagnostics_coverage_pct', 'G4', 5, 'up', '%', 'Diagnostics coverage', '诊断覆盖率', '診断カバー率', { s: 'pm' }),
+  mm('M53', 'module_replacement_time_min', 'G4', 4, 'down', 'min', 'Module replacement time', '模块更换时间', 'モジュール交換時間', { s: 'pm' }),
+  mm('M54', 'warranty_years', 'G4', 3, 'up', 'years', 'Warranty period', '质保期', '保証期間', { s: 'pm' }),
+  mm('M55', 'condition_monitoring_coverage_pct', 'G4', 2, 'up', '%', 'Condition monitoring coverage', '状态监测覆盖率', '状態監視カバー率', { s: 'pm' }),
+
+  /* ---- G5 flexibility (8) ---- */
+  mm('M56', 'max_throughput_expansion_pct', 'G5', 18, 'up', '%', 'Throughput expansion headroom', '产能扩展余量', '能力拡張余裕', { s: 'pm' }),
+  mm('M57', 'fleet_expansion_max_robots', 'G5', 15, 'up', 'ea', 'Maximum fleet expansion', '最大可扩展台数', '最大増車台数', { s: 'pm' }),
+  mm('M58', 'changeover_time_min', 'G5', 14, 'down', 'min', 'Format / task changeover time', '换型/换任务时间', '切替時間', { s: 'pm' }),
+  mm('M59', 'sku_capacity', 'G5', 15, 'up', 'SKU', 'SKU capacity', 'SKU 容量', 'SKU 容量', { s: 'pm' }),
+  mm('M60', 'layout_flexibility_score', 'G5', 12, 'up', '0–5', 'Layout flexibility (score)', '布局灵活性（评分）', 'レイアウト柔軟性（評価）', { target: 5, tol: 5, s: 'pm' }),
+  mm('M61', 'commissioning_modularity_score', 'G5', 10, 'up', '0–5', 'Commissioning modularity (score)', '调试模块化（评分）', '立上げモジュール性（評価）', { target: 5, tol: 5, s: 'pm' }),
+  mm('M62', 'software_integration_effort_days', 'G5', 10, 'down', 'days', 'Software integration effort', '软件对接工作量', 'ソフト連携工数', { s: 'pm' }),
+  mm('M63', 'multi_temperature_support', 'G5', 6, 'up', '0/1', 'Multi-temperature support', '多温区支持', '多温度帯対応', { s: 'pm' }),
+
+  /* ---- G6 safety & compliance (gate only, 6) ---- */
+  mm('M64', 'safety_pl_level', 'G6', 26, 'up', 'PL', 'Safety performance level (a=1 … e=4)', '安全性能等级（a=1 … e=4）', '安全性能レベル（a=1 … e=4）', { target: 4, tol: 2, s: 'pm', gate: { op: '>=', value: 3 }, note: 'Gate placeholder: PL d or higher' }),
+  mm('M65', 'ce_conformity', 'G6', 20, 'up', '0/1', 'CE / conformity declared', 'CE 合规声明', 'CE 適合宣言', { s: 'pm', gate: { op: '>=', value: 1 } }),
+  mm('M66', 'emergency_stop_response_ms', 'G6', 18, 'down', 'ms', 'Emergency stop response', '急停响应时间', '非常停止応答時間', { s: 'pm', gate: { op: '<=', value: 500 } }),
+  mm('M67', 'fire_suppression_ready', 'G6', 14, 'up', '0/1', 'Fire suppression provision', '消防配置', '消防設備', { s: 'pm' }),
+  mm('M68', 'operator_training_hours', 'G6', 12, 'down', 'h', 'Operator training hours', '操作培训工时', '操作研修時間', { s: 'pm' }),
+  mm('M69', 'noise_db', 'G6', 10, 'down', 'dB(A)', 'Noise level', '噪声', '騒音', { s: 'pm' })
+];
+
+function placeholderDict() {
+  return {
+    schema: 'oks-score-dict/1.0',
+    dict_id: 'OKS-SCORE-DICT-PLACEHOLDER',
+    version: 'v0.1-ph',
+    status: 'placeholder',
+    title: {
+      en: 'OKS-robot scheme scoring dictionary (placeholder)',
+      zh: 'OKS-robot 方案评分指标字典（占位版）',
+      ja: 'OKS-robot 方案評価指標辞書（暫定版）'
+    },
+    source: '《产品方案评估架构 v0.3》 / W-2026-12-20-01',
+    weights_lock_id: 'W-2026-12-20-01',
+    updated: '2026-12-20',
+    scale: { min: 0, max: 100 },
+    normalisation: { available: ['minmax', 'target'] },
+    groups: deep(PH_GROUPS),
+    metrics: deep(PH_METRICS)
+  };
+}
+
+/* ---------- scenario & demo schemes ---------- */
+function defaultScenario() {
+  return {
+    elecPrice: 0.75,        // CNY/kWh
+    labourRate: 45,         // CNY/h
+    hoursPerYear: 7875,     // 350 d × 22.5 h
+    years: 10,
+    discountRate: 6,        // % (reported only, TCO is undiscounted)
+    gridFactor: 0.581,      // kg CO2/kWh
+    bomIndex: 1.0,
+    throughputFactor: 1.0,
+    hoursPerDay: 22.5
+  };
+}
+
+function demoSim(p) { return p; }
+
+function baseLifeA() {
+  return {
+    capex_base: 1480000, maintenance_pct: 4.0, installation_cost: 120000,
+    replacement_cost_10y: 286000, labour_fte: 3.0, baseline_saving: 0,
+    mtbf_h: 950, mttr_h: 2.4, availability_pct: 97.2, annual_downtime_h: 220,
+    maintenance_interval_h: 720, preventive_maintenance_h_per_year: 96,
+    critical_spare_count: 8, single_point_failures: 3, fault_rate_per_1000h: 1.05,
+    diagnostics_coverage_pct: 72, module_replacement_time_min: 18, warranty_years: 2,
+    condition_monitoring_coverage_pct: 55, spare_parts_ratio: 3.5, battery_replacement_count: 4,
+    commissioning_time_days: 21, floor_space_m2: 320, cost_uncertainty_pct: 12,
+    peak_power_kw: 9.6, regenerative_share_pct: 12, battery_cycles_per_year: 745,
+    energy_efficiency_ratio: 1.0, idle_energy_share_pct: 9,
+    max_throughput_expansion_pct: 28, fleet_expansion_max_robots: 8,
+    changeover_time_min: 25, sku_capacity: 12000, layout_flexibility_score: 4,
+    commissioning_modularity_score: 3, software_integration_effort_days: 15,
+    multi_temperature_support: 1, safety_pl_level: 3, ce_conformity: 1,
+    emergency_stop_response_ms: 280, fire_suppression_ready: 1,
+    operator_training_hours: 16, noise_db: 68
+  };
+}
+
+function defaultSchemes() {
+  var a = baseLifeA();
+  var b = {
+    capex_base: 2150000, maintenance_pct: 4.2, installation_cost: 165000,
+    replacement_cost_10y: 412000, labour_fte: 3.6, baseline_saving: 0,
+    mtbf_h: 980, mttr_h: 2.2, availability_pct: 97.8, annual_downtime_h: 175,
+    maintenance_interval_h: 720, preventive_maintenance_h_per_year: 120,
+    critical_spare_count: 11, single_point_failures: 4, fault_rate_per_1000h: 0.92,
+    diagnostics_coverage_pct: 70, module_replacement_time_min: 18, warranty_years: 2,
+    condition_monitoring_coverage_pct: 55, spare_parts_ratio: 4.8, battery_replacement_count: 4,
+    commissioning_time_days: 28, floor_space_m2: 470, cost_uncertainty_pct: 14,
+    peak_power_kw: 14.2, regenerative_share_pct: 10, battery_cycles_per_year: 745,
+    energy_efficiency_ratio: 1.02, idle_energy_share_pct: 11,
+    max_throughput_expansion_pct: 46, fleet_expansion_max_robots: 12,
+    changeover_time_min: 25, sku_capacity: 12000, layout_flexibility_score: 4,
+    commissioning_modularity_score: 3, software_integration_effort_days: 18,
+    multi_temperature_support: 1, safety_pl_level: 3, ce_conformity: 1,
+    emergency_stop_response_ms: 280, fire_suppression_ready: 1,
+    operator_training_hours: 20, noise_db: 71
+  };
+  var c = {
+    capex_base: 1190000, maintenance_pct: 4.6, installation_cost: 95000,
+    replacement_cost_10y: 198000,
+    /* labour baseline intentionally missing -> ROI unknown (cost-only) */
+    mttr_h: 3.1, availability_pct: 93.5, annual_downtime_h: 570,
+    maintenance_interval_h: 480, preventive_maintenance_h_per_year: 140,
+    critical_spare_count: 7, single_point_failures: 6, fault_rate_per_1000h: 1.62,
+    diagnostics_coverage_pct: 55, module_replacement_time_min: 26, warranty_years: 1.5,
+    condition_monitoring_coverage_pct: 30, spare_parts_ratio: 3.1, battery_replacement_count: 5,
+    commissioning_time_days: 16, floor_space_m2: 265, cost_uncertainty_pct: 22,
+    peak_power_kw: 8.2, regenerative_share_pct: 6, battery_cycles_per_year: 780,
+    energy_efficiency_ratio: 0.9, idle_energy_share_pct: 14,
+    max_throughput_expansion_pct: 12, fleet_expansion_max_robots: 6,
+    changeover_time_min: 40, sku_capacity: 8000, layout_flexibility_score: 3,
+    commissioning_modularity_score: 2, software_integration_effort_days: 26,
+    multi_temperature_support: 0, safety_pl_level: 2, emergency_stop_response_ms: 420,
+    fire_suppression_ready: 0, operator_training_hours: 12, noise_db: 74
+    /* ce_conformity and mtbf_h left unknown on purpose */
+  };
+  return [
+    {
+      id: 'A', name: 'A · Baseline 4R / 2E', color: COLORS[0], demo: true,
+      sim: {
+        boxes_per_hour: 34.9, outbound_boxes_per_hour: 24.4, inbound_boxes_per_hour: 10.5,
+        avg_cycle_time_s: 118, avg_wait_time_s: 22, robot_utilisation: 78,
+        elevator_utilisation: 64, station_utilisation: 71, avg_queue: 1.4, max_queue: 5,
+        boxes_completed: 1090, order_completion_h: 7.8, fleet_size: 4, elevator_count: 2,
+        avg_distance_per_box_m: 55.8, avg_lifts_per_box: 2.0,
+        avg_loaded_turns_per_box: 1.9, avg_empty_turns_per_box: 2.1,
+        avg_energy_per_box_j: 17200, simulation_hours: 24, seed: 20261220,
+        order_set_id: '023ffa361b97c382', layout_id: 'L-A'
+      },
+      cost: a, values: {}, unknown: []
+    },
+    {
+      id: 'B', name: 'B · 6R / 3E high throughput', color: COLORS[1], demo: true,
+      sim: {
+        boxes_per_hour: 45.2, outbound_boxes_per_hour: 31.6, inbound_boxes_per_hour: 13.6,
+        avg_cycle_time_s: 96, avg_wait_time_s: 14, robot_utilisation: 74,
+        elevator_utilisation: 58, station_utilisation: 82, avg_queue: 0.9, max_queue: 4,
+        boxes_completed: 1552, order_completion_h: 6.4, fleet_size: 6, elevator_count: 3,
+        avg_distance_per_box_m: 51.2, avg_lifts_per_box: 2.0,
+        avg_loaded_turns_per_box: 1.8, avg_empty_turns_per_box: 2.0,
+        avg_energy_per_box_j: 16850, simulation_hours: 24, seed: 20261220,
+        order_set_id: '023ffa361b97c382', layout_id: 'L-B'
+      },
+      cost: b, values: {}, unknown: []
+    },
+    {
+      id: 'C', name: 'C · 4R / 1E low CAPEX', color: COLORS[2], demo: true,
+      sim: {
+        boxes_per_hour: 29.6, outbound_boxes_per_hour: 20.7, inbound_boxes_per_hour: 8.9,
+        avg_cycle_time_s: 134, avg_wait_time_s: 31, robot_utilisation: 86,
+        elevator_utilisation: 72, station_utilisation: 64, avg_queue: 2.1, max_queue: 7,
+        boxes_completed: 742, order_completion_h: 9.1, fleet_size: 4, elevator_count: 1,
+        avg_distance_per_box_m: 58.4, avg_lifts_per_box: 2.0,
+        avg_loaded_turns_per_box: 2.0, avg_empty_turns_per_box: 2.2,
+        avg_energy_per_box_j: 18600, simulation_hours: 24, seed: 20261220,
+        order_set_id: '023ffa361b97c382', layout_id: 'L-C'
+      },
+      cost: c, values: {}, unknown: []
+    }
+  ];
+}
+
+/* ---------- derived values ---------- */
+var DERIVED = {
+  energy_per_box_wh: function (b) { return b.avg_energy_per_box_j != null ? b.avg_energy_per_box_j / 3600 : null; },
+  energy_per_box_kwh: function (b) { return b.avg_energy_per_box_j != null ? b.avg_energy_per_box_j / 3.6e6 : null; },
+  capex_total: function (b, s) {
+    if (b.capex_base == null) return b.capex != null ? b.capex : null;
+    return b.capex_base * (s.bomIndex == null ? 1 : s.bomIndex) + (b.installation_cost || 0);
+  },
+  capex_per_robot: function (b) { return (b.capex_total != null && b.fleet_size) ? b.capex_total / b.fleet_size : null; },
+  annual_boxes: function (b, s) {
+    return b.boxes_per_hour != null ? b.boxes_per_hour * (s.throughputFactor == null ? 1 : s.throughputFactor) * s.hoursPerYear : null;
+  },
+  total_boxes_10y: function (b, s) { return b.annual_boxes != null ? b.annual_boxes * s.years : null; },
+  energy_cost_per_box: function (b, s) { return b.energy_per_box_kwh != null ? b.energy_per_box_kwh * s.elecPrice : null; },
+  energy_cost_10y: function (b, s) {
+    return (b.energy_per_box_kwh != null && b.total_boxes_10y != null) ? b.energy_per_box_kwh * b.total_boxes_10y * s.elecPrice : null;
+  },
+  maintenance_cost_10y: function (b, s) {
+    return (b.capex_base != null && b.maintenance_pct != null) ? b.capex_base * b.maintenance_pct / 100 * s.years : null;
+  },
+  tco_10y: function (b, s) {
+    if (b.capex_total == null) return null;
+    var m = b.maintenance_cost_10y, e = b.energy_cost_10y, r = b.replacement_cost_10y;
+    if (m == null && e == null && r == null) return null;
+    return b.capex_total + (m || 0) + (e || 0) + (r || 0);
+  },
+  tco_per_box_10y: function (b) { return (b.tco_10y != null && b.total_boxes_10y) ? b.tco_10y / b.total_boxes_10y : null; },
+  cost_per_box: function (b) { return b.tco_per_box_10y; },
+  net_benefit_yr: function (b, s) {
+    if (b.labour_fte == null && b.baseline_saving == null) return null;
+    var ben = (b.labour_fte != null ? b.labour_fte * s.hoursPerYear * s.labourRate : 0) + (b.baseline_saving || 0);
+    var cost = (b.maintenance_cost_10y != null ? b.maintenance_cost_10y / s.years : 0) +
+               (b.energy_cost_10y != null ? b.energy_cost_10y / s.years : 0);
+    return ben - cost;
+  },
+  payback_years: function (b) {
+    return (b.capex_total != null && b.net_benefit_yr != null && b.net_benefit_yr > 0) ? b.capex_total / b.net_benefit_yr : null;
+  },
+  roi_10y: function (b, s) {
+    if (b.capex_total == null || b.net_benefit_yr == null || !b.capex_total) return null;
+    return (b.net_benefit_yr * s.years - b.capex_total) / b.capex_total * 100;
+  },
+  energy_per_day_kwh: function (b, s) {
+    return (b.energy_per_box_kwh != null && b.boxes_per_hour != null)
+      ? b.energy_per_box_kwh * b.boxes_per_hour * (s.throughputFactor == null ? 1 : s.throughputFactor) * s.hoursPerDay : null;
+  },
+  co2_per_box_kg: function (b, s) { return b.energy_per_box_kwh != null ? b.energy_per_box_kwh * s.gridFactor : null; }
+};
+
+function resolveValues(sc, scn) {
+  var bag = {}, src = {};
+  function put(obj, tag) {
+    if (!obj) return;
+    for (var k in obj) {
+      if (!Object.prototype.hasOwnProperty.call(obj, k)) continue;
+      if (obj[k] === null || obj[k] === undefined || obj[k] === '') continue;
+      var v = toNum(obj[k]);
+      if (v != null) { bag[k] = v; src[k] = tag; }
+    }
+  }
+  put(sc.sim, 'sim');
+  put(sc.cost, 'life');
+  put(sc.values, 'manual');
+  for (var dk in DERIVED) {
+    if (bag[dk] == null) {
+      var dv = DERIVED[dk](bag, scn);
+      if (dv != null && isFinite(dv)) { bag[dk] = dv; src[dk] = 'calc'; }
+    }
+  }
+  (sc.unknown || []).forEach(function (k) { delete bag[k]; delete src[k]; });
+  return { bag: bag, src: src };
+}
+
+function groupById(id) {
+  var gs = (STATE.dict && STATE.dict.groups) || [];
+  for (var i = 0; i < gs.length; i++) if (gs[i].id === id) return gs[i];
+  return { id: id, weight: 0, name: { en: id, zh: id, ja: id } };
+}
+
+function evalGate(v, g) {
+  if (!g || g.value === null || g.value === undefined) return true;
+  if (g.op === '>=') return v >= g.value;
+  if (g.op === '<=') return v <= g.value;
+  if (g.op === '>') return v > g.value;
+  if (g.op === '<') return v < g.value;
+  if (g.op === '==') return v === g.value;
+  return true;
+}
+
+/* ---------- engine ---------- */
+function computeAll(scnOverride, weightScale, schemeList) {
+  var dict = STATE.dict, groups = dict.groups, metrics = dict.metrics;
+  var sList = schemeList || STATE.schemes;
+  var scn = {};
+  for (var k in STATE.scenario) scn[k] = STATE.scenario[k];
+  if (scnOverride) for (var k2 in scnOverride) scn[k2] = scnOverride[k2];
+  weightScale = weightScale || {};
+
+  var rows = sList.map(function (sc, i) {
+    var r = resolveValues(sc, scn);
+    return { id: sc.id, name: sc.name, color: sc.color || COLORS[i % COLORS.length], demo: !!sc.demo, sc: sc, bag: r.bag, src: r.src };
+  });
+
+  var stats = {};
+  metrics.forEach(function (m) {
+    var vals = [];
+    rows.forEach(function (r) { var v = r.bag[m.key]; if (v != null) vals.push(v); });
+    stats[m.id] = {
+      n: vals.length,
+      min: vals.length ? Math.min.apply(null, vals) : null,
+      max: vals.length ? Math.max.apply(null, vals) : null
+    };
+  });
+
+  rows.forEach(function (r) {
+    r.metric = {};
+    metrics.forEach(function (m) {
+      var raw = r.bag[m.key];
+      if (raw == null) { r.metric[m.id] = { raw: null, norm: null, avail: false, effW: 0, contrib: 0 }; return; }
+      var st = stats[m.id], nv;
+      if (m.norm === 'target') {
+        var tgt = m.target == null ? 0 : m.target;
+        var tol = (m.tol == null || !isFinite(m.tol) || m.tol === 0) ? (Math.abs(tgt) * 0.2 || 1) : m.tol;
+        nv = clamp(100 - 100 * Math.abs(raw - tgt) / tol, 0, 100);
+      } else if (m.norm === 'fixed' && m.best != null && m.worst != null) {
+        var den = m.best - m.worst;
+        nv = den === 0 ? 100 : clamp(100 * (raw - m.worst) / den, 0, 100);
+      } else {
+        if (st.n < 2 || st.max === st.min) nv = 100;
+        else {
+          nv = m.direction === 'down'
+            ? 100 * (st.max - raw) / (st.max - st.min)
+            : 100 * (raw - st.min) / (st.max - st.min);
+          nv = clamp(nv, 0, 100);
+        }
+      }
+      r.metric[m.id] = { raw: raw, norm: nv, avail: true, effW: 0, contrib: 0 };
+    });
+
+    r.gates = [];
+    metrics.forEach(function (m) {
+      if (!m.gate) return;
+      var raw = r.bag[m.key], res;
+      if (raw == null) res = 'unknown';
+      else res = evalGate(raw, m.gate) ? 'pass' : 'fail';
+      r.gates.push({ id: m.id, key: m.key, name: m.name, raw: raw, res: res, gate: m.gate, unit: m.unit });
+    });
+    r.gateFail = r.gates.filter(function (g) { return g.res === 'fail'; }).length;
+    r.gateUnknown = r.gates.filter(function (g) { return g.res === 'unknown'; }).length;
+    r.status = r.gateFail ? 'fail' : (r.gateUnknown ? 'conditional' : 'pass');
+
+    r.groupScore = {}; r.groupW = {}; r.groupCount = {};
+    var groupHasData = {};
+    groups.forEach(function (g) {
+      var ms = metrics.filter(function (m) { return m.group === g.id; });
+      var av = ms.filter(function (m) { return r.metric[m.id] && r.metric[m.id].avail; });
+      var iw = av.reduce(function (s, m) { return s + m.weight; }, 0);
+      groupHasData[g.id] = iw > 0;
+      var gs = 0;
+      if (iw > 0) av.forEach(function (m) { gs += r.metric[m.id].norm * m.weight / iw; });
+      r.groupScore[g.id] = iw > 0 ? gs : null;
+      r.groupW[g.id] = iw;
+      r.groupCount[g.id] = { avail: av.length, total: ms.length };
+    });
+
+    var gwSum = 0;
+    groups.forEach(function (g) {
+      var w = g.weight * (weightScale[g.id] !== undefined ? weightScale[g.id] : 1);
+      if (w > 0 && groupHasData[g.id]) gwSum += w;
+    });
+    r.gwSum = gwSum;
+
+    var total = 0;
+    metrics.forEach(function (m) {
+      var cell = r.metric[m.id];
+      if (!cell || !cell.avail) return;
+      var g = groupById(m.group);
+      var wRaw = g.weight * (weightScale[g.id] !== undefined ? weightScale[g.id] : 1);
+      if (wRaw <= 0 || !groupHasData[m.group] || gwSum <= 0) { cell.effW = 0; cell.contrib = 0; return; }
+      cell.effW = (wRaw / gwSum) * (m.weight / r.groupW[m.group]) * 100;
+      cell.contrib = cell.norm * cell.effW / 100;
+      total += cell.contrib;
+    });
+    r.total = total;
+
+    var availCount = metrics.filter(function (m) { return r.metric[m.id] && r.metric[m.id].avail; }).length;
+    r.completeness = { count: availCount, total: metrics.length, pct: metrics.length ? 100 * availCount / metrics.length : 0 };
+  });
+
+  var pass = rows.filter(function (r) { return r.status === 'pass'; })
+    .sort(function (a, b) { return b.total - a.total; });
+  pass.forEach(function (r, i) { r.rank = i + 1; });
+  rows.forEach(function (r) { if (r.status !== 'pass') r.rank = null; });
+
+  return { rows: rows, pass: pass, scenario: scn, metrics: metrics, groups: groups };
+}
+
+function srcLabel(s) {
+  var map = {
+    sim: L('sim v0.3 export', '仿真 v0.3 导出', 'シミュレーション v0.3 出力'),
+    life: L('Life table / cost input', '寿命表 / 成本输入', '寿命表 / コスト入力'),
+    bom: L('BOM', 'BOM', 'BOM'),
+    vendor: L('Vendor data', '供应商数据', 'サプライヤデータ'),
+    pm: L('PM / requirement report', 'PM / 需求报告', 'PM / 要件レポート'),
+    calc: L('Derived', '自动推导', '自動算出'),
+    manual: L('Manual entry', '手动输入', '手動入力'),
+    est: L('Estimate', '估算', '推定')
+  };
+  return map[s] || s;
+}
+
+/* ---------- shared render helpers ---------- */
+function metricById(id) {
+  var ms = (STATE.dict && STATE.dict.metrics) || [];
+  for (var i = 0; i < ms.length; i++) if (ms[i].id === id) return ms[i];
+  return null;
+}
+function mname(m) {
+  if (!m) return '';
+  if (m.name && typeof m.name === 'object') return m.name[STATE.lang] || m.name.en || m.key;
+  return m.name || m.key;
+}
+function gname(g) { return (g.name && (g.name[STATE.lang] || g.name.en)) || g.id; }
+function dirLabel(d) { return d === 'down' ? L('lower is better', '越低越好', '低いほど良い') : L('higher is better', '越高越好', '高いほど良い'); }
+function dirShort(d) { return d === 'down' ? '↓' : '↑'; }
+function normLabel(m) {
+  if (m.norm === 'target') return L('target ', '目标值 ', '目標値 ') + fmtG(m.target) + ' ±' + fmtG(m.tol);
+  if (m.norm === 'fixed') return L('anchor ', '锚点 ', 'アンカー ') + fmtG(m.best) + ' / ' + fmtG(m.worst);
+  return L('min-max', '极差', '最小最大');
+}
+function gateLabel(g) {
+  if (!g) return '';
+  var op = g.op || '>=';
+  return op + ' ' + fmtG(g.value);
+}
+function statusChip(st) {
+  if (st === 'pass') return '<span class="chip pass">' + L('PASS', '通过', '合格') + '</span>';
+  if (st === 'conditional') return '<span class="chip cond">' + L('CONDITIONAL', '条件性', '条件付') + '</span>';
+  return '<span class="chip fail">' + L('ELIMINATED', '淘汰', '除外') + '</span>';
+}
+function groupWeightSum(groups) { return groups.reduce(function (s, g) { return s + (Number(g.weight) || 0); }, 0); }
+
+/* ---------- header / tabs ---------- */
+function renderHead() {
+  el('kicker').textContent = L('Scheme scoring · evidence only, no automatic selection',
+    '方案评分 · 只给证据，不自动选型', '方案評価 · 根拠のみ、自動選定なし');
+  el('appTitle').textContent = L('OKS-robot Scheme Scoring Tool', 'OKS-robot 机器人方案评分工具', 'OKS-robot 方案評価ツール');
+  el('sub').textContent = L(
+    'Data-driven scoring engine: metric dictionary (69 metrics / 6 groups / two-level weights) → gate check → normalisation → weighted score → trade-off and sensitivity. Import the PM dictionary when available; nothing is hard-coded in the engine.',
+    '数据驱动评分引擎：指标字典（69 项 / 6 组 / 两层权重）→ 硬门控 → 归一化 → 加权得分 → 权衡与敏感性。PM 字典到位后直接导入替换，引擎不写死指标。',
+    'データ駆動型評価エンジン：指標辞書（69項目 / 6グループ / 2層重み）→ ゲート判定 → 正規化 → 加重スコア → トレードオフと感度。PM の辞書が届いたらそのまま読み込み、エンジンに指標は固定しない。');
+
+  var res = STATE.results, dict = STATE.dict;
+  var b = [];
+  b.push('<span class="badge b1">' + L('Dict', '字典', '辞書') + ' ' + esc(dict.version) + ' · ' + esc(dict.status || '') + '</span>');
+  b.push('<span class="badge b5">' + L('Weights lock', '权重锁定', '重み固定') + ' ' + esc(dict.weights_lock_id || '—') + '</span>');
+  b.push('<span class="badge b2">' + L('Metrics', '指标', '指標') + ' ' + dict.metrics.length + ' / ' + dict.groups.length + ' ' + L('groups', '组', 'グループ') + '</span>');
+  if (STATE.schemes.some(function (s) { return s.demo; })) {
+    b.push('<span class="badge b4">' + L('DEMO data', 'DEMO 占位数据', 'DEMO 暫定データ') + '</span>');
+  }
+  b.push('<span class="badge b3">' + L('Placeholder dictionary', '占位字典', '暫定辞書') + '</span>');
+  if (res) {
+    var noRoi = res.rows.filter(function (r) { return r.bag.roi_10y == null; }).length;
+    if (noRoi) b.push('<span class="badge b2">' + L(noRoi + ' scheme(s) cost-only', noRoi + ' 个方案 cost-only', noRoi + ' 方案が cost-only') + '</span>');
+  }
+  el('badges').innerHTML = b.join('');
+
+  el('notice').textContent = L(
+    'Evidence only: this page ranks schemes under the current dictionary, weights and data. It does not select a scheme. Gate-failed schemes are eliminated; schemes with unknown gate values are "conditional" and never enter the final recommendation.',
+    '仅提供证据：本页在给定字典、权重与数据下给出分数与排名，不自动选型。硬门控 fail 的方案直接淘汰；门控值 unknown 的方案标为“条件性”，不进入最终推荐。',
+    '根拠のみ：本ページは所定の辞書・重み・データでのスコアと順位を示すもので、選定は行いません。ゲート不合格は除外、ゲート値 unknown は「条件付」として最終推薦に入れません。');
+
+  var rows = res ? res.rows : [];
+  var avgComp = rows.length ? rows.reduce(function (s, r) { return s + r.completeness.pct; }, 0) / rows.length : 0;
+  var cells = [
+    { k: L('Schemes', '方案数', '方案数'), v: STATE.schemes.length, s: L('A/B/C placeholder', 'A/B/C 占位', 'A/B/C 暫定') },
+    { k: L('Ranked', '参与排名', '順位対象'), v: rows.filter(function (r) { return r.status === 'pass'; }).length, s: L('gate passed', '门控通过', 'ゲート合格') },
+    { k: L('Eliminated', '淘汰', '除外'), v: rows.filter(function (r) { return r.status === 'fail'; }).length, s: L('hard gate fail', '硬门控未通过', 'ゲート不合格') },
+    { k: L('Conditional', '条件性', '条件付'), v: rows.filter(function (r) { return r.status === 'conditional'; }).length, s: L('gate value unknown', '门控值 unknown', 'ゲート値 unknown') },
+    { k: L('Avg completeness', '平均完整度', '平均充足率'), v: fmt(avgComp, 1) + '%', s: L('available metrics / total', '可用指标 / 总数', '利用可能指標 / 総数') },
+    { k: L('Total weight', '组权重合计', 'グループ重み合計'), v: fmt(groupWeightSum(STATE.dict.groups), 0), s: L('should be 100', '应为 100', '100 が基準') }
+  ];
+  el('strip').style.gridTemplateColumns = 'repeat(' + cells.length + ',minmax(0,1fr))';
+  el('strip').innerHTML = cells.map(function (c) {
+    return '<div class="cell"><div class="k">' + esc(c.k) + '</div><div class="v">' + esc(c.v) + '</div><div class="s">' + esc(c.s) + '</div></div>';
+  }).join('');
+
+  el('foot').textContent = L(
+    'OKS-robot scheme scoring tool v0.1 · 2026-12-20 · SE system engineer · evidence only, no automatic selection · dictionary ' +
+    STATE.dict.dict_id + ' ' + STATE.dict.version + ' · weights lock ' + (STATE.dict.weights_lock_id || '—'),
+    'OKS-robot 机器人方案评分工具 v0.1 · 2026-12-20 · SE 系统工程师 · 仅提供证据，不自动选型 · 字典 ' +
+    STATE.dict.dict_id + ' ' + STATE.dict.version + ' · 权重锁定 ' + (STATE.dict.weights_lock_id || '—'),
+    'OKS-robot 方案評価ツール v0.1 · 2026-12-20 · SE システムエンジニア · 根拠のみ、自動選定なし · 辞書 ' +
+    STATE.dict.dict_id + ' ' + STATE.dict.version + ' · 重み固定 ' + (STATE.dict.weights_lock_id || '—'));
+}
+
+var TABS = [
+  { id: 'dict', en: '① Metric dictionary', zh: '① 指标字典', ja: '① 指標辞書' },
+  { id: 'schemes', en: '② Schemes & data', zh: '② 方案与数据', ja: '② 方案・データ' },
+  { id: 'results', en: '③ Scorecards', zh: '③ 评分结果', ja: '③ 評価結果' },
+  { id: 'cost', en: '④ Cost & ROI', zh: '④ 成本 / ROI', ja: '④ コスト / ROI' },
+  { id: 'tradeoff', en: '⑤ Trade-off charts', zh: '⑤ 权衡图', ja: '⑤ トレードオフ' },
+  { id: 'sensitivity', en: '⑥ Sensitivity', zh: '⑥ 敏感性', ja: '⑥ 感度分析' },
+  { id: 'doc', en: '⑦ Method & definitions', zh: '⑦ 方法与口径', ja: '⑦ 方法・定義' }
+];
+function renderTabs() {
+  el('tabs').innerHTML = TABS.map(function (tb) {
+    return '<button type="button" data-tab="' + tb.id + '" class="' + (STATE.ui.tab === tb.id ? 'on' : '') + '">' + esc(L(tb.en, tb.zh, tb.ja)) + '</button>';
+  }).join('');
+}
+function showTab(id) {
+  STATE.ui.tab = id;
+  var panes = document.querySelectorAll('.pane');
+  for (var i = 0; i < panes.length; i++) panes[i].className = 'pane' + (panes[i].getAttribute('data-pane') === id ? ' on' : '');
+  renderTabs();
+  if (id === 'dict') renderDict();
+  if (id === 'schemes') renderSchemes();
+  if (id === 'results') renderResults();
+  if (id === 'cost') renderCost();
+  if (id === 'tradeoff') renderTradeoff();
+  if (id === 'sensitivity') renderSensitivity();
+  saveState();
+}
+
+/* ---------- ① dictionary ---------- */
+function validateDict(d) {
+  var errs = [], warns = [];
+  if (!d || typeof d !== 'object') return { errs: ['JSON root must be an object'], warns: [] };
+  if (!Array.isArray(d.groups) || !d.groups.length) errs.push('groups[] is required');
+  if (!Array.isArray(d.metrics) || !d.metrics.length) errs.push('metrics[] is required');
+  if (errs.length) return { errs: errs, warns: warns };
+  var gids = {}, sum = 0;
+  d.groups.forEach(function (g) {
+    if (!g.id) errs.push('group without id');
+    gids[g.id] = true;
+    if (typeof g.weight !== 'number') errs.push('group ' + g.id + ': weight must be a number');
+    else sum += g.weight;
+  });
+  if (Math.abs(sum - 100) > 0.01) warns.push('group weight sum = ' + fmt(sum, 2) + ' (expected 100)');
+  var ids = {}, keys = {}, intra = {};
+  d.metrics.forEach(function (m) {
+    if (!m.id) errs.push('metric without id');
+    if (!m.key) errs.push('metric ' + (m.id || '?') + ' without key');
+    if (!m.group || !gids[m.group]) errs.push('metric ' + (m.id || '?') + ': unknown group ' + m.group);
+    if (m.direction !== 'up' && m.direction !== 'down') errs.push('metric ' + (m.id || '?') + ': direction must be up|down');
+    if (typeof m.weight !== 'number' || m.weight < 0) errs.push('metric ' + (m.id || '?') + ': weight must be a number >= 0');
+    if (!m.name) errs.push('metric ' + (m.id || '?') + ': name is required');
+    if (ids[m.id]) errs.push('duplicate metric id ' + m.id);
+    if (keys[m.key]) errs.push('duplicate metric key ' + m.key);
+    ids[m.id] = true; keys[m.key] = true;
+    intra[m.group] = (intra[m.group] || 0) + (Number(m.weight) || 0);
+  });
+  Object.keys(intra).forEach(function (gid) {
+    if (Math.abs(intra[gid] - 100) > 0.5) warns.push('group ' + gid + ': intra-group weight sum = ' + fmt(intra[gid], 1) + ' (expected 100)');
+  });
+  return { errs: errs, warns: warns };
+}
+
+function renderDict() {
+  var d = STATE.dict, groups = d.groups, metrics = d.metrics;
+  var v = validateDict(d);
+  var h = [];
+
+  h.push('<section class="card">');
+  h.push('<div class="card-h"><h2>' + L('Dictionary metadata', '字典元信息', '辞書メタ情報') + '</h2>' +
+    '<span class="hint">' + L('Import the PM dictionary to replace this placeholder — no code change needed', 'PM 字典到位后直接导入替换，无需改代码', 'PM 辞書を読み込めば置換可能（コード変更不要）') + '</span></div>');
+  h.push('<div class="toolbar">' +
+    '<button class="btn primary" type="button" data-act="dict-import">' + L('Import dictionary JSON', '导入字典 JSON', '辞書 JSON を読み込む') + '</button>' +
+    '<button class="btn" type="button" data-act="dict-download">' + L('Download current dictionary', '下载当前字典', '現在の辞書をダウンロード') + '</button>' +
+    '<button class="btn" type="button" data-act="dict-reset">' + L('Restore placeholder dictionary', '恢复占位字典', '暫定辞書に戻す') + '</button>' +
+    '<span class="sp"></span>' +
+    '<span class="hint">' + L('Schema', '结构', 'スキーマ') + ': ' + esc(d.schema || '—') + '</span>' +
+    '</div>');
+  h.push('<div class="card-b">');
+  h.push('<div class="inline-fields">');
+  [['dict_id', L('Dictionary ID', '字典 ID', '辞書 ID')], ['version', L('Version', '版本', 'バージョン')],
+   ['status', L('Status', '状态', '状態')], ['source', L('Source', '来源', '出典')],
+   ['weights_lock_id', L('Weight lock ID', '权重锁定 ID', '重み固定 ID')], ['updated', L('Updated', '更新日期', '更新日')]
+  ].forEach(function (f) {
+    h.push('<div class="fld"><label>' + esc(f[1]) + '</label><div style="font-size:12.5px;font-weight:600">' + esc(d[f[0]] || '—') + '</div></div>');
+  });
+  h.push('</div>');
+  h.push('<div class="warnbox info" style="margin-top:10px"><div class="ttl">' + L('Placeholder dictionary — pending PM', '占位字典 — 待 PM 正式版', '暫定辞書 — PM 正式版待ち') + '</div>' +
+    L('The 69 metrics, names, intra-group weights and gate thresholds below are placeholders aligned to the PM field list; group weights 30/30/10/20/10 come from W-2026-12-20-01. Replace with 评分指标字典_v0.1.json once available; the scorecard will recompute automatically.',
+      '下列 69 项指标、名称、组内权重与门控阈值为占位值，字段与 PM 清单对齐；组权重 30/30/10/20/10 来自 W-2026-12-20-01。PM 的 评分指标字典_v0.1.json 到位后导入即替换，评分自动重算。',
+      '以下の69指標・名称・グループ内重み・ゲート閾値は暫定値で、PM の項目一覧に合わせています。グループ重み 30/30/10/20/10 は W-2026-12-20-01 によります。') + '</div>');
+  if (v.warns.length) {
+    h.push('<div class="warnbox"><div class="ttl">' + L('Dictionary warnings', '字典校验提示', '辞書の警告') + ' (' + v.warns.length + ')</div><ul>' +
+      v.warns.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul></div>');
+  }
+  h.push('</div></section>');
+
+  /* group table */
+  h.push('<section class="card"><div class="card-h"><h2>' + L('Groups & weights', '组与权重', 'グループと重み') + '</h2>' +
+    '<span class="hint">' + L('two-level weighting: group weight × intra-group weight', '两层权重：组权重 × 组内权重', '2層重み：グループ重み × グループ内重み') + '</span></div>');
+  h.push('<div class="scroll-x"><table><thead><tr><th>' + L('Group', '组', 'グループ') + '</th><th>' + L('Name', '名称', '名称') +
+    '</th><th>' + L('Weight', '组权重', '重み') + '</th><th>' + L('Metrics', '指标数', '指標数') + '</th><th>' +
+    L('Intra-group weight sum', '组内权重合计', 'グループ内重み合計') + '</th><th>' + L('Gate metrics', '门控指标', 'ゲート指標') + '</th><th>' + L('Mode', '计分方式', '計上方法') + '</th></tr></thead><tbody>');
+  groups.forEach(function (g) {
+    var ms = metrics.filter(function (m) { return m.group === g.id; });
+    var iw = ms.reduce(function (s, m) { return s + (Number(m.weight) || 0); }, 0);
+    var gates = ms.filter(function (m) { return !!m.gate; }).length;
+    h.push('<tr><td><b>' + esc(g.id) + '</b> · ' + esc(g.code || '') + '</td><td>' + esc(gname(g)) + '</td><td>' + fmt(g.weight, 1) +
+      '</td><td>' + ms.length + '</td><td>' + fmt(iw, 1) + '</td><td>' + gates + '</td><td>' +
+      (g.weight > 0 ? L('scored', '计分', 'スコア対象') : L('gate only (weight 0)', '仅门控（权重 0）', 'ゲートのみ（重み0）')) + '</td></tr>');
+  });
+  h.push('<tr><td colspan="2"><b>' + L('Total', '合计', '合計') + '</b></td><td><b>' + fmt(groupWeightSum(groups), 1) +
+    '</b></td><td><b>' + metrics.length + '</b></td><td>—</td><td><b>' + metrics.filter(function (m) { return !!m.gate; }).length + '</b></td><td>—</td></tr>');
+  h.push('</tbody></table></div></section>');
+
+  /* metric table */
+  h.push('<section class="card"><div class="card-h"><h2>' + L('Metric definitions', '指标定义', '指標定義') + ' (' + metrics.length + ')</h2>' +
+    '<span class="hint">' + L('id · data key · group · intra weight · direction · normalisation · gate · source', 'ID · 数据键 · 组 · 组内权重 · 方向 · 归一化 · 门控 · 来源', 'ID · データキー · グループ · 重み · 方向 · 正規化 · ゲート · 出典') + '</span></div>');
+  h.push('<div class="scroll-x"><table><thead><tr><th>ID</th><th>' + L('Metric', '指标', '指標') + '</th><th>' + L('Data key', '数据键', 'データキー') +
+    '</th><th>' + L('Unit', '单位', '単位') + '</th><th>' + L('Direction', '方向', '方向') + '</th><th>' + L('Intra weight', '组内权重', 'グループ内重み') +
+    '</th><th>' + L('Normalisation', '归一化', '正規化') + '</th><th>' + L('Gate', '门控', 'ゲート') + '</th><th>' + L('Source', '来源', '出典') + '</th><th>' + L('Formula', '公式', '計算式') + '</th></tr></thead><tbody>');
+  groups.forEach(function (g) {
+    h.push('<tr><td colspan="10" style="background:#f6f8fb;font-weight:650;text-align:left">' + esc(g.id + ' · ' + gname(g)) + ' <span style="font-weight:400;color:#5d6b7d">(' + L('group weight', '组权重', 'グループ重み') + ' ' + fmt(g.weight, 1) + ')</span></td></tr>');
+    metrics.filter(function (m) { return m.group === g.id; }).forEach(function (m) {
+      h.push('<tr><td>' + esc(m.id) + '</td><td>' + esc(mname(m)) + '</td><td><code>' + esc(m.key) + '</code></td><td>' + esc(m.unit || '') +
+        '</td><td>' + dirShort(m.direction) + ' <span style="color:#7c8898">' + esc(dirLabel(m.direction)) + '</span></td><td>' + fmt(m.weight, 1) +
+        '</td><td>' + esc(normLabel(m)) + '</td><td>' + (m.gate ? '<span class="chip gate">' + esc(gateLabel(m.gate)) + '</span>' : '—') +
+        '</td><td>' + esc(srcLabel(m.source)) + '</td><td style="text-align:left"><code>' + esc(m.formula || '—') + '</code></td></tr>');
+    });
+  });
+  h.push('</tbody></table></div></section>');
+
+  /* schema contract */
+  h.push('<section class="card"><div class="card-h"><h2>' + L('Dictionary JSON contract', '字典 JSON 接口约定', '辞書 JSON の契約') + '</h2></div><div class="card-b">');
+  h.push('<p style="font-size:12.5px;color:#2f3b4a;margin:0 0 6px">' + L(
+    'The engine reads only these fields. Extra fields are kept as-is, so the PM dictionary can carry additional notes without breaking the import.',
+    '引擎只读取下列字段；多余字段原样保留，PM 字典可以附带备注而不影响导入。',
+    'エンジンは以下の項目のみ参照します。余分な項目はそのまま保持されるため、PM 辞書に注記を追加しても読み込みに影響しません。') + '</p>');
+  h.push('<pre class="f">' + esc(JSON.stringify({
+    schema: 'oks-score-dict/1.0',
+    dict_id: 'OKS-SCORE-DICT-...', version: 'v0.1', status: 'placeholder | draft | approved',
+    weights_lock_id: 'W-2026-12-20-01', updated: 'YYYY-MM-DD',
+    groups: [{ id: 'G1', code: 'EFF', weight: 30, name: { en: '', zh: '', ja: '' }, gate_only: false }],
+    metrics: [{
+      id: 'M01', key: 'boxes_per_hour', group: 'G1', weight: 14, direction: 'up | down',
+      unit: 'boxes/h', name: { en: '', zh: '', ja: '' },
+      norm: 'minmax | target | fixed', target: 85, tol: 15, best: 1000000, worst: 2800000,
+      formula: '...', source: 'sim | life | bom | vendor | pm | est | calc',
+      gate: { op: '>=', value: 25 }
+    }]
+  }, null, 2)) + '</pre>');
+  h.push('</div></section>');
+  el('dictHost').innerHTML = h.join('');
+}
+
+/* ---------- ② schemes & data ---------- */
+var SCN_FIELDS = [
+  { k: 'elecPrice', en: 'Electricity price', zh: '电价', ja: '電力単価', u: 'CNY/kWh', step: 0.01 },
+  { k: 'labourRate', en: 'Labour rate', zh: '人工费率', ja: '人件費単価', u: 'CNY/h', step: 1 },
+  { k: 'hoursPerYear', en: 'Operating hours per year', zh: '年运行小时', ja: '年間稼働時間', u: 'h/yr', step: 25 },
+  { k: 'years', en: 'Evaluation horizon', zh: '评估年限', ja: '評価年数', u: 'years', step: 1 },
+  { k: 'hoursPerDay', en: 'Operating hours per day', zh: '每日运行小时', ja: '1日稼働時間', u: 'h/day', step: 0.5 },
+  { k: 'gridFactor', en: 'Grid CO₂ factor', zh: '电网碳排放因子', ja: '電力CO₂係数', u: 'kg/kWh', step: 0.001 },
+  { k: 'bomIndex', en: 'BOM price index', zh: 'BOM 价格指数', ja: 'BOM 価格指数', u: '×', step: 0.01 },
+  { k: 'throughputFactor', en: 'Throughput factor', zh: '产能系数', ja: '処理能力係数', u: '×', step: 0.01 },
+  { k: 'discountRate', en: 'Discount rate (reported only)', zh: '折现率（仅标注）', ja: '割引率（表示のみ）', u: '%', step: 0.5 }
+];
+var FIN_FIELDS = [
+  { k: 'capex_base', en: 'CAPEX baseline', zh: '初始投资基数', ja: '初期投資ベース', u: 'CNY', step: 10000 },
+  { k: 'maintenance_pct', en: 'Maintenance rate', zh: '年维护费率', ja: '年間保守率', u: '%/yr', step: 0.1 },
+  { k: 'labour_fte', en: 'Labour saved', zh: '节省人力', ja: '削減工数', u: 'FTE', step: 0.1 },
+  { k: 'baseline_saving', en: 'Other baseline saving', zh: '其他基线收益', ja: 'その他基準便益', u: 'CNY/yr', step: 10000 }
+];
+
+function renderSchemes() {
+  var scn = STATE.scenario, h = [];
+  var idx = clamp(STATE.ui.scheme, 0, STATE.schemes.length - 1);
+  var sc = STATE.schemes[idx];
+
+  /* scenario */
+  h.push('<section class="card"><div class="card-h"><h2>' + L('Scenario assumptions (shared by all schemes)', '场景假设（所有方案共用）', 'シナリオ前提（全方案共通）') + '</h2>' +
+    '<span class="hint">' + L('used by cost, ROI and sensitivity; entered data always overrides derived values', '用于成本、ROI 与敏感性；已有输入值优先于自动推导', 'コスト・ROI・感度に使用。入力値は自動算出より優先') + '</span></div>');
+  h.push('<div class="toolbar"><button class="btn" type="button" data-act="scn-reset">' + L('Reset to defaults', '恢复默认', '既定値に戻す') + '</button>' +
+    '<span class="hint">' + L('10 y TCO is undiscounted; discount rate is reported for reference only.', '10 年 TCO 未折现；折现率仅作标注参考。', '10年TCOは割引なし。割引率は参考表示のみ。') + '</span></div>');
+  h.push('<div class="card-b"><div class="inline-fields">');
+  SCN_FIELDS.forEach(function (f) {
+    h.push('<div class="fld"><label>' + esc(L(f.en, f.zh, f.ja)) + ' <span class="u">' + esc(f.u) + '</span></label>' +
+      '<input class="num-in" type="number" step="' + f.step + '" data-scn="' + f.k + '" value="' + (scn[f.k] == null ? '' : scn[f.k]) + '"></div>');
+  });
+  h.push('</div></div></section>');
+
+  /* scheme selector */
+  h.push('<section class="card"><div class="card-h"><h2>' + L('Scheme data', '方案数据', '方案データ') + '</h2>' +
+    '<span class="hint">' + L('manual entry, or import sim v0.3 JSON / life-table & cost JSON or CSV', '可手动输入，或导入仿真 v0.3 JSON / 寿命表与成本 JSON 或 CSV', '手動入力、またはシミュレーション v0.3 JSON / 寿命表・コスト JSON・CSV を読み込み') + '</span></div>');
+  h.push('<div class="toolbar"><div class="scheme-tabs">');
+  STATE.schemes.forEach(function (s, i) {
+    h.push('<span class="st ' + (i === idx ? 'on' : '') + '" data-act="sel" data-i="' + i + '"><i style="background:' + s.color + '"></i><b>' + esc(s.id) + '</b> ' + esc(s.name) +
+      (s.demo ? ' <span class="chip demo">demo</span>' : '') + '</span>');
+  });
+  h.push('</div><button class="btn sm" type="button" data-act="add">+ ' + L('Add scheme', '添加方案', '方案追加') + '</button>');
+  if (STATE.schemes.length > 1) h.push('<button class="btn sm danger" type="button" data-act="del">' + L('Delete selected', '删除当前方案', '選択方案を削除') + '</button>');
+  h.push('</div>');
+
+  h.push('<div class="card-b">');
+  h.push('<div class="inline-fields" style="margin-bottom:10px">');
+  h.push('<div class="fld"><label>' + L('Scheme name', '方案名称', '方案名') + '</label><input class="txt-in" type="text" data-name="1" value="' + esc(sc.name) + '"></div>');
+  h.push('<div class="fld"><label>' + L('Order set ID (traceability)', '订单集 ID（可追溯）', '注文集 ID（追跡）') + '</label><div style="font-size:12px;font-weight:600;padding:4px 0">' + esc(sc.sim.order_set_id || '—') + '</div></div>');
+  h.push('<div class="fld"><label>' + L('Layout ID', '布局 ID', 'レイアウト ID') + '</label><div style="font-size:12px;font-weight:600;padding:4px 0">' + esc(sc.sim.layout_id || '—') + '</div></div>');
+  h.push('<div class="fld"><label>' + L('Simulation seed / hours', '仿真种子 / 时长', 'シード / 時間') + '</label><div style="font-size:12px;font-weight:600;padding:4px 0">' + esc(sc.sim.seed == null ? '—' : sc.sim.seed) + ' / ' + esc(sc.sim.simulation_hours == null ? '—' : sc.sim.simulation_hours) + '</div></div>');
+  h.push('</div>');
+  h.push('<div class="toolbar" style="padding:0 0 8px;background:none;border:none">' +
+    '<button class="btn" type="button" data-act="imp-sim">' + L('Import sim v0.3 JSON', '导入仿真 v0.3 JSON', 'シミュレーション v0.3 JSON を読込') + '</button>' +
+    '<button class="btn" type="button" data-act="imp-cost">' + L('Import life table / cost JSON or CSV', '导入寿命表 / 成本 JSON 或 CSV', '寿命表・コスト JSON/CSV を読込') + '</button>' +
+    '<button class="btn" type="button" data-act="tpl-sim">' + L('Download sim template', '下载仿真数据模板', 'シミュレーション雛形を保存') + '</button>' +
+    '<button class="btn" type="button" data-act="tpl-cost">' + L('Download cost template (CSV)', '下载成本模板（CSV）', 'コスト雛形（CSV）を保存') + '</button>' +
+    '<span class="sp"></span>' +
+    '<button class="btn" type="button" data-act="reset-demo">' + L('Reload A/B/C demo data', '重新载入 A/B/C 示例数据', 'A/B/C DEMO を再読込') + '</button>' +
+    '<button class="btn danger" type="button" data-act="clear">' + L('Clear this scheme', '清空本方案数据', 'この方案のデータを消去') + '</button>' +
+    '</div>');
+
+  var rv = resolveValues(sc, scn);
+  var bag = rv.bag;
+  var avail = STATE.dict.metrics.filter(function (m) { return bag[m.key] != null; }).length;
+  var pct = STATE.dict.metrics.length ? 100 * avail / STATE.dict.metrics.length : 0;
+  h.push('<div class="warnbox ' + (pct > 80 ? 'ok' : pct > 50 ? '' : 'bad') + '"><div class="ttl">' +
+    L('Data completeness', '数据完整度', 'データ充足率') + ': ' + fmt(pct, 1) + '% (' + avail + '/' + STATE.dict.metrics.length + ')</div>' +
+    L('Unknown metrics are excluded from the score; their weight is renormalised over the available metrics.', '未知指标不参与得分，其权重在可用指标间重新归一。', 'unknown の指標はスコア対象外で、重みは利用可能な指標に再配分されます。') +
+    '<div class="bar lg" style="margin-top:6px"><i style="width:' + clamp(pct, 0, 100) + '%"></i></div></div>');
+
+  /* per-group completeness */
+  h.push('<div class="grid3" style="gap:8px;margin-bottom:10px">');
+  STATE.dict.groups.forEach(function (g) {
+    var ms = STATE.dict.metrics.filter(function (m) { return m.group === g.id; });
+    var av = ms.filter(function (m) { return bag[m.key] != null; }).length;
+    var p = ms.length ? 100 * av / ms.length : 0;
+    h.push('<div style="border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fcfdfe">' +
+      '<div style="display:flex;justify-content:space-between;font-size:11px;gap:6px"><span style="font-weight:600">' + esc(g.id + ' ' + gname(g)) + '</span><span style="color:#5d6b7d">' + av + '/' + ms.length + '</span></div>' +
+      '<div class="bar"><i style="width:' + p + '%;background:' + (p === 100 ? '#0b7a4b' : p >= 50 ? '#1f5fd0' : '#b54708') + '"></i></div></div>');
+  });
+  h.push('</div>');
+
+  /* financial inputs */
+  h.push('<div class="grp-title">' + L('Financial inputs of this scheme', '本方案财务输入', 'この方案の財務入力') + '</div>');
+  h.push('<div class="inline-fields" style="margin:8px 0 4px">');
+  FIN_FIELDS.forEach(function (f) {
+    var v = sc.cost[f.k];
+    h.push('<div class="fld"><label>' + esc(L(f.en, f.zh, f.ja)) + ' <span class="u">' + esc(f.u) + '</span></label>' +
+      '<input class="num-in" type="number" step="' + f.step + '" data-fin="' + f.k + '" value="' + (v == null ? '' : v) + '"></div>');
+  });
+  h.push('</div>');
+  h.push('<div class="legend-note">' + L('Leave "labour saved" and "other baseline saving" empty to run cost-only: ROI and payback stay blank and are never invented.',
+    '“节省人力”与“其他基线收益”留空即进入 cost-only：ROI 与回收期留空，不编造收益。',
+    '「削減工数」と「その他基準便益」を空欄にすると cost-only となり、ROI と回収期間は空欄のまま（推測しません）。') + '</div>');
+
+  /* metric table */
+  h.push('<div class="grp-title">' + L('All metrics — effective value, override and unknown flag', '全部指标 — 有效值、覆盖输入与未知标记', '全指標 — 有効値・上書き・unknown 指定') +
+    '<span class="w">' + L('effective value = imported value → derived value → manual override', '有效值 = 导入值 → 自动推导 → 手动覆盖', '有効値 = 読込値 → 自動算出 → 手動上書き') + '</span></div>');
+  h.push('<div class="scroll-x"><table><thead><tr><th>ID</th><th>' + L('Metric', '指标', '指標') + '</th><th>' + L('Unit', '单位', '単位') +
+    '</th><th>' + L('Intra weight', '组内权重', 'グループ内重み') + '</th><th>' + L('Gate', '门控', 'ゲート') + '</th><th>' + L('Effective value', '有效值', '有効値') +
+    '</th><th>' + L('Source', '来源', '出典') + '</th><th>' + L('Override', '覆盖输入', '上書き') + '</th><th>' + L('Unknown', '未知', 'unknown') + '</th></tr></thead><tbody>');
+  STATE.dict.groups.forEach(function (g) {
+    h.push('<tr><td colspan="9" style="background:#f6f8fb;text-align:left;font-weight:650">' + esc(g.id + ' · ' + gname(g)) + ' <span style="font-weight:400;color:#5d6b7d">(' + L('group weight', '组权重', 'グループ重み') + ' ' + fmt(g.weight, 1) + ')</span></td></tr>');
+    STATE.dict.metrics.filter(function (m) { return m.group === g.id; }).forEach(function (m) {
+      var v = bag[m.key], sr = rv.src[m.key];
+      var unk = (sc.unknown || []).indexOf(m.key) >= 0;
+      var gc = '';
+      if (m.gate) {
+        var gr = v == null ? 'unknown' : (evalGate(v, m.gate) ? 'pass' : 'fail');
+        gc = '<span class="chip ' + (gr === 'pass' ? 'pass' : gr === 'unknown' ? 'cond' : 'fail') + '">' + esc(gateLabel(m.gate)) + '</span>';
+      }
+      h.push('<tr><td>' + esc(m.id) + '</td><td>' + esc(mname(m)) + '<div style="font-size:10px;color:#7c8898">' + esc(m.key) + '</div></td><td>' + esc(m.unit || '') +
+        '</td><td>' + fmt(m.weight, 1) + '</td><td>' + gc + '</td><td style="font-weight:600">' + (v == null ? '<span class="chip mute">unknown</span>' : fmt(v)) +
+        '</td><td>' + (sr ? esc(srcLabel(sr)) : '—') + '</td><td><input class="num-in" type="number" step="any" data-ov="' + esc(m.key) + '" value="' +
+        (sc.values[m.key] == null ? '' : sc.values[m.key]) + '"></td><td><input type="checkbox" data-unk="' + esc(m.key) + '"' + (unk ? ' checked' : '') + '></td></tr>');
+    });
+  });
+  h.push('</tbody></table></div>');
+  h.push('<div class="legend-note">' + L('Gate column shows this scheme’s result: green = pass, amber = unknown (conditional), red = fail (eliminated).',
+    '门控列显示本方案结果：绿 = 通过，琥珀 = unknown（条件性），红 = fail（淘汰）。',
+    'ゲート列は本方案の判定：緑=合格、琥珀=unknown（条件付）、赤=不合格（除外）。') + '</div>');
+  h.push('</div></section>');
+
+  el('schemeHost').innerHTML = h.join('');
+}
+
+/* ---------- ③ scorecards ---------- */
+function renderResults() {
+  var res = STATE.results, dict = STATE.dict, h = [];
+  if (!res || !res.rows.length) { el('resultHost').innerHTML = '<div class="card"><div class="card-b">' + L('No scheme data.', '暂无方案数据。', '方案データがありません。') + '</div></div>'; return; }
+
+  h.push('<div class="warnbox info"><div class="ttl">' + L('Evidence only — no automatic selection', '仅提供证据 — 不自动选型', '根拠のみ — 自動選定なし') + '</div>' +
+    L('Ranking follows the current dictionary (weights lock ', '排名依据当前字典（权重锁定 ', '順位は現在の辞書（重み固定 ') + esc(dict.weights_lock_id || '—') +
+    L(') and the imported data. Gate-failed schemes are eliminated; conditional schemes are shown separately and never enter the final recommendation.',
+      '）与导入数据计算。门控 fail 的方案淘汰；条件性方案单列，不进入最终推荐。',
+      '）と読み込みデータに基づきます。ゲート不合格は除外、条件付は別掲で最終推薦には入れません。') + '</div>');
+
+  /* ranking table */
+  h.push('<section class="card"><div class="card-h"><h2>' + L('Ranking & group scores', '排名与组得分', '順位とグループ別スコア') + '</h2>' +
+    '<span class="hint">' + L('total score = Σ(normalised × effective weight); group score = intra-group weighted mean', '总分 = Σ(归一值 × 有效权重)；组得分 = 组内加权平均', '総合 = Σ(正規化 × 有効重み)、グループ = グループ内加重平均') + '</span></div>');
+  h.push('<div class="scroll-x"><table><thead><tr><th>' + L('Rank', '排名', '順位') + '</th><th>' + L('Scheme', '方案', '方案') + '</th><th>' + L('Status', '状态', '状態') +
+    '</th><th>' + L('Total', '总分', '総合') + '</th>');
+  dict.groups.forEach(function (g) {
+    h.push('<th>' + esc(g.id) + '<div style="font-weight:400;font-size:9.5px">' + esc(g.code || '') + ' ' + fmt(g.weight, 0) + '</div></th>');
+  });
+  h.push('<th>' + L('Completeness', '完整度', '充足率') + '</th><th>' + L('Gates', '门控', 'ゲート') + '</th><th>' + L('Cost/box', '单箱成本', '1箱コスト') + '</th></tr></thead><tbody>');
+
+  var ordered = res.rows.slice().sort(function (a, b) {
+    if (a.rank && b.rank) return a.rank - b.rank;
+    if (a.rank) return -1;
+    if (b.rank) return 1;
+    return b.total - a.total;
+  });
+  ordered.forEach(function (r) {
+    h.push('<tr class="' + (r.status === 'fail' ? 'out' : '') + (r.rank === 1 ? ' hl' : '') + '">');
+    h.push('<td><b>' + (r.rank ? '#' + r.rank : '—') + '</b></td>');
+    h.push('<td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + r.color + ';margin-right:5px"></span>' + esc(r.name) + (r.demo ? ' <span class="chip demo">demo</span>' : '') + '</td>');
+    h.push('<td>' + statusChip(r.status) + '</td>');
+    h.push('<td><b style="font-size:13px">' + fmt(r.total, 2) + '</b><div class="bar"><i style="width:' + clamp(r.total, 0, 100) + '%;background:' + r.color + '"></i></div></td>');
+    dict.groups.forEach(function (g) {
+      var gs = r.groupScore[g.id];
+      h.push('<td>' + (gs == null ? '<span class="chip mute">—</span>' : fmt(gs, 1)) + (g.weight === 0 ? '<div style="font-size:9px;color:#7c8898">' + L('gate', '门控', 'ゲート') + '</div>' : '') + '</td>');
+    });
+    h.push('<td>' + fmt(r.completeness.pct, 0) + '%<div style="font-size:9.5px;color:#7c8898">' + r.completeness.count + '/' + r.completeness.total + '</div></td>');
+    h.push('<td>' + (r.gateFail ? '<span class="chip fail">' + L('fail', '未通过', '不合格') + ' ' + r.gateFail + '</span> ' : '') +
+      (r.gateUnknown ? '<span class="chip cond">' + L('unknown', '未知', 'unknown') + ' ' + r.gateUnknown + '</span> ' : '') +
+      (!r.gateFail && !r.gateUnknown ? '<span class="chip pass">' + L('all pass', '全部通过', '全合格') + '</span>' : '') + '</td>');
+    h.push('<td>' + (r.bag.cost_per_box == null ? '—' : fmt(r.bag.cost_per_box) + ' CNY') + '</td>');
+    h.push('</tr>');
+  });
+  h.push('</tbody></table></div>');
+  h.push('<div class="legend-note">' + L('Scheme order follows the computed rank; eliminated and conditional schemes are never ranked.',
+    '顺序按计算排名；淘汰与条件性方案不参与排名。', '並びは計算順位。除外・条件付は順位対象外です。') + '</div></section>');
+
+  /* scorecards */
+  h.push('<section class="card"><div class="card-h"><h2>' + L('Scorecards', '方案评分卡', 'スコアカード') + '</h2>' +
+    '<span class="hint">' + L('each metric shows raw value, normalised value, effective weight and contribution', '每个指标显示原始值、归一值、有效权重与贡献', '各指標の生値・正規化値・有効重み・寄与を表示') + '</span></div><div class="card-b"><div class="kpis">');
+  res.rows.forEach(function (r) {
+    var cls = r.rank === 1 ? 'win' : (r.status === 'fail' ? 'out' : r.status === 'conditional' ? 'cond' : '');
+    h.push('<div class="kpi ' + cls + '">');
+    h.push('<div class="top"><span class="tag">' + esc(r.name) + '</span><span class="rk">' + (r.rank ? '#' + r.rank : statusChip(r.status)) + '</span></div>');
+    h.push('<div class="big">' + fmt(r.total, 2) + '<small>/ 100</small></div>');
+    h.push('<div class="sub2">' + statusChip(r.status) + ' · ' + L('completeness', '完整度', '充足率') + ' ' + fmt(r.completeness.pct, 0) + '% · ' +
+      L('effective group weight', '有效组权重', '有効重み') + ' ' + fmt(r.gwSum, 0) + '</div>');
+    h.push('<div class="bot">');
+    dict.groups.forEach(function (g) {
+      var gs = r.groupScore[g.id], w = g.weight;
+      h.push('<div class="ebb"><span class="l">' + esc(g.id + ' ' + gname(g)) + ' <span style="font-size:10px">(' + fmt(w, 0) + ')</span></span><span class="r">' +
+        (gs == null ? '—' : fmt(gs, 1)) + '</span></div>');
+      h.push('<div class="bar"><i style="width:' + clamp(gs || 0, 0, 100) + '%;background:' + (w === 0 ? '#b54708' : r.color) + '"></i></div>');
+    });
+    h.push('</div>');
+    if (r.gates.length) {
+      var fails = r.gates.filter(function (g) { return g.res === 'fail'; });
+      var unks = r.gates.filter(function (g) { return g.res === 'unknown'; });
+      h.push('<div class="bot" style="border-top:1px dashed var(--line)">');
+      h.push('<div style="font-weight:600;font-size:11px;margin-bottom:2px">' + L('Hard gates', '硬门控', 'ハードゲート') + '</div>');
+      r.gates.forEach(function (g) {
+        var mm2 = metricById(g.id);
+        h.push('<div class="ebb"><span class="l" title="' + esc(g.key) + '">' + esc(g.id + ' ' + mname(mm2)) + '</span><span class="r">' +
+          (g.res === 'pass' ? '<span class="chip pass">' + fmt(g.raw) + '</span>' : g.res === 'unknown' ? '<span class="chip cond">unknown</span>' : '<span class="chip fail">' + fmt(g.raw) + '</span>') + '</span></div>');
+      });
+      if (fails.length) h.push('<div style="font-size:10.5px;color:#b42318;margin-top:3px">' + L('Eliminated: gate(s) not met.', '已淘汰：门控未通过。', '除外：ゲート不合格。') + '</div>');
+      else if (unks.length) h.push('<div style="font-size:10.5px;color:#b54708;margin-top:3px">' + L('Conditional: gate value unknown, excluded from final recommendation.', '条件性：门控值未知，不进入最终推荐。', '条件付：ゲート値が unknown のため最終推薦から除外。') + '</div>');
+      h.push('</div>');
+    }
+    h.push('</div>');
+  });
+  h.push('</div></div></section>');
+
+  /* metric matrix */
+  h.push('<section class="card"><div class="card-h"><h2>' + L('Metric detail — raw, normalised, weight, contribution', '指标明细 — 原始值、归一值、权重、贡献', '指標明細 — 生値・正規化・重み・寄与') + '</h2>');
+  h.push('<span class="hint">' + L('no black box: every point of the total is traceable to a metric', '无黑箱：总分的每一分都可追溯到具体指标', 'ブラックボックスなし：総合の各点は指標に遡れます') + '</span></div>');
+  h.push('<div class="toolbar"><label style="font-size:11.5px;color:#5d6b7d">' + L('Group', '组筛选', 'グループ') + ' <select id="mGroup" class="txt-in" style="width:auto;display:inline-block">' +
+    '<option value="all">' + L('all groups', '全部组', '全グループ') + '</option>' +
+    dict.groups.map(function (g) { return '<option value="' + g.id + '"' + (STATE.ui.metricGroup === g.id ? ' selected' : '') + '>' + esc(g.id + ' ' + gname(g)) + '</option>'; }).join('') +
+    '</select></label>');
+  h.push('<label style="font-size:11.5px;color:#5d6b7d">' + L('Sort', '排序', '並び') + ' <select id="mSort" class="txt-in" style="width:auto;display:inline-block">' +
+    '<option value="dict"' + (STATE.ui.metricSort === 'dict' ? ' selected' : '') + '>' + L('dictionary order', '字典顺序', '辞書順') + '</option>' +
+    '<option value="contrib"' + (STATE.ui.metricSort === 'contrib' ? ' selected' : '') + '>' + L('contribution (top scheme)', '贡献（第一名方案）', '寄与（首位方案）') + '</option>' +
+    '</select></label></div>');
+
+  var ms = dict.metrics.filter(function (m) { return STATE.ui.metricGroup === 'all' || m.group === STATE.ui.metricGroup; });
+  var topRow = res.pass[0] || res.rows[0];
+  if (STATE.ui.metricSort === 'contrib' && topRow) {
+    ms = ms.slice().sort(function (a, b) {
+      var ca = topRow.metric[a.id] ? topRow.metric[a.id].contrib : -1;
+      var cb = topRow.metric[b.id] ? topRow.metric[b.id].contrib : -1;
+      return cb - ca;
+    });
+  }
+  h.push('<div class="scroll-x"><table><thead><tr><th rowspan="2">ID</th><th rowspan="2">' + L('Metric', '指标', '指標') + '</th><th rowspan="2">' + L('Unit', '单位', '単位') +
+    '</th><th rowspan="2">' + L('Weight', '有效权重', '有効重み') + '</th>');
+  res.rows.forEach(function (r) {
+    h.push('<th colspan="3" style="text-align:center;border-left:1px solid var(--line)"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + r.color + ';margin-right:4px"></span>' + esc(r.id) + '</th>');
+  });
+  h.push('</tr><tr>');
+  res.rows.forEach(function () {
+    h.push('<th style="border-left:1px solid var(--line)">' + L('raw', '原始', '生値') + '</th><th>' + L('norm', '归一', '正規') + '</th><th>' + L('contrib', '贡献', '寄与') + '</th>');
+  });
+  h.push('</tr></thead><tbody>');
+  var lastGroup = null;
+  ms.forEach(function (m) {
+    if (STATE.ui.metricSort !== 'contrib' && m.group !== lastGroup) {
+      lastGroup = m.group;
+      h.push('<tr><td colspan="' + (4 + res.rows.length * 3) + '" style="background:#f6f8fb;text-align:left;font-weight:650">' + esc(m.group + ' · ' + gname(groupById(m.group))) + '</td></tr>');
+    }
+    h.push('<tr><td>' + esc(m.id) + '</td><td>' + esc(mname(m)) + (m.gate ? ' <span class="chip gate">gate</span>' : '') +
+      '<div style="font-size:9.5px;color:#7c8898">' + esc(m.key) + ' · ' + esc(normLabel(m)) + '</div></td><td>' + esc(m.unit || '') + '</td><td>' + fmt(m.weight, 1) + '</td>');
+    res.rows.forEach(function (r) {
+      var c = r.metric[m.id] || {};
+      var eff = c.avail ? c.effW : 0;
+      h.push('<td style="border-left:1px solid var(--line)">' + (c.avail ? fmt(c.raw) : '<span class="chip mute">unknown</span>') + '</td><td>' +
+        (c.avail ? fmt(c.norm, 1) : '—') + '</td><td style="font-weight:600">' + (c.avail ? fmt(c.contrib, 2) : '—') + '</td>');
+    });
+    h.push('</tr>');
+  });
+  h.push('<tr style="background:#f6f8fb;font-weight:650"><td colspan="3" style="text-align:left">' + L('Sum of contributions = total score', '贡献合计 = 总分', '寄与合計 = 総合') +
+    '</td><td>' + fmt(100, 0) + '</td>');
+  res.rows.forEach(function (r) {
+    h.push('<td colspan="3" style="border-left:1px solid var(--line);font-size:13px">' + fmt(r.total, 2) + ' / 100</td>');
+  });
+  h.push('</tr>');
+  h.push('</tbody></table></div>');
+  h.push('<div class="legend-note">' + L('Weight column shows the dictionary intra-group weight; effective weight (in points) already includes the group weight and renormalisation over available metrics. Unknown values are excluded and shown as unknown.',
+    '权重列为字典组内权重；有效权重（分值）已包含组权重与可用指标重归一。未知值不参与得分并标为 unknown。',
+    '重み列は辞書のグループ内重み。有効重み（点）はグループ重みと再正規化を含みます。unknown は対象外として表示。') + '</div>');
+  h.push('</section>');
+
+  el('resultHost').innerHTML = h.join('');
+
+  var sel = el('mGroup');
+  if (sel) sel.addEventListener('change', function () { STATE.ui.metricGroup = sel.value; renderResults(); });
+  var srt = el('mSort');
+  if (srt) srt.addEventListener('change', function () { STATE.ui.metricSort = srt.value; renderResults(); });
+}
+
+/* ---------- ④ cost & ROI ---------- */
+function renderCost() {
+  var res = STATE.results, h = [], scn = res.scenario;
+  var anyNoRoi = res.rows.some(function (r) { return r.bag.roi_10y == null; });
+  h.push('<section class="card"><div class="card-h"><h2>' + L('Cost, payback and ROI per scheme', '各方案成本、回收期与 ROI', '方案別コスト・回収期間・ROI') + '</h2>' +
+    '<span class="hint">' + L('10 y, undiscounted; cost-only when no financial baseline is given', '10 年、未折现；无财务基线时走 cost-only', '10年・割引なし。財務基準なしは cost-only') + '</span></div>');
+  if (anyNoRoi) {
+    h.push('<div class="card-b" style="padding-bottom:0"><div class="warnbox"><div class="ttl">' + L('cost-only mode', 'cost-only 模式', 'cost-only モード') + '</div>' +
+      L('At least one scheme has no labour baseline, so its ROI and payback stay blank. No benefit is invented; compare those schemes on TCO and cost per box only.',
+        '至少一个方案没有人力基线，其 ROI 与回收期留空。工具不编造收益；这类方案只能比较 TCO 与单箱成本。',
+        '少なくとも1方案に人件費基準がないため、ROI と回収期間は空欄です。便益は推測せず、TCO と1箱コストのみで比較します。') + '</div></div>');
+  }
+  h.push('<div class="toolbar"><button class="btn" type="button" data-act="export-json">' + L('Export results JSON', '导出结果 JSON', '結果 JSON を出力') + '</button>' +
+    '<button class="btn" type="button" data-act="print">' + L('Print / PDF (A3 landscape)', '打印 / PDF（A3 横向）', '印刷 / PDF（A3 横）') + '</button>' +
+    '<span class="sp"></span><span class="hint">' + L('electricity price', '电价', '電力単価') + ' ' + fmt(scn.elecPrice, 2) + ' CNY/kWh · ' +
+    L('labour rate', '人工费率', '人件費') + ' ' + fmt(scn.labourRate, 0) + ' CNY/h · ' + fmt(scn.years, 0) + L(' years', ' 年', ' 年') + '</span></div>');
+  h.push('<div class="scroll-x"><table><thead><tr><th>' + L('Scheme', '方案', '方案') + '</th><th>CAPEX<div style="font-weight:400;font-size:9.5px">CNY</div></th>' +
+    '<th>' + L('Energy 10 y', '10 年电费', '10年電力費') + '</th><th>' + L('Maintenance 10 y', '10 年维护费', '10年保守費') + '</th><th>' + L('Replacement 10 y', '10 年更换费', '10年交換費') +
+    '</th><th>' + L('TCO 10 y', '10 年 TCO', '10年TCO') + '</th><th>' + L('Boxes 10 y', '10 年箱数', '10年箱数') + '</th><th>' + L('Cost per box', '单箱成本', '1箱コスト') +
+    '</th><th>' + L('Net benefit / yr', '年净收益', '年間純便益') + '</th><th>' + L('Payback', '回收期', '回収期間') + '</th><th>ROI 10 y</th><th>' + L('Mode', '模式', 'モード') + '</th></tr></thead><tbody>');
+  res.rows.forEach(function (r) {
+    var b = r.bag;
+    var costOnly = (b.roi_10y == null);
+    h.push('<tr' + (r.status === 'fail' ? ' class="out"' : '') + '><td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + r.color + ';margin-right:5px"></span>' + esc(r.name) + '</td>');
+    h.push('<td>' + fmt(b.capex_total) + '</td><td>' + fmt(b.energy_cost_10y) + '</td><td>' + fmt(b.maintenance_cost_10y) + '</td><td>' + fmt(b.replacement_cost_10y) + '</td>');
+    h.push('<td><b>' + fmt(b.tco_10y) + '</b></td><td>' + fmt(b.total_boxes_10y) + '</td><td><b>' + fmt(b.cost_per_box, 3) + '</b></td>');
+    h.push('<td>' + fmt(b.net_benefit_yr) + '</td><td>' + (b.payback_years == null ? '<span class="chip mute">—</span>' : fmt(b.payback_years, 2) + ' ' + L('yr', '年', '年')) + '</td>');
+    h.push('<td>' + (b.roi_10y == null ? '<span class="chip mute">' + L('blank', '留空', '空欄') + '</span>' : fmt(b.roi_10y, 1) + '%') + '</td>');
+    h.push('<td>' + (costOnly ? '<span class="chip cond">cost-only</span>' : '<span class="chip pass">full</span>') + '</td></tr>');
+  });
+  h.push('</tbody></table></div>');
+  h.push('<div class="card-b" style="padding-top:10px"><div class="chart-t">' + L('TCO composition (10 y)', 'TCO 构成（10 年）', 'TCO 構成（10年）') + '</div>' +
+    '<div class="chartwrap"><canvas id="chartTco" width="1000" height="290" style="width:100%;height:auto"></canvas></div>' +
+    '<div class="legend-note">' + L('CAPEX = capex_base × BOM index + installation; replacement cost is imported, not derived.', 'CAPEX = 投资基数 × BOM 价格指数 + 安装成本；更换费为导入值，不自动推导。', 'CAPEX = 投資ベース × BOM 指数 + 設置費。交換費は読込値で自動算出しません。') + '</div></div>');
+  h.push('</section>');
+
+  h.push('<section class="card"><div class="card-h"><h2>' + L('Formulas used here', '本页使用的公式', '本ページの計算式') + '</h2></div><div class="card-b">');
+  h.push('<pre class="f">' + esc([
+    'annual_boxes      = boxes_per_hour × throughput_factor × hours_per_year',
+    'total_boxes_10y   = annual_boxes × years',
+    'capex_total       = capex_base × bom_index + installation_cost',
+    'energy_cost_10y   = energy_per_box_kwh × total_boxes_10y × electricity_price',
+    'maintenance_10y   = capex_base × maintenance_rate × years',
+    'tco_10y           = capex_total + maintenance_10y + energy_cost_10y + replacement_10y',
+    'cost_per_box      = tco_10y ÷ total_boxes_10y',
+    'net_benefit_yr    = labour_fte × hours_per_year × labour_rate + baseline_saving − maintenance/yr − energy/yr',
+    'payback_years     = capex_total ÷ net_benefit_yr          (blank if net_benefit_yr ≤ 0 or unknown)',
+    'roi_10y           = (net_benefit_yr × years − capex_total) ÷ capex_total × 100   (blank if no baseline)'
+  ].join('\n')) + '</pre>');
+  h.push('<div class="legend-note">' + L('All monetary values in CNY. Discounted cash flow is not modelled in v0.1 — the discount rate is displayed for reference only.',
+    '金额单位均为人民币元。v0.1 未做折现现金流，折现率仅作参考显示。',
+    '金額はすべて人民元。v0.1 は割引キャッシュフローを扱わず、割引率は参考表示のみです。') + '</div>');
+  h.push('</div></section>');
+  el('costHost').innerHTML = h.join('');
+  drawTcoChart();
+}
+
+/* ---------- charts ---------- */
+var CHARTS = {};
+function killChart(k) { if (CHARTS[k]) { try { CHARTS[k].destroy(); } catch (e) { } CHARTS[k] = null; } }
+function noChart(cv) {
+  if (!cv || !cv.parentNode) return;
+  cv.parentNode.insertAdjacentHTML('beforeend', '<div style="font-size:11.5px;color:#b42318;padding:6px">' +
+    esc(L('Chart.js failed to load (offline?); tables above remain valid.', 'Chart.js 未加载（可能离线），上方表格数据仍然有效。', 'Chart.js が読み込めません（オフライン？）。上の表は有効です。')) + '</div>');
+}
+var ptLabel = {
+  id: 'ptLabel',
+  afterDatasetsDraw: function (c) {
+    var ctx = c.ctx;
+    c.data.datasets.forEach(function (ds, di) {
+      var meta = c.getDatasetMeta(di);
+      if (meta.hidden) return;
+      meta.data.forEach(function (pt, i) {
+        var raw = ds.data[i]; if (!raw) return;
+        ctx.save();
+        ctx.font = '600 10px system-ui,-apple-system,"Noto Sans SC",sans-serif';
+        ctx.fillStyle = '#1b2430';
+        ctx.fillText(raw.label || '', pt.x + 7, pt.y + 3);
+        ctx.restore();
+      });
+    });
+  }
+};
+var chartFont = { family: 'system-ui,-apple-system,"Segoe UI","Noto Sans SC","Yu Gothic",sans-serif', size: 10.5 };
+
+function drawTcoChart() {
+  var cv = el('chartTco'); if (!cv) return;
+  killChart('tco');
+  if (typeof Chart === 'undefined') { noChart(cv); return; }
+  var res = STATE.results;
+  var ds = [
+    { key: 'capex_total', en: 'CAPEX', zh: '初始投资', ja: '初期投資', c: '#1f5fd0' },
+    { key: 'maintenance_cost_10y', en: 'Maintenance', zh: '维护费', ja: '保守費', c: '#0d7490' },
+    { key: 'energy_cost_10y', en: 'Energy', zh: '电费', ja: '電力費', c: '#0b7a4b' },
+    { key: 'replacement_cost_10y', en: 'Replacement', zh: '更换费', ja: '交換費', c: '#b54708' }
+  ];
+  CHARTS.tco = new Chart(cv, {
+    type: 'bar',
+    data: {
+      labels: res.rows.map(function (r) { return r.id; }),
+      datasets: ds.map(function (d) {
+        return {
+          label: L(d.en, d.zh, d.ja),
+          data: res.rows.map(function (r) { return r.bag[d.key] == null ? 0 : r.bag[d.key] / 1e4; }),
+          backgroundColor: d.c, borderWidth: 0
+        };
+      })
+    },
+    options: {
+      responsive: false, animation: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: chartFont, boxWidth: 10, boxHeight: 10 } },
+        tooltip: {
+          callbacks: {
+            label: function (ctx) { return ctx.dataset.label + ': ' + fmt(ctx.parsed.y * 1e4) + ' CNY (' + fmt(ctx.parsed.y, 1) + L(' 万', ' 万元', ' 万元') + ')'; }
+          }
+        }
+      },
+      scales: {
+        x: { stacked: true, grid: { display: false }, ticks: { font: chartFont } },
+        y: {
+          stacked: true, grid: { color: '#e6eaf0' }, ticks: { font: chartFont },
+          title: { display: true, text: L('10-year TCO (10k CNY)', '10 年 TCO（万元）', '10年TCO（万元）'), font: chartFont }
+        }
+      }
+    }
+  });
+}
+
+function renderTradeoff() {
+  var res = STATE.results, h = [];
+  h.push('<section class="card"><div class="card-h"><h2>' + L('Trade-off charts', '权衡图', 'トレードオフ図') + '</h2>' +
+    '<span class="hint">' + L('position only — no scheme is marked as the answer', '仅显示位置关系 — 不标出“答案”', '位置関係のみ — 答えを示すものではありません') + '</span></div>');
+  h.push('<div class="card-b">');
+  h.push('<div class="grid2" style="margin-bottom:12px">');
+  h.push('<div><div class="chart-t">' + L('Efficiency vs cost', '效率 vs 成本', '効率 vs コスト') + '</div><div class="chartwrap"><canvas id="chartEffCost" width="570" height="300" style="width:100%;height:auto"></canvas></div></div>');
+  h.push('<div><div class="chart-t">' + L('Cost vs energy', '成本 vs 能耗', 'コスト vs エネルギー') + '</div><div class="chartwrap"><canvas id="chartCostEnergy" width="570" height="300" style="width:100%;height:auto"></canvas></div></div>');
+  h.push('</div>');
+  h.push('<div class="chart-t">' + L('ROI vs risk', 'ROI vs 风险', 'ROI vs リスク') + '</div><div class="chartwrap"><canvas id="chartRoiRisk" width="1120" height="320" style="width:100%;height:auto"></canvas></div>');
+  h.push('<div class="legend-note">' + L('x = risk score (100 − reliability group score); y = ROI 10 y. Schemes without a financial baseline have no ROI and are omitted — see the cost tab.',
+    'x = 风险分（100 − 可靠性组得分）；y = 10 年 ROI。无财务基线的方案没有 ROI，不在图中 — 见成本页。',
+    'x = リスク点（100 − 信頼性グループ点）、y = 10年ROI。財務基準のない方案は ROI がなく図に表示されません（コストタブ参照）。') + '</div>');
+  h.push('</div></section>');
+  el('tradeHost').innerHTML = h.join('');
+
+  if (typeof Chart === 'undefined') { noChart(el('chartEffCost')); return; }
+
+  function pts(xf, yf) {
+    var out = [];
+    res.rows.forEach(function (r) {
+      var x = xf(r), y = yf(r);
+      if (x == null || y == null) return;
+      out.push({ x: x, y: y, label: r.id, name: r.name, color: r.color, status: r.status });
+    });
+    return out;
+  }
+  function baseOpts(xTitle, yTitle, yFmt) {
+    return {
+      responsive: false, animation: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: function (ctx) {
+              var d = ctx.raw;
+              return d.name + ' · ' + xTitle + ' ' + fmt(d.x, 2) + ' · ' + yTitle + ' ' + (yFmt ? yFmt(d.y) : fmt(d.y, 2));
+            }
+          }
+        }
+      },
+      scales: {
+        x: { grid: { color: '#eef1f6' }, ticks: { font: chartFont }, title: { display: true, text: xTitle, font: chartFont } },
+        y: { grid: { color: '#eef1f6' }, ticks: { font: chartFont }, title: { display: true, text: yTitle, font: chartFont } }
+      }
+    };
+  }
+  function scatter(cvId, data, opts) {
+    killChart(cvId);
+    CHARTS[cvId] = new Chart(el(cvId), {
+      type: 'scatter',
+      data: {
+        datasets: [{
+          data: data,
+          pointRadius: 7, pointHoverRadius: 9,
+          pointBackgroundColor: data.map(function (d) { return d.color; }),
+          pointBorderColor: '#fff', pointBorderWidth: 1.5
+        }]
+      },
+      options: opts,
+      plugins: [ptLabel]
+    });
+  }
+
+  scatter('chartEffCost',
+    pts(function (r) { return r.groupScore.G1; }, function (r) { return r.bag.cost_per_box; }),
+    baseOpts(L('Efficiency group score', '效率组得分', '効率グループ点'), L('Cost per box (CNY)', '单箱成本（元）', '1箱コスト（元）'), function (v) { return fmt(v, 3) + ' CNY'; }));
+
+  scatter('chartCostEnergy',
+    pts(function (r) { return r.bag.cost_per_box; }, function (r) { return r.bag.energy_per_box_wh; }),
+    baseOpts(L('Cost per box (CNY)', '单箱成本（元）', '1箱コスト（元）'), L('Energy per box (Wh)', '单箱能耗（Wh）', '1箱エネルギー（Wh）'), function (v) { return fmt(v, 2) + ' Wh'; }));
+
+  scatter('chartRoiRisk',
+    pts(function (r) { return r.groupScore.G4 == null ? null : 100 - r.groupScore.G4; }, function (r) { return r.bag.roi_10y; }),
+    baseOpts(L('Risk score (100 − reliability)', '风险分（100 − 可靠性）', 'リスク点（100 − 信頼性）'), L('ROI 10 y (%)', '10 年 ROI（%）', '10年ROI（%）'), function (v) { return fmt(v, 1) + '%'; }));
+}
+
+/* ---------- ⑥ sensitivity ---------- */
+var PARAMS = [
+  { k: 'elecPrice', lo: 0.4, hi: 1.6, step: 0.05, u: 'CNY/kWh', en: 'Electricity price', zh: '电价', ja: '電力単価' },
+  { k: 'labourRate', lo: 20, hi: 80, step: 2, u: 'CNY/h', en: 'Labour rate', zh: '人工费率', ja: '人件費単価' },
+  { k: 'throughputFactor', lo: 0.7, hi: 1.3, step: 0.05, u: '×', en: 'Throughput', zh: '产能', ja: '処理能力' },
+  { k: 'bomIndex', lo: 0.7, hi: 1.3, step: 0.05, u: '×', en: 'BOM price', zh: 'BOM 价格', ja: 'BOM 価格' }
+];
+
+function leaderOf(res) { return res.pass.length ? res.pass[0].id : null; }
+function totalOf(res, id) {
+  for (var i = 0; i < res.rows.length; i++) if (res.rows[i].id === id) return res.rows[i].total;
+  return null;
+}
+
+function runSensitivity() {
+  var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  var out = { weights: [], params: [], tornado: [], baseLeader: null, baseRanking: [] };
+  var base = computeAll();
+  out.baseLeader = leaderOf(base);
+  out.baseRanking = base.rows.slice().sort(function (a, b) { return b.total - a.total; }).map(function (r) { return { id: r.id, total: r.total, status: r.status }; });
+
+  /* group weight sensitivity */
+  STATE.dict.groups.forEach(function (g) {
+    if (!(g.weight > 0)) return;
+    var rec = { gid: g.id, name: gname(g), weight: g.weight, baseLeader: out.baseLeader, flip: null };
+    var prevF = null, prevLeader = null, found = null;
+    for (var f = 0.2; f <= 3.001; f += 0.05) {
+      var ws = {}; ws[g.id] = f;
+      var ld = leaderOf(computeAll(null, ws));
+      if (prevLeader !== null && ld !== null && ld !== prevLeader) {
+        var lo = prevF, hi = f;
+        for (var it = 0; it < 22; it++) {
+          var mid = (lo + hi) / 2, wsm = {}; wsm[g.id] = mid;
+          var l2 = leaderOf(computeAll(null, wsm));
+          if (l2 === prevLeader) lo = mid; else hi = mid;
+        }
+        var tot = 0;
+        STATE.dict.groups.forEach(function (g2) { tot += (g2.id === g.id ? g.weight * hi : g2.weight); });
+        found = {
+          factor: hi,
+          effWeight: g.weight * hi / tot * 100,
+          from: prevLeader, to: ld
+        };
+        break;
+      }
+      prevF = f; prevLeader = ld;
+    }
+    rec.flip = found;
+    out.weights.push(rec);
+  });
+
+  /* parameter sensitivity */
+  PARAMS.forEach(function (p) {
+    var rec = { k: p.k, label: L(p.en, p.zh, p.ja), u: p.u, lo: p.lo, hi: p.hi, flips: [], xs: [], series: {}, baseLeader: out.baseLeader };
+    STATE.schemes.forEach(function (s) { rec.series[s.id] = []; });
+    var prevLeader = null, prevVal = null;
+    for (var v = p.lo; v <= p.hi + 1e-9; v += p.step) {
+      var ov = {}; ov[p.k] = v;
+      var res = computeAll(ov);
+      var ld = leaderOf(res);
+      rec.xs.push(v);
+      STATE.schemes.forEach(function (s) { rec.series[s.id].push(totalOf(res, s.id)); });
+      if (prevLeader !== null && ld !== prevLeader && ld != null && prevLeader != null) {
+        var lo = prevVal, hi = v;
+        for (var it = 0; it < 22; it++) {
+          var mid = (lo + hi) / 2, ovm = {}; ovm[p.k] = mid;
+          var lm = leaderOf(computeAll(ovm));
+          if (lm === prevLeader) lo = mid; else hi = mid;
+        }
+        rec.flips.push({ value: hi, from: prevLeader, to: ld });
+      }
+      prevLeader = ld; prevVal = v;
+    }
+    out.params.push(rec);
+  });
+
+  /* tornado: ±20% on each parameter */
+  var baseTotals = {};
+  base.rows.forEach(function (r) { baseTotals[r.id] = r.total; });
+  PARAMS.forEach(function (p) {
+    var baseVal = STATE.scenario[p.k];
+    var rec = { k: p.k, label: L(p.en, p.zh, p.ja), u: p.u, baseVal: baseVal, rows: [], maxDelta: 0 };
+    [0.8, 1.2].forEach(function (mult) {
+      var ov = {}; ov[p.k] = baseVal * mult;
+      var res = computeAll(ov);
+      res.rows.forEach(function (r) {
+        var d = r.total - baseTotals[r.id];
+        var hit = rec.rows.filter(function (x) { return x.id === r.id; })[0];
+        if (!hit) { hit = { id: r.id, name: r.name, color: r.color, lo: 0, hi: 0 }; rec.rows.push(hit); }
+        if (mult < 1) hit.lo = d; else hit.hi = d;
+        rec.maxDelta = Math.max(rec.maxDelta, Math.abs(d));
+      });
+    });
+    rec.rows.sort(function (a, b) { return Math.abs(b.hi - b.lo) - Math.abs(a.hi - a.lo); });
+    out.tornado.push(rec);
+  });
+
+  out.tornado.sort(function (a, b) { return b.maxDelta - a.maxDelta; });
+  out.execMs = ((window.performance && performance.now) ? performance.now() : Date.now()) - t0;
+  STATE.sensitivity = out;
+  return out;
+}
+
+function renderSensitivity() {
+  var res = STATE.results;
+  if (!res) return;
+  var s = STATE.sensitivity;
+  if (!s) s = runSensitivity();
+  var h = [];
+
+  h.push('<section class="card"><div class="card-h"><h2>' + L('Ranking flip thresholds', '排名翻转阈值', '順位反転の閾値') + '</h2>' +
+    '<span class="hint">' + L('computed', '计算耗时', '計算時間') + ' ' + fmt(s.execMs, 0) + ' ms · ' + L('base leader', '基准第一', '基準首位') + ' ' + esc(s.baseLeader || '—') + '</span></div>');
+  h.push('<div class="card-b">');
+  h.push('<p style="font-size:12.5px;margin:0 0 4px;color:#2f3b4a">' + L(
+    'Each parameter is swept across its range with all other inputs fixed; the first point where the top-ranked scheme changes is refined by bisection. "No flip in range" means the current leader is stable within the swept range — it does not mean the ranking is robust in general.',
+    '每个参数在固定其他输入的前提下扫过整个范围，找出第一名发生变化的第一个点并用二分法细化。“范围内无翻转”只表示当前第一在该范围内稳定，不代表排名整体稳健。',
+    '各パラメータを他条件固定で範囲全体に走査し、首位が変わる最初の点を二分法で精密化します。「範囲内で反転なし」は現在の首位がその範囲で安定という意味で、順位全体の頑健性ではありません。') + '</p>');
+
+  h.push('<table><thead><tr><th>' + L('Parameter', '参数', 'パラメータ') + '</th><th>' + L('Swept range', '扫描范围', '走査範囲') +
+    '</th><th>' + L('Flip threshold', '翻转阈值', '反転閾値') + '</th><th>' + L('Leader change', '排名变化', '順位変化') + '</th></tr></thead><tbody>');
+  h.push('<tr><td>' + L('Group weights (each group)', '组权重（逐组）', 'グループ重み（各組）') + '</td><td>' + L('×0.2 – ×3.0', '×0.2 – ×3.0', '×0.2 – ×3.0') + '</td><td colspan="2">' +
+    L('see the weight table below', '见下方权重表', '下の重み表を参照') + '</td></tr>');
+  s.params.forEach(function (p) {
+    var fl = p.flips.length
+      ? p.flips.map(function (f) { return fmt(f.value, p.step < 0.1 ? 2 : 1) + ' ' + p.u; }).join(' / ')
+      : L('no flip in range', '范围内无翻转', '範囲内で反転なし');
+    var chg = p.flips.length
+      ? p.flips.map(function (f) { return esc(f.from) + ' → <b>' + esc(f.to) + '</b>'; }).join(' / ')
+      : '—';
+    h.push('<tr><td>' + esc(p.label) + ' <span style="font-size:10px;color:#7c8898">(' + fmt(STATE.scenario[p.k], 2) + ' ' + esc(p.u) + ')</span></td><td>' +
+      fmt(p.lo, 2) + ' – ' + fmt(p.hi, 2) + ' ' + esc(p.u) + '</td><td>' + fl + '</td><td>' + chg + '</td></tr>');
+  });
+  h.push('</tbody></table>');
+
+  h.push('<div class="chart-t" style="margin-top:14px">' + L('Total score vs parameter', '总分随参数变化', '総合スコアのパラメータ依存') + '</div>');
+  h.push('<div class="toolbar" style="border:none;background:none;padding:0 0 6px"><label style="font-size:11.5px;color:#5d6b7d">' + L('Parameter', '参数', 'パラメータ') +
+    ' <select id="sensSel" class="txt-in" style="width:auto;display:inline-block">' +
+    s.params.map(function (p) { return '<option value="' + p.k + '"' + (STATE.ui.sensParam === p.k ? ' selected' : '') + '>' + esc(p.label) + '</option>'; }).join('') +
+    '</select></label></div>');
+  h.push('<div class="chartwrap"><canvas id="chartSens" width="1120" height="300" style="width:100%;height:auto"></canvas></div>');
+  h.push('<div class="legend-note">' + L(
+    'Curves are often almost flat: min-max normalisation is invariant to a proportional price change across schemes, and energy is a small share of TCO in this data. Flat curves mean the parameter does not move the ranking — not that the calculation failed. Dictionary metrics can use absolute anchors (norm = fixed, best / worst) where price levels must affect the score directly.',
+    '曲线常常接近水平：极差归一化对“所有方案同比例”的价格变化不敏感，且本数据中电费占 TCO 比例很小。曲线平坦表示该参数不改变排名，不代表计算失效。若希望价格水平直接影响得分，可在字典中把指标改为绝对锚点（norm = fixed，best / worst）。',
+    '曲線がほぼ水平になるのは、最小最大正規化が全方案同率の価格変化に不感で、かつ本データでは電力費が TCO に占める割合が小さいためです。平坦＝計算失敗ではなく、そのパラメータが順位を動かさないという意味です。価格水準をスコアに反映させたい場合は、辞書で絶対アンカー（norm = fixed、best / worst）を指定できます。') + '</div>');
+  h.push('</div></section>');
+
+  h.push('<section class="card"><div class="card-h"><h2>' + L('Group weight sensitivity', '组权重敏感性', 'グループ重みの感度') + '</h2>' +
+    '<span class="hint">' + L('one group scaled at a time, others renormalised', '每次只放缩一个组，其余组重新归一', '1組ずつ増減し、他は再正規化') + '</span></div>');
+  h.push('<div class="scroll-x"><table><thead><tr><th>' + L('Group', '组', 'グループ') + '</th><th>' + L('Base weight', '基准权重', '基準重み') +
+    '</th><th>' + L('Flip at scale', '翻转时倍数', '反転倍率') + '</th><th>' + L('Effective weight at flip', '翻转时有效权重', '反転時の有効重み') +
+    '</th><th>' + L('Leader change', '排名变化', '順位変化') + '</th></tr></thead><tbody>');
+  s.weights.forEach(function (w) {
+    h.push('<tr><td>' + esc(w.gid + ' ' + w.name) + '</td><td>' + fmt(w.weight, 1) + '</td><td>' +
+      (w.flip ? '×' + fmt(w.flip.factor, 2) : '<span class="chip mute">' + L('no flip', '无翻转', '反転なし') + '</span>') + '</td><td>' +
+      (w.flip ? fmt(w.flip.effWeight, 1) : '—') + '</td><td>' + (w.flip ? esc(w.flip.from) + ' → <b>' + esc(w.flip.to) + '</b>' : '—') + '</td></tr>');
+  });
+  h.push('</tbody></table></div>');
+  h.push('<div class="legend-note">' + L('"Flip at scale" is the multiplier applied to this group weight (all other groups unchanged) at which the top-ranked scheme changes. Effective weight is the resulting share of the total weight.',
+    '“翻转时倍数”是对该组权重施加的倍数（其他组不变）使第一名发生变化的临界点；有效权重是翻转时该组占总权重的比例。',
+    '「反転倍率」はこのグループ重みに掛ける倍率（他は不変）で首位が変わる臨界点。有効重みはその時点の総重みに占める割合です。') + '</div>');
+  h.push('</section>');
+
+  h.push('<section class="card"><div class="card-h"><h2>' + L('Tornado: score change at ±20 %', '龙卷风图：±20 % 时的得分变化', 'トルネード：±20% のスコア変化') + '</h2>' +
+    '<span class="hint">' + L('absolute change in total score (points)', '总分绝对变化（分）', '総合スコアの絶対変化（点）') + '</span></div>');
+  h.push('<div class="scroll-x"><table><thead><tr><th>' + L('Parameter', '参数', 'パラメータ') + '</th>');
+  STATE.schemes.forEach(function (sc) { h.push('<th>' + esc(sc.id) + '</th>'); });
+  h.push('</tr></thead><tbody>');
+  s.tornado.forEach(function (t) {
+    h.push('<tr><td>' + esc(t.label) + ' <span style="font-size:10px;color:#7c8898">' + fmt(t.baseVal, 2) + ' ' + esc(t.u) + '</span></td>');
+    STATE.schemes.forEach(function (sc) {
+      var row = t.rows.filter(function (x) { return x.id === sc.id; })[0];
+      if (!row) { h.push('<td>—</td>'); return; }
+      var d = row.hi;
+      h.push('<td>' + (d >= 0 ? '+' : '') + fmt(d, 2) + ' <span style="font-size:10px;color:#7c8898">(' + fmt(row.lo, 2) + ' / ' + fmt(row.hi, 2) + ')</span></td>');
+    });
+    h.push('</tr>');
+  });
+  h.push('</tbody></table></div>');
+  h.push('<div class="legend-note">' + L('Parentheses show change at −20 % / +20 % of the parameter. Small values mean the ranking is insensitive to that parameter in the current data.',
+    '括号内为参数 −20 % / +20 % 时的变化。数值越小表示当前数据下该参数对结果影响越小。',
+    '括弧内はパラメータ −20% / +20% 時の変化。値が小さいほど現データでは影響が小さいことを示します。') + '</div>');
+  h.push('</section>');
+
+  el('sensHost').innerHTML = h.join('');
+
+  var sel = el('sensSel');
+  if (sel) sel.addEventListener('change', function () { STATE.ui.sensParam = sel.value; renderSensitivity(); });
+  drawSensChart(s);
+}
+
+function drawSensChart(s) {
+  var cv = el('chartSens'); if (!cv) return;
+  killChart('chartSens');
+  if (typeof Chart === 'undefined') { noChart(cv); return; }
+  var p = s.params.filter(function (x) { return x.k === STATE.ui.sensParam; })[0] || s.params[0];
+  if (!p) return;
+  var sets = STATE.schemes.map(function (sc, i) {
+    return {
+      label: sc.name,
+      data: p.series[sc.id].map(function (v, j) { return { x: p.xs[j], y: v }; }),
+      borderColor: sc.color, backgroundColor: sc.color,
+      pointRadius: 2, borderWidth: 1.8, tension: 0.2, showLine: true, fill: false
+    };
+  });
+  CHARTS.chartSens = new Chart(cv, {
+    type: 'line',
+    data: { datasets: sets },
+    options: {
+      responsive: false, animation: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: chartFont, boxWidth: 10, boxHeight: 10, usePointStyle: true } },
+        tooltip: {
+          callbacks: {
+            label: function (ctx) { return ctx.dataset.label + ': ' + fmt(ctx.parsed.y, 2) + ' / 100 @ ' + fmt(ctx.parsed.x, 2) + ' ' + p.u; }
+          }
+        }
+      },
+      scales: {
+        x: { type: 'linear', grid: { color: '#eef1f6' }, ticks: { font: chartFont }, title: { display: true, text: p.label + ' (' + p.u + ')', font: chartFont } },
+        y: { grid: { color: '#eef1f6' }, ticks: { font: chartFont }, title: { display: true, text: L('Total score', '总分', '総合スコア'), font: chartFont }, suggestedMin: 0, suggestedMax: 100 }
+      }
+    }
+  });
+}
+
+/* ---------- ⑦ method ---------- */
+function renderDoc() {
+  var d = STATE.dict, res = STATE.results, h = [];
+  h.push('<section class="doc"><h2>' + L('1. Purpose and boundary', '1. 目的与边界', '1. 目的と範囲') + '</h2>');
+  h.push('<p>' + L('This page scores OKS-robot scheme candidates against one metric dictionary and one weight set, and shows the evidence behind every point. It does not select a scheme and does not replace the PM decision.',
+    '本页在“一套指标字典 + 一套权重”下为 OKS-robot 候选方案打分，并展示每一分背后的证据。工具不选型，也不替代 PM 决策。',
+    '本ページは OKS-robot 候補方案を1つの指標辞書・1つの重みで評価し、各点の根拠を示します。選定は行わず、PM の判断を代替しません。') + '</p>');
+  h.push('<p>' + L('Scope: hardware and body-level metrics (mechanical, PCBA, electrical, body test). Software and algorithm performance are out of scope except where they enter through imported data.',
+    '范围：硬件与本体层面指标（机械、PCBA、电气、本体测试）。软件与算法性能不在范围内，仅通过导入数据间接体现。',
+    '範囲：ハードウェア／本体レベルの指標（機械・PCBA・電気・本体試験）。ソフト・アルゴリズムは範囲外で、読込データ経由でのみ反映されます。') + '</p>');
+
+  h.push('<h2>' + L('2. Inputs', '2. 输入', '2. 入力') + '</h2>');
+  h.push('<ul>');
+  h.push('<li>' + L('Metric dictionary JSON: groups, group weights, metrics, intra-group weights, direction, normalisation, formula, source, gate.',
+    '指标字典 JSON：组、组权重、指标、组内权重、方向、归一化、公式、来源、门控。',
+    '指標辞書 JSON：グループ、グループ重み、指標、グループ内重み、方向、正規化、計算式、出典、ゲート。') + '</li>');
+  h.push('<li>' + L('Scheme data: sim v0.3 export (', '方案数据：仿真 v0.3 导出（', '方案データ：シミュレーション v0.3 出力（') +
+    '<code>avg_distance_per_box_m</code>, <code>avg_lifts_per_box</code>, <code>avg_loaded_turns_per_box</code>, <code>avg_empty_turns_per_box</code>, <code>avg_energy_per_box_j</code>, <code>boxes_per_hour</code>, <code>order_set_id</code>), ' +
+    L('life table / cost JSON or CSV, or manual entry.', '寿命表 / 成本 JSON 或 CSV，或手动输入。', '寿命表・コスト JSON/CSV、または手動入力。') + '</li>');
+  h.push('<li>' + L('Scenario assumptions: electricity price, labour rate, operating hours, horizon, CO₂ factor, BOM price index, throughput factor.',
+    '场景假设：电价、人工费率、年运行小时、评估年限、CO₂ 因子、BOM 价格指数、产能系数。',
+    'シナリオ前提：電力単価、人件費、年間稼働時間、評価年数、CO₂係数、BOM 価格指数、処理能力係数。') + '</li>');
+  h.push('</ul>');
+
+  h.push('<h2>' + L('3. Scoring pipeline', '3. 评分流程', '3. 評価手順') + '</h2>');
+  h.push('<pre class="f">' + esc([
+    '1  resolve       value = imported → derived → manual override; missing = unknown',
+    '2  gate          each gate metric is checked first: pass / fail / unknown',
+    '                   any fail  → eliminated (not ranked)',
+    '                   any unknown → conditional (not ranked, not in final recommendation)',
+    '3  normalise     minmax across schemes | target-value (100 − 100·|v−target|/tol) | fixed anchor (100·(v−worst)/(best−worst)), clamped 0…100',
+    '4  weight        metric effective weight = (group weight ÷ Σ used group weights) × (intra weight ÷ Σ available intra weights)',
+    '5  score         total = Σ (normalised × effective weight); group score = intra-group weighted mean',
+    '6  report        per-metric raw / normalised / effective weight / contribution; sum of contributions = total'
+  ].join('\n')) + '</pre>');
+  h.push('<p>' + L('Three normalisation modes are supported and chosen per metric in the dictionary: min-max (set-relative), target-value (absolute band around a target), and fixed anchor (absolute best / worst). Min-max is relative to the schemes in the current set, so adding or removing a scheme can change the normalised values of the others; the cost metrics in the placeholder dictionary use fixed anchors for exactly this reason, and the anchors are placeholder values.',
+    '支持三种归一化方式，按指标在字典中指定：极差（相对当前方案集）、目标值（围绕目标值的绝对区间）、固定锚点（绝对最优 / 最差）。极差是相对当前方案集的，增删方案会改变其他方案的归一值；占位字典中的成本类指标正因此采用固定锚点，锚点本身也是占位值。',
+    '正規化は3方式（辞書で指標ごとに指定）：最小最大（方案集合に対する相対）、目標値（目標を中心とする絶対帯）、固定アンカー（絶対的な最良／最悪）。最小最大は集合相対で、方案の増減が他方案の値に影響します。暫定辞書のコスト指標が固定アンカーを使うのはこのためで、アンカーも暫定値です。') + '</p>');
+
+  h.push('<h2>' + L('4. Missing data and gates', '4. 缺失数据与门控', '4. 欠損データとゲート') + '</h2>');
+  h.push('<ul>');
+  h.push('<li>' + L('Unknown metrics do not score. Their weight is redistributed over the available metrics inside the same group; groups with no data are dropped and the remaining group weights renormalised.',
+    '未知指标不参与得分，其权重在同组可用指标间再分配；完全无数据的组被剔除，剩余组权重再归一。',
+    'unknown の指標は採点せず、重みは同一グループ内の利用可能指標に再配分。データのないグループは除外し、残りのグループ重みを再正規化します。') + '</li>');
+  h.push('<li>' + L('Data completeness is shown per scheme and per group, and is not itself a score — a scheme with 60 % complete data is not penalised directly, but its score is less trustworthy.',
+    '数据完整度按方案与组显示，本身不计分 — 完整度 60 % 不会被直接扣分，但得分的可信度更低。',
+    'データ充足率は方案別・グループ別に表示し、それ自体は採点しません。充足率60%でも直接減点はありませんが、信頼性は低下します。') + '</li>');
+  h.push('<li>' + L('A gate with an unknown value makes the scheme "conditional": it is shown with its score but never ranked and never enters the final recommendation.',
+    '门控值 unknown 的方案标为“条件性”：显示得分但不参与排名，也不进入最终推荐。',
+    'ゲート値が unknown の方案は「条件付」：スコアは表示しますが順位対象外で、最終推薦にも入れません。') + '</li>');
+  h.push('</ul>');
+
+  h.push('<h2>' + L('5. Cost and ROI', '5. 成本与 ROI', '5. コストと ROI') + '</h2>');
+  h.push('<p>' + L('TCO is CAPEX + 10-year maintenance + 10-year energy + imported replacement cost, undiscounted. ROI and payback need a financial baseline (labour saved and/or other baseline saving); without it they stay blank and the scheme is reported as cost-only. No benefit figure is invented.',
+    'TCO = 初始投资 + 10 年维护费 + 10 年电费 + 导入的更换费，未折现。ROI 与回收期需要财务基线（节省人力 和/或 其他基线收益）；没有基线时留空，并标记为 cost-only。工具不编造任何收益数字。',
+    'TCO = 初期投資 + 10年保守費 + 10年電力費 + 読込んだ交換費（割引なし）。ROI と回収期間には財務基準（削減工数および／またはその他基準便益）が必要で、ない場合は空欄のまま cost-only として扱います。便益は推測しません。') + '</p>');
+
+  h.push('<h2>' + L('6. Sensitivity', '6. 敏感性', '6. 感度分析') + '</h2>');
+  h.push('<p>' + L('Group weights are scaled one at a time from ×0.2 to ×3.0; electricity price, labour rate, throughput and BOM price are swept across their ranges. The first point where the top-ranked scheme changes is refined by bisection and reported as the flip threshold. The tornado table shows the score change at ±20 % of each parameter.',
+    '组权重逐组在 ×0.2 – ×3.0 内放缩；电价、人工费率、产能、BOM 价格在各自范围内扫描。第一名首次变化的位置用二分法细化后作为翻转阈值。龙卷风表显示各参数 ±20 % 时的得分变化。',
+    'グループ重みを1組ずつ ×0.2～×3.0 で増減し、電力単価・人件費・処理能力・BOM 価格を各範囲で走査します。首位が最初に変わる点を二分法で精密化し反転閾値とします。トルネード表は各パラメータ ±20% のスコア変化です。') + '</p>');
+
+  h.push('<h2>' + L('7. Known limitations', '7. 已知限制', '7. 既知の制約') + '</h2>');
+  h.push('<ul>');
+  h.push('<li>' + L('Min-max normalisation is set-relative; a scheme added later can shift other scores. Use target or fixed-anchor mode where an absolute yardstick exists.',
+    '极差归一化是集合相对值：后加方案会改变其他方案得分。有绝对基准时应使用目标值或固定锚点模式。',
+    '最小最大正規化は集合相対です。後から追加した方案が他方案の点を変えます。絶対基準がある場合は目標値または固定アンカーモードを使用してください。') + '</li>');
+  h.push('<li>' + L('Fixed anchors (best / worst) in the placeholder dictionary are indicative engineering values, not contract values; they decide how price levels move the score.',
+    '占位字典中的固定锚点（best / worst）为工程示意值，不是合同值；它们决定了价格水平如何影响得分。',
+    '暫定辞書の固定アンカー（best / worst）は工学的な目安で契約値ではありません。価格水準がスコアにどう影響するかを決めます。') + '</li>');
+  h.push('<li>' + L('Sub-metrics are treated as independent; correlations (e.g. fleet size vs cost) are not modelled and can double-count.',
+    '子指标按独立处理；相关性（如台数与成本）未建模，可能存在重复计分。',
+    '副指標は独立として扱います。台数とコストなどの相関は未モデル化で、二重計上の可能性があります。') + '</li>');
+  h.push('<li>' + L('Replacement cost, MTBF/MTTR and flexibility scores are imported, not computed here; their credibility depends on the life table and supplier data.',
+    '更换费、MTBF/MTTR 与灵活性评分均为导入值，本工具不计算；其可信度取决于寿命表与供应商数据。',
+    '交換費・MTBF/MTTR・柔軟性評価は読込値で、本ツールでは算出しません。信頼性は寿命表とサプライヤデータに依存します。') + '</li>');
+  h.push('<li>' + L('No discounting, no tax, no working-capital effect; TCO is a technical estimate for comparison, not an accounting figure.',
+    '未做折现、税与营运资金影响；TCO 是用于对比的技术估算，不是会计口径数字。',
+    '割引・税・運転資金は未考慮。TCO は比較用の技術估算で、会計数値ではありません。') + '</li>');
+  h.push('<li>' + L('Gate thresholds in the placeholder dictionary are engineering guesses and must be replaced by PM/contract values.',
+    '占位字典中的门控阈值为工程假设，必须由 PM / 合同值替换。',
+    '暫定辞書のゲート閾値は工学的仮定で、PM／契約値に置き換える必要があります。') + '</li>');
+  h.push('<li>' + L('Browser support tested on Chrome; Edge / Firefox use the same standard APIs but were not run in this round.',
+    '浏览器仅在 Chrome 实测；Edge / Firefox 使用相同标准 API，本轮未实机测试。',
+    'ブラウザは Chrome で実測。Edge / Firefox は同じ標準 API ですが今回は実機未確認です。') + '</li>');
+  h.push('</ul>');
+
+  h.push('<h2>' + L('8. Dictionary fields needing PM confirmation', '8. 需要 PM 确认的字典字段', '8. PM 確認が必要な辞書項目') + '</h2>');
+  h.push('<div class="scroll-x"><table><thead><tr><th>' + L('Item', '项目', '項目') + '</th><th>' + L('Placeholder value in this tool', '本工具占位取值', '本ツールの暫定値') +
+    '</th><th>' + L('Needs PM decision on', '需要 PM 确认', 'PM 確認事項') + '</th></tr></thead><tbody>');
+  var asks = [
+    ['G1–G6', L('Efficiency / cost / energy / reliability / flexibility / safety', '效率 / 成本 / 能耗 / 可靠性 / 灵活性 / 安全', '効率 / コスト / エネルギー / 信頼性 / 柔軟性 / 安全'),
+      L('group names and how 30/30/10/20/10 maps onto six groups; this tool puts safety in a weight-0 gate group', '组名称，以及 30/30/10/20/10 如何对应六组；本工具把安全放在权重 0 的门控组', 'グループ名と 30/30/10/20/10 の6組への割当。本ツールは安全を重み0のゲート組に置いています')],
+    ['M01', L('throughput gate ≥ 25 boxes/h', '产能门控 ≥ 25 箱/h', '処理能力ゲート ≥ 25 箱/h'), L('contract throughput requirement', '合同产能要求', '契約上の処理能力要件')],
+    ['M19', L('cost per box gate ≤ 8 CNY', '单箱成本门控 ≤ 8 元', '1箱コストゲート ≤ 8元'), L('cost ceiling or budget', '成本上限或预算', 'コスト上限・予算')],
+    ['M33', L('energy per box gate ≤ 60 kJ', '单箱能耗门控 ≤ 60 kJ', '1箱エネルギーゲート ≤ 60 kJ'), L('energy ceiling basis', '能耗上限依据', 'エネルギー上限の根拠')],
+    ['M45', L('availability gate ≥ 95 %, target 98 %', '可用度门控 ≥ 95 %，目标 98 %', '可用率ゲート ≥ 95%、目標 98%'), L('SLA / uptime commitment', 'SLA / 可用度承诺', 'SLA・稼働率の約束')],
+    ['M64–M66', L('safety PL ≥ d, CE = yes, E-stop ≤ 500 ms', '安全 PL ≥ d、CE = 是、急停 ≤ 500 ms', '安全PL ≥ d、CE = 可、非常停止 ≤ 500ms'), L('safety and compliance baseline', '安全与合规基线', '安全・適合の基準')],
+    ['ROI', L('labour FTE × rate as the only baseline benefit', '仅以人力 FTE × 费率作为基线收益', '人件費 FTE × 単価のみを基準便益'), L('approved benefit model and financial baseline', '经批准的收益模型与财务基线', '承認済み便益モデルと財務基準')],
+    ['M17–M26', L('fixed anchors best / worst for cost metrics', '成本类指标的固定锚点 best / worst', 'コスト指標の固定アンカー best / worst'), L('whether price levels must move scores, and the anchor values', '是否要求价格水平影响得分，以及锚点取值', '価格水準をスコアに反映するか、アンカー値')],
+    ['Weights', L('intra-group weights as listed', '组内权重如表中所示', 'グループ内重みは表の通り'), L('official intra-group weights from the PM dictionary', 'PM 字典中的正式组内权重', 'PM 辞書の正式なグループ内重み')]
+  ];
+  asks.forEach(function (a) {
+    h.push('<tr><td><b>' + esc(a[0]) + '</b></td><td>' + esc(a[1]) + '</td><td>' + esc(a[2]) + '</td></tr>');
+  });
+  h.push('</tbody></table></div>');
+
+  h.push('<h2>' + L('9. Version and traceability', '9. 版本与可追溯', '9. バージョンと追跡') + '</h2>');
+  h.push('<ul>');
+  h.push('<li>' + L('Tool', '工具', 'ツール') + ': <code>机器人方案评分工具_v0.1_2026-12-20.html</code> · v0.1 · 2026-12-20</li>');
+  h.push('<li>' + L('Dictionary in use', '当前字典', '使用中の辞書') + ': <code>' + esc(d.dict_id) + '</code> · ' + esc(d.version) + ' · ' + esc(d.status || '') + '</li>');
+  h.push('<li>' + L('Weight lock', '权重锁定', '重み固定') + ': <code>' + esc(d.weights_lock_id || '—') + '</code></li>');
+  h.push('<li>' + L('Owner', '责任人', '担当') + ': SE ' + L('system engineer', '系统工程师', 'システムエンジニア') + ' · ' +
+    L('review', '复核', 'レビュー') + ': PM (' + L('metric definitions, weights, gates, normalisation, unknown handling', '指标定义、权重、门控、归一化、unknown 处理', '指標定義・重み・ゲート・正規化・unknown の扱い') + ')</li>');
+  h.push('</ul>');
+  h.push('<div class="warnbox"><div class="ttl">' + L('Demo data warning', 'DEMO 数据提示', 'DEMO データの注意') + '</div>' +
+    L('Schemes A/B/C use placeholder numbers for review of the scoring logic only. They are not measured results and must not be quoted as performance data.',
+      'A/B/C 为占位数据，仅用于复核评分逻辑；不是实测结果，不得作为性能数据引用。',
+      'A/B/C は暫定値で、評価ロジックの確認専用です。実測結果ではなく、性能値として引用できません。') + '</div>');
+  h.push('</section>');
+  el('docHost').innerHTML = h.join('');
+}
+
+/* ---------- import / export ---------- */
+var PENDING = null;
+
+function download(name, text, mime) {
+  var blob = new Blob([text], { type: mime || 'application/json;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 600);
+}
+
+function parseCSV(text) {
+  var rows = [], row = [], cur = '', q = false;
+  for (var i = 0; i < text.length; i++) {
+    var c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+      else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+    else if (c !== '\r') cur += c;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(function (r) { return r.some(function (x) { return String(x).trim() !== ''; }); });
+}
+
+function applyObjectsToScheme(sc, objs, target) {
+  var n = 0;
+  objs.forEach(function (o) {
+    if (!o || typeof o !== 'object') return;
+    for (var k in o) {
+      if (!Object.prototype.hasOwnProperty.call(o, k)) continue;
+      var v = o[k];
+      if (v === null || v === undefined || v === '') continue;
+      if (typeof v === 'object') continue;
+      if (typeof v === 'number' || (typeof v === 'string' && toNum(v) != null)) {
+        target[k] = toNum(v); n++;
+      } else if (typeof v === 'string') {
+        target[k] = v; n++;
+      }
+    }
+  });
+  return n;
+}
+
+function pickPayload(obj) {
+  if (obj && Array.isArray(obj.schemes)) return obj.schemes;
+  if (obj && Array.isArray(obj.results)) return obj.results;
+  return [obj];
+}
+
+function handleSimImport(obj) {
+  var idx = clamp(STATE.ui.scheme, 0, STATE.schemes.length - 1);
+  var sc = STATE.schemes[idx];
+  var payloads = pickPayload(obj);
+  var chosen = payloads[0];
+  if (payloads.length > 1) {
+    for (var i = 0; i < payloads.length; i++) {
+      var cand = payloads[i];
+      if (cand.scheme === sc.id || cand.scheme_id === sc.id || cand.name === sc.name || cand.id === sc.id) { chosen = cand; break; }
+    }
+  }
+  var flat = [chosen];
+  ['metrics', 'result', 'results', 'outputs', 'per_box'].forEach(function (k) {
+    if (chosen && chosen[k] && typeof chosen[k] === 'object' && !Array.isArray(chosen[k])) flat.push(chosen[k]);
+  });
+  var n = applyObjectsToScheme(sc, flat, sc.sim);
+  renderSchemes(); recompute();
+  toast(L('Simulation data imported: ' + n + ' fields', '已导入仿真数据：' + n + ' 个字段', 'シミュレーションデータを読み込み：' + n + ' 項目') +
+    (sc.sim.order_set_id ? ' · order_set_id ' + sc.sim.order_set_id : ''));
+}
+
+function handleCostImport(text, isCSV) {
+  var idx = clamp(STATE.ui.scheme, 0, STATE.schemes.length - 1);
+  var sc = STATE.schemes[idx], n = 0, objs = [];
+  if (isCSV) {
+    var rows = parseCSV(text);
+    if (!rows.length) { toast(L('CSV is empty', 'CSV 为空', 'CSV が空です')); return; }
+    if (rows[0].length >= 2 && rows.every(function (r) { return r.length <= 2; })) {
+      rows.forEach(function (r) {
+        var k = String(r[0]).trim().replace(/^#/, '');
+        if (!k) return;
+        var v = toNum(String(r[1] || '').trim());
+        if (v != null) { objs.push((function () { var o = {}; o[k] = v; return o; })()); }
+      });
+    } else {
+      var head = rows[0].map(function (x) { return String(x).trim(); });
+      var val = rows[1] || [];
+      head.forEach(function (k, j) {
+        if (!k) return;
+        var v = toNum(val[j]);
+        if (v != null) { var o = {}; o[k] = v; objs.push(o); }
+      });
+    }
+    n = applyObjectsToScheme(sc, objs, sc.cost);
+  } else {
+    var obj = JSON.parse(text);
+    if (obj && obj.schema && String(obj.schema).indexOf('oks-score-export') === 0) { restoreExport(obj); return; }
+    var payloads = pickPayload(obj);
+    var chosen = payloads[0];
+    for (var i = 0; i < payloads.length; i++) {
+      var c = payloads[i];
+      if (c.scheme === sc.id || c.scheme_id === sc.id || c.name === sc.name || c.id === sc.id) { chosen = c; break; }
+    }
+    var flat = [chosen];
+    ['cost', 'life', 'lifecycle', 'kpi', 'metrics', 'result'].forEach(function (k) {
+      if (chosen && chosen[k] && typeof chosen[k] === 'object' && !Array.isArray(chosen[k])) flat.push(chosen[k]);
+    });
+    n = applyObjectsToScheme(sc, flat, sc.cost);
+  }
+  renderSchemes(); recompute();
+  toast(L('Life-table / cost data imported: ' + n + ' fields', '已导入寿命表 / 成本数据：' + n + ' 个字段', '寿命表・コストデータを読み込み：' + n + ' 項目'));
+}
+
+function buildSimTemplate() {
+  return {
+    _note: 'OKS-robot sim v0.3 export template — fill or paste the exported result object',
+    scheme: 'A',
+    boxes_per_hour: null, outbound_boxes_per_hour: null, inbound_boxes_per_hour: null,
+    avg_cycle_time_s: null, avg_wait_time_s: null,
+    robot_utilisation: null, elevator_utilisation: null, station_utilisation: null,
+    avg_queue: null, max_queue: null, boxes_completed: null, order_completion_h: null,
+    fleet_size: null, elevator_count: null,
+    avg_distance_per_box_m: null, avg_loaded_distance_per_box_m: null, avg_empty_distance_per_box_m: null,
+    avg_lifts_per_box: null, avg_loaded_turns_per_box: null, avg_empty_turns_per_box: null, avg_total_turns_per_box: null,
+    avg_energy_per_box_j: null, avg_energy_per_box_wh: null,
+    simulation_hours: null, seed: null, order_set_id: '', layout_id: '',
+    definitions: {
+      turn: 'each 90° change = 1, 180° = 2; loaded when carrying a box',
+      lift: 'one up + one down = 1 lift',
+      distance: 'horizontal robot travel, elevator vertical travel excluded',
+      energy: 'distance × J/m + lifts × J/lift + turns × J/turn'
+    }
+  };
+}
+
+function buildCostTemplateCSV() {
+  var keys = ['capex_base', 'maintenance_pct', 'installation_cost', 'replacement_cost_10y',
+    'labour_fte', 'baseline_saving', 'mtbf_h', 'mttr_h', 'availability_pct', 'annual_downtime_h',
+    'maintenance_interval_h', 'preventive_maintenance_h_per_year', 'critical_spare_count',
+    'single_point_failures', 'fault_rate_per_1000h', 'diagnostics_coverage_pct',
+    'module_replacement_time_min', 'warranty_years', 'condition_monitoring_coverage_pct',
+    'spare_parts_ratio', 'battery_replacement_count', 'commissioning_time_days',
+    'floor_space_m2', 'cost_uncertainty_pct', 'peak_power_kw', 'regenerative_share_pct',
+    'battery_cycles_per_year', 'energy_efficiency_ratio', 'idle_energy_share_pct',
+    'max_throughput_expansion_pct', 'fleet_expansion_max_robots', 'changeover_time_min',
+    'sku_capacity', 'layout_flexibility_score', 'commissioning_modularity_score',
+    'software_integration_effort_days', 'multi_temperature_support', 'safety_pl_level',
+    'ce_conformity', 'emergency_stop_response_ms', 'fire_suppression_ready',
+    'operator_training_hours', 'noise_db'];
+  return 'key,value\n' + keys.map(function (k) { return k + ','; }).join('\n') + '\n';
+}
+
+function buildExport() {
+  var d = STATE.dict, res = STATE.results;
+  return {
+    schema: 'oks-score-export/1.0',
+    tool: 'OKS-robot Scheme Scoring Tool v0.1',
+    generated: new Date().toISOString(),
+    evidence_only: true,
+    dictionary: {
+      dict_id: d.dict_id, version: d.version, status: d.status,
+      weights_lock_id: d.weights_lock_id, source: d.source, updated: d.updated,
+      groups: d.groups, metric_count: d.metrics.length
+    },
+    dict: d,
+    scenario: STATE.scenario,
+    schemes: STATE.schemes.map(function (s) {
+      return { id: s.id, name: s.name, demo: !!s.demo, sim: s.sim, cost: s.cost, values: s.values, unknown: s.unknown };
+    }),
+    results: res.rows.map(function (r) {
+      var o = {
+        scheme: r.id, name: r.name, status: r.status, rank: r.rank,
+        total_score: Number(r.total.toFixed(4)),
+        group_scores: {}, completeness: r.completeness, effective_group_weight: r.gwSum,
+        gates: r.gates.map(function (g) { return { metric: g.id, key: g.key, raw: g.raw, result: g.res }; }),
+        metrics: {}
+      };
+      STATE.dict.groups.forEach(function (g) { o.group_scores[g.id] = r.groupScore[g.id] == null ? null : Number(r.groupScore[g.id].toFixed(4)); });
+      STATE.dict.metrics.forEach(function (m) {
+        var c = r.metric[m.id] || {};
+        o.metrics[m.id] = {
+          key: m.key, group: m.group, raw: c.raw == null ? null : c.raw,
+          normalised: c.avail ? Number(c.norm.toFixed(4)) : null,
+          effective_weight: c.avail ? Number(c.effW.toFixed(4)) : 0,
+          contribution: c.avail ? Number(c.contrib.toFixed(4)) : 0,
+          available: !!c.avail
+        };
+      });
+      o.cost = {
+        capex_total: r.bag.capex_total, energy_cost_10y: r.bag.energy_cost_10y,
+        maintenance_cost_10y: r.bag.maintenance_cost_10y, replacement_cost_10y: r.bag.replacement_cost_10y,
+        tco_10y: r.bag.tco_10y, total_boxes_10y: r.bag.total_boxes_10y, cost_per_box: r.bag.cost_per_box,
+        net_benefit_yr: r.bag.net_benefit_yr, payback_years: r.bag.payback_years, roi_10y: r.bag.roi_10y,
+        mode: r.bag.roi_10y == null ? 'cost-only' : 'full'
+      };
+      return o;
+    }),
+    definitions: {
+      normalisation: 'minmax across schemes, or target-value (100 - 100*|v-target|/tol), clamped 0..100',
+      total_score: 'sum(normalised * effective_weight) / 100-scale, max 100',
+      effective_weight: '(group weight / sum used group weights) * (intra weight / sum available intra weights) * 100',
+      unknown: 'excluded from score, weight renormalised; gate unknown -> conditional, not ranked',
+      gate: 'evaluated before scoring; any fail -> eliminated',
+      tco: 'capex + maintenance_10y + energy_10y + replacement_10y, undiscounted, CNY',
+      roi: 'blank when no financial baseline (cost-only)'
+    }
+  };
+}
+
+function restoreExport(obj) {
+  if (obj.dictionary && Array.isArray(obj.dictionary.groups)) {
+    /* dictionary metadata only in export; keep current dictionary metrics unless full dict present */
+  }
+  if (obj.dict && Array.isArray(obj.dict.metrics)) {
+    var v = validateDict(obj.dict);
+    if (v.errs.length) { toast(L('Invalid dictionary in file', '文件中的字典无效', 'ファイル内の辞書が無効です')); return; }
+    STATE.dict = obj.dict; STATE.dictOrigin = 'imported';
+  }
+  if (obj.scenario) STATE.scenario = Object.assign(defaultScenario(), obj.scenario);
+  if (Array.isArray(obj.schemes) && obj.schemes.length) {
+    STATE.schemes = obj.schemes.map(function (s, i) {
+      return {
+        id: s.id || String.fromCharCode(65 + i), name: s.name || ('Scheme ' + (s.id || i)),
+        color: s.color || COLORS[i % COLORS.length], demo: !!s.demo,
+        sim: s.sim || {}, cost: s.cost || {}, values: s.values || {}, unknown: s.unknown || []
+      };
+    });
+  }
+  STATE.ui.scheme = 0;
+  renderAll();
+  toast(L('Scoring export restored', '已恢复评分导出文件', '評価エクスポートを復元しました'));
+}
+
+/* ---------- persistence ---------- */
+var SAVE_KEY = 'oks-score-v01';
+var saveTimer = null;
+function saveState() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function () {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        lang: STATE.lang, dict: STATE.dict, scenario: STATE.scenario,
+        schemes: STATE.schemes, ui: STATE.ui, dictOrigin: STATE.dictOrigin
+      }));
+    } catch (e) { }
+  }, 350);
+}
+function loadState() {
+  try {
+    var raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    var s = JSON.parse(raw);
+    if (!s || !s.dict || !Array.isArray(s.dict.metrics)) return false;
+    STATE.lang = s.lang || 'zh';
+    STATE.dict = s.dict;
+    STATE.scenario = Object.assign(defaultScenario(), s.scenario || {});
+    STATE.schemes = (s.schemes || []).map(function (x, i) {
+      return {
+        id: x.id, name: x.name, color: x.color || COLORS[i % COLORS.length], demo: !!x.demo,
+        sim: x.sim || {}, cost: x.cost || {}, values: x.values || {}, unknown: x.unknown || []
+      };
+    });
+    if (!STATE.schemes.length) STATE.schemes = defaultSchemes();
+    STATE.ui = Object.assign(STATE.ui, s.ui || {});
+    STATE.dictOrigin = s.dictOrigin || 'placeholder';
+    return true;
+  } catch (e) { return false; }
+}
+
+/* ---------- orchestration ---------- */
+function recompute() {
+  STATE.results = computeAll();
+  STATE.sensitivity = null;
+  renderHead();
+  if (STATE.ui.tab === 'results') renderResults();
+  if (STATE.ui.tab === 'cost') renderCost();
+  if (STATE.ui.tab === 'tradeoff') renderTradeoff();
+  if (STATE.ui.tab === 'sensitivity') renderSensitivity();
+  saveState();
+}
+
+function renderAll() {
+  STATE.results = computeAll();
+  renderHead(); renderTabs(); renderDict(); renderSchemes(); renderResults(); renderCost(); renderTradeoff(); renderDoc();
+  if (STATE.ui.tab === 'sensitivity') renderSensitivity(); else renderSensitivitySkeleton();
+  saveState();
+}
+
+function renderSensitivitySkeleton() {
+  if (STATE.sensitivity) { renderSensitivity(); return; }
+  el('sensHost').innerHTML = '<section class="card"><div class="card-b" style="font-size:12.5px;color:#5d6b7d">' +
+    L('Sensitivity runs when this tab is opened or before printing.', '敏感性在本页打开或打印前计算。', '感度分析はこのタブを開いた時、または印刷前に計算します。') + '</div></section>';
+}
+
+function addScheme() {
+  var idx = clamp(STATE.ui.scheme, 0, STATE.schemes.length - 1);
+  var src = STATE.schemes[idx];
+  var used = STATE.schemes.map(function (s) { return s.id; });
+  var letter = 'A';
+  for (var i = 0; i < 26; i++) {
+    var c = String.fromCharCode(65 + i);
+    if (used.indexOf(c) < 0) { letter = c; break; }
+  }
+  var copy = deep({ sim: src.sim, cost: src.cost, values: src.values, unknown: src.unknown });
+  STATE.schemes.push({
+    id: letter,
+    name: letter + ' · ' + L('copy of ', '复制自 ', 'コピー元 ') + src.id,
+    color: COLORS[STATE.schemes.length % COLORS.length],
+    demo: false, sim: copy.sim, cost: copy.cost, values: copy.values, unknown: copy.unknown
+  });
+  STATE.ui.scheme = STATE.schemes.length - 1;
+  renderAll();
+  toast(L('Scheme added (copy of ' + src.id + ')', '已添加方案（复制自 ' + src.id + '）', '方案を追加（' + src.id + ' のコピー）'));
+}
+
+function delScheme() {
+  if (STATE.schemes.length <= 1) { toast(L('At least one scheme must remain', '至少保留一个方案', '最低1方案は必要です')); return; }
+  var idx = clamp(STATE.ui.scheme, 0, STATE.schemes.length - 1);
+  var nm = STATE.schemes[idx].name;
+  if (!confirm(L('Delete scheme "' + nm + '"?', '删除方案“' + nm + '”？', '方案「' + nm + '」を削除しますか？'))) return;
+  STATE.schemes.splice(idx, 1);
+  STATE.ui.scheme = clamp(idx, 0, STATE.schemes.length - 1);
+  renderAll();
+}
+
+/* ---------- events ---------- */
+function bindEvents() {
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-tab],[data-act]') : null;
+    if (!t) return;
+    if (t.hasAttribute('data-tab')) { showTab(t.getAttribute('data-tab')); return; }
+    var act = t.getAttribute('data-act');
+    var idx = clamp(STATE.ui.scheme, 0, STATE.schemes.length - 1);
+    if (act === 'sel') { STATE.ui.scheme = Number(t.getAttribute('data-i')); renderSchemes(); renderHead(); saveState(); }
+    else if (act === 'add') addScheme();
+    else if (act === 'del') delScheme();
+    else if (act === 'dict-import') el('dictIn').click();
+    else if (act === 'dict-download') download('评分指标字典_' + STATE.dict.version + '.json', JSON.stringify(STATE.dict, null, 2));
+    else if (act === 'dict-reset') {
+      if (!confirm(L('Restore the built-in placeholder dictionary? Imported dictionary will be discarded.',
+        '恢复内置占位字典？已导入的字典将被丢弃。', '内蔵の暫定辞書に戻しますか？読み込んだ辞書は破棄されます。'))) return;
+      STATE.dict = placeholderDict(); STATE.dictOrigin = 'placeholder';
+      STATE.ui.metricGroup = 'all'; renderAll();
+      toast(L('Placeholder dictionary restored', '已恢复占位字典', '暫定辞書に戻しました'));
+    }
+    else if (act === 'scn-reset') { STATE.scenario = defaultScenario(); renderSchemes(); recompute(); toast(L('Scenario reset', '场景参数已恢复默认', 'シナリオを既定値に戻しました')); }
+    else if (act === 'imp-sim') { PENDING = 'sim'; el('fileIn').accept = '.json,application/json'; el('fileIn').click(); }
+    else if (act === 'imp-cost') { PENDING = 'cost'; el('fileIn').accept = '.json,.csv,application/json,text/csv'; el('fileIn').click(); }
+    else if (act === 'tpl-sim') download('sim_template_' + STATE.schemes[idx].id + '.json', JSON.stringify(buildSimTemplate(), null, 2));
+    else if (act === 'tpl-cost') download('cost_template_' + STATE.schemes[idx].id + '.csv', buildCostTemplateCSV(), 'text/csv;charset=utf-8');
+    else if (act === 'clear') {
+      if (!confirm(L('Clear all data of this scheme (sim, cost, overrides, unknown flags)?',
+        '清空本方案的全部数据（仿真、成本、覆盖、未知标记）？', 'この方案の全データ（シミュレーション・コスト・上書き・unknown）を消去しますか？'))) return;
+      STATE.schemes[idx].sim = {}; STATE.schemes[idx].cost = {};
+      STATE.schemes[idx].values = {}; STATE.schemes[idx].unknown = [];
+      renderAll();
+    }
+    else if (act === 'reset-demo') {
+      if (!confirm(L('Replace all schemes with the A/B/C demo data?', '用 A/B/C 示例数据替换所有方案？', 'A/B/C の DEMO データで全方案を置き換えますか？'))) return;
+      STATE.schemes = defaultSchemes(); STATE.scenario = defaultScenario(); STATE.ui.scheme = 0;
+      renderAll(); toast(L('Demo data restored', '已恢复示例数据', 'DEMO データを復元しました'));
+    }
+    else if (act === 'export-json') {
+      download('OKS-robot_评分结果_v0.1_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(buildExport(), null, 2));
+      toast(L('Results exported', '已导出结果 JSON', '結果 JSON を出力しました'));
+    }
+    else if (act === 'print') {
+      STATE.sensitivity = null;
+      renderResults(); renderCost(); renderTradeoff(); renderSensitivity();
+      setTimeout(function () { window.print(); }, 250);
+    }
+    else if (act === 'lang') {
+      STATE.lang = t.getAttribute('data-lang');
+      STATE.sensitivity = null;
+      renderAll();
+      var bs = document.querySelectorAll('.lang button');
+      for (var i = 0; i < bs.length; i++) bs[i].className = bs[i].getAttribute('data-lang') === STATE.lang ? 'on' : '';
+    }
+  });
+
+  document.querySelectorAll('.lang button').forEach(function (b) {
+    b.addEventListener('click', function () { b.setAttribute('data-act', 'lang'); });
+  });
+
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var idx = clamp(STATE.ui.scheme, 0, STATE.schemes.length - 1);
+    var sc = STATE.schemes[idx];
+    if (t.hasAttribute('data-scn')) {
+      var k = t.getAttribute('data-scn');
+      var v = toNum(t.value);
+      STATE.scenario[k] = v == null ? 0 : v;
+      debounceRecompute();
+    } else if (t.hasAttribute('data-fin')) {
+      var k2 = t.getAttribute('data-fin');
+      var v2 = toNum(t.value);
+      if (v2 == null) delete sc.cost[k2]; else sc.cost[k2] = v2;
+      debounceRecompute();
+    } else if (t.hasAttribute('data-ov')) {
+      var k3 = t.getAttribute('data-ov');
+      var v3 = toNum(t.value);
+      if (v3 == null) delete sc.values[k3]; else sc.values[k3] = v3;
+      debounceRecompute();
+    } else if (t.hasAttribute('data-name')) {
+      sc.name = t.value;
+      debounceRecompute();
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || !t.hasAttribute) return;
+    var idx = clamp(STATE.ui.scheme, 0, STATE.schemes.length - 1);
+    var sc = STATE.schemes[idx];
+    if (t.hasAttribute('data-unk')) {
+      var k = t.getAttribute('data-unk');
+      var arr = sc.unknown || [];
+      if (t.checked) { if (arr.indexOf(k) < 0) arr.push(k); }
+      else { arr = arr.filter(function (x) { return x !== k; }); }
+      sc.unknown = arr;
+      renderSchemes(); recompute();
+    }
+  });
+
+  el('fileIn').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var type = PENDING;
+    var rd = new FileReader();
+    rd.onload = function () {
+      try {
+        if (type === 'sim') handleSimImport(JSON.parse(rd.result));
+        else handleCostImport(rd.result, /\.csv$/i.test(f.name));
+      } catch (err) {
+        toast(L('Import failed: ', '导入失败：', '読み込み失敗：') + err.message);
+      }
+      el('fileIn').value = '';
+    };
+    rd.readAsText(f);
+  });
+
+  el('dictIn').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      try {
+        var d = JSON.parse(rd.result);
+        if (d && d.schema && String(d.schema).indexOf('oks-score-export') === 0) { restoreExport(d); return; }
+        var v = validateDict(d);
+        if (v.errs.length) {
+          toast(L('Dictionary rejected: ', '字典被拒绝：', '辞書を拒否：') + v.errs.slice(0, 3).join('; '));
+          return;
+        }
+        STATE.dict = d;
+        STATE.dictOrigin = 'imported';
+        STATE.ui.metricGroup = 'all';
+        /* re-map scheme unknown keys that no longer exist is unnecessary: unknown is by key */
+        renderAll();
+        toast(L('Dictionary imported: ' + d.metrics.length + ' metrics / ' + d.groups.length + ' groups',
+          '已导入字典：' + d.metrics.length + ' 项指标 / ' + d.groups.length + ' 组',
+          '辞書を読み込み：' + d.metrics.length + ' 指標 / ' + d.groups.length + ' グループ'));
+      } catch (err) {
+        toast(L('Dictionary import failed: ', '字典导入失败：', '辞書の読み込み失敗：') + err.message);
+      }
+      el('dictIn').value = '';
+    };
+    rd.readAsText(f);
+  });
+}
+
+var debTimer = null;
+function debounceRecompute() {
+  clearTimeout(debTimer);
+  debTimer = setTimeout(function () { recompute(); }, 260);
+}
+
+/* ---------- init ---------- */
+(function init() {
+  if (!loadState()) {
+    STATE.dict = placeholderDict();
+    STATE.scenario = defaultScenario();
+    STATE.schemes = defaultSchemes();
+  }
+  var bs = document.querySelectorAll('.lang button');
+  for (var i = 0; i < bs.length; i++) {
+    bs[i].className = bs[i].getAttribute('data-lang') === STATE.lang ? 'on' : '';
+    bs[i].setAttribute('data-act', 'lang');
+  }
+  bindEvents();
+  renderAll();
+  showTab(STATE.ui.tab || 'dict');
+  el('foot').textContent = L(
+    'OKS-robot scheme scoring tool v0.1 · 2026-12-20 · SE system engineer · evidence only, no automatic selection · dictionary ' +
+    STATE.dict.dict_id + ' ' + STATE.dict.version + ' · weights lock ' + (STATE.dict.weights_lock_id || '—'),
+    'OKS-robot 机器人方案评分工具 v0.1 · 2026-12-20 · SE 系统工程师 · 仅提供证据，不自动选型 · 字典 ' +
+    STATE.dict.dict_id + ' ' + STATE.dict.version + ' · 权重锁定 ' + (STATE.dict.weights_lock_id || '—'),
+    'OKS-robot 方案評価ツール v0.1 · 2026-12-20 · SE システムエンジニア · 根拠のみ、自動選定なし · 辞書 ' +
+    STATE.dict.dict_id + ' ' + STATE.dict.version + ' · 重み固定 ' + (STATE.dict.weights_lock_id || '—'));
+  window.OKS_SCORE = {
+    state: STATE,
+    compute: computeAll,
+    sensitivity: runSensitivity,
+    exportJSON: buildExport,
+    importDict: function (d) {
+      var v = validateDict(d);
+      if (v.errs.length) return v.errs;
+      STATE.dict = d; renderAll(); return v;
+    },
+    render: renderAll,
+    loadDemo: function () { STATE.schemes = defaultSchemes(); STATE.scenario = defaultScenario(); renderAll(); }
+  };
+})();
+</script>
+</body>
+</html>
