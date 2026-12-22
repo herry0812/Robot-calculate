@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OKS-4W 四向穿梭车 · 客户关注点清单（中文确认稿 v0.1）</title>
+<style>
+  :root{
+    --bg:#f2f3f5;
+    --card:#ffffff;
+    --ink:#22262b;
+    --ink-2:#4b535c;
+    --ink-3:#79828c;
+    --line:#e4e7eb;
+    --line-2:#d5dae0;
+    --head:#eef1f4;
+    --accent:#2f6f8f;
+    --accent-soft:#eaf2f6;
+    --warn:#8a5a00;
+    --warn-soft:#fdf6e7;
+    --stop:#a03b2e;
+    --stop-soft:#fbeeec;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    font-size:14px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1280px;margin:0 auto;padding:28px 20px 80px;}
+  .doc{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:34px 38px 42px;
+    box-shadow:0 1px 3px rgba(20,30,40,.05);
+  }
+  header.top{border-bottom:2px solid var(--line-2);padding-bottom:18px;margin-bottom:24px;}
+  .eyebrow{font-size:12px;letter-spacing:.12em;color:var(--ink-3);text-transform:uppercase;margin-bottom:8px;}
+  h1{font-size:23px;line-height:1.4;margin:0 0 10px;font-weight:650;letter-spacing:.01em;}
+  .sub{font-size:13.5px;color:var(--ink-2);margin:0;}
+  .badges{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;}
+  .badge{font-size:11.5px;padding:3px 9px;border-radius:20px;border:1px solid var(--line-2);color:var(--ink-2);background:#fafbfc;}
+  .badge.draft{background:var(--warn-soft);border-color:#efdfba;color:var(--warn);}
+  .badge.scope{background:var(--accent-soft);border-color:#cfe2ec;color:var(--accent);}
+
+  table.meta{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:18px;}
+  table.meta th,table.meta td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;}
+  table.meta th{background:#f7f8fa;font-weight:600;color:var(--ink-2);width:96px;white-space:nowrap;}
+
+  h2{font-size:16.5px;margin:38px 0 14px;padding-left:11px;border-left:4px solid var(--accent);line-height:1.4;font-weight:650;}
+  h3{font-size:14px;margin:22px 0 8px;color:var(--ink);font-weight:650;}
+  p{margin:8px 0;}
+  ul,ol{margin:8px 0;padding-left:22px;}
+  li{margin:4px 0;}
+  .muted{color:var(--ink-3);}
+  .small{font-size:12.5px;}
+
+  .note{
+    background:#f7f8fa;border:1px solid var(--line);border-left:3px solid var(--accent);
+    border-radius:6px;padding:12px 15px;margin:14px 0;font-size:13px;color:var(--ink-2);
+  }
+  .note.warn{background:var(--warn-soft);border-color:#f0e3c4;border-left-color:#c99a2e;}
+  .note.stop{background:var(--stop-soft);border-color:#f0d7d2;border-left-color:var(--stop);}
+  .note b{color:var(--ink);}
+
+  table.grid{width:100%;border-collapse:collapse;font-size:12.3px;margin:10px 0 4px;table-layout:fixed;}
+  table.grid th,table.grid td{border:1px solid var(--line);padding:8px 9px;vertical-align:top;text-align:left;word-break:break-word;}
+  table.grid th{background:var(--head);font-weight:600;color:#3c444d;font-size:12px;line-height:1.5;}
+  table.grid tbody tr:nth-child(even){background:#fafbfc;}
+  table.grid td.id{font-weight:650;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums;}
+  table.grid td.name{font-weight:600;}
+  table.grid td.risk{color:#6b5940;}
+  table.grid td .u{color:var(--ink-3);}
+
+  .toc{columns:2;column-gap:34px;font-size:13px;margin-top:8px;}
+  .toc a{color:var(--ink-2);text-decoration:none;display:block;padding:3px 0;border-bottom:1px dotted #e8ebee;}
+  .toc a:hover{color:var(--accent);}
+  .toc span.n{display:inline-block;width:26px;color:var(--ink-3);font-variant-numeric:tabular-nums;}
+
+  .dim-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+  .tag{font-size:11px;padding:2px 7px;border-radius:4px;background:var(--accent-soft);color:var(--accent);border:1px solid #cfe2ec;}
+  .tag.add{background:var(--warn-soft);color:var(--warn);border-color:#efdfba;}
+
+  .foot{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);}
+  @media print{
+    body{background:#fff;}
+    .wrap{max-width:none;padding:0;}
+    .doc{border:none;box-shadow:none;padding:0;}
+    h2{page-break-after:avoid;}
+    table.grid{page-break-inside:auto;}
+    table.grid tr{page-break-inside:avoid;}
+    .toc{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="doc">
+
+<header class="top">
+  <div class="eyebrow">Product Requirements · Step 1 · Customer Concern Inventory</div>
+  <h1>仓储物流四向穿梭车（OKS-4W）客户关注点清单<br><span class="muted" style="font-weight:400;font-size:16px;">含「待咨询清单」· 中文确认稿</span></h1>
+  <p class="sub">用途：与用户确认"客户到底关心什么、用什么指标衡量、还需要向客户收集哪些数据"，确认通过后再进入正式需求文档（PRD）。</p>
+  <div class="badges">
+    <span class="badge draft">状态：待用户确认（Draft）</span>
+    <span class="badge">版本 v0.1 · 2026-12-19</span>
+    <span class="badge scope">阶段：只读分析 · 不写 PRD · 不做结构/电气设计</span>
+    <span class="badge">责任角色：产品经理（硬件产品方向）</span>
+  </div>
+
+  <table class="meta">
+    <tr><th>交付物</th><td>客户关注点清单（含待咨询清单）中文确认稿</td><th>项目代号</th><td>OKS-4W（暂用，可改）</td></tr>
+    <tr><th>归档路径</th><td>deliverables/product/OKS-4W/2026-12-19/</td><th>GitHub 归档</th><td>待仓库授权后补录 herry0812/Robot-calculate</td></tr>
+    <tr><th>验收方式</th><td colspan="3">由用户确认，不由作者自验；技术判断项全部转入待咨询清单，由团队助理协调系统/机械/电气工程师答复</td></tr>
+    <tr><th>版本规则</th><td colspan="3">后续每次更新另存新版本（<code>客户关注点清单_v&lt;主版本&gt;.&lt;次版本&gt;_&lt;YYYY-MM-DD&gt;</code>），不覆盖旧版；正式版按团队三语规范（英文为主，中文、日文逐行小字）</td></tr>
+  </table>
+</header>
+
+<div class="note">
+<b>一句话结论：</b>客户买四向穿梭车，本质是在买"<b>单位货位的 10 年总成本</b>"和"<b>不中断的出入库能力</b>"。因此本清单以"空间密度—吞吐履约—可靠性—10 年 TCO"为主干，其余维度都是影响这四个主干变量的约束条件。所有技术可达值一律不预设，改为向系统/机械/电气提问。
+</div>
+
+<h2 id="toc">目录</h2>
+<div class="toc">
+  <a href="#boundary"><span class="n">0</span>本阶段边界与不做的事</a>
+  <a href="#assume"><span class="n">1</span>场景前提与假设（待确认）</a>
+  <a href="#overview"><span class="n">2</span>维度总览与增删说明</a>
+  <a href="#dA"><span class="n">A</span>空间与存储密度</a>
+  <a href="#dB"><span class="n">B</span>出入库效率与订单履约</a>
+  <a href="#dC"><span class="n">C</span>SKU 与订单结构适配</a>
+  <a href="#dD"><span class="n">D</span>初始投资与 10 年总成本</a>
+  <a href="#dE"><span class="n">E</span>可靠性与可用率</a>
+  <a href="#dF"><span class="n">F</span>运维与服务保障</a>
+  <a href="#dG"><span class="n">G</span>安全与合规</a>
+  <a href="#dH"><span class="n">H</span>部署、扩展与交付</a>
+  <a href="#dI"><span class="n">I</span>系统集成与信息接口</a>
+  <a href="#dJ"><span class="n">J</span>能耗与可持续</a>
+  <a href="#cost"><span class="n">3</span>成本专章：CAPEX / OPEX / 10 年 TCO</a>
+  <a href="#ask"><span class="n">4</span>待咨询清单（系统 / 机械 / 电气）</a>
+  <a href="#decide"><span class="n">5</span>需用户拍板的决策点</a>
+  <a href="#next"><span class="n">6</span>下一步与版本计划</a>
+</div>
+
+<h2 id="boundary">0 · 本阶段边界与不做的事</h2>
+<table class="grid">
+  <colgroup><col style="width:22%"><col style="width:78%"></colgroup>
+  <tr><th>本阶段做</th><th>本阶段不做（明确排除，避免范围蔓延）</th></tr>
+  <tr>
+    <td>
+      <ul style="margin:0;padding-left:18px;">
+        <li>从客户视角整理关注点与衡量指标</li>
+        <li>列出需向客户收集的数据</li>
+        <li>指出常见取舍与风险</li>
+        <li>把技术不确定项转为问题清单</li>
+        <li>给出成本口径与假设框架（不含价格）</li>
+      </ul>
+    </td>
+    <td>
+      <ul style="margin:0;padding-left:18px;">
+        <li>不写完整 PRD、不定义具体功能规格与验收细则</li>
+        <li>不做结构方案、不做器件选型、不签板级方案</li>
+        <li>不给速度/载重/精度/寿命等"技术可达值"结论（属机械/电气/系统判断）</li>
+        <li>不报价、不编造价格与成本数字</li>
+        <li>不涉及软件与算法方案（本体团队不承担）</li>
+        <li>不修改仓库、不对外发送</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+<h2 id="assume">1 · 场景前提与假设（待确认）</h2>
+<p class="small">以下前提用于界定清单的适用范围。若前提不同，关注点的权重会显著变化（例如料箱式与托盘式的关注点结构差异很大）。</p>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:26%"><col style="width:34%"><col style="width:34%"></colgroup>
+  <tr><th>#</th><th>假设项</th><th>当前暂定前提</th><th>若前提变化的影响 / 待确认</th></tr>
+  <tr><td class="id">A-1</td><td class="name">货物形态</td><td>以托盘（含笼车/周转箱整托）为主的密集存储；同时保留料箱式的兼容讨论</td><td>料箱式的关注点更偏"拆零拣选效率""SKU 数""货位精度"，密度与吞吐口径完全不同 → <b>需用户先定主攻形态</b></td></tr>
+  <tr><td class="id">A-2</td><td class="name">系统组成</td><td>四向车 + 货架 + 提升机/换层 + 输送线 + 充电位 + WCS/WMS（软件不在本团队范围）</td><td>若客户只需单机或只需本体，则"系统可用率""集成责任"两项可大幅简化</td></tr>
+  <tr><td class="id">A-3</td><td class="name">客户类型</td><td>自建仓的货主企业或第三方物流（3PL），有明确投资回收要求</td><td>3PL 更关心单位操作成本与柔性；货主更关心峰值保障与合规</td></tr>
+  <tr><td class="id">A-4</td><td class="name">评估视角</td><td>客户决策链：仓储运营负责人 + 财务/投资 + IT + EHS/安全</td><td>不同决策人关注点不同，需在正式需求文档中做"关注点—决策人"映射</td></tr>
+  <tr><td class="id">A-5</td><td class="name">气候与场地</td><td>常温库为主，冷库（冷藏/冷冻）作为可选场景单独评估</td><td>冷库会改变电池、润滑、材料与消防方案，属于不可逆的配置分叉</td></tr>
+</table>
+<div class="note warn">
+<b>待确认（用户）：</b>上表 5 条前提中，<b>A-1 货物形态</b>与 <b>A-5 是否覆盖冷库</b>直接决定后续需求文档的写法，建议优先拍板；其余可在正式版中作为"适用范围"章节保留。
+</div>
+
+<h2 id="overview">2 · 维度总览与增删说明</h2>
+<p class="small">共 10 个维度、42 个关注点。每个关注点固定四要素：<b>客户为什么关心 → 可量化指标（含单位）→ 需向客户收集的数据 → 常见取舍/风险</b>。</p>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:17%"><col style="width:38%"><col style="width:22%"><col style="width:18%"></colgroup>
+  <tr><th>维</th><th>维度</th><th>客户语言里真正在问的问题</th><th>来源</th><th>主要承接角色</th></tr>
+  <tr><td class="id">A</td><td class="name">空间与存储密度</td><td>"同样的库，你能让我多放多少货？"</td><td>用户举例（仓库存储密度、仓库面积）</td><td>系统 / 机械</td></tr>
+  <tr><td class="id">B</td><td class="name">出入库效率与订单履约</td><td>"大促那天，你还能按时发完货吗？"</td><td>用户举例（出入库效率）</td><td>系统 / 机械</td></tr>
+  <tr><td class="id">C</td><td class="name">SKU 与订单结构适配</td><td>"我的货这么杂，这套系统撑得住吗？"</td><td>用户举例（SKU 成本）</td><td>产品 / 系统</td></tr>
+  <tr><td class="id">D</td><td class="name">初始投资与 10 年总成本</td><td>"十年下来，一个货位一年到底花多少钱？"</td><td>用户举例（成本、10 年总成本）</td><td>产品 / 商务</td></tr>
+  <tr><td class="id">E</td><td class="name">可靠性与可用率</td><td>"它会不会三天两头停？停了损失谁担？"</td><td>用户举例（整机可靠性）</td><td>系统 / 机械 / 电气</td></tr>
+  <tr><td class="id">F</td><td class="name">运维与服务保障</td><td>"坏了谁修、多久到、备件贵不贵？"</td><td>新增</td><td>产品 / 电气</td></tr>
+  <tr><td class="id">G</td><td class="name">安全与合规</td><td>"出了事谁负责？消防能验收吗？"</td><td>新增</td><td>系统 / 机械 / 电气</td></tr>
+  <tr><td class="id">H</td><td class="name">部署、扩展与交付</td><td>"多久能上线？以后扩产要不要推倒重来？"</td><td>新增</td><td>产品 / 系统</td></tr>
+  <tr><td class="id">I</td><td class="name">系统集成与信息接口</td><td>"能不能接上我现有的 WMS？谁负责总集成？"</td><td>新增</td><td>系统（软件由外部承担）</td></tr>
+  <tr><td class="id">J</td><td class="name">能耗与可持续</td><td>"电费多少？碳指标能不能交差？"</td><td>新增</td><td>电气 / 机械</td></tr>
+</table>
+<div class="note">
+<b>增删理由：</b>
+<ul style="margin:6px 0 0;">
+  <li><b>保留用户列举的 5 类</b>（密度、面积、效率、SKU、成本）为 A/B/C/D 主干；"仓库面积"未单列，已并入 A1（单位面积货位密度）与 A4（场地适应性），避免与密度重复计数。</li>
+  <li><b>拆出 E 可靠性</b>为用户明确强调项，独立成维并细分为"整机可靠性 / 系统可用率 / 失效后果 / 可观测性"，因为客户口中的"可靠"往往混合了这三个不同概念，混用会导致后期验收争议。</li>
+  <li><b>新增 F 运维与服务</b>：10 年 TCO 中增长最快、最容易被报价漏掉的部分是服务与备件，不单列必然低估。</li>
+  <li><b>新增 G 安全与合规</b>：密集库消防方案与认证缺项会导致"设备做好了但不能验收"，是项目级否决项，不能放进"其他"。</li>
+  <li><b>新增 H 部署与扩展</b>：客户的真实约束常是"上线时间"和"分期投资"，而非技术参数；这部分是范围与合同风险高发区。</li>
+  <li><b>新增 I 系统集成</b>：本体团队不做软件，因此必须先把"接口与责任边界"摆到台面上，否则后续无法界定交付范围。</li>
+  <li><b>新增 J 能耗</b>：既是 OPEX 组成，也越来越多是客户 ESG/招标的硬指标；对冷库场景影响尤大。</li>
+  <li><b>暂不单列</b>：品牌与案例背书、付款条件、融资租赁——属商务范畴，不进产品需求表，仅在 D4 备注联动。</li>
+</ul>
+</div>
+
+<h2 id="dA">A · 空间与存储密度</h2>
+<div class="dim-head"><span class="tag">来源：用户举例</span><span class="tag">权重：高</span></div>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:15%"><col style="width:22%"><col style="width:21%"><col style="width:19%"><col style="width:18%"></colgroup>
+  <tr><th>#</th><th>客户关注点</th><th>客户为什么关心</th><th>可量化指标（单位）</th><th>需向客户收集的数据</th><th>常见取舍 / 风险</th></tr>
+  <tr>
+    <td class="id">A1</td><td class="name">单位面积 / 体积存储密度</td>
+    <td>租金与土地是刚性支出；同面积多装货，直接摊薄单位货位成本，是投资回收的第一杠杆。</td>
+    <td>货位密度（托/㎡、箱/㎡）；容积利用率（%）；巷道占比（%）；有效存储面积占比（%）</td>
+    <td>仓库平面图与柱网、梁下净高、消防分区、目标总库位数、货物单元外形尺寸与重量分布</td>
+    <td>密度↑ → 巷道变窄、单机通行与拣选受限、造价↑；消防与检修通道要求会压掉理论密度；提升机/输送线常成为密度瓶颈而非车本身</td>
+  </tr>
+  <tr>
+    <td class="id">A2</td><td class="name">货物单元与容器适配</td>
+    <td>尺寸/重量边界不匹配会造成货位浪费、卡阻与掉落，是被低估的隐性成本与事故源。</td>
+    <td>适配尺寸范围（mm）；适配载重范围（kg）；货位尺寸公差（mm）；混用容器比例（%）；超尺寸/超重货占比（%）</td>
+    <td>现有托盘与料箱清单（尺寸、重量分布、材质、变形量、破损率）；是否木/塑/钢混用；最大与最小货物外形；单托最大重量</td>
+    <td>兼容范围放宽 → 结构强度与成本↑；收紧 → 存量容器需改造或更换；木托盘受潮变形是现场卡阻与掉落的常见根因</td>
+  </tr>
+  <tr>
+    <td class="id">A3</td><td class="name">竖向层数与净高利用</td>
+    <td>层高是"近乎免费"的库容来源，但受提升机能力与消防限制，是密度谈判中最容易高估的一项。</td>
+    <td>支持层数（层）；提升高度（m）；单层净高（mm）；顶层安全余量（mm）；层高与库容对应关系（托/层）</td>
+    <td>梁下净高、屋面结构与喷淋高度、目标层数、库区是否分期加层</td>
+    <td>层数↑ → 提升机成节拍瓶颈、喷淋与排烟布置受限、故障点与造价↑；顶层余量不足会导致无法检修</td>
+  </tr>
+  <tr>
+    <td class="id">A4</td><td class="name">场地与环境适应性</td>
+    <td>温湿度、地坪、洁净/防爆要求直接改变设备配置与寿命；冷库场景还会把"库容"变成"冷量成本"。</td>
+    <td>工作温度（℃）；相对湿度（%RH）；结露/结霜工况；地坪平整度（mm/m）；地坪承载力（kN/㎡）；防护等级（IP）；洁净/防爆等级</td>
+    <td>各库区温湿度曲线与分区（常温/冷藏/冷冻）；地坪检测报告；柱距与地面高差；既有消防方案；是否有洁净或防爆要求</td>
+    <td>低温 → 电池容量衰减、润滑与密封失效、材料脆性、结露短路；造价与维护成本上升；地坪整改工期长且不可逆</td>
+  </tr>
+</table>
+
+<h2 id="dB">B · 出入库效率与订单履约</h2>
+<div class="dim-head"><span class="tag">来源：用户举例</span><span class="tag">权重：高</span></div>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:15%"><col style="width:22%"><col style="width:21%"><col style="width:19%"><col style="width:18%"></colgroup>
+  <tr><th>#</th><th>客户关注点</th><th>客户为什么关心</th><th>可量化指标（单位）</th><th>需向客户收集的数据</th><th>常见取舍 / 风险</th></tr>
+  <tr>
+    <td class="id">B1</td><td class="name">吞吐能力（入库/出库）</td>
+    <td>吞吐不足 = 爆仓、超时罚款、临时外租；吞吐过剩 = 投资闲置。客户真正要的是"峰值不塌"。 </td>
+    <td>峰值/均值出入库能力（托/h 或 箱/h）；单机作业能力（次/h）；峰值持续时长（h）；峰谷比（倍）</td>
+    <td>近 12 个月出入库量（按小时/日/月）；大促与季节性峰值曲线；业务增长预测（%/年）；发货截单时间（时）</td>
+    <td>按峰值配设备 → 平均利用率低、TCO 差；按均值配 → 峰值需加班或外租；"单机能力"若不绑定工况（行程、取放高度、载荷）则口径不可比</td>
+  </tr>
+  <tr>
+    <td class="id">B2</td><td class="name">订单响应与履约时效</td>
+    <td>客户对下游（门店/消费者）的承诺由出库时效兑现，时效不达标直接体现在投诉与赔付上。</td>
+    <td>订单下达到出库时长（min/h）；订单满足率（%）；准时交付率 OTD（%）；拣选行效率（行/h）；超时订单占比（%）</td>
+    <td>订单结构与行数分布；时效 SLA；当前超时与投诉现状；退货与逆向物流比例</td>
+    <td>时效要求↑ → 需增加缓存位与工作站、成本↑；拆零比例高时，整托密集存储的优势被削弱</td>
+  </tr>
+  <tr>
+    <td class="id">B3</td><td class="name">系统节拍匹配与瓶颈定位</td>
+    <td>客户感知的是"整库产出"，不是单机参数；任何单点瓶颈都会让增加车辆变成无效投资。</td>
+    <td>各环节节拍（s/次）；提升机/输送线/站台能力匹配度（%）；系统综合效率（实际/理论，%）；瓶颈环节位置</td>
+    <td>客户对系统组成的要求；各环节数量配置；可用空间对提升机与站台的限制</td>
+    <td>木桶效应：瓶颈常在提升机、充电位或站台而非车；需先定位瓶颈再谈台数（结论待系统工程师给出）</td>
+  </tr>
+  <tr>
+    <td class="id">B4</td><td class="name">换向与通道通过性（四向专属）</td>
+    <td>"四向"的核心价值是跨巷道直取、减少无效搬运，换向效率决定密集库的真实产出。</td>
+    <td>换向时间（s）；直行/横移速度（m/s）；加速度（m/s²）；定位精度与重复定位精度（mm）；最小通道宽度（mm）</td>
+    <td>客户对通行净宽的要求（含人工作业通道）；地面条件；是否需要人车混行</td>
+    <td>速度↑ → 定位精度、轮/凸轮磨损、稳定性、噪音、能耗同时恶化；换向机构是故障与磨损高发点</td>
+  </tr>
+</table>
+
+<h2 id="dC">C · SKU 与订单结构适配</h2>
+<div class="dim-head"><span class="tag">来源：用户举例</span><span class="tag">权重：中高</span></div>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:15%"><col style="width:22%"><col style="width:21%"><col style="width:19%"><col style="width:18%"></colgroup>
+  <tr><th>#</th><th>客户关注点</th><th>客户为什么关心</th><th>可量化指标（单位）</th><th>需向客户收集的数据</th><th>常见取舍 / 风险</th></tr>
+  <tr>
+    <td class="id">C1</td><td class="name">SKU 规模与周转特性</td>
+    <td>密集存储只在"高周转、整单元"货品上划算；长尾 SKU 会占用高价值货位，拉低投资回报。</td>
+    <td>SKU 数量（个）；ABC 分类占比（%）；长尾/慢动占比（%）；周转天数（天）；货位年周转次数（次/年）</td>
+    <td>SKU 主数据；近 12 个月出入库明细；季节性分布；新品导入与退市节奏</td>
+    <td>长尾多 → 需分区策略（密集区 + 拣选区），否则单位货位成本失真；SKU 快速增长会加速库容见顶</td>
+  </tr>
+  <tr>
+    <td class="id">C2</td><td class="name">拣选粒度与拆零比例</td>
+    <td>拆零比例决定系统是"存储型投资"还是"拣选型投资"，两者成本结构不同，报错类型会全盘失准。</td>
+    <td>整托/整箱/拆零比例（%）；单均行数（行/单）；单行件数（件/行）；工作站处理能力（行/h）</td>
+    <td>订单样本（建议近 3 个月明细）；客户对拆零作业方式的要求；是否需复核/称重/贴标</td>
+    <td>拆零↑ → 需货到人拣选站与缓存位，本体利用率下降；成本重心从"存储"转向"拣选与人工"</td>
+  </tr>
+  <tr>
+    <td class="id">C3</td><td class="name">库存准确率与盘点能力</td>
+    <td>账实不符会引发缺货、重复采购与客户索赔，是仓储运营的底线指标。</td>
+    <td>库存准确率（%）；账实差异率（%）；盘点频次与方式；盘点停机窗口（h/次）</td>
+    <td>客户现有准确率水平与考核口径；是否需循环盘点；是否有批次/效期/序列号管理要求</td>
+    <td>自动盘点需额外传感投入（RFID/视觉）；全库盘点通常需停机窗口，与吞吐指标冲突</td>
+  </tr>
+  <tr>
+    <td class="id">C4</td><td class="name">业务波动与促销冲击</td>
+    <td>客户的库容与产能是按"平常日"还是"大促日"设计，直接决定投资规模与冗余策略。</td>
+    <td>峰谷比（倍）；季节波动系数；促销峰值倍数（倍）；业务增长率（%/年）</td>
+    <td>近 2–3 年峰值数据；大促日历；客户对"峰值降级服务"的接受度</td>
+    <td>为峰值买冗余 → 平时闲置；不买 → 峰值弃单/外租；冗余方式（加车/加充电位/加站台）需系统工程师判断性价比</td>
+  </tr>
+</table>
+
+<h2 id="dD">D · 初始投资与 10 年总成本</h2>
+<div class="dim-head"><span class="tag">来源：用户举例</span><span class="tag">权重：最高</span><span class="tag add">明细见第 3 章成本专章</span></div>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:15%"><col style="width:22%"><col style="width:21%"><col style="width:19%"><col style="width:18%"></colgroup>
+  <tr><th>#</th><th>客户关注点</th><th>客户为什么关心</th><th>可量化指标（单位）</th><th>需向客户收集的数据</th><th>常见取舍 / 风险</th></tr>
+  <tr>
+    <td class="id">D1</td><td class="name">CAPEX 与单位投资</td>
+    <td>客户的投资审批看的是"一共要花多少、每个货位多少钱"，而不是设备单价。</td>
+    <td>总投资（元）；单位货位投资（元/货位）；单位吞吐投资（元/(托/h)）；各分项占比（%）</td>
+    <td>客户预算区间与审批口径；供货范围（是否含货架、提升机、输送线、软件、土建）；数量配置；付款与融资方式</td>
+    <td>报价口径不一致导致不可比（含/不含货架与软件差异极大）；边界未定前任何"元/货位"都不可对外</td>
+  </tr>
+  <tr>
+    <td class="id">D2</td><td class="name">OPEX 与年度运行成本</td>
+    <td>客户财务真正敏感的是"每年还要持续掏多少"，这部分最常被初始报价掩盖。</td>
+    <td>年运维服务费（元/年）；备件消耗（元/年）；能耗（kWh/年）；运维人力（人·班）；软件维保（元/年）；保险（元/年）</td>
+    <td>客户电价与峰谷电价；现有人工成本（元/人·年）；可接受的运维人员编制；质保期后服务预算</td>
+    <td>备件价格年涨幅、服务费率、稼动率都会显著影响 OPEX；人力成本上涨会让自动化收益随时间放大，需按年建模而非取均值</td>
+  </tr>
+  <tr>
+    <td class="id">D3</td><td class="name">10 年 TCO 与投资回收</td>
+    <td>设备采购是资本决策，客户（尤其财务）最终看 10 年总成本与回收期，而不是单机价格。</td>
+    <td>TCO（元/10 年）；单位货位年成本（元/货位·年）；单次出入库成本（元/托·次）；对比人工仓回收期（年）；NPV / IRR</td>
+    <td>客户折现率与项目寿命要求；现有人工仓的单位操作成本基线；扩容计划；是否要求碳或 ESG 收益计入</td>
+    <td>折现率、电价、人工涨幅、稼动率、电池更换周期、大修节点、残值率任一变动都会翻转结论 → 必须做敏感性分析（见 3.4）</td>
+  </tr>
+  <tr>
+    <td class="id">D4</td><td class="name">成本敏感性与商务条款</td>
+    <td>客户担心"现在便宜、以后被涨价"，价格机制本身是采购决策的一部分。</td>
+    <td>关键变量 ±20% 对 TCO 的影响（%）；报价有效期（月）；价格调整机制；汇率/关税敞口（%）</td>
+    <td>客户采购制度对调价、锁价的要求；是否分批采购；是否有集团框架协议</td>
+    <td>单一供应商 → 议价与锁定风险；分批采购的价格联动条款若缺失，二期成本不可控</td>
+  </tr>
+  <tr>
+    <td class="id">D5</td><td class="name">全生命周期责任边界</td>
+    <td>TCO 最常见的失真来源不是价格，而是"这笔钱到底谁出"没写清楚。</td>
+    <td>质保期（年）；质保范围项数；备件保障年限（年）；年度服务费率（%/年，待定）；改造与扩容责任划分</td>
+    <td>客户对质保与延保的期望；客户 IT/设备部门的自维护意愿与能力</td>
+    <td>边界不清 → 后期争议与隐性成本；客户自维护能力强时可换取更低服务费，但需培训与备件支持条款配套</td>
+  </tr>
+</table>
+
+<h2 id="dE">E · 可靠性与可用率</h2>
+<div class="dim-head"><span class="tag">来源：用户举例（明确强调）</span><span class="tag">权重：最高</span><span class="tag add">口径需系统工程师定义</span></div>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:15%"><col style="width:22%"><col style="width:21%"><col style="width:19%"><col style="width:18%"></colgroup>
+  <tr><th>#</th><th>客户关注点</th><th>客户为什么关心</th><th>可量化指标（单位）</th><th>需向客户收集的数据</th><th>常见取舍 / 风险</th></tr>
+  <tr>
+    <td class="id">E1</td><td class="name">整机可靠性</td>
+    <td>设备停机直接等于出库能力损失；客户按年计算"因设备原因损失了多少订单"。</td>
+    <td>MTBF（h）；年故障次数（次/台·年）；关键件寿命（万次）；电池循环寿命（次）；首年重大故障次数（次）</td>
+    <td>客户可接受的停机窗口与时段（是否可夜间检修）；SLA 要求；同类项目运行数据（如有）</td>
+    <td>可靠性↑ → 成本↑；MTBF 高不代表系统可用率高（取决于故障后果与冗余）；不可只承诺单机 MTBF</td>
+  </tr>
+  <tr>
+    <td class="id">E2</td><td class="name">系统可用率与冗余</td>
+    <td>客户要的是"库不停"，而非"某台车不坏"；单点故障可能让整条巷道甚至整库停摆。</td>
+    <td>系统可用率（%）；单点故障影响货位数（个）；冗余配置项（提升机/充电位/网络/控制器）；MTTR（min）；年非计划停机时长（h/年）</td>
+    <td>客户业务连续性等级要求；停机损失估算（元/h）；是否接受分区降级运行</td>
+    <td>冗余成本 vs 停机损失（停机损失 ≈ 单位时间出库量 × 单位毛利）；"可用率"是否含计划停机必须写清，否则验收必吵</td>
+  </tr>
+  <tr>
+    <td class="id">E3</td><td class="name">故障模式与失效后果</td>
+    <td>客户真正害怕的是故障带来的货物损坏、人身风险与连带停线，而不只是"车不动了"。</td>
+    <td>典型故障模式清单及占比（%）；平均修复时间（min）；货物掉落/卡阻概率（次/万次作业）；电池安全风险等级</td>
+    <td>客户对货损赔付的要求；现场是否有贵重/易碎货物；历史事故记录</td>
+    <td>失效模式与概率属机械/电气判断，产品不得假设；需在正式版中把"失效后果可接受度"写成客户确认项</td>
+  </tr>
+  <tr>
+    <td class="id">E4</td><td class="name">可观测性与预测性维护</td>
+    <td>客户希望"提前知道要坏"，把非计划停机变成计划停机，这是可用率的隐性来源。</td>
+    <td>关键参数采集点数（个）；预警提前量（h）；告警准确率/误报率（%）；数据上报频率（s）</td>
+    <td>客户网络条件与 IT 安全策略；是否允许设备数据出园区；是否有自有运维平台</td>
+    <td>传感器↑ → 成本与自身故障点↑；数据可用性受客户 IT 策略制约，不能默认"可联网"</td>
+  </tr>
+</table>
+
+<h2 id="dF">F · 运维与服务保障</h2>
+<div class="dim-head"><span class="tag add">新增维度</span><span class="tag">权重：中高（TCO 隐性大头）</span></div>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:15%"><col style="width:22%"><col style="width:21%"><col style="width:19%"><col style="width:18%"></colgroup>
+  <tr><th>#</th><th>客户关注点</th><th>客户为什么关心</th><th>可量化指标（单位）</th><th>需向客户收集的数据</th><th>常见取舍 / 风险</th></tr>
+  <tr>
+    <td class="id">F1</td><td class="name">服务响应与 SLA</td>
+    <td>客户按"故障到恢复的小时数"考核供应商，SLA 是合同里最常被引用的条款。</td>
+    <td>远程响应时间（min）；到场时间（h）；修复时间（h）；服务覆盖时段（7×24 / 5×8）</td>
+    <td>库址与服务网点距离；客户值班制度；是否接受远程接入诊断</td>
+    <td>SLA 越严服务成本越高且进 TCO；偏远地区到场时间不可控，需如实约定而非过度承诺</td>
+  </tr>
+  <tr>
+    <td class="id">F2</td><td class="name">备件保障</td>
+    <td>备件不到位，SLA 就是空话；备件库存又占用客户资金，客户两头为难。</td>
+    <td>关键备件清单覆盖率（%）；备件到货周期（天）；备件价格年涨幅（%）；建议备件库存金额（元）；备件保障年限（年）</td>
+    <td>客户是否愿意自建备件库；是否接受寄售/供应商管理库存；停产后备件供应的期望年限</td>
+    <td>备件库存占用现金流；寄售可缓解但会推高单价；停产后的备件断供是 10 年 TCO 的尾部风险</td>
+  </tr>
+  <tr>
+    <td class="id">F3</td><td class="name">运维人力与技能门槛</td>
+    <td>客户担心"买了设备还得养一个技术团队"，这是很多自动化项目投产后的真实痛点。</td>
+    <td>运维人员配置（人/班/万货位）；培训时长（天）；客户可独立排障比例（%）；是否需厂商驻场</td>
+    <td>客户现有设备团队规模与技能；是否接受驻场服务；班制安排</td>
+    <td>客户无技术人员 → 依赖厂商 → OPEX 与服务风险双升；过度简化操作又可能掩盖隐患</td>
+  </tr>
+  <tr>
+    <td class="id">F4</td><td class="name">可维护性设计</td>
+    <td>同样一个故障，能否快速更换关键件，决定 MTTR，进而决定可用率——这是设计阶段就锁定的能力。</td>
+    <td>关键件平均更换时间（min）；是否需清空巷道；单机能否下线维护；故障自诊断覆盖率（%）</td>
+    <td>客户可提供的检修空间与时间窗口；是否允许局部停区</td>
+    <td>可维护性后期极难改善，需在方案阶段就把"可维护性指标"写进需求（具体可达值待机械确认）</td>
+  </tr>
+  <tr>
+    <td class="id">F5</td><td class="name">供应商连续性与退出成本</td>
+    <td>客户最怕"用了五年，厂家不做了/配件买不到/只能任其涨价"，这是 10 年周期里最容易被忽略的成本。</td>
+    <td>质保期与延保年限（年）；软件升级政策；备件保障年限（年）；二手残值率（%，待定）；可替代供应商数量（个）</td>
+    <td>客户对单一来源采购的限制；集团采购框架；是否要求技术资料与备件清单交付</td>
+    <td>供应商锁定属高风险项，需在合同中约定资料交付与备件承诺；本项不涉及价格承诺，仅列口径</td>
+  </tr>
+</table>
+
+<h2 id="dG">G · 安全与合规</h2>
+<div class="dim-head"><span class="tag add">新增维度</span><span class="tag">权重：高（否决项）</span></div>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:15%"><col style="width:22%"><col style="width:21%"><col style="width:19%"><col style="width:18%"></colgroup>
+  <tr><th>#</th><th>客户关注点</th><th>客户为什么关心</th><th>可量化指标（单位）</th><th>需向客户收集的数据</th><th>常见取舍 / 风险</th></tr>
+  <tr>
+    <td class="id">G1</td><td class="name">人员安全</td>
+    <td>一旦发生人身伤害，项目性质从"效率投资"变成"责任事件"，客户 EHS 部门有一票否决权。</td>
+    <td>安全功能目标等级（PL/SIL，待确认）；急停响应时间（ms）；人机隔离方式；险情/事故记录（次/年）</td>
+    <td>作业人员是否会进入库区（是否人车混行）；客户 EHS 规范；既有安全事故记录</td>
+    <td>安全等级↑ → 成本↑；"是否允许人进入库区"是决定性前提，直接改变方案与验收方式</td>
+  </tr>
+  <tr>
+    <td class="id">G2</td><td class="name">货物与设备安全</td>
+    <td>货损直接赔钱，且往往发生在高价值货品上；设备自身碰撞则缩短寿命、增加 OPEX。</td>
+    <td>掉落率（次/万次作业）；超载/超尺寸保护项；碰撞防护方式；货位存在检测方式与准确率（%）</td>
+    <td>货物价值与破损赔付标准；容器质量现状；是否有超重/超尺寸货物混入</td>
+    <td>保护策略越保守 → 节拍越慢；货物安全与容器质量强相关，责任边界需在合同中界定</td>
+  </tr>
+  <tr>
+    <td class="id">G3</td><td class="name">消防与法规合规</td>
+    <td>密集库消防方案差异大，若方案不被当地消防认可，设备做好也无法通过验收，项目直接卡死。</td>
+    <td>适用规范与验收要求（清单）；防火分区与喷淋/水炮适配；疏散与救援通道宽度（m）；认证清单（CE/EN 528/国标等，待确认）</td>
+    <td>项目所在地与当地消防审图意见；库区高度与分区；客户行业特殊监管要求（如医药 GSP、冷链、危化）</td>
+    <td>合规缺项 = 项目级否决，且整改往往涉及土建；属地差异大，必须以当地意见为准，不能套用外地方案</td>
+  </tr>
+  <tr>
+    <td class="id">G4</td><td class="name">数据与信息安全</td>
+    <td>设备接入客户网络，客户 IT 会审查网络隔离、账号权限与数据出境，影响上线进度。</td>
+    <td>网络隔离方式；账号权限与审计项；是否需等级保护测评；数据留存期（天）</td>
+    <td>客户 IT 安全基线；是否允许无线专网；数据是否必须留在本地</td>
+    <td>本体侧只做必要数据交互；责任边界须与客户 IT 明确（软件与算法不由本团队承担）</td>
+  </tr>
+</table>
+
+<h2 id="dH">H · 部署、扩展与交付</h2>
+<div class="dim-head"><span class="tag add">新增维度</span><span class="tag">权重：中高（合同风险高发）</span></div>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:15%"><col style="width:22%"><col style="width:21%"><col style="width:19%"><col style="width:18%"></colgroup>
+  <tr><th>#</th><th>客户关注点</th><th>客户为什么关心</th><th>可量化指标（单位）</th><th>需向客户收集的数据</th><th>常见取舍 / 风险</th></tr>
+  <tr>
+    <td class="id">H1</td><td class="name">交付周期</td>
+    <td>客户的业务上线时间通常由租约、合同或大促日历锁定，延期即产生真实损失。</td>
+    <td>设计/制造/发运/安装/调试/试运行/验收各阶段周期（周）；首台可用时间（周）；里程碑数量（个）</td>
+    <td>客户要求的开业或切换日期；现场移交时间；审批与验收流程耗时</td>
+    <td>周期被压缩 → 调试不足 → 问题沉淀到运维期；客户侧土建与消防审批常是真实长周期项，不在设备方控制内</td>
+  </tr>
+  <tr>
+    <td class="id">H2</td><td class="name">分期扩容能力</td>
+    <td>客户常希望"先上一期、跑通再扩"，但很多系统扩二期等于重建，这是隐性成本。</td>
+    <td>最小扩容单元（台/货位）；扩容期间停机时长（h）；预留接口与预留空间数量（项）；扩容后性能保持率（%）</td>
+    <td>客户分期投资计划与预算年度；二期预计时间与规模；是否允许扩容期停机</td>
+    <td>一次到位 vs 分期的现金流差异；预留不足导致二次改造；扩容期间对在运行业务的影响须提前约定</td>
+  </tr>
+  <tr>
+    <td class="id">H3</td><td class="name">场地改造工作量</td>
+    <td>客户容易只比较设备价，忽略地坪、消防、配电、网络等改造投入，最终预算超支。</td>
+    <td>需改造项数（项）；改造投资（元，待客户提供）；改造工期（周）；对现有作业的影响（天）</td>
+    <td>地坪检测报告；现有配电容量（kVA）；网络覆盖现状；消防改造计划</td>
+    <td>改造风险不在设备方，但客户感知会算在项目账上；需在方案阶段把改造清单与责任方写清</td>
+  </tr>
+  <tr>
+    <td class="id">H4</td><td class="name">切换与产能爬坡</td>
+    <td>切换期是项目投诉与事故高发期，客户最担心"新系统上线的第一个月出不了货"。</td>
+    <td>新旧系统并行期（周）；爬坡至目标产能时间（周）；切换期出库能力下降幅度（%）；过渡方案项数（项）</td>
+    <td>客户现有作业模式与人员；可接受的过渡期产能损失；是否可分批切换</td>
+    <td>过渡方案需与客户共同确认并写入考核口径，否则爬坡期的产能缺口会被计入设备责任</td>
+  </tr>
+</table>
+
+<h2 id="dI">I · 系统集成与信息接口</h2>
+<div class="dim-head"><span class="tag add">新增维度</span><span class="tag">权重：中高（范围边界关键）</span></div>
+<div class="note warn"><b>范围提醒：</b>本体团队只覆盖硬件与本体（机械、电子电气、本体测试），<b>不承担软件与算法</b>。本维度只定义"本体侧需要提供/接收哪些数据与联锁信号、责任边界在哪"，不设计软件方案，也不承诺 WMS/WCS 功能。</div>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:15%"><col style="width:22%"><col style="width:21%"><col style="width:19%"><col style="width:18%"></colgroup>
+  <tr><th>#</th><th>客户关注点</th><th>客户为什么关心</th><th>可量化指标（单位）</th><th>需向客户收集的数据</th><th>常见取舍 / 风险</th></tr>
+  <tr>
+    <td class="id">I1</td><td class="name">与 WMS/WCS/ERP 的接口</td>
+    <td>客户已有信息系统，接口不通等于系统孤岛；接口工作量常在项目后期爆发。</td>
+    <td>接口协议类型（REST/MQ/OPC UA 等）；接口数量（个）；数据时延（s）；对接工作量（人天）</td>
+    <td>客户现有 WMS/WCS 厂商与版本；接口规范文档；客户 IT 排期</td>
+    <td>接口边界不清 → 责任推诿；本体侧只定义数据字段与交互时序，软件实现不在本团队范围（需用户确认边界）</td>
+  </tr>
+  <tr>
+    <td class="id">I2</td><td class="name">与现场设备联动</td>
+    <td>提升机、输送线、门禁、消防的联锁若责任不明，故障时会互相"甩锅"，最终停的是客户的库。</td>
+    <td>联锁点数量（个）；通信方式；故障隔离范围（区/巷道/整库）</td>
+    <td>现场既有设备清单与品牌；各设备供应商；联锁逻辑由谁定义</td>
+    <td>跨供应商联锁必须落到责任矩阵；本体侧只对自身对接信号负责</td>
+  </tr>
+  <tr>
+    <td class="id">I3</td><td class="name">数据上报与可视化</td>
+    <td>客户管理层需要 KPI 看板（吞吐、可用率、能耗）来验证投资效果。</td>
+    <td>上报字段数（个）；上报频率（s）；KPI 看板项数（项）；数据留存期（天）</td>
+    <td>客户需要的 KPI 清单与考核周期；报表格式要求</td>
+    <td>过度上报增加控制器与网络负担；本体侧只提供原始数据，看板与报表由软件方实现</td>
+  </tr>
+  <tr>
+    <td class="id">I4</td><td class="name">供货范围与责任矩阵</td>
+    <td>"谁做总集成"是这类项目最大的范围风险，客户往往默认设备商全包。</td>
+    <td>供货清单项数（项）；界面责任矩阵完成度（%）；总集成责任方（1 个）</td>
+    <td>客户期望的供货范围；是否已有总集成商；合同界面划分要求</td>
+    <td>若客户期望"全包"而团队只做本体，必须在需求阶段就澄清，否则后续无法履约</td>
+  </tr>
+</table>
+
+<h2 id="dJ">J · 能耗与可持续</h2>
+<div class="dim-head"><span class="tag add">新增维度</span><span class="tag">权重：中（冷库场景升为高）</span></div>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:15%"><col style="width:22%"><col style="width:21%"><col style="width:19%"><col style="width:18%"></colgroup>
+  <tr><th>#</th><th>客户关注点</th><th>客户为什么关心</th><th>可量化指标（单位）</th><th>需向客户收集的数据</th><th>常见取舍 / 风险</th></tr>
+  <tr>
+    <td class="id">J1</td><td class="name">单次作业能耗</td>
+    <td>电费进 OPEX，招标中也越来越多作为评分项；能耗高还会推高冷库的制冷负荷。</td>
+    <td>单次搬运能耗（kWh/托·次）；待机功耗（W）；是否具备能量回收</td>
+    <td>客户电价与峰谷结构；年作业次数；碳排核算口径</td>
+    <td>能耗与布局强相关（行走距离），脱离实际布局谈 kWh/次 无意义；具体量级待电气确认</td>
+  </tr>
+  <tr>
+    <td class="id">J2</td><td class="name">电池与充电策略</td>
+    <td>电池是 10 年内必然发生的更换项，也是低温场景下最先暴露的短板。</td>
+    <td>电池容量（Ah）；单次充电续航（h）；充电时间（min）；机会充电窗口（min/次）；循环寿命（次）；更换成本（元/次）</td>
+    <td>客户班制与可用充电时间；是否允许库内充电；冷库/常温分区</td>
+    <td>电池容量↑ → 自重与成本↑；快充 → 寿命↓；必须把电池更换纳入 TCO（寿命口径待电气确认）</td>
+  </tr>
+  <tr>
+    <td class="id">J3</td><td class="name">碳排放与 ESG</td>
+    <td>越来越多客户把自动化项目写进 ESG 报告，碳数据缺失会导致"说不清收益"。</td>
+    <td>年碳排放（tCO₂e）；单位货位碳强度（kgCO₂e/货位·年）；绿电适配能力</td>
+    <td>客户碳核算边界与口径；是否有绿电或碳中和目标</td>
+    <td>客户口径差异大，数据不足时只能给区间并标注假设；不宜作为硬承诺指标</td>
+  </tr>
+  <tr>
+    <td class="id">J4</td><td class="name">噪音与作业环境</td>
+    <td>噪音既影响验收与员工投诉，也反映机械状态；冷库中频繁开门还会推高制冷能耗。</td>
+    <td>噪音（dB(A) @1m）；振动量级；库门开启次数（次/h）</td>
+    <td>客户厂界噪音限值与职业健康要求；库区是否与办公区相邻</td>
+    <td>降噪常与速度、成本冲突；具体限值需按当地职业健康标准与客户 EHS 要求确定</td>
+  </tr>
+</table>
+
+<h2 id="cost">3 · 成本专章：CAPEX / OPEX / 10 年 TCO</h2>
+<div class="note stop">
+<b>本章不含任何价格数字。</b>所有金额字段均为"待商务报价 / 待客户提供"，本章只定义<b>成本结构、计算口径与假设项</b>。任何对外报价须经商务与用户确认，产品不自行给价。
+</div>
+
+<h3>3.1 计算口径</h3>
+<p class="small">10 年总成本按下列口径计算，两项口径必须在报价与投标文件中同时给出，避免"看起来便宜"的误导：</p>
+<table class="grid">
+  <colgroup><col style="width:20%"><col style="width:80%"></colgroup>
+  <tr><th>口径</th><th>公式与说明</th></tr>
+  <tr><td class="name">名义 TCO</td><td>TCO<sub>nominal</sub> = CAPEX + Σ<sub>y=1..10</sub> OPEX<sub>y</sub> + 扩容/改造投入 + 退役处置费 − 残值（不折现，便于客户直观理解"一共花多少"）</td></tr>
+  <tr><td class="name">折现 TCO（NPV）</td><td>NPV = CAPEX + Σ<sub>y=1..10</sub> OPEX<sub>y</sub> / (1+r)<sup>y</sup> + 扩容投入贴现值 − 残值贴现值；r 为客户财务折现率（待客户提供）</td></tr>
+  <tr><td class="name">单位化指标</td><td>单位货位年成本 = TCO / 货位数 / 10（元/货位·年）；单次出入库成本 = (TCO − 残值) / 10 年总作业次数（元/托·次）</td></tr>
+  <tr><td class="name">对比基线</td><td>与客户现有人工仓对比：静态回收期 = CAPEX /（人工仓年成本 − 自动化年 OPEX）；人工仓年成本须含人工、租金差、货损与差错成本</td></tr>
+</table>
+
+<h3>3.2 CAPEX 结构（一次性投入）</h3>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:24%"><col style="width:26%"><col style="width:22%"><col style="width:22%"></colgroup>
+  <tr><th>#</th><th>成本项</th><th>计量口径</th><th>数据来源</th><th>状态 / 待确认</th></tr>
+  <tr><td class="id">C1</td><td>四向车本体（含备机）</td><td>单价 × 台数（元）；是否含备机需单列</td><td>商务报价</td><td class="risk">待报价；台数待系统确认</td></tr>
+  <tr><td class="id">C2</td><td>货架系统</td><td>货位数 × 单价，或按投影面积计价（元）</td><td>商务 / 供应商</td><td class="risk">是否在供货范围 → 待确认（影响可比性）</td></tr>
+  <tr><td class="id">C3</td><td>提升机 / 换层设备</td><td>台数 × 单价（元）</td><td>商务 / 供应商</td><td class="risk">通常不在本体范围，须明确</td></tr>
+  <tr><td class="id">C4</td><td>输送线与拣选工作站</td><td>米数 / 站数 × 单价（元）</td><td>商务</td><td class="risk">按拆零比例确定站数（待 C2 数据）</td></tr>
+  <tr><td class="id">C5</td><td>充电设施与充电位</td><td>充电位数 × 单价（元）</td><td>商务 / 电气</td><td class="risk">充电位数量待电气确认（与续航、班制相关）</td></tr>
+  <tr><td class="id">C6</td><td>控制系统与调度软件（WCS）</td><td>套（元）</td><td>软件方</td><td class="risk">不属本团队范围，仅计入客户 TCO</td></tr>
+  <tr><td class="id">C7</td><td>与 WMS/ERP 接口实施</td><td>人天 × 单价（元）</td><td>软件方</td><td class="risk">工作量取决于 I1 接口数量</td></tr>
+  <tr><td class="id">C8</td><td>供电与配电改造</td><td>kVA 增容 + 施工（元）</td><td>客户 / 施工方</td><td class="risk">客户侧投入，常被漏计</td></tr>
+  <tr><td class="id">C9</td><td>网络与无线覆盖</td><td>AP 数量 + 布线（元）</td><td>客户 IT</td><td class="risk">无线方案待电气确认</td></tr>
+  <tr><td class="id">C10</td><td>土建 / 地坪 / 消防改造</td><td>按项（元）</td><td>客户 / 施工方</td><td class="risk">客户侧投入，工期风险高（G3、H3）</td></tr>
+  <tr><td class="id">C11</td><td>安装、调试、试运行</td><td>人天 + 差旅（元）</td><td>商务</td><td class="risk">受 H1 交付周期影响</td></tr>
+  <tr><td class="id">C12</td><td>初始备件包与培训</td><td>项（元）</td><td>商务 / 服务</td><td class="risk">最低备件清单待 F2 确定</td></tr>
+  <tr><td class="id">C13</td><td>运输、保险、关税</td><td>项（元；跨境时按汇率浮动）</td><td>商务</td><td class="risk">汇率敞口，见 D4</td></tr>
+</table>
+
+<h3>3.3 OPEX 结构（按年发生）</h3>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:24%"><col style="width:26%"><col style="width:22%"><col style="width:22%"></colgroup>
+  <tr><th>#</th><th>成本项</th><th>计量口径</th><th>数据来源</th><th>状态 / 待确认</th></tr>
+  <tr><td class="id">O1</td><td>预防性维护</td><td>年保养次数 × 单次费用（元/年）</td><td>服务方案</td><td class="risk">保养周期待机械确认</td></tr>
+  <tr><td class="id">O2</td><td>故障维修与备件消耗</td><td>年故障次数 × 平均单次成本（元/年）</td><td>服务 / 现场数据</td><td class="risk">依赖 E1 故障率，首年可用保内数据代替</td></tr>
+  <tr><td class="id">O3</td><td>能耗</td><td>kWh/年 × 电价（元/kWh）</td><td>电气 + 客户电价</td><td class="risk">单机功耗量级待电气确认；电价按客户合同</td></tr>
+  <tr><td class="id">O4</td><td>运维人力</td><td>人数 × 元/人·年（含社保与管理）</td><td>客户 HR</td><td class="risk">编制取决于 F3，需与客户约定</td></tr>
+  <tr><td class="id">O5</td><td>软件维保与升级</td><td>软件合同额 × 年费率（%/年）</td><td>软件方</td><td class="risk">不属本团队范围</td></tr>
+  <tr><td class="id">O6</td><td>电池更换（摊销处理）</td><td>更换周期（年）内的更换费用 / 周期，按年计提</td><td>电气 + 商务</td><td class="risk">循环寿命与更换周期待电气确认</td></tr>
+  <tr><td class="id">O7</td><td>大修 / 部件翻新</td><td>第 N 年一次性投入，按年摊或单列</td><td>机械 + 服务</td><td class="risk">大修节点待机械确认（不可由产品假设）</td></tr>
+  <tr><td class="id">O8</td><td>网络与云资源</td><td>项（元/年）</td><td>客户 IT</td><td class="risk">取决于是否允许数据出园区</td></tr>
+  <tr><td class="id">O9</td><td>保险</td><td>设备与责任险（元/年）</td><td>客户</td><td class="risk">按客户保单口径</td></tr>
+  <tr><td class="id">O10</td><td>停机损失（机会成本）</td><td>年非计划停机时长（h）× 单位时间毛利（元/h）</td><td>客户业务数据</td><td class="risk">是否计入 TCO 需<b>用户拍板</b>（计入会让可靠性价值显性化，但口径易被质疑）</td></tr>
+</table>
+
+<h3>3.4 关键假设与敏感性</h3>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:26%"><col style="width:26%"><col style="width:20%"><col style="width:22%"></colgroup>
+  <tr><th>#</th><th>假设项</th><th>取值来源</th><th>敏感性</th><th>状态</th></tr>
+  <tr><td class="id">S1</td><td>项目寿命 10 年</td><td>用户指定口径</td><td>—</td><td>已定</td></tr>
+  <tr><td class="id">S2</td><td>折现率 r</td><td>客户财务口径</td><td class="risk">高</td><td class="risk">待客户提供</td></tr>
+  <tr><td class="id">S3</td><td>电价（含峰谷）</td><td>客户用电合同</td><td class="risk">高（冷库场景极高）</td><td class="risk">待客户提供</td></tr>
+  <tr><td class="id">S4</td><td>人工成本及年涨幅</td><td>客户 HR</td><td class="risk">高（决定回收期）</td><td class="risk">待客户提供</td></tr>
+  <tr><td class="id">S5</td><td>设备稼动率 / 年作业次数</td><td>客户业务量</td><td class="risk">高</td><td class="risk">待客户提供</td></tr>
+  <tr><td class="id">S6</td><td>故障率与备件价格</td><td>系统/电气/服务</td><td class="risk">中高</td><td class="risk">待工程师确认</td></tr>
+  <tr><td class="id">S7</td><td>大修节点与电池更换周期</td><td>机械 / 电气</td><td class="risk">中高</td><td class="risk">待工程师确认</td></tr>
+  <tr><td class="id">S8</td><td>残值率</td><td>商务 / 行业惯例</td><td>低</td><td class="risk">待定</td></tr>
+  <tr><td class="id">S9</td><td>扩容节奏与规模</td><td>客户投资计划</td><td>中</td><td class="risk">待客户提供</td></tr>
+  <tr><td class="id">S10</td><td>成本边界（是否含货架/土建/软件）</td><td>用户与商务</td><td class="risk">极高（决定可比性）</td><td class="risk">待用户拍板</td></tr>
+</table>
+<div class="note warn">
+<b>敏感性分析做法（暂定，不含数字）：</b>对 S2–S7 逐项做 ±20% 单因素变动，输出"对 10 年 TCO 的影响排序表"。预计高敏感项为 <b>S10 成本边界、S5 稼动率、S4 人工涨幅、S3 电价、S7 电池/大修节点</b>。正式版将以排序表形式给出，而不是只给一个 TCO 数字。
+</div>
+
+<h2 id="ask">4 · 待咨询清单</h2>
+<p class="small">以下问题<b>不由产品自行结论</b>，需由团队助理协调对应工程师答复。每条注明影响哪个关注点指标、期望答复形式，便于工程师快速定位。</p>
+
+<h3>4.1 系统工程师（System）</h3>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:37%"><col style="width:20%"><col style="width:20%"><col style="width:16%"></colgroup>
+  <tr><th>#</th><th>待确认问题</th><th>影响的关注点</th><th>期望答复形式</th><th>优先级</th></tr>
+  <tr><td class="id">S-1</td><td>本项目的系统边界到哪里：四向车 + 货架 + 提升机 + 输送线 + 充电位 + WCS，哪些属于本团队供货范围？</td><td>I4、D1、C2/C3</td><td>范围清单（含/不含）</td><td>高（先决）</td></tr>
+  <tr><td class="id">S-2</td><td>"系统可用率"的定义与计算口径：是否含计划停机？按整库还是按分区统计？统计周期？</td><td>E2、D5</td><td>口径定义（1 页）</td><td>高</td></tr>
+  <tr><td class="id">S-3</td><td>冗余配置的判定规则：按峰值吞吐、按业务连续性等级，还是按客户 SLA 反推？</td><td>E2、C4、D1</td><td>判定规则/建议配置逻辑</td><td>高</td></tr>
+  <tr><td class="id">S-4</td><td>单机作业能力（次/h）的测试工况定义：行程、取放高度、载荷、是否复合循环？</td><td>B1、B3</td><td>工况定义 + 口径说明</td><td>高</td></tr>
+  <tr><td class="id">S-5</td><td>系统瓶颈通常出现在哪个环节（车 / 提升机 / 充电位 / 站台），如何做节拍匹配计算？</td><td>B3、A1</td><td>瓶颈排序 + 计算方法</td><td>中高</td></tr>
+  <tr><td class="id">S-6</td><td>本体与 WMS/WCS 的接口边界：本体侧需提供哪些状态与指令字段、交互时序要求？</td><td>I1、I3</td><td>字段清单 + 时序图说明</td><td>中高</td></tr>
+  <tr><td class="id">S-7</td><td>最小扩容单元与预留规则（空间、电力、通信、控制）是什么？</td><td>H2、D1</td><td>预留规则清单</td><td>中</td></tr>
+  <tr><td class="id">S-8</td><td>密集库的消防方案通常如何与货架、设备配合（喷淋/水炮/分区），有哪些常见不通过原因？</td><td>G3、A3</td><td>风险清单（配合事项）</td><td>中高</td></tr>
+</table>
+
+<h3>4.2 机械工程师（Mechanical）</h3>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:37%"><col style="width:20%"><col style="width:20%"><col style="width:16%"></colgroup>
+  <tr><th>#</th><th>待确认问题</th><th>影响的关注点</th><th>期望答复形式</th><th>优先级</th></tr>
+  <tr><td class="id">M-1</td><td>可适配的货物单元尺寸/重量范围与货位尺寸公差带是多少？边界由何决定？</td><td>A2、A1</td><td>范围表（含边界限制说明）</td><td>高</td></tr>
+  <tr><td class="id">M-2</td><td>换向机构（凸轮顶升/换向）的可达换向时间范围、寿命指标与维护周期？</td><td>B4、E1、F4</td><td>指标区间 + 维护要求</td><td>高</td></tr>
+  <tr><td class="id">M-3</td><td>定位精度与重复定位精度可达水平，及其与速度的制约关系？</td><td>B4、A2</td><td>指标 + 制约说明</td><td>高</td></tr>
+  <tr><td class="id">M-4</td><td>最小通道宽度、车身外形与对地坪平整度/承载力的要求？</td><td>A1、A4、H3</td><td>要求值 + 场地条件清单</td><td>高</td></tr>
+  <tr><td class="id">M-5</td><td>关键磨损件（行走轮、凸轮、链条/同步带）的寿命与更换时间？更换是否需清空巷道？</td><td>E1、F4、O2</td><td>清单（件名/寿命/更换工时）</td><td>高</td></tr>
+  <tr><td class="id">M-6</td><td>单机自重与轮压范围？对货架与地坪的接口要求？</td><td>A4、H3、D1（货架成本）</td><td>参数范围 + 接口要求</td><td>中高</td></tr>
+  <tr><td class="id">M-7</td><td>低温/冷库工况对材料、润滑、密封的约束与降额系数？</td><td>A4、E1、O1</td><td>约束清单 + 降额说明</td><td>中高（若含冷库则高）</td></tr>
+  <tr><td class="id">M-8</td><td>掉落、卡阻、货物倾覆等失效模式的设计防护边界在哪里（哪些是设备责任、哪些是容器/货物责任）？</td><td>E3、G2、D5</td><td>失效模式清单 + 责任边界</td><td>高</td></tr>
+  <tr><td class="id">M-9</td><td>大修节点（第几年、涉及哪些部件）如何建议？</td><td>O7、D3</td><td>大修计划建议</td><td>中</td></tr>
+  <tr><td class="id">M-10</td><td>噪音水平量级与降速/降噪的取舍关系？</td><td>J4、B4</td><td>量级 + 取舍说明</td><td>低中</td></tr>
+</table>
+
+<h3>4.3 电气工程师（Electrical）</h3>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:37%"><col style="width:20%"><col style="width:20%"><col style="width:16%"></colgroup>
+  <tr><th>#</th><th>待确认问题</th><th>影响的关注点</th><th>期望答复形式</th><th>优先级</th></tr>
+  <tr><td class="id">E-1</td><td>电池方案（化学体系、容量档位、充电方式）与循环寿命、低温性能的边界？</td><td>J2、O6、A4</td><td>方案区间 + 寿命口径</td><td>高</td></tr>
+  <tr><td class="id">E-2</td><td>续航与充电位配置的计算口径（按班制、按机会充电、按峰值补电）？</td><td>B1、J2、C5</td><td>计算方法 + 配置建议逻辑</td><td>高</td></tr>
+  <tr><td class="id">E-3</td><td>单机平均功耗与待机功耗的量级区间（用于能耗与冷负荷估算）？</td><td>J1、O3、J3</td><td>量级区间 + 测试条件</td><td>高</td></tr>
+  <tr><td class="id">E-4</td><td>通信方案（Wi-Fi/专网/漏波）与漫游、丢包对可用率的影响，现场覆盖的最低要求？</td><td>E2、I2、C9</td><td>方案选项 + 覆盖要求</td><td>高</td></tr>
+  <tr><td class="id">E-5</td><td>安全功能（急停、避障、超载、防撞）的目标等级与认证路径（CE/EN 528/国标）？</td><td>G1、G3</td><td>等级目标 + 认证清单</td><td>高</td></tr>
+  <tr><td class="id">E-6</td><td>电气件 MTBF 与建议备件清单（含价格年涨幅假设）？</td><td>E1、F2、O2</td><td>清单 + 假设</td><td>中高</td></tr>
+  <tr><td class="id">E-7</td><td>与消防、门禁、提升机的联锁方式与责任边界如何划分？</td><td>I2、G3</td><td>联锁点清单 + 责任划分</td><td>中高</td></tr>
+  <tr><td class="id">E-8</td><td>控制器的数据采集能力上限（字段数、频率、本地留存）？</td><td>E4、I3</td><td>能力上限说明</td><td>中</td></tr>
+  <tr><td class="id">E-9</td><td>现场 EMC 与电磁干扰的常见问题与规避要求？</td><td>E2、G4</td><td>要求清单</td><td>低中</td></tr>
+</table>
+
+<h3>4.4 客户 / 商务侧待确认</h3>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:37%"><col style="width:20%"><col style="width:20%"><col style="width:16%"></colgroup>
+  <tr><th>#</th><th>待确认问题</th><th>影响的关注点</th><th>期望答复形式</th><th>优先级</th></tr>
+  <tr><td class="id">B-1</td><td>是否有具体目标客户或标杆项目（冷库/常温、托盘/料箱、行业）？</td><td>全部维度（决定权重）</td><td>项目背景说明</td><td>高（先决）</td></tr>
+  <tr><td class="id">B-2</td><td>客户业务基线：目标库位数、峰值与日均吞吐、SKU 规模、班制？</td><td>A/B/C</td><td>数据表</td><td>高</td></tr>
+  <tr><td class="id">B-3</td><td>成本口径：TCO 是否含货架、土建、软件、实施与停机损失？</td><td>D1–D3、S10</td><td>口径确认</td><td>高</td></tr>
+  <tr><td class="id">B-4</td><td>项目代号 OKS-4W 是否沿用？</td><td>交付路径</td><td>确认/替换</td><td>中</td></tr>
+  <tr><td class="id">B-5</td><td>是否需要对标竞品参数（用于定位指标目标值）？</td><td>全部（目标值设定）</td><td>确认/清单</td><td>中</td></tr>
+</table>
+
+<h2 id="decide">5 · 需用户拍板的决策点</h2>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:30%"><col style="width:38%"><col style="width:26%"></colgroup>
+  <tr><th>#</th><th>决策点</th><th>选项 / 说明</th><th>不定的后果</th></tr>
+  <tr><td class="id">P1</td><td>主攻货物形态</td><td>① 托盘式为主（推荐，与四向车密集库主流一致）；② 料箱式为主；③ 两者都要（需拆分两套需求）</td><td>需求文档无法收敛，指标口径混乱</td></tr>
+  <tr><td class="id">P2</td><td>是否覆盖冷库场景</td><td>① 仅常温；② 常温 + 冷藏；③ 常温 + 冷藏 + 冷冻（配置分叉最多）</td><td>电池、润滑、消防方案无法定版</td></tr>
+  <tr><td class="id">P3</td><td>成本边界（TCO 包含项）</td><td>① 仅本体设备；② 本体 + 系统硬件；③ 全包（含货架/土建/软件/实施）；④ 全包 + 停机损失</td><td>任何"元/货位"结论都不可对外</td></tr>
+  <tr><td class="id">P4</td><td>停机损失是否计入 TCO</td><td>① 计入（可靠性价值显性化，但口径易被质疑）；② 单列供参考，不计入主口径</td><td>可靠性目标无法换算成经济性</td></tr>
+  <tr><td class="id">P5</td><td>维度增删确认</td><td>确认 10 维度 42 项；是否删除 F5/I3/J3/J4 等次要项，或补充遗漏维度（如"品牌与案例背书"）</td><td>正式版范围偏差</td></tr>
+  <tr><td class="id">P6</td><td>下一步范围</td><td>① 直接进入三语版正式需求文档；② 先出一版指标目标值（需工程师答复后）；③ 先做成本模型框架（可算空表）</td><td>方向不明导致返工</td></tr>
+</table>
+
+<h2 id="next">6 · 下一步与版本计划</h2>
+<table class="grid">
+  <colgroup><col style="width:12%"><col style="width:30%"><col style="width:34%"><col style="width:24%"></colgroup>
+  <tr><th>版本</th><th>内容</th><th>触发条件</th><th>责任人 / 状态</th></tr>
+  <tr><td class="name">v0.1</td><td>客户关注点清单 + 待咨询清单（中文确认稿，本文件）</td><td>—</td><td>产品经理 / 待用户确认</td></tr>
+  <tr><td class="name">v0.2</td><td>根据用户意见增删维度；补齐 P1–P6 决策结论</td><td>用户反馈后</td><td>产品经理 / 待启动</td></tr>
+  <tr><td class="name">v0.5</td><td>并入系统/机械/电气工程师答复，形成"指标可达值 + 目标值"两列</td><td>待咨询清单回收后</td><td>产品 + 三工种 / 待启动</td></tr>
+  <tr><td class="name">v1.0</td><td>正式需求文档（三语：英文为主，中文、日文逐行小字），含验收标准与 BOM 范围说明</td><td>v0.5 通过交叉评审后</td><td>产品经理 / 待启动</td></tr>
+</table>
+<div class="note">
+<b>本稿如何确认：</b>请直接回复以下任一形式即可 —— ①"确认，进入下一步"；②按编号提意见（如"删 F5、加 X 维度"）；③回复第 5 章 P1–P6 的选择。收到后我出 v0.2，并按团队三语规范整理正式版。
+</div>
+
+<div class="foot">
+OKS-4W · 客户关注点清单 v0.1 · 2026-12-19 · 产品经理（硬件产品方向）· 状态：待用户确认 · 归档路径 deliverables/product/OKS-4W/2026-12-19/（GitHub 归档待仓库授权）<br>
+本文件不含价格、不含结构/电气方案、不含软件方案；技术可达值一律列为待咨询项。
+</div>
+
+</div>
+</div>
+</body>
+</html>

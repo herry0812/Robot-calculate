@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OKS-4W · 产品方案评估架构 v0.2（综合评判标准）</title>
+<style>
+  :root{
+    --bg:#f2f3f5; --card:#ffffff; --ink:#22262b; --ink-2:#4b535c; --ink-3:#79828c;
+    --line:#e4e7eb; --line-2:#d5dae0; --head:#eef1f4;
+    --accent:#2f6f8f; --accent-soft:#eaf2f6;
+    --warn:#8a5a00; --warn-soft:#fdf6e7;
+    --stop:#a03b2e; --stop-soft:#fbeeec;
+    --ok:#2c6b4f; --ok-soft:#ecf5f0;
+    --purple:#5a4b8f; --purple-soft:#f0edf8;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1280px;margin:0 auto;padding:28px 20px 80px;}
+  .doc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:34px 38px 42px;box-shadow:0 1px 3px rgba(20,30,40,.05);}
+  header.top{border-bottom:2px solid var(--line-2);padding-bottom:18px;margin-bottom:24px;}
+  .eyebrow{font-size:12px;letter-spacing:.12em;color:var(--ink-3);text-transform:uppercase;margin-bottom:8px;}
+  h1{font-size:23px;line-height:1.4;margin:0 0 10px;font-weight:650;letter-spacing:.01em;}
+  .sub{font-size:13.5px;color:var(--ink-2);margin:0;}
+  .badges{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;}
+  .badge{font-size:11.5px;padding:3px 9px;border-radius:20px;border:1px solid var(--line-2);color:var(--ink-2);background:#fafbfc;}
+  .badge.draft{background:var(--warn-soft);border-color:#efdfba;color:var(--warn);}
+  .badge.scope{background:var(--accent-soft);border-color:#cfe2ec;color:var(--accent);}
+  .badge.ok{background:var(--ok-soft);border-color:#cbe3d7;color:var(--ok);}
+  .badge.stop{background:var(--stop-soft);border-color:#f0d7d2;color:var(--stop);}
+  .badge.purple{background:var(--purple-soft);border-color:#d9d1ee;color:var(--purple);}
+
+  table.meta{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:18px;}
+  table.meta th,table.meta td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;}
+  table.meta th{background:#f7f8fa;font-weight:600;color:var(--ink-2);width:96px;white-space:nowrap;}
+
+  h2{font-size:16.5px;margin:38px 0 14px;padding-left:11px;border-left:4px solid var(--accent);line-height:1.4;font-weight:650;}
+  h3{font-size:14px;margin:22px 0 8px;color:var(--ink);font-weight:650;}
+  h4{font-size:13px;margin:16px 0 6px;color:var(--ink-2);font-weight:650;}
+  p{margin:8px 0;}
+  ul,ol{margin:8px 0;padding-left:22px;}
+  li{margin:4px 0;}
+  .muted{color:var(--ink-3);}
+  .small{font-size:12.5px;}
+
+  .note{background:#f7f8fa;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:12px 15px;margin:14px 0;font-size:13px;color:var(--ink-2);}
+  .note.warn{background:var(--warn-soft);border-color:#f0e3c4;border-left-color:#c99a2e;}
+  .note.stop{background:var(--stop-soft);border-color:#f0d7d2;border-left-color:var(--stop);}
+  .note.ok{background:var(--ok-soft);border-color:#cbe3d7;border-left-color:var(--ok);}
+  .note.purple{background:var(--purple-soft);border-color:#d9d1ee;border-left-color:var(--purple);}
+  .note b{color:var(--ink);}
+
+  table.grid{width:100%;border-collapse:collapse;font-size:11.9px;margin:10px 0 4px;table-layout:fixed;}
+  table.grid th,table.grid td{border:1px solid var(--line);padding:7px 8px;vertical-align:top;text-align:left;word-break:break-word;}
+  table.grid th{background:var(--head);font-weight:600;color:#3c444d;font-size:11.6px;line-height:1.5;}
+  table.grid tbody tr:nth-child(even){background:#fafbfc;}
+  table.grid td.id{font-weight:650;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums;font-size:11.2px;}
+  table.grid td.name{font-weight:600;}
+  table.grid td.risk{color:#6b5940;}
+  table.grid td.tbd{color:var(--stop);font-weight:600;}
+  table.grid td.done{color:var(--ok);}
+  table.grid td.open{color:var(--purple);font-weight:600;}
+  code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11.2px;background:#f2f4f6;padding:1px 4px;border-radius:3px;color:#33404a;}
+  pre{background:#f7f8fa;border:1px solid var(--line);border-radius:6px;padding:14px 16px;font-size:11.6px;line-height:1.65;overflow-x:auto;
+    font-family:"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;color:#33404a;}
+  .formula{background:#fbfcfd;border:1px dashed var(--line-2);border-radius:6px;padding:11px 14px;margin:10px 0;font-size:12.2px;font-family:"SF Mono",Menlo,Consolas,monospace;line-height:1.85;color:#33404a;}
+
+  .toc{columns:2;column-gap:34px;font-size:13px;margin-top:8px;}
+  .toc a{color:var(--ink-2);text-decoration:none;display:block;padding:3px 0;border-bottom:1px dotted #e8ebee;}
+  .toc a:hover{color:var(--accent);}
+  .toc span.n{display:inline-block;width:30px;color:var(--ink-3);font-variant-numeric:tabular-nums;}
+
+  .tag{font-size:10.5px;padding:1px 5px;border-radius:3px;background:var(--accent-soft);color:var(--accent);border:1px solid #cfe2ec;white-space:nowrap;display:inline-block;}
+  .tag.g{background:var(--stop-soft);color:var(--stop);border-color:#f0d7d2;font-weight:700;}
+  .tag.sim{background:#f0edf8;color:var(--purple);border-color:#d9d1ee;}
+  .tag.bom{background:#f2f4f6;color:#4a5560;border-color:var(--line-2);}
+  .tag.fin{background:var(--warn-soft);color:var(--warn);border-color:#efdfba;}
+
+  /* language switcher */
+  #lang{position:fixed;top:14px;right:18px;z-index:999;display:flex;gap:0;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 1px 4px rgba(20,30,40,.08);}
+  #lang button{font:inherit;font-size:12px;padding:6px 11px;border:0;background:#fff;color:var(--ink-2);cursor:pointer;border-right:1px solid var(--line);}
+  #lang button:last-child{border-right:0;}
+  #lang button:hover{background:#f7f8fa;}
+  #lang button.on{background:var(--accent);color:#fff;font-weight:600;}
+  #langnote{position:fixed;top:56px;right:18px;z-index:999;max-width:300px;font-size:11.5px;line-height:1.5;color:var(--warn);background:var(--warn-soft);border:1px solid #efdfba;border-radius:6px;padding:7px 10px;display:none;}
+  #langover{position:fixed;inset:0;z-index:1000;background:rgba(242,243,245,.97);display:none;align-items:center;justify-content:center;padding:24px;}
+  #langover .box{max-width:520px;background:#fff;border:1px solid var(--line-2);border-radius:10px;padding:26px 28px;box-shadow:0 4px 18px rgba(20,30,40,.10);}
+  #langover h3{margin:0 0 10px;font-size:16px;color:var(--ink);}
+  #langover p{margin:8px 0;font-size:13px;color:var(--ink-2);}
+  #langover button{margin-top:14px;font:inherit;font-size:13px;padding:7px 16px;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:6px;cursor:pointer;}
+
+  .foot{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);}
+  @media print{
+    body{background:#fff;}
+    .wrap{max-width:none;padding:0;}
+    .doc{border:none;box-shadow:none;padding:0;}
+    h2{page-break-after:avoid;}
+    table.grid tr{page-break-inside:avoid;}
+    .toc{display:none;}
+    #lang,#langnote,#langover{display:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div id="lang">
+  <button data-l="zh" class="on">中文</button>
+  <button data-l="en">English</button>
+  <button data-l="ja">日本語</button>
+</div>
+<div id="langnote">本页暂为<b>中文工作稿</b>；英文 / 日文版待补（计划 v0.3），详见 index.md 标注。</div>
+<div id="langover">
+  <div class="box">
+    <h3 id="lo-t">English edition pending</h3>
+    <p id="lo-p">This page is currently delivered as a <b>Chinese working draft</b>. The full English edition is planned for v0.3. The index.md of this directory records the pending translation. Please continue in Chinese for now.</p>
+    <button id="lo-b">Back to 中文</button>
+  </div>
+</div>
+
+<div class="wrap">
+<div class="doc">
+
+<header class="top">
+  <div class="eyebrow">Product Proposal Evaluation Architecture · v0.2 · Final Composite Criteria</div>
+  <h1>产品方案评估架构 v0.2<br><span class="muted" style="font-weight:400;font-size:16px;">最终综合评判标准：指标字典 · 成本模型 · Scorecard · 数据契约</span></h1>
+  <p class="sub">把 v0.1 的"控制变量 + 木桶迭代"落到可执行的<b>评分标准</b>：六组 69 项指标、成本与 ROI 公式、归一化与权重规则、最终 Scorecard 模板、A/B/C 示例与 JSON 数据契约。<b>工具只给证据与权衡，不替用户选型。</b></p>
+  <div class="badges">
+    <span class="badge draft">状态：待用户确认（中文工作稿）</span>
+    <span class="badge">版本 v0.2 · 2026-12-20</span>
+    <span class="badge ok">指标 69 项 / 6 组 / 硬门槛 9 项</span>
+    <span class="badge purple">不写软件实现，只出标准、公式、契约、示例</span>
+    <span class="badge stop">EN / 日本語 待补（v0.3）</span>
+  </div>
+
+  <table class="meta">
+    <tr><th>上游</th><td>产品需求表 v0.1（52 条需求，门控与 KPI 来源）／客户关注点清单 v0.3（参数基线）／产品方案评估架构 v0.1（木桶与流程）</td><th>归档路径</th><td>deliverables/product/OKS-4W/2026-12-20/</td></tr>
+    <tr><th>本版新增</th><td colspan="3">① 六组 69 项指标字典（编码/单位/公式/来源/方向/归一化/权重/门控/需求追溯）；② 成本模型边界与 10 条公式（金额全部留空）；③ ROI 五类收益口径 + 无收益数据时的 cost-only 兜底；④ Scorecard 单方案页模板；⑤ 三张权衡图的数据结构；⑥ 归一化/权重/敏感性规则；⑦ A/B/C 占位示例；⑧ 仿真/寿命/BOM/财务四类输入的 JSON 数据契约（字段与现有工具对齐）</td></tr>
+    <tr><th>不做什么</th><td colspan="3">不写前端/后端实现，不建数据库，不接 API；不给真实价格；<b>不输出"系统替你选的方案"</b>——只输出分维度得分、排名、权衡与风险，最终由用户拍板</td></tr>
+    <tr><th>验收方式</th><td colspan="3">作者不自验：指标追溯与公式由系统/机械/电气交叉复核，权重与门控阈值由用户确认</td></tr>
+  </table>
+</header>
+
+<div class="note purple">
+<b>三条治理红线（写在最前）：</b>① <b>禁止黑箱总分</b>——任何排名必须能拆到"维度分 × 权重 × 原始值 × 数据来源"，任一格算不回去即视为无效结论；② <b>硬约束先行</b>——安全/合规类不满足直接淘汰，不进入加权，避免用高分掩盖不合规；③ <b>缺数据不补猜</b>——输入缺失时该指标记 <code>null</code> 并标注"待输入"，不允许用行业经验值顶替。
+</div>
+
+<h2 id="toc">目录</h2>
+<div class="toc">
+  <a href="#pos">0 · 定位、治理原则与三层数据流</a>
+  <a href="#flow">1 · 评估流程（五步 / 工具三步）</a>
+  <a href="#dims">2 · 六组维度与默认权重</a>
+  <a href="#dict">3 · 指标字典（69 项）</a>
+  <a href="#dict-eff">3.1 效率 / 产能（16）</a>
+  <a href="#dict-cst">3.2 成本 / 投资（21）</a>
+  <a href="#dict-nrg">3.3 能耗（10）</a>
+  <a href="#dict-rel">3.4 可靠性 / 维护（6）</a>
+  <a href="#dict-flx">3.5 空间 / 柔性（8）</a>
+  <a href="#dict-saf">3.6 安全 / 合规（8 · 硬门槛）</a>
+  <a href="#cost">4 · 成本模型（边界 + 公式）</a>
+  <a href="#roi">5 · ROI 收益口径与 cost-only 兜底</a>
+  <a href="#norm">6 · 归一化、权重与敏感性</a>
+  <a href="#score">7 · Scorecard 模板</a>
+  <a href="#charts">8 · 三张权衡图的数据结构</a>
+  <a href="#demo">9 · A / B / C 示例（占位数据）</a>
+  <a href="#contract">10 · 数据契约（JSON）</a>
+  <a href="#gov">11 · 决策治理与追溯</a>
+  <a href="#next">12 · 版本计划与待确认事项</a>
+</div>
+
+<h2 id="pos">0 · 定位、治理原则与三层数据流</h2>
+<table class="grid">
+  <colgroup><col style="width:8%"><col style="width:22%"><col style="width:70%"></colgroup>
+  <tr><th>#</th><th>原则</th><th>落地规则</th></tr>
+  <tr><td class="id">R1</td><td class="name">可复算</td><td>每个得分单元格必须能由「原始值 → 归一化 → ×权重 → 汇总」四步手动复算；工具须提供"展开计算过程"视图</td></tr>
+  <tr><td class="id">R2</td><td class="name">可追溯</td><td>每个指标标注 <code>source</code>（simulation / lifetime / bom / finance / pm_input / derived）与追溯编号（产品需求表 FR/PR/SR/ER/BR、或成本项 CST）</td></tr>
+  <tr><td class="id">R3</td><td class="name">硬门槛先行</td><td>SAF 组 8 项＋2 项跨组门控（精度、寿命）为淘汰制；不满足者标 <code>infeasible</code>，<b>不参与排名、不进加权</b></td></tr>
+  <tr><td class="id">R4</td><td class="name">不替用户选</td><td>输出"推荐 + 权衡 + 风险 + 待确认"，不输出"已选定"；权重由用户调，工具只记版本</td></tr>
+  <tr><td class="id">R5</td><td class="name">同一基线可比</td><td>同轮评估共用同一 <code>order_set_id</code>、同一冻结表版本（F-vN）、同一成本口径（口径 A）</td></tr>
+  <tr><td class="id">R6</td><td class="name">单位与口径唯一</td><td>能量统一 J（展示可换算 Wh/kWh）、成本统一 CNY、时间统一 min/s、密度统一 库位/m²</td></tr>
+</table>
+
+<h3>0.1 三层数据流（谁产出什么）</h3>
+<table class="grid">
+  <colgroup><col style="width:14%"><col style="width:30%"><col style="width:30%"><col style="width:26%"></colgroup>
+  <tr><th>层</th><th>输入</th><th>产出</th><th>责任</th></tr>
+  <tr><td class="name">第一层 仿真</td><td>仓库几何、货架模块、车/提升机/站台参数、固定随机订单集 <code>order_set_id</code></td><td>每箱行走距离、顶升次数、带载/空载换向次数、单箱能耗、出入库能力、利用率、队列与瓶颈</td><td>系统工程师</td></tr>
+  <tr><td class="name">第二层 寿命/成本</td><td>仿真输出 + 方案 BOM + 单价 + 供应商寿命 + 更换人工 + 维护费率 + 电价 + 人工费率</td><td>10 年核心件用量与更换次数、维护工时、备件与能耗成本、CAPEX、OPEX、TCO</td><td>机械 + 采购/财务</td></tr>
+  <tr><td class="name">第三层 综合评判</td><td>第一、二层输出 + 权重 + 门控阈值</td><td>归一化分值、维度得分、加权总分、排名、权衡图、敏感性、风险清单</td><td>产品（本文件定义标准）</td></tr>
+</table>
+<div class="note warn"><b>禁止跨层反填：</b>第二层不得修改第一层的仿真输出，第三层不得修改前两层的任何原始值。要改只能改输入并<b>整链重跑</b>，否则结论不可比。</div>
+
+<h2 id="flow">1 · 评估流程（五步 / 工具三步）</h2>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:20%"><col style="width:46%"><col style="width:27%"></colgroup>
+  <tr><th>步</th><th>动作</th><th>判据与门控</th><th>产出</th></tr>
+  <tr><td class="id">S1</td><td>定义方案集</td><td>方案 A/B/C… 各自版本号；共用 <code>order_set_id</code> 与 F 表版本</td><td><code>schemes[]</code></td></tr>
+  <tr><td class="id">S2</td><td>硬门槛筛查</td><td>SAF-01~08 + 跨组门控（精度 PR-16、寿命 ER-04）；任一不过 → <code>infeasible</code></td><td><code>gate_result</code></td></tr>
+  <tr><td class="id">S3</td><td>指标取值</td><td>按 §3 字典逐项取值；缺失记 <code>null</code> + <code>pending</code></td><td><code>metrics[]</code></td></tr>
+  <tr><td class="id">S4</td><td>归一化与加权</td><td>仅在<b>可行集</b>内做 min-max；两组权重相乘；出维度分与总分</td><td><code>scores{}</code></td></tr>
+  <tr><td class="id">S5</td><td>敏感性与结论</td><td>权重/电价/人工/产能/BOM 扰动；排名是否翻转 → 结论写"占优"或"权衡"</td><td><code>sensitivity</code> + <code>scorecard</code></td></tr>
+</table>
+<div class="note"><b>与 v0.1 的衔接：</b>v0.1 解决"先做木桶校验、避免在错误前提下排名"；v0.2 解决"校验通过后如何打分与排序"。<b>顺序不可颠倒</b>：先过 v0.1 的 BN 判定（瓶颈在外部 → 求最优值 → 重评），再进本文件的 S3–S4。</div>
+
+<h2 id="dims">2 · 六组维度与默认权重</h2>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:16%"><col style="width:10%"><col style="width:13%"><col style="width:29%"><col style="width:26%"></colgroup>
+  <tr><th>组</th><th>维度</th><th>指标数</th><th>默认组权重</th><th>为什么给这个权重</th><th>是否参与加权</th></tr>
+  <tr><td class="id">EFF</td><td class="name">效率 / 产能</td><td>16</td><td>30%</td><td>分拣场景产能即收入；但产能若为外部瓶颈（v0.1 BN-2）应下调</td><td class="done">参与</td></tr>
+  <tr><td class="id">CST</td><td class="name">成本 / 投资</td><td>21</td><td>30%</td><td>客户以 10 年 TCO 决策；全包口径下成本项完整</td><td class="done">参与</td></tr>
+  <tr><td class="id">NRG</td><td class="name">能耗</td><td>10</td><td>10%</td><td>能耗进 OPEX；冷藏场景权重可上调至 15%</td><td class="done">参与</td></tr>
+  <tr><td class="id">REL</td><td class="name">可靠性 / 维护</td><td>6</td><td>20%</td><td>客户明确强调可靠性；维护成本与停机影响均落在此</td><td class="done">参与</td></tr>
+  <tr><td class="id">FLX</td><td class="name">空间 / 柔性</td><td>8</td><td>10%</td><td>决定二期扩容是否"推倒重来"，长期价值高但非当期决策主因</td><td class="done">参与</td></tr>
+  <tr><td class="id">SAF</td><td class="name">安全 / 合规</td><td>8</td><td>—</td><td><b>建议做硬门槛</b>：不满足直接淘汰，避免用高分掩盖不合规</td><td class="tbd">不参与（门控）</td></tr>
+  <tr><td class="id">—</td><td class="name">合计</td><td>69</td><td>100%</td><td>组权重需用户确认后可调，每次调整记版本号</td><td>—</td></tr>
+</table>
+<div class="formula">
+总分 S = Σ<sub>g∈{EFF,CST,NRG,REL,FLX}</sub>  W<sub>g</sub> × S<sub>g</sub>
+维度分 S<sub>g</sub> = Σ<sub>i∈g</sub> w<sub>i</sub> × x'<sub>i</sub>          （Σ w<sub>i</sub> = 1，组内权重）
+x'<sub>i</sub> = 归一化分值 ∈ [0,1]，仅由该指标原始值与可行集内极值决定
+</div>
+
+<h2 id="dict">3 · 指标字典（69 项）</h2>
+<div class="note">
+<b>读表说明：</b>「方向·归一化」列：<b>大</b>＝越大越好（正向 min-max）；<b>小</b>＝越小越好（反向 min-max）；<b>目标</b>＝目标值法（离目标越近越好，见 §6.2）；<b>类</b>＝类别量，只做标记不做评分。<br>
+「权重」为<b>组内权重</b>（同组合计 100%）；组权重见 §2；标 <code>0†</code> 者为<b>构成/诊断项</b>，不参与加权但保留以便追溯与异常诊断。<br>
+「门控」标 <span class="tag g">门控</span> 者不参与加权，触犯即淘汰。
+</div>
+
+<h3 id="dict-eff">3.1 效率 / 产能 EFF（16 项 · 组权重 30%）</h3>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:16%"><col style="width:8%"><col style="width:28%"><col style="width:9%"><col style="width:11%"><col style="width:6%"><col style="width:15%"></colgroup>
+  <tr><th>编码</th><th>指标</th><th>单位</th><th>公式 / 口径</th><th>数据来源</th><th>方向·归一化</th><th>权重</th><th>门控 / 追溯</th></tr>
+  <tr><td class="id">EFF-01</td><td>入库能力</td><td>箱/h</td><td><code>inbound_boxes_per_hour</code> ＝ 仿真窗口内入库完成箱数 ÷ 窗口时长</td><td>仿真</td><td>大 · min-max</td><td>6%</td><td>PR-07</td></tr>
+  <tr><td class="id">EFF-02</td><td>出库能力</td><td>箱/h</td><td><code>outbound_boxes_per_hour</code> ＝ 出库（含送分拣位）完成箱数 ÷ 窗口时长；<b>与入库分开统计</b></td><td>仿真</td><td>大 · min-max</td><td>10%</td><td>PR-07</td></tr>
+  <tr><td class="id">EFF-03</td><td>订单平均完成时间</td><td>min</td><td><code>order_cycle_time_avg_min</code> ＝ Σ(订单完成时刻 − 下达时刻) ÷ 订单数</td><td>仿真</td><td>小 · min-max</td><td>6%</td><td>PR-09</td></tr>
+  <tr><td class="id">EFF-04</td><td>订单 P95 完成时间</td><td>min</td><td><code>order_cycle_time_p95_min</code> ＝ 订单完成时间分布的 95 分位（<b>客户体感主指标</b>）</td><td>仿真</td><td>小 · min-max</td><td>8%</td><td>PR-09</td></tr>
+  <tr><td class="id">EFF-05</td><td>机器人利用率</td><td>%</td><td><code>robot_utilization_pct</code> ＝ 机器人在执行任务时间 ÷ 可用时间</td><td>仿真</td><td>目 · 目标法（目标见 §6.2）</td><td>6%</td><td>PR-06</td></tr>
+  <tr><td class="id">EFF-06</td><td>提升机利用率</td><td>%</td><td><code>lift_utilization_pct</code> ＝ 提升机搬运行程时间 ÷ 可用时间</td><td>仿真</td><td>目 · 目标法</td><td>4%</td><td>PR-07</td></tr>
+  <tr><td class="id">EFF-07</td><td>站台 / 分拣位利用率</td><td>%</td><td><code>station_utilization_pct</code> ＝ 分拣位被占时间 ÷ 可用时间（过高＝断箱风险，过低＝浪费）</td><td>仿真</td><td>目 · 目标法</td><td>4%</td><td>PR-08</td></tr>
+  <tr><td class="id">EFF-08</td><td>瓶颈余量</td><td>%</td><td><code>bottleneck_headroom_pct</code> ＝ (Q_sys − Q_demand) ÷ Q_demand；并记 <code>bottleneck_stage</code>（robot/lift/station/replenish/charge）</td><td>仿真 + 系统</td><td>大 · min-max（<b>负值即红线</b>）</td><td>8%</td><td>v0.1 §5</td></tr>
+  <tr><td class="id">EFF-09</td><td>系统可用率</td><td>%</td><td><code>system_availability_pct</code> ＝ 1 − (计划停机 + 非计划停机) ÷ 日历时间；<b>口径须先签确认书</b>（是否含计划停机、按整库还是分拣位）</td><td>仿真 + 现场</td><td>大 · min-max</td><td>12%</td><td>PR-11 / SR?</td></tr>
+  <tr><td class="id">EFF-10</td><td>整机 MTBF</td><td>h</td><td><code>mtbf_hours</code> ＝ 累计无故障运行时间 ÷ 故障次数</td><td>寿命表 / 现场</td><td>大 · min-max</td><td>6%</td><td>ER-04</td></tr>
+  <tr><td class="id">EFF-11</td><td>MTTR</td><td>min</td><td><code>mttr_min</code> ＝ Σ修复耗时 ÷ 修复次数（含诊断、到场、更换、恢复）</td><td>寿命表 / 服务</td><td>小 · min-max</td><td>6%</td><td>MR-02</td></tr>
+  <tr><td class="id">EFF-12</td><td>救援时间</td><td>min</td><td><code>recovery_time_min</code> ＝ 故障车人工遥控脱困至恢复运行的时长（目标 ≤30）</td><td>方案 / 演练</td><td>小 · min-max</td><td>5%</td><td>FR-06</td></tr>
+  <tr><td class="id">EFF-13</td><td>存储密度（面积）</td><td>库位/m²</td><td><code>storage_density_per_m2</code> ＝ 可用库位数 ÷ 仓库占地面积</td><td>方案图纸</td><td>大 · min-max</td><td>9%</td><td>PR-10</td></tr>
+  <tr><td class="id">EFF-14</td><td>存储密度（体积）</td><td>库位/m³</td><td><code>storage_density_per_m3</code> ＝ 可用库位数 ÷ 有效存储体积（面积 × 可用净高）</td><td>方案图纸</td><td>大 · min-max</td><td>5%</td><td>PR-10</td></tr>
+  <tr><td class="id">EFF-15</td><td>放箱成功率</td><td>%</td><td><code>place_success_rate_pct</code> ＝ 1 − 放箱失败次数 ÷ 放箱总次数（≥1000 次样本）</td><td>仿真 / 实测</td><td>大 · min-max</td><td>3%</td><td>PR-13</td></tr>
+  <tr><td class="id">EFF-16</td><td>作业准确率</td><td>%</td><td><code>task_accuracy_pct</code> ＝ 1 − 错送/漏送/重复搬运箱数 ÷ 总任务箱数</td><td>仿真</td><td>大 · min-max</td><td>2%</td><td>FR-03</td></tr>
+</table>
+
+<h3 id="dict-cst">3.2 成本 / 投资 CST（21 项 · 组权重 30%）</h3>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:16%"><col style="width:8%"><col style="width:28%"><col style="width:9%"><col style="width:11%"><col style="width:6%"><col style="width:15%"></colgroup>
+  <tr><th>编码</th><th>指标</th><th>单位</th><th>公式 / 口径</th><th>数据来源</th><th>方向·归一化</th><th>权重</th><th>门控 / 追溯</th></tr>
+  <tr><td class="id">CST-01</td><td>CAPEX 机器人</td><td>元</td><td><code>capex_robots</code> ＝ 单台价 × 台数（含备机另列）</td><td>BOM / 财务</td><td>小 · 不评分</td><td>0†</td><td>C1</td></tr>
+  <tr><td class="id">CST-02</td><td>CAPEX 提升机</td><td>元</td><td><code>capex_lifts</code> ＝ 单台价 × 台数</td><td>BOM / 财务</td><td>小 · 不评分</td><td>0†</td><td>C3</td></tr>
+  <tr><td class="id">CST-03</td><td>CAPEX 充电设施</td><td>元</td><td><code>capex_charging</code> ＝ 桩数 × 单价 + 配电改造</td><td>BOM / 财务</td><td>小 · 不评分</td><td>0†</td><td>C5</td></tr>
+  <tr><td class="id">CST-04</td><td>CAPEX 货架 / 改造</td><td>元</td><td><code>capex_rack_civil</code> ＝ 货架 + 土建/地坪/消防改造（全包口径）</td><td>BOM / 财务</td><td>小 · 不评分</td><td>0†</td><td>C2 / C10</td></tr>
+  <tr><td class="id">CST-05</td><td>CAPEX 安装调试</td><td>元</td><td><code>capex_install</code> ＝ 人天 × 单价 + 差旅 + 培训</td><td>BOM / 财务</td><td>小 · 不评分</td><td>0†</td><td>C13 / C14</td></tr>
+  <tr><td class="id">CST-06</td><td>CAPEX 合计</td><td>元</td><td><code>capex_total</code> ＝ Σ CST-01~05 + WCS + 运输保险（见 §4.2）</td><td>BOM / 财务</td><td>小 · min-max</td><td>6%</td><td>BR-01</td></tr>
+  <tr><td class="id">CST-07</td><td>10 年 OPEX 更换件</td><td>元</td><td><code>opex_replacement_10y</code> ＝ Σ(核心件更换次数 × (件价 + 更换工时 × 工时费))</td><td>寿命表</td><td>小 · 不评分</td><td>0†</td><td>REL-01</td></tr>
+  <tr><td class="id">CST-08</td><td>10 年 OPEX 人工</td><td>元</td><td><code>opex_labor_10y</code> ＝ Σ<sub>y=1..10</sub>(人数 × 年人均成本 × (1+涨幅)<sup>y−1</sup>)</td><td>财务</td><td>小 · 不评分</td><td>0†</td><td>BR-03</td></tr>
+  <tr><td class="id">CST-09</td><td>10 年 OPEX 维护</td><td>元</td><td><code>opex_maintenance_10y</code> ＝ 年维护工时 × 工时费 × 10 + 年度服务费 × 10</td><td>寿命表 / 服务</td><td>小 · 不评分</td><td>0†</td><td>REL-02</td></tr>
+  <tr><td class="id">CST-10</td><td>10 年 OPEX 能耗</td><td>元</td><td><code>opex_energy_10y</code> ＝ Σ<sub>y</sub>(年能耗 kWh × 电价 × (1+电价涨幅)<sup>y−1</sup>)</td><td>仿真 / 财务</td><td>小 · 不评分</td><td>0†</td><td>NRG-04</td></tr>
+  <tr><td class="id">CST-11</td><td>10 年 OPEX 备件</td><td>元</td><td><code>opex_spare_10y</code> ＝ 年备件消耗 × Σ<sub>y</sub>(1+2%)<sup>y−1</sup>（涨幅 2% 见 BR-03）</td><td>寿命表 / 服务</td><td>小 · 不评分</td><td>0†</td><td>MR-03</td></tr>
+  <tr><td class="id">CST-12</td><td>10 年 OPEX 合计</td><td>元</td><td><code>opex_total_10y</code> ＝ CST-07 + 08 + 09 + 10 + 11</td><td>派生</td><td>小 · 不评分</td><td>0†</td><td>—</td></tr>
+  <tr><td class="id">CST-13</td><td>10 年 TCO</td><td>元</td><td><code>tco_10y</code> ＝ CAPEX + OPEX<sub>10y</sub> + 扩容 − 残值（<b>口径 A：不含停机损失</b>）</td><td>派生</td><td>小 · min-max</td><td>16%</td><td>BR-02</td></tr>
+  <tr><td class="id">CST-14</td><td>单箱成本</td><td>元/箱</td><td><code>cost_per_box</code> ＝ <code>tco_10y</code> ÷ <code>boxes_10y</code>（10 年总箱数）</td><td>派生</td><td>小 · min-max</td><td>14%</td><td>BR-02</td></tr>
+  <tr><td class="id">CST-15</td><td>单库位成本</td><td>元/库位·年</td><td><code>cost_per_slot_year</code> ＝ <code>tco_10y</code> ÷ 库位数 ÷ 10</td><td>派生</td><td>小 · min-max</td><td>8%</td><td>PR-10</td></tr>
+  <tr><td class="id">CST-16</td><td>单箱运维成本</td><td>元/箱</td><td><code>om_cost_per_box</code> ＝ (CST-09 + CST-11) ÷ <code>boxes_10y</code></td><td>派生</td><td>小 · min-max</td><td>6%</td><td>REL-02</td></tr>
+  <tr><td class="id">CST-17</td><td>单箱能耗成本</td><td>元/箱</td><td><code>energy_cost_per_box</code> ＝ CST-10 ÷ <code>boxes_10y</code></td><td>派生</td><td>小 · min-max</td><td>4%</td><td>NRG-04</td></tr>
+  <tr><td class="id">CST-18</td><td>ROI</td><td>%</td><td><code>roi_pct</code> ＝ (Σ10 年净收益 − TCO) ÷ TCO；<b>无收益数据时置 null</b>（见 §5）</td><td>财务</td><td>大 · min-max（null 不计）</td><td>14%</td><td>BR-03</td></tr>
+  <tr><td class="id">CST-19</td><td>回收期</td><td>年</td><td><code>payback_years</code> ＝ CAPEX ÷ 年净收益；<b>或</b> CAPEX ÷ (人工仓年成本 − 自动化年 OPEX)</td><td>财务</td><td>小 · min-max（null 不计）</td><td>12%</td><td>BR-03</td></tr>
+  <tr><td class="id">CST-20</td><td>NPV</td><td>元</td><td><code>npv</code> ＝ Σ<sub>y=0..10</sub> CF<sub>y</sub> ÷ (1+r)<sup>y</sup>，CF<sub>0</sub> ＝ −CAPEX</td><td>财务</td><td>大 · min-max</td><td>10%</td><td>BR-03</td></tr>
+  <tr><td class="id">CST-21</td><td>IRR</td><td>%</td><td><code>irr_pct</code> ＝ 使 NPV ＝ 0 的折现率（试算/插值求解）</td><td>财务</td><td>大 · min-max</td><td>10%</td><td>BR-03</td></tr>
+</table>
+<div class="note warn"><b>关于 CST-18/19/20/21：</b>四项<b>全部依赖财务收益输入</b>。若用户未提供人工成本、产能收益等基线，这四项为 <code>null</code>，<b>不得用默认值补齐</b>；此时组内权重按 §6.4 的"缺失重归一化"规则分摊到其余指标，并在 Scorecard 上标注"ROI 待财务输入"。</div>
+
+<h3 id="dict-nrg">3.3 能耗 NRG（10 项 · 组权重 10%）</h3>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:16%"><col style="width:8%"><col style="width:28%"><col style="width:9%"><col style="width:11%"><col style="width:6%"><col style="width:15%"></colgroup>
+  <tr><th>编码</th><th>指标</th><th>单位</th><th>公式 / 口径</th><th>数据来源</th><th>方向·归一化</th><th>权重</th><th>门控 / 追溯</th></tr>
+  <tr><td class="id">NRG-01</td><td>单箱能耗</td><td>J/箱</td><td><code>avg_energy_per_box_j</code> ＝ 仿真总能耗 ÷ 总箱数（<b>直接取仿真字段</b>）</td><td>仿真</td><td>小 · min-max</td><td>22%</td><td>PR-12</td></tr>
+  <tr><td class="id">NRG-02</td><td>日能耗</td><td>kWh/日</td><td><code>energy_per_day_kwh</code> ＝ 日总能耗 ÷ 1000 ÷ 3600（由 NRG-01 × 日箱数换算）</td><td>派生</td><td>小 · 不评分</td><td>0†</td><td>PR-12</td></tr>
+  <tr><td class="id">NRG-03</td><td>年能耗</td><td>kWh/年</td><td><code>energy_per_year_kwh</code> ＝ NRG-02 × 年运行天数</td><td>派生</td><td>小 · min-max</td><td>8%</td><td>PR-12</td></tr>
+  <tr><td class="id">NRG-04</td><td>年电费</td><td>元/年</td><td><code>electricity_cost_per_year</code> ＝ NRG-03 × 综合电价（峰谷加权）</td><td>财务</td><td>小 · min-max</td><td>8%</td><td>CST-10</td></tr>
+  <tr><td class="id">NRG-05</td><td>峰值功率</td><td>kW</td><td><code>peak_power_kw</code> ＝ 同时充电 + 同时运行的最大功率（影响配电容量）</td><td>电气 / 方案</td><td>小 · min-max</td><td>6%</td><td>IR-07</td></tr>
+  <tr><td class="id">NRG-06</td><td>能量回收率</td><td>%</td><td><code>energy_recovery_pct</code> ＝ 回收能量 ÷ 制动可回收能量；无回收方案记 0</td><td>电气</td><td>大 · min-max</td><td>6%</td><td>—</td></tr>
+  <tr><td class="id">NRG-07</td><td>充放电效率</td><td>%</td><td><code>charge_discharge_efficiency_pct</code> ＝ 放电输出能量 ÷ 充电输入能量</td><td>电气</td><td>大 · min-max</td><td>6%</td><td>FR-05</td></tr>
+  <tr><td class="id">NRG-08</td><td>低温能耗增量</td><td>%</td><td><code>cold_energy_penalty_pct</code> ＝ (冷藏单箱能耗 − 常温单箱能耗) ÷ 常温单箱能耗</td><td>仿真 / 电气</td><td>小 · min-max</td><td>8%</td><td>ER-01</td></tr>
+  <tr><td class="id">NRG-09</td><td>电池循环寿命</td><td>次</td><td><code>battery_cycle_life</code> ＝ 容量衰减至 70% 的循环次数（目标 2000）</td><td>电气 / 供应商</td><td>大 · min-max</td><td>16%</td><td>ER-05</td></tr>
+  <tr><td class="id">NRG-10</td><td>10 年电池更换次数</td><td>次</td><td><code>battery_replacements_10y</code> ＝ ⌈10 × 年等效满循环 ÷ NRG-09⌉ − 1</td><td>寿命表</td><td>小 · min-max</td><td>20%</td><td>ER-05</td></tr>
+</table>
+
+<h3 id="dict-rel">3.4 可靠性 / 维护 REL（6 项 · 组权重 20%）</h3>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:16%"><col style="width:8%"><col style="width:28%"><col style="width:9%"><col style="width:11%"><col style="width:6%"><col style="width:15%"></colgroup>
+  <tr><th>编码</th><th>指标</th><th>单位</th><th>公式 / 口径</th><th>数据来源</th><th>方向·归一化</th><th>权重</th><th>门控 / 追溯</th></tr>
+  <tr><td class="id">REL-01</td><td>10 年核心件更换次数</td><td>次</td><td><code>core_part_replacements_10y</code> ＝ Σ<sub>件</sub>⌈10 × 年动作次数 ÷ 件寿命⌉（件寿命取寿命折算表，冷藏损耗件 ×50%）</td><td>寿命表</td><td>小 · min-max</td><td>24%</td><td>ER-04 / W-10</td></tr>
+  <tr><td class="id">REL-02</td><td>年维护工时</td><td>h/年</td><td><code>maintenance_hours_per_year</code> ＝ 点检工时 + 预防性维护工时 + 非计划维修工时</td><td>寿命表</td><td>小 · min-max</td><td>12%</td><td>MR-01/02</td></tr>
+  <tr><td class="id">REL-03</td><td>单次更换工时</td><td>h/次</td><td><code>replace_hours_per_event</code> ＝ Σ(件更换工时) ÷ 更换次数</td><td>寿命表</td><td>小 · min-max</td><td>16%</td><td>MR-02</td></tr>
+  <tr><td class="id">REL-04</td><td>年备件成本</td><td>元/年</td><td><code>spare_cost_per_year</code> ＝ Σ(年消耗件数 × 件价)</td><td>BOM / 寿命表</td><td>小 · min-max</td><td>16%</td><td>MR-03</td></tr>
+  <tr><td class="id">REL-05</td><td>关键失效模式风险</td><td>等级 1–5</td><td><code>critical_failure_risk</code> ＝ DFMEA 中 RPN 前 5 项的加权等级（1 低 / 5 高）；<b>DFMEA 未完成时置 null</b></td><td>寿命表 / DFMEA</td><td>小 · min-max（null 不计）</td><td>12%</td><td>SR-03 / W-03</td></tr>
+  <tr><td class="id">REL-06</td><td>可维护性指数</td><td>—</td><td><code>maintainability_index</code> ＝ Σ(件更换工时 × 年频次) ÷ Σ(年频次)；数值越低越好（＝加权平均单次停机时长）</td><td>寿命表</td><td>小 · min-max</td><td>20%</td><td>MR-02 / FR-06</td></tr>
+</table>
+
+<h3 id="dict-flx">3.5 空间 / 柔性 FLX（8 项 · 组权重 10%）</h3>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:16%"><col style="width:8%"><col style="width:28%"><col style="width:9%"><col style="width:11%"><col style="width:6%"><col style="width:15%"></colgroup>
+  <tr><th>编码</th><th>指标</th><th>单位</th><th>公式 / 口径</th><th>数据来源</th><th>方向·归一化</th><th>权重</th><th>门控 / 追溯</th></tr>
+  <tr><td class="id">FLX-01</td><td>场地利用率</td><td>%</td><td><code>site_utilization_pct</code> ＝ (存储区 + 分拣区 + 补货区 + 通道) ÷ 仓库可用面积</td><td>方案图纸</td><td>大 · min-max</td><td>12%</td><td>PR-10</td></tr>
+  <tr><td class="id">FLX-02</td><td>层高适配</td><td>层</td><td><code>max_levels_fit</code> ＝ ⌊(可用净高 − 顶层余量) ÷ 单层净高⌋；单层净高＝箱高+支腿高+顶升行程+余量</td><td>方案图纸</td><td>大 · min-max</td><td>10%</td><td>ER-03</td></tr>
+  <tr><td class="id">FLX-03</td><td>加车边际产能</td><td>箱/h·台</td><td><code>marginal_capacity_per_robot</code> ＝ ΔQ_sys ÷ ΔN（在瓶颈非机器人时<b>可能为 0</b>，须标 <code>bottleneck_stage</code>）</td><td>仿真</td><td>大 · min-max</td><td>16%</td><td>v0.1 §5.3</td></tr>
+  <tr><td class="id">FLX-04</td><td>加提升机边际产能</td><td>箱/h·台</td><td><code>marginal_capacity_per_lift</code> ＝ ΔQ_sys ÷ Δ提升机台数</td><td>仿真</td><td>大 · min-max</td><td>8%</td><td>v0.1 §5.3</td></tr>
+  <tr><td class="id">FLX-05</td><td>最大产能</td><td>箱/h</td><td><code>max_capacity</code> ＝ 全部环节按上限配置时的 Q_sys（表述"理论上限"，非承诺）</td><td>仿真</td><td>大 · min-max</td><td>10%</td><td>PR-07</td></tr>
+  <tr><td class="id">FLX-06</td><td>SKU / 箱型兼容</td><td>个</td><td><code>compatible_sku_count</code> ＝ 方案可处理的 SKU 数与箱型数（本项目箱型唯一，主要看 SKU 与箱高范围）</td><td>方案 / 客户</td><td>大 · min-max</td><td>14%</td><td>Q3 / B-2</td></tr>
+  <tr><td class="id">FLX-07</td><td>布局调整工作量</td><td>人日</td><td><code>layout_change_effort_pd</code> ＝ 改货架/改分拣位/改路径所需人日估算</td><td>PM 输入 / 方案</td><td>小 · min-max</td><td>14%</td><td>H2 / W-09</td></tr>
+  <tr><td class="id">FLX-08</td><td>部署周期</td><td>周</td><td><code>deployment_weeks</code> ＝ 设计+制造+发运+安装+调试+试运行周期之和</td><td>PM 输入</td><td>小 · min-max</td><td>16%</td><td>H1</td></tr>
+</table>
+
+<h3 id="dict-saf">3.6 安全 / 合规 SAF（8 项 · 硬门槛，不参与加权）</h3>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:15%"><col style="width:10%"><col style="width:34%"><col style="width:9%"><col style="width:10%"><col style="width:6%"><col style="width:9%"></colgroup>
+  <tr><th>编码</th><th>指标</th><th>单位</th><th>判定规则（门槛）</th><th>数据来源</th><th>结果</th><th>权重</th><th>追溯</th></tr>
+  <tr><td class="id">SAF-01</td><td><span class="tag g">门控</span> 噪音 LAeq</td><td>dB(A)</td><td>全部测点 <b>≤60</b>（测距 1 m、人耳高度 1.2–1.5 m、含换向与顶升工况）</td><td>实测 / DFMEA</td><td>pass / fail</td><td>—</td><td>SR-06</td></tr>
+  <tr><td class="id">SAF-02</td><td><span class="tag g">门控</span> 噪音 LAmax</td><td>dB(A)</td><td><b>≤65</b>（暂定值，待客户书面确认）</td><td>实测</td><td>pass / fail</td><td>—</td><td>SR-06</td></tr>
+  <tr><td class="id">SAF-03</td><td><span class="tag g">门控</span> 人员安全</td><td>—</td><td>物理围栏隔离 + 门联锁；人员不进入运行通道；急停响应达标</td><td>方案审查</td><td>pass / fail</td><td>—</td><td>SR-01/02</td></tr>
+  <tr><td class="id">SAF-04</td><td><span class="tag g">门控</span> 消防配合</td><td>—</td><td>货架内充电位与喷淋/防火分区方案获当地认可；<b>方案未定时记 <code>unknown</code>，不得记 pass</b></td><td>系统 / 消防</td><td>pass / fail / unknown</td><td>—</td><td>SR-07</td></tr>
+  <tr><td class="id">SAF-05</td><td><span class="tag g">门控</span> 认证</td><td>—</td><td>日本项目：无需认证；出口欧美：<b>UL + FCC / CE 必须满足</b>；按目标市场逐项判定</td><td>方案 / 第三方</td><td>pass / fail / n.a.</td><td>—</td><td>SR-05</td></tr>
+  <tr><td class="id">SAF-06</td><td><span class="tag g">门控</span> 冷库适应性</td><td>—</td><td>0~+8℃ 连续运行 + 凝露敏感区密封加热（高于环境温度）+ 冷藏专用零件</td><td>方案 / 试验</td><td>pass / fail</td><td>—</td><td>ER-01/02</td></tr>
+  <tr><td class="id">SAF-07</td><td><span class="tag g">门控</span> 货物安全</td><td>—</td><td>2 mm 凹槽 + 顶部限位脱离确认 + 超载拒运；掉落概率目标须由 DFMEA 给出</td><td>方案 / DFMEA</td><td>pass / fail / unknown</td><td>—</td><td>SR-03/04</td></tr>
+  <tr><td class="id">SAF-08</td><td><span class="tag g">门控</span> 安全等级</td><td>—</td><td>急停与安全回路的目标 PL/SIL 由电气给定，且方案不得低于该目标</td><td>电气</td><td>pass / fail / unknown</td><td>—</td><td>SR-02</td></tr>
+</table>
+<div class="note stop"><b>门控三态规则：</b><code>pass</code> ＝有证据满足；<code>fail</code> ＝ 明确不满足 → <b>淘汰，不参与排名</b>；<code>unknown</code> ＝ 证据不足（如 DFMEA/消防未完成）→ <b>不淘汰但标"条件性可行"</b>，排名须加"待证据补齐"警示，且不得进入最终推荐。<b>unknown 不得被写成 pass。</b></div>
+
+<h2 id="cost">4 · 成本模型（边界 + 公式，金额全部留空）</h2>
+<div class="note stop"><b>本文件不含任何价格数字。</b>下表所有金额字段均为 <code>null</code> 或占位，来源为 BOM/财务；产品只定义结构与口径。任何对外报价须经商务与用户确认。</div>
+
+<h3>4.1 成本边界（全包口径 · 与需求表 BR-01 一致）</h3>
+<table class="grid">
+  <colgroup><col style="width:26%"><col style="width:12%"><col style="width:38%"><col style="width:24%"></colgroup>
+  <tr><th>成本项</th><th>是否计入</th><th>说明</th><th>字段</th></tr>
+  <tr><td class="name">机器人本体（含备机）</td><td class="done">计入</td><td>台数 × 单台价；备机单列，不摊入生产台数</td><td><code>capex_robots</code></td></tr>
+  <tr><td class="name">货架系统</td><td class="done">计入</td><td>全包口径下由公司提供（S-1）</td><td><code>capex_rack</code></td></tr>
+  <tr><td class="name">提升机</td><td class="done">计入</td><td>换层唯一方式（S-9）</td><td><code>capex_lifts</code></td></tr>
+  <tr><td class="name">充电桩与配电</td><td class="done">计入</td><td>桩数由能量法反算（W-12）+ 配电增容</td><td><code>capex_charging</code></td></tr>
+  <tr><td class="name">分拣位 / 补货口 / 播种墙</td><td class="done">计入</td><td>含人工工位改造与照明</td><td><code>capex_stations</code></td></tr>
+  <tr><td class="name">WCS / WMS 与接口实施</td><td class="done">计入</td><td>全包口径；<b>不代表本团队交付</b>（§1.3 边界）</td><td><code>capex_software</code></td></tr>
+  <tr><td class="name">土建 / 地坪 / 消防 / 冷藏隔断</td><td class="done">计入</td><td>全包口径</td><td><code>capex_civil</code></td></tr>
+  <tr><td class="name">安装调试 / 运输保险 / 培训</td><td class="done">计入</td><td>含跨境物流与清关</td><td><code>capex_install</code></td></tr>
+  <tr><td class="name">初始备件包</td><td class="done">计入</td><td>列入 CAPEX，不与年度备件重复</td><td><code>capex_spare_initial</code></td></tr>
+  <tr><td class="name"><b>停机损失</b></td><td class="tbd">不计入主 TCO</td><td><b>N-1③：不进主口径、不对外展示</b>；仅作单列敏感性（§4.5）</td><td><code>downtime_loss</code>（旁列）</td></tr>
+  <tr><td class="name">客户内部管理成本</td><td class="tbd">不计入</td><td>客户侧费用，不属供应商报价范围</td><td>—</td></tr>
+  <tr><td class="name">残值</td><td class="done">扣减</td><td>期末残值按率计提，须财务给定</td><td><code>salvage_value</code></td></tr>
+</table>
+
+<h3>4.2 公式（可直接由字段复算）</h3>
+<div class="formula">
+① CAPEX＝capex_robots + capex_rack + capex_lifts + capex_charging + capex_stations
+        + capex_software + capex_civil + capex_install + capex_spare_initial
+
+② 10 年 OPEX＝opex_replacement_10y + opex_labor_10y + opex_maintenance_10y
+              + opex_energy_10y + opex_spare_10y
+
+③ 10 年 TCO（口径 A）＝ CAPEX + 10 年 OPEX + 扩容投入 − salvage_value
+   折现：NPV_TCO ＝ CAPEX + Σ(y=1..10) OPEX_y ÷ (1+r)^y − salvage ÷ (1+r)^10
+
+④ 单箱成本      ＝ TCO ÷ boxes_10y
+⑤ 单库位成本    ＝ TCO ÷ slot_count ÷ 10                    （元/库位·年）
+⑥ 单箱运维成本  ＝ (opex_maintenance_10y + opex_spare_10y) ÷ boxes_10y
+⑦ 单箱能耗成本  ＝ opex_energy_10y ÷ boxes_10y
+⑧ 年净收益      ＝ ΔLABOR + ΔCAPA + ΔSPACE + ΔENERGY + ΔDOWNTIME − 增量运营成本
+⑨ ROI           ＝ (Σ(y=1..10) 年净收益 − TCO) ÷ TCO
+⑩ 回收期        ＝ CAPEX ÷ 年净收益（等额年收益时）；否则取累计净现金流由负转正的年
+⑪ NPV（项目）   ＝ −CAPEX + Σ(y=1..10) 年净收益_y ÷ (1+r)^y + salvage ÷ (1+r)^10
+⑫ IRR           ＝ 使 ⑪ ＝ 0 的 r（试算 + 线性插值）
+</div>
+<div class="note warn"><b>boxes_10y 的算法：</b><code>boxes_10y</code> ＝ 年有效作业小时 × <code>outbound_boxes_per_hour</code> × 年运行天数 × 10（须与仿真 <code>order_set_id</code> 的箱数口径一致）。<b>若用"设计产能"而非"仿真产出"计算，会系统性高估收益</b>——本文件要求用仿真产出，并在 Scorecard 上注明。</div>
+
+<h3>4.3 关键假设（必须显式列出，不得隐式）</h3>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:22%"><col style="width:14%"><col style="width:20%"><col style="width:38%"></colgroup>
+  <tr><th>#</th><th>假设</th><th>字段</th><th>取值</th><th>敏感性 / 备注</th></tr>
+  <tr><td class="id">A1</td><td>项目寿命</td><td><code>life_years</code></td><td>10 年</td><td>用户指定口径</td></tr>
+  <tr><td class="id">A2</td><td>折现率</td><td><code>discount_rate</code></td><td class="tbd">待财务</td><td>高敏感（NPV/IRR 直接受影响）</td></tr>
+  <tr><td class="id">A3</td><td>综合电价</td><td><code>electricity_price</code></td><td class="tbd">待财务</td><td>高敏感；冷藏场景极高</td></tr>
+  <tr><td class="id">A4</td><td>电价年涨幅</td><td><code>electricity_escalation</code></td><td class="tbd">待财务</td><td>中</td></tr>
+  <tr><td class="id">A5</td><td>人工年成本 / 涨幅</td><td><code>labor_cost_yearly</code> / <code>labor_escalation</code></td><td class="tbd">待财务</td><td>高（决定回收期）</td></tr>
+  <tr><td class="id">A6</td><td>备件价格年涨幅</td><td><code>spare_escalation</code></td><td>2%（BR-03）</td><td>已定</td></tr>
+  <tr><td class="id">A7</td><td>年运行天数 / 有效小时</td><td><code>operating_days</code> / <code>effective_hours</code></td><td class="tbd">待客户</td><td>高（直接放大/缩小收益与能耗）</td></tr>
+  <tr><td class="id">A8</td><td>残值率</td><td><code>salvage_rate</code></td><td class="tbd">待财务</td><td>低</td></tr>
+  <tr><td class="id">A9</td><td>扩容节奏与规模</td><td><code>expansion_capex</code></td><td class="tbd">待客户</td><td>中；当前仅 10% 容量预留</td></tr>
+  <tr><td class="id">A10</td><td>冷藏区面积占比</td><td><code>cold_zone_ratio</code></td><td class="tbd">待客户</td><td>中高（能耗与降额）</td></tr>
+</table>
+
+<h3>4.4 停机损失：单列敏感性（不进主 TCO）</h3>
+<div class="formula">
+停机损失_y ＝ 年非计划停机小时 × 单位时间损失（元/h）
+单位时间损失 ＝ 单位时间出库箱数 × 单箱毛利
+敏感性呈现方式：主 TCO（口径 A）不变；另附"含停机损失"曲线，仅内部参考、不对外
+</div>
+<div class="note"><b>为什么单列：</b>N-1③ 已裁定停机损失不进主口径。工程上仍有必要看它对方案排序的影响，因此以<b>旁路曲线</b>形式呈现（横轴：年停机小时；纵轴：名次或 TCO 差值），<b>不进入任何对外数字</b>。</div>
+
+<h2 id="roi">5 · ROI 收益口径与 cost-only 兜底</h2>
+
+<h3>5.1 五类收益（逐项公式 + 所需输入）</h3>
+<table class="grid">
+  <colgroup><col style="width:14%"><col style="width:34%"><col style="width:26%"><col style="width:26%"></colgroup>
+  <tr><th>收益项</th><th>公式</th><th>所需输入</th><th>缺失时</th></tr>
+  <tr><td class="name">ΔLABOR<br>人工节省</td><td><code>ΔLABOR_y</code> ＝ (N<sub>before</sub> − N<sub>after</sub>) × <code>labor_cost_yearly</code> × (1+<code>labor_escalation</code>)<sup>y−1</sup></td><td>改造前后人数、年人均成本、涨幅</td><td class="tbd">记 null，不计入 ROI</td></tr>
+  <tr><td class="name">ΔCAPA<br>产能提升</td><td><code>ΔCAPA_y</code> ＝ (Q<sub>after</sub> − Q<sub>before</sub>) × <code>effective_hours</code> × <code>operating_days</code> × 单箱毛利</td><td>改造前后产能、有效小时、单箱毛利</td><td class="tbd">记 null</td></tr>
+  <tr><td class="name">ΔSPACE<br>空间节省</td><td><code>ΔSPACE_y</code> ＝ (Area<sub>before</sub> − Area<sub>after</sub>) × 单位面积年租金</td><td>面积差、租金单价</td><td class="tbd">记 null</td></tr>
+  <tr><td class="name">ΔENERGY<br>能耗节省</td><td><code>ΔENERGY_y</code> ＝ (E<sub>before</sub> − E<sub>after</sub>) × <code>electricity_price</code> × (1+<code>electricity_escalation</code>)<sup>y−1</sup></td><td>改造前后年能耗、电价</td><td class="tbd">记 null</td></tr>
+  <tr><td class="name">ΔDOWNTIME<br>停机减少</td><td><code>ΔDOWNTIME_y</code> ＝ (DT<sub>before</sub> − DT<sub>after</sub>) × 单位时间损失</td><td>改造前后停机小时、单位时间损失</td><td class="tbd">记 null；<b>不得与服务承诺混用</b></td></tr>
+</table>
+
+<h3>5.2 收益汇总与口径选择</h3>
+<div class="formula">
+年净收益_y ＝ ΔLABOR + ΔCAPA + ΔSPACE + ΔENERGY + ΔDOWNTIME − 增量运营成本_y
+ROI ＝ (Σ 年净收益 − TCO) ÷ TCO
+</div>
+<table class="grid">
+  <colgroup><col style="width:20%"><col style="width:44%"><col style="width:36%"></colgroup>
+  <tr><th>口径</th><th>定义</th><th>何时用</th></tr>
+  <tr><td class="name">ROI vs TCO</td><td>分母为全部 TCO（含 CAPEX + 10 年 OPEX）</td><td>默认口径，适合"要不要上自动化"的整体判断</td></tr>
+  <tr><td class="name">ROI vs 增量投资</td><td>分母为相对基准方案的增量 CAPEX</td><td>适合"A/B/C 之间选谁"，<b>不可与上一种混用</b></td></tr>
+</table>
+<div class="note stop"><b>防重复计算：</b>若 ΔLABOR 已按"改造前后人数差 × 年人均成本"计算，则 TCO 中的 <code>opex_labor_10y</code> 只能计<b>自动化后仍需的人数</b>，不得再计被替代的人数。两者口径须由财务一次性确认并在 Scorecard 注明。</div>
+
+<h3>5.3 无收益数据时：cost-only 兜底（强制）</h3>
+<table class="grid">
+  <colgroup><col style="width:24%"><col style="width:44%"><col style="width:32%"></colgroup>
+  <tr><th>规则</th><th>做法</th><th>输出标注</th></tr>
+  <tr><td class="name">R-1</td><td>ROI / NPV / IRR / 回收期 四项全部置 <code>null</code>，<b>不得用假设收益补齐</b></td><td>页首横幅："ROI 待财务输入"</td></tr>
+  <tr><td class="name">R-2</td><td>改为 cost-only 对比：按 <b>CAPEX、10 年 TCO、单箱成本、单库位成本</b> 四项排序</td><td>标"成本对比（未含收益）"</td></tr>
+  <tr><td class="name">R-3</td><td>保留回收期计算器：以"待填收益"为输入，输出<b>在不同年净收益下</b>的回收期区间</td><td>标"回收期计算器 · 输入待定"</td></tr>
+  <tr><td class="name">R-4</td><td>组内权重按 §6.3 重归一化到其余成本指标，且<b>不得因缺 ROI 而改变排名解释</b></td><td>注明"成本维度仅由成本类指标构成"</td></tr>
+</table>
+
+<h2 id="norm">6 · 归一化、权重与敏感性</h2>
+
+<h3>6.1 方法一：min-max（默认）</h3>
+<div class="formula">
+正向（越大越好）：x' = (x − x_min) / (x_max − x_min)
+反向（越小越好）：x' = (x_max − x) / (x_max − x_min)
+边界情形：若 x_max = x_min（各方案无差异）→ 该项全部记 x' = 1（不给优劣，避免除零）
+极值来源：仅取<b>可行集</b>（门控 pass 的方案），淘汰方案不参与定极值
+</div>
+
+<h3>6.2 方法二：目标值法（用于"过高也不好"的指标）</h3>
+<div class="formula">
+x' = 1 − |x − T| ÷ max(|x_min − T|, |x_max − T|)
+适用：EFF-05 机器人利用率、EFF-06 提升机利用率、EFF-07 站台利用率
+理由：利用率过高＝无余量与断箱风险，过低＝投资浪费，最优点在区间中部而非端点
+目标值 T 由系统工程师给定（如站台利用率 T＝75%），<b>未给定则退回 min-max 并标注"目标值缺失"</b>
+</div>
+
+<h3>6.3 异常值、缺失值与重归一化</h3>
+<table class="grid">
+  <colgroup><col style="width:22%"><col style="width:44%"><col style="width:34%"></colgroup>
+  <tr><th>情形</th><th>处理规则</th><th>必须标注</th></tr>
+  <tr><td class="name">异常值</td><td>先按 <b>P5–P95 截尾</b>（或 1.5×IQR）后再取极值；截尾前后的原始值均保留在 <code>raw</code> 字段</td><td>"已截尾，原始值见 raw"</td></tr>
+  <tr><td class="name">单指标缺失</td><td>该指标置 <code>null</code>，不参与归一化；<b>组内剩余权重按比例重归一化</b>（w'<sub>i</sub> = w<sub>i</sub> ÷ Σw<sub>可用</sub>）</td><td>"该指标待输入"，列出缺失项</td></tr>
+  <tr><td class="name">整组缺失</td><td>若某组可用指标权重合计 &lt; 70%，该组<b>不参与总分</b>，其余组权重按比例重归一化</td><td>"某组证据不足，总分仅覆盖其余维度"</td></tr>
+  <tr><td class="name">全面缺失</td><td>可用指标 &lt; 50% → <b>不出总分、不出排名</b>，只出原始值对照表</td><td>"证据不足，仅供参照"</td></tr>
+  <tr><td class="name">unknown 门控</td><td>不淘汰，但总分标注"条件性"，<b>不得进入最终推荐</b></td><td>"待证据补齐（列明哪项）"</td></tr>
+</table>
+
+<h3>6.4 权重规则</h3>
+<ol class="small">
+  <li>两层权重：<b>组权重</b>（五组合计 100%，SAF 不参与）× <b>组内权重</b>（同组合计 100%）。</li>
+  <li>权重由用户调整；<b>单次调整幅度 ≤10 个百分点</b>，超出须说明理由并另存版本。</li>
+  <li>每次调整记录 <code>weights_version</code>（如 W-2026-12-20-01），并<b>重算全部方案</b>，不得只算领先方案。</li>
+  <li>禁止"先看结果再调权重"式的反推；若确需调整，须同时保留调整前后的排名对照。</li>
+  <li>默认权重见 §2；冷藏场景可将 NRG 上调至 15%、EFF 下调至 25%（须用户确认）。</li>
+</ol>
+
+<h3>6.5 敏感性分析（四类扰动 + 翻转阈值）</h3>
+<table class="grid">
+  <colgroup><col style="width:16%"><col style="width:20%"><col style="width:34%"><col style="width:30%"></colgroup>
+  <tr><th>扰动项</th><th>扰动幅度</th><th>观察什么</th><th>输出</th></tr>
+  <tr><td class="name">组权重</td><td>逐组 ±10 个百分点</td><td>排名是否翻转；翻转发生在哪个权重组合</td><td>翻转阈值表（如"效率权重 ≥45% 时 A 反超 B"）</td></tr>
+  <tr><td class="name">电价</td><td>±30%</td><td>CST-17/NRG-04 变化对总分与排名的影响</td><td>排名稳定性结论</td></tr>
+  <tr><td class="name">人工费率</td><td>±20%</td><td>影响 CST-08 与 ΔLABOR；若 ROI 为 null 则仅影响 TCO</td><td>回收期区间</td></tr>
+  <tr><td class="name">产能 / 箱数</td><td>±20%</td><td>影响 boxes_10y → 单箱成本、单箱运维、单箱能耗</td><td>单箱成本区间</td></tr>
+  <tr><td class="name">BOM 价格</td><td>±15%</td><td>影响 CAPEX 与 TCO，通常放大成本优势方的领先</td><td>"成本优势是否稳健"结论</td></tr>
+</table>
+<div class="formula">
+翻转阈值定义：使排名发生变化的<b>最小扰动值</b> p*，满足 sign(S_A(p) − S_B(p)) 改变
+判定规则：
+  阈值偏离基准 &lt; 10%  → 结论"<b>权衡</b>"（排名对该因素高度敏感，须用户裁定取向）
+  阈值偏离基准 ≥ 10%  → 结论"<b>占优</b>"（在合理扰动范围内稳健）
+</div>
+
+<h2 id="score">7 · Scorecard 模板（每方案一页）</h2>
+<div class="note ok"><b>硬性要求：</b>一页必须同时出现 <b>①门控结论 ②维度分解 ③加权总分与排名 ④关键假设 ⑤数据来源与完整度</b>。<b>只给总分不给分解＝不合格</b>；总分不附权重版本号＝不可追溯。</div>
+
+<h3>7.1 页面结构（字段即模板，可直接照填）</h3>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:22%"><col style="width:38%"><col style="width:34%"></colgroup>
+  <tr><th>区块</th><th>标题</th><th>必含内容</th><th>示例形态（占位）</th></tr>
+  <tr><td class="id">①</td><td class="name">方案头</td><td>方案代号/版本、<code>order_set_id</code>、冻结表版本 F-vN、成本口径、<code>weights_version</code></td><td>A 方案 · v1.2 · OS-2026-12-20-A · F-v3 · 口径 A · W-01</td></tr>
+  <tr><td class="id">②</td><td class="name">门控结论</td><td>SAF-01~08 + 跨组门控（精度/寿命）逐项 pass/fail/unknown；一句话结论</td><td><b>全部 pass</b> → 进入排名</td></tr>
+  <tr><td class="id">③</td><td class="name">维度得分</td><td>五组各自得分（0–1）、组权重、贡献分（得分×权重）、组内前三强/弱指标</td><td>效率 0.85 ×30% → 0.255</td></tr>
+  <tr><td class="id">④</td><td class="name">加权总分与排名</td><td>总分、名次、与第一名差值、与下一名差值</td><td>0.621 · 第 2 名 · 落后第一 0.107</td></tr>
+  <tr><td class="id">⑤</td><td class="name">关键指标四联</td><td><b>综合效率、单箱成本、10 年 TCO、ROI</b>（缺则写"待财务输入"）</td><td>420 箱/h · 0.886 元/箱 · 1,860 万元 · 待财务输入</td></tr>
+  <tr><td class="id">⑥</td><td class="name">关键假设</td><td>电价、折现率、年运行小时、人工成本、备件涨幅、冷藏占比</td><td>见 §4.3，逐项列值或"待输入"</td></tr>
+  <tr><td class="id">⑦</td><td class="name">数据来源与完整度</td><td>各指标 <code>source</code> 统计：仿真 x 项、寿命表 y 项、BOM/财务 z 项、待输入 w 项</td><td>仿真 11 / 寿命 6 / 财务 2 / 待输入 3</td></tr>
+  <tr><td class="id">⑧</td><td class="name">风险与待确认</td><td>unknown 门控、缺失项、敏感性翻转点、未决条件条款（CC-01~05）</td><td>"噪音 LAmax 待客户确认；效率权重 ≥45% 时被 A 反超"</td></tr>
+</table>
+
+<h3>7.2 一页式得分表（打印时即为该页）</h3>
+<table class="grid">
+  <colgroup><col style="width:18%"><col style="width:10%"><col style="width:10%"><col style="width:14%"><col style="width:16%"><col style="width:32%"></colgroup>
+  <tr><th>维度</th><th>得分 S<sub>g</sub></th><th>组权重 W<sub>g</sub></th><th>贡献分</th><th>组内最强 / 最弱</th><th>说明</th></tr>
+  <tr><td class="name">效率 / 产能</td><td>0.85</td><td>30%</td><td>0.255</td><td>EFF-13 密度 / EFF-11 MTTR</td><td>出库能力 420 箱/h 为三方案最高</td></tr>
+  <tr><td class="name">成本 / 投资</td><td>0.42</td><td>30%</td><td>0.126</td><td>CST-14 单箱成本 / CST-13 TCO</td><td>TCO 比 B 高 31%</td></tr>
+  <tr><td class="name">能耗</td><td>0.80</td><td>10%</td><td>0.080</td><td>NRG-01 单箱能耗 / NRG-10 换电次数</td><td>单箱能耗三方案最低</td></tr>
+  <tr><td class="name">可靠性 / 维护</td><td>0.55</td><td>20%</td><td>0.110</td><td>REL-06 可维护性 / REL-01 更换次数</td><td>更换次数偏多</td></tr>
+  <tr><td class="name">空间 / 柔性</td><td>0.50</td><td>10%</td><td>0.050</td><td>FLX-03 加车边际 / FLX-08 部署周期</td><td>加车边际产能低（瓶颈在提升机）</td></tr>
+  <tr><td class="name"><b>合计</b></td><td>—</td><td><b>100%</b></td><td><b>0.621</b></td><td colspan="2"><b>排名第 2</b>（第一 0.728）</td></tr>
+</table>
+
+<h2 id="charts">8 · 三张权衡图的数据结构</h2>
+<p class="small">图只呈现<b>已计算的字段</b>，不在前端做任何业务计算。以下为数据结构（JSON 片段），字段名与 §10 契约一致。</p>
+
+<h3>8.1 效率 vs 成本</h3>
+<pre>{
+  "chart_id": "eff_vs_cost",
+  "x": { "field": "cost_per_box", "label": "单箱成本（元/箱）", "direction": "small_better", "unit": "CNY/box" },
+  "y": { "field": "outbound_boxes_per_hour", "label": "出库能力（箱/h）", "direction": "big_better", "unit": "box/h" },
+  "size": { "field": "tco_10y", "label": "气泡大小＝10 年 TCO" },
+  "color": { "field": "gate_status", "legend": { "pass": "可行", "fail": "淘汰", "unknown": "条件性" } },
+  "points": [
+    { "scheme_id": "A", "x": 0.886, "y": 420, "size": 1860, "gate_status": "pass" },
+    { "scheme_id": "B", "x": 0.798, "y": 350, "size": 1420, "gate_status": "pass" },
+    { "scheme_id": "C", "x": 0.677, "y": 390, "size": 1320, "gate_status": "fail" }
+  ],
+  "annotations": [ { "scheme_id": "C", "text": "噪音 LAeq 63 dB(A) 超限，淘汰" } ]
+}</pre>
+
+<h3>8.2 成本 vs 能耗</h3>
+<pre>{
+  "chart_id": "cost_vs_energy",
+  "x": { "field": "avg_energy_per_box_j", "label": "单箱能耗（J/箱）", "direction": "small_better", "unit": "J/box" },
+  "y": { "field": "cost_per_box", "label": "单箱成本（元/箱）", "direction": "small_better", "unit": "CNY/box" },
+  "size": { "field": "energy_per_year_kwh", "label": "气泡大小＝年能耗" },
+  "color": { "field": "cold_zone_ratio", "legend": "冷藏区占比（连续色阶）" },
+  "points": [
+    { "scheme_id": "A", "x": 9000, "y": 0.886, "size": 41000, "cold_zone_ratio": 0.18 },
+    { "scheme_id": "B", "x": 8000, "y": 0.798, "size": 36000, "cold_zone_ratio": 0.18 },
+    { "scheme_id": "C", "x": 10500, "y": 0.677, "size": 48000, "cold_zone_ratio": 0.18 }
+  ]
+}</pre>
+
+<h3>8.3 ROI vs 风险</h3>
+<pre>{
+  "chart_id": "roi_vs_risk",
+  "x": { "field": "risk_index", "label": "风险指数（0–1，越高越差）", "direction": "small_better",
+         "composition": { "unknown_gates": 0.4, "missing_fields_ratio": 0.2,
+                          "rank_flip_sensitivity": 0.3, "open_cc_count": 0.1 } },
+  "y": { "field": "roi_pct", "label": "ROI（%）", "direction": "big_better", "unit": "%" },
+  "size": { "field": "tco_10y", "label": "气泡大小＝10 年 TCO" },
+  "color": { "field": "gate_status", "legend": { "pass": "可行", "fail": "淘汰", "unknown": "条件性" } },
+  "points": [
+    { "scheme_id": "A", "risk_index": 0.28, "roi_pct": null, "size": 1860, "gate_status": "pass" },
+    { "scheme_id": "B", "risk_index": 0.22, "roi_pct": null, "size": 1420, "gate_status": "pass" },
+    { "scheme_id": "C", "risk_index": 0.61, "roi_pct": null, "size": 1320, "gate_status": "fail" }
+  ],
+  "fallback": { "mode": "cost_only", "reason": "roi_pct 全为 null（财务未输入）",
+                "y_axis_override": { "field": "cost_per_box", "label": "单箱成本（元/箱）" } }
+}</pre>
+<div class="note"><b>risk_index 的构成必须公开</b>（如上 <code>composition</code> 权重），且不允许由工具自行调整；四个分项各自的取值也须在 Scorecard 上可查，避免"风险"变成一个说不清的分数。</div>
+
+<h2 id="demo">9 · A / B / C 示例（占位数据，非真实值）</h2>
+<div class="note stop"><b>本节全部数值为流程演示用占位值</b>，不来自任何真实方案、BOM 或财务。每格标注来源类型：<span class="tag sim">仿真</span> <span class="tag bom">BOM/寿命</span> <span class="tag fin">财务</span>。目的是展示"scorecard 长什么样、A 为什么排第二"，不是结论。</div>
+
+<h3>9.1 基础输入（三方案同一订单集）</h3>
+<table class="grid">
+  <colgroup><col style="width:26%"><col style="width:11%"><col style="width:13%"><col style="width:13%"><col style="width:13%"><col style="width:24%"></colgroup>
+  <tr><th>指标（字段）</th><th>单位</th><th>A 方案</th><th>B 方案</th><th>C 方案</th><th>来源</th></tr>
+  <tr><td>order_set_id</td><td>—</td><td colspan="3" style="text-align:center;">OS-2026-12-20-A（三方案共用）</td><td><span class="tag sim">仿真</span></td></tr>
+  <tr><td>出库能力 <code>outbound_boxes_per_hour</code></td><td>箱/h</td><td>420</td><td>350</td><td>390</td><td><span class="tag sim">仿真</span></td></tr>
+  <tr><td>订单 P95 完成时间</td><td>min</td><td>12</td><td>15</td><td>13</td><td><span class="tag sim">仿真</span></td></tr>
+  <tr><td>单箱能耗 <code>avg_energy_per_box_j</code></td><td>J/箱</td><td>9 000</td><td>8 000</td><td>10 500</td><td><span class="tag sim">仿真</span></td></tr>
+  <tr><td>年能耗 <code>energy_per_year_kwh</code></td><td>kWh/年</td><td>41 000</td><td>36 000</td><td>48 000</td><td><span class="tag sim">仿真</span></td></tr>
+  <tr><td>系统可用率</td><td>%</td><td>96.0</td><td>97.0</td><td>94.5</td><td><span class="tag sim">仿真</span></td></tr>
+  <tr><td>存储密度</td><td>库位/m²</td><td>1.42</td><td>1.28</td><td>1.35</td><td><span class="tag bom">方案图纸</span></td></tr>
+  <tr><td>CAPEX <code>capex_total</code></td><td>万元</td><td>1 180</td><td>960</td><td>880</td><td><span class="tag bom">BOM</span></td></tr>
+  <tr><td>10 年 TCO <code>tco_10y</code></td><td>万元</td><td>1 860</td><td>1 420</td><td>1 320</td><td><span class="tag bom">BOM+寿命</span></td></tr>
+  <tr><td>10 年总箱数 <code>boxes_10y</code></td><td>万箱</td><td>2 100</td><td>1 780</td><td>1 950</td><td><span class="tag sim">仿真</span></td></tr>
+  <tr><td><b>单箱成本</b> <code>cost_per_box</code></td><td>元/箱</td><td><b>0.886</b></td><td><b>0.798</b></td><td><b>0.677</b></td><td>派生（除法）</td></tr>
+  <tr><td>10 年核心件更换次数</td><td>次</td><td>34</td><td>26</td><td>39</td><td><span class="tag bom">寿命表</span></td></tr>
+  <tr><td>噪音 LAeq / LAmax</td><td>dB(A)</td><td>58 / 64</td><td>56 / 62</td><td class="tbd">63 / 67</td><td>实测/DFMEA 占位</td></tr>
+  <tr><td>ROI / 回收期</td><td>% / 年</td><td class="tbd">待财务</td><td class="tbd">待财务</td><td class="tbd">待财务</td><td><span class="tag fin">财务</span></td></tr>
+</table>
+
+<h3>9.2 得分与排名</h3>
+<table class="grid">
+  <colgroup><col style="width:17%"><col style="width:8%"><col style="width:11%"><col style="width:11%"><col style="width:11%"><col style="width:11%"><col style="width:31%"></colgroup>
+  <tr><th>维度</th><th>组权重</th><th>A 得分</th><th>B 得分</th><th>C 得分</th><th>贡献（A/B）</th><th>关键差异</th></tr>
+  <tr><td class="name">效率 / 产能</td><td>30%</td><td>0.85</td><td>0.58</td><td>0.80</td><td>0.255 / 0.174</td><td>A 出库能力最高、P95 最短</td></tr>
+  <tr><td class="name">成本 / 投资</td><td>30%</td><td>0.42</td><td>0.88</td><td>0.95</td><td>0.126 / 0.264</td><td>B 的 TCO 比 A 低 24%、单箱成本低 10%</td></tr>
+  <tr><td class="name">能耗</td><td>10%</td><td>0.80</td><td>0.72</td><td>0.35</td><td>0.080 / 0.072</td><td>A 单箱能耗最低</td></tr>
+  <tr><td class="name">可靠性 / 维护</td><td>20%</td><td>0.55</td><td>0.78</td><td>0.42</td><td>0.110 / 0.156</td><td>A 更换次数 34 次 &gt; B 的 26 次</td></tr>
+  <tr><td class="name">空间 / 柔性</td><td>10%</td><td>0.50</td><td>0.62</td><td>0.55</td><td>0.050 / 0.062</td><td>A 加车边际产能低（瓶颈在提升机）</td></tr>
+  <tr><td class="name"><b>加权总分</b></td><td>100%</td><td><b>0.621</b></td><td><b>0.728</b></td><td class="tbd">不计分</td><td>—</td><td>—</td></tr>
+  <tr><td class="name"><b>排名</b></td><td>—</td><td><b>第 2</b></td><td><b>第 1</b></td><td class="tbd">淘汰</td><td>—</td><td>C 因 SAF-01 噪音超限被淘汰</td></tr>
+</table>
+
+<h3>9.3 为什么 A 排第二（而不是第一）</h3>
+<table class="grid">
+  <colgroup><col style="width:22%"><col style="width:44%"><col style="width:34%"></colgroup>
+  <tr><th>原因</th><th>数值依据</th><th>结论</th></tr>
+  <tr><td class="name">效率领先被成本抵消</td><td>A 效率 0.85（比 B 高 0.27）但成本 0.42（比 B 低 0.46）；两组权重同为 30%，成本劣势净吃掉了效率优势</td><td>加权后 A 落后 0.107</td></tr>
+  <tr><td class="name">单箱成本不占优</td><td>A 0.886 元/箱 vs B 0.798 元/箱（高 11%）；虽然 A 产出更多（2 100 vs 1 780 万箱），但 TCO 增幅更大</td><td>规模没摊薄单位成本</td></tr>
+  <tr><td class="name">可靠性拖累</td><td>A 10 年更换 34 次 vs B 26 次；REL 组权重 20%，A 在该组落后 0.23</td><td>维护负担进入 TCO 并重复体现</td></tr>
+  <tr><td class="name">柔性不足</td><td>A 加车边际产能接近 0（瓶颈在提升机）→ FLX-03 得分低</td><td>扩容路径受限</td></tr>
+  <tr><td class="name">什么情况下 A 会反超</td><td>效率组权重上调至 <b>45%</b>（成本降至 15%）时，A ≈ 0.686 &gt; B ≈ 0.683 —— <b>排名翻转</b></td><td>属"权衡"，需用户明确取向</td></tr>
+</table>
+
+<h3>9.4 示例 scorecard 的四联指标</h3>
+<table class="grid">
+  <colgroup><col style="width:18%"><col style="width:14%"><col style="width:14%"><col style="width:14%"><col style="width:40%"></colgroup>
+  <tr><th>方案</th><th>综合效率</th><th>单箱成本</th><th>10 年总投入</th><th>ROI</th></tr>
+  <tr><td class="name">A</td><td>420 箱/h（效率分 0.85）</td><td>0.886 元/箱</td><td>1 860 万元</td><td class="tbd">待财务输入</td></tr>
+  <tr><td class="name">B</td><td>350 箱/h（效率分 0.58）</td><td>0.798 元/箱</td><td>1 420 万元</td><td class="tbd">待财务输入</td></tr>
+  <tr><td class="name">C</td><td>390 箱/h（效率分 0.80）</td><td>0.677 元/箱</td><td>1 320 万元</td><td class="tbd">淘汰，不评估</td></tr>
+</table>
+<div class="note warn"><b>这个示例要说明的事：</b>客户看到的四联指标里，<b>C 看似最省钱、A 看似最能干</b>，但 C 已被安全门槛淘汰、A 的"能干"没有换来单位成本优势。若只给一个总分或只给价格，这个判断就不可能被复核——所以 §7 强制要求分解。</div>
+
+<h2 id="contract">10 · 数据契约（JSON）</h2>
+<div class="note"><b>契约原则：</b>字段名一经确定不随意改；新增字段只追加不重命名；<b>所有数值字段配 <code>*_source</code> 标注来源</b>；缺失一律用 <code>null</code> + <code>*_pending: true</code>，禁止用 0 或空字符串代替"未知"。</div>
+
+<h3>10.1 顶层结构</h3>
+<pre>{
+  "contract_version": "0.2",
+  "evaluation_id": "EV-OKS4W-20261220-01",
+  "order_set_id": "OS-2026-12-20-A",
+  "freeze_table_version": "F-v3",
+  "weights_version": "W-2026-12-20-01",
+  "cost_basis": "A",
+  "currency": "CNY",
+  "energy_unit": "J",
+  "schemes": [ /* 见 10.2~10.5，每方案一项 */ ],
+  "weights": { "EFF": 0.30, "CST": 0.30, "NRG": 0.10, "REL": 0.20, "FLX": 0.10 },
+  "result": { /* 见 10.5 */ }
+}</pre>
+
+<h3>10.2 仿真输出（simulation）</h3>
+<pre>{
+  "scheme_id": "A",
+  "scheme_version": "v1.2",
+  "simulation": {
+    "order_set_id": "OS-2026-12-20-A",
+    "sim_duration_h": 24,
+    "boxes_per_hour": 385,
+    "inbound_boxes_per_hour": 120,
+    "outbound_boxes_per_hour": 420,
+    "avg_distance_per_box_m": 38.4,
+    "avg_lifts_per_box": 1.8,
+    "avg_loaded_turns_per_box": 2.1,
+    "avg_empty_turns_per_box": 1.4,
+    "avg_energy_per_box_j": 9000,
+    "order_cycle_time_avg_min": 9.6,
+    "order_cycle_time_p95_min": 12.0,
+    "robot_utilization_pct": 78.5,
+    "lift_utilization_pct": 88.2,
+    "station_utilization_pct": 74.0,
+    "system_availability_pct": 96.0,
+    "queue_max_boxes": 46,
+    "bottleneck_stage": "lift",
+    "bottleneck_headroom_pct": 6.2,
+    "place_success_rate_pct": 99.4,
+    "task_accuracy_pct": 99.7,
+    "cold_zone_ratio": 0.18,
+    "source": "simulation",
+    "seed": 20261220,
+    "repeats": 30
+  }
+}</pre>
+
+<h3>10.3 寿命表输出（lifetime）</h3>
+<pre>{
+  "lifetime": {
+    "life_years": 10,
+    "core_part_replacements_10y": 34,
+    "core_parts": [
+      { "part_code": "CAM_LIFT", "annual_cycles": 0, "rated_life_cycles": 0,
+        "replacements_10y": 0, "replace_hours": 0, "unit_price": null }
+    ],
+    "battery": {
+      "cycle_life": 2000, "capacity_retention_pct": 70, "cold_retention_pct": 80,
+      "equivalent_full_cycles_per_year": 0, "replacements_10y": 0
+    },
+    "maintenance_hours_per_year": 0,
+    "replace_hours_per_event": 0,
+    "spare_cost_per_year": null,
+    "mtbf_hours": 11000,
+    "mttr_min": 45,
+    "recovery_time_min": 30,
+    "critical_failure_risk": null,
+    "source": "lifetime",
+    "pending": ["critical_failure_risk"]
+  }
+}</pre>
+
+<h3>10.4 BOM / 财务输入（bom / finance）</h3>
+<pre>{
+  "bom": {
+    "capex_robots": null, "capex_rack": null, "capex_lifts": null,
+    "capex_charging": null, "capex_stations": null, "capex_software": null,
+    "capex_civil": null, "capex_install": null, "capex_spare_initial": null,
+    "capex_total": null, "slot_count": 0, "source": "bom",
+    "pending": ["capex_robots", "capex_rack", "capex_lifts"]
+  },
+  "finance": {
+    "electricity_price": null, "electricity_escalation": null,
+    "labor_cost_yearly": null, "labor_escalation": null,
+    "discount_rate": null, "salvage_rate": null,
+    "operating_days": null, "effective_hours": null,
+    "benefit": {
+      "delta_labor": null, "delta_capacity": null, "delta_space": null,
+      "delta_energy": null, "delta_downtime": null, "unit_gross_margin": null
+    },
+    "source": "finance",
+    "pending": ["electricity_price", "labor_cost_yearly", "discount_rate", "benefit"]
+  }
+}</pre>
+
+<h3>10.5 派生与评分输出（derived / scores）</h3>
+<pre>{
+  "derived": {
+    "opex_replacement_10y": null, "opex_labor_10y": null, "opex_maintenance_10y": null,
+    "opex_energy_10y": null, "opex_spare_10y": null, "opex_total_10y": null,
+    "tco_10y": null, "boxes_10y": null, "cost_per_box": null,
+    "cost_per_slot_year": null, "om_cost_per_box": null, "energy_cost_per_box": null,
+    "roi_pct": null, "payback_years": null, "npv": null, "irr_pct": null,
+    "source": "derived"
+  },
+  "gate": {
+    "status": "pass",
+    "items": [
+      { "code": "SAF-01", "result": "pass", "evidence": "实测 58 dB(A)" },
+      { "code": "SAF-04", "result": "unknown", "evidence": "消防方案未定（W-02）" }
+    ]
+  },
+  "scores": {
+    "EFF": 0.85, "CST": 0.42, "NRG": 0.80, "REL": 0.55, "FLX": 0.50,
+    "total": 0.621, "rank": 2,
+    "detail": [ { "code": "EFF-02", "raw": 420, "norm": 1.0, "weight": 0.10, "contrib": 0.10 } ]
+  }
+}</pre>
+
+<h3>10.6 字段来源与责任表</h3>
+<table class="grid">
+  <colgroup><col style="width:22%"><col style="width:34%"><col style="width:18%"><col style="width:26%"></colgroup>
+  <tr><th>字段组</th><th>典型字段</th><th>由谁提供</th><th>工具角色</th></tr>
+  <tr><td class="name">仓库/方案几何</td><td><code>warehouse_area_m2</code>、<code>clear_height_mm</code>、<code>levels</code>、<code>slot_count</code>、<code>station_count</code></td><td class="tbd">用户手工输入</td><td>校验完整性</td></tr>
+  <tr><td class="name">设备参数</td><td><code>robot_count</code>、<code>speed</code>、<code>accel</code>、<code>turn_time_s</code>、<code>lift_time_s</code></td><td class="tbd">用户手工输入（来自方案）</td><td>记录版本</td></tr>
+  <tr><td class="name">仿真输出</td><td><code>boxes_per_hour</code>、<code>avg_distance_per_box_m</code>、<code>avg_lifts_per_box</code>、<code>avg_loaded_turns_per_box</code>、<code>avg_empty_turns_per_box</code>、<code>avg_energy_per_box_j</code>、<code>order_set_id</code></td><td class="done">仿真工具计算</td><td><b>只读取，不改写</b></td></tr>
+  <tr><td class="name">寿命/维护</td><td><code>core_part_replacements_10y</code>、<code>replace_hours_per_event</code>、<code>maintenance_hours_per_year</code>、<code>mtbf_hours</code></td><td class="done">寿命折算表计算</td><td>只读取</td></tr>
+  <tr><td class="name">BOM/价格</td><td><code>capex_*</code>、<code>unit_price</code></td><td class="tbd">BOM 与采购输入</td><td>只读取</td></tr>
+  <tr><td class="name">财务假设</td><td><code>electricity_price</code>、<code>labor_cost_yearly</code>、<code>discount_rate</code>、<code>benefit.*</code></td><td class="tbd">用户手工输入</td><td>只读取</td></tr>
+  <tr><td class="name">派生指标</td><td><code>tco_10y</code>、<code>cost_per_box</code>、<code>roi_pct</code>、<code>npv</code></td><td class="done">工具按 §4 公式计算</td><td><b>计算并留痕</b></td></tr>
+  <tr><td class="name">评分</td><td><code>scores.*</code>、<code>rank</code>、<code>sensitivity</code></td><td class="done">工具按 §6 计算</td><td><b>必须可展开</b></td></tr>
+</table>
+
+<h2 id="gov">11 · 决策治理与追溯</h2>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:22%"><col style="width:72%"></colgroup>
+  <tr><th>#</th><th>规矩</th><th>执行方式</th></tr>
+  <tr><td class="id">G-1</td><td class="name">用户拍板</td><td>工具输出"推荐 + 理由 + 风险 + 待确认"，<b>不输出"已选定"</b>；最终选择由用户在决策记录单签字</td></tr>
+  <tr><td class="id">G-2</td><td class="name">禁止黑箱</td><td>任一排名必须能展开到"指标原始值 → 归一化分 → 组内权重 → 组权重 → 总分"五层；无法展开的分数作废</td></tr>
+  <tr><td class="id">G-3</td><td class="name">来源可查</td><td>每个数值带 <code>source</code>；<code>pm_input</code> 须写明提供人与日期</td></tr>
+  <tr><td class="id">G-4</td><td class="name">假设显式</td><td>§4.3 的 10 项假设必须随 scorecard 一并打印，缺项即视为报告不完整</td></tr>
+  <tr><td class="id">G-5</td><td class="name">权重留痕</td><td><code>weights_version</code> + 调整人 + 调整前后排名对照，三者缺一不可</td></tr>
+  <tr><td class="id">G-6</td><td class="name">门控不商量</td><td>SAF 组 pass/fail 不由权重或总分推翻；<code>unknown</code> 不得被写成 pass</td></tr>
+  <tr><td class="id">G-7</td><td class="name">版本联动</td><td>需求表条目变更 → F 表更新 → <b>历史评估重跑</b>；新旧口径结论不得并列展示</td></tr>
+  <tr><td class="id">G-8</td><td class="name">结论三态</td><td>只允许"占优 / 权衡 / 不可行"；禁止"综合较好""基本可行"等不可追责表述</td></tr>
+</table>
+
+<h3>11.1 决策记录单（模板字段）</h3>
+<table class="grid">
+  <colgroup><col style="width:24%"><col style="width:76%"></colgroup>
+  <tr><th>字段</th><th>内容要求</th></tr>
+  <tr><td class="name">评估编号 / 版本三元组</td><td><code>evaluation_id</code> + <code>freeze_table_version</code> + <code>weights_version</code>，保证可复现</td></tr>
+  <tr><td class="name">方案集与门控结果</td><td>各方案 <code>gate.status</code>；淘汰者须写淘汰原因（哪一条 SAF）</td></tr>
+  <tr><td class="name">排名与权衡</td><td>总分、名次、维度分解；说明"第一名靠什么赢、第二名输在哪"</td></tr>
+  <tr><td class="name">敏感性与翻转条件</td><td>哪一因素变化到什么程度会翻转排名（如"效率权重 ≥45%"）</td></tr>
+  <tr><td class="name">未决与风险</td><td>unknown 门控、缺失字段、CC-01~CC-05 未决条款、<code>pending</code> 清单</td></tr>
+  <tr><td class="name">推荐意见（非决定）</td><td>"若以产能为优先 → 建议 A；若以单位成本为优先 → 建议 B"；<b>不写"建议选定 X"</b></td></tr>
+  <tr><td class="name">签署</td><td>提案（机械/电气）、评估（产品）、裁定（用户/评审会）——<b>作者不自验</b></td></tr>
+</table>
+
+<h2 id="next">12 · 版本计划与待确认事项</h2>
+<table class="grid">
+  <colgroup><col style="width:9%"><col style="width:34%"><col style="width:31%"><col style="width:26%"></colgroup>
+  <tr><th>版本</th><th>内容</th><th>触发条件</th><th>责任人 / 状态</th></tr>
+  <tr><td class="name">v0.1</td><td>控制变量 + 木桶迭代 + 四层结构 + 流程门控（前版）</td><td>—</td><td>产品经理 / 已被 v0.2 衔接（文件保留）</td></tr>
+  <tr><td class="name">v0.2</td><td>最终综合评判标准：69 项指标字典、成本与 ROI 公式、归一化/权重/敏感性、Scorecard 模板、三张权衡图结构、A/B/C 示例、JSON 数据契约<b>（本文件 · 中文工作稿）</b></td><td>需求表 v0.1 + 评估架构 v0.1</td><td>产品经理 / <b>待用户确认</b></td></tr>
+  <tr><td class="name">v0.3</td><td>补英文 / 日文全量版本（右上角切换完整可用）；按用户确认调整组权重、目标值与门控阈值；纳入仿真工具实际输出字段</td><td>用户确认权重 + 仿真字段定稿</td><td>产品经理 / 待启动</td></tr>
+  <tr><td class="name">v1.0</td><td>随需求表 v1.0 定稿，作为技术协议与方案评审的评分附件</td><td>首次真实评估跑通</td><td>产品 + 三工种 / 待启动</td></tr>
+</table>
+
+<h3>12.1 待用户确认</h3>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:28%"><col style="width:40%"><col style="width:25%"></colgroup>
+  <tr><th>#</th><th>事项</th><th>选项 / 说明</th><th>不定的后果</th></tr>
+  <tr><td class="id">U-1</td><td>六组默认权重</td><td>现为 EFF30 / CST30 / NRG10 / REL20 / FLX10；冷藏场景建议 NRG15 / EFF25</td><td>排名无统一口径</td></tr>
+  <tr><td class="id">U-2</td><td>SAF 做纯门控是否认可</td><td>① 纯门控（不参与加权，推荐）；② 门控 + 小权重参与排序</td><td>合规项可能被高分掩盖</td></tr>
+  <tr><td class="id">U-3</td><td>ROI 口径</td><td>① ROI vs TCO（整体判断）；② ROI vs 增量投资（方案间比较）</td><td>两种口径混用会得出矛盾结论</td></tr>
+  <tr><td class="id">U-4</td><td>是否已有财务收益基线</td><td>① 无 → 走 cost-only 兜底（§5.3）；② 有 → 提供人工/产能/空间/能耗基线</td><td>ROI/NPV/IRR 长期为 null</td></tr>
+  <tr><td class="id">U-5</td><td>瓶颈余量 5% 阈值</td><td>沿用 v0.1 暂定的 5%（EFF-08 与 v0.1 BN 判定共用）</td><td>瓶颈判定不稳</td></tr>
+  <tr><td class="id">U-6</td><td>英文/日文版排期</td><td>① 本轮先中文工作稿，v0.3 补全；② 立即补（周期更长）</td><td>对外使用受限</td></tr>
+</table>
+
+<div class="note">
+<b>本稿如何确认：</b>回复 U-1~U-6 的选择即可。确认后：① 按确认的权重与口径锁定 <code>weights_version</code>；② 待仿真与 BOM/财务输入到位后跑首次真实评估；③ v0.3 补英文/日文全量版本。
+</div>
+
+<div class="foot">
+OKS-4W · 产品方案评估架构 v0.2 · 2026-12-20 · 产品经理（硬件产品方向）· 状态：待用户确认（中文工作稿）· 归档路径 deliverables/product/OKS-4W/2026-12-20/<br>
+本文件只定义标准、公式、数据结构与示例：不含价格、不含软件实现、不含方案结论。§9 全部数值为流程占位，非真实值。<b>英文 / 日文版待补（计划 v0.3）</b>；本页右上角切换在英文/日文状态下会明确提示"待补"，不提供半汉半英的混合视图。
+</div>
+
+
+
+</div>
+</div>
+<script>
+(function(){
+  var cur='zh';
+  var over=document.getElementById('langover'), note=document.getElementById('langnote');
+  var t=document.getElementById('lo-t'), p=document.getElementById('lo-p'), b=document.getElementById('lo-b');
+  var TXT={
+    en:{t:'English edition pending',p:'This page is currently a <b>Chinese working draft</b>. The full English edition is planned for v0.3 and is recorded as pending in index.md. Please continue in Chinese for now.',b:'Back to 中文'},
+    ja:{t:'日本語版は準備中です',p:'本ページは現在<b>中国語の作業稿</b>です。日本語版は v0.3 で提供予定で、index.md に「未翻訳」として記録されています。当面は中国語版をご利用ください。',b:'中文に戻る'}
+  };
+  document.querySelectorAll('#lang button').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var l=btn.getAttribute('data-l');
+      document.querySelectorAll('#lang button').forEach(function(x){x.classList.remove('on');});
+      btn.classList.add('on');
+      if(l==='zh'){
+        cur='zh'; over.style.display='none'; note.style.display='block';
+        setTimeout(function(){note.style.display='none';},4000);
+      }else{
+        t.textContent=TXT[l].t; p.innerHTML=TXT[l].p; b.textContent=TXT[l].b;
+        over.style.display='flex'; cur=l;
+      }
+    });
+  });
+  b.addEventListener('click',function(){
+    over.style.display='none';
+    document.querySelectorAll('#lang button').forEach(function(x){x.classList.remove('on');});
+    document.querySelector('#lang button[data-l="zh"]').classList.add('on');
+    note.style.display='block'; setTimeout(function(){note.style.display='none';},4000);
+    cur='zh';
+  });
+})();
+</script>
+</body>
+</html>

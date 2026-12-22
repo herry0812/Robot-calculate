@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OKS-4W 四向穿梭车 · 客户关注点清单 v0.2（中文确认稿）</title>
+<style>
+  :root{
+    --bg:#f2f3f5; --card:#ffffff; --ink:#22262b; --ink-2:#4b535c; --ink-3:#79828c;
+    --line:#e4e7eb; --line-2:#d5dae0; --head:#eef1f4;
+    --accent:#2f6f8f; --accent-soft:#eaf2f6;
+    --warn:#8a5a00; --warn-soft:#fdf6e7;
+    --stop:#a03b2e; --stop-soft:#fbeeec;
+    --ok:#2c6b4f; --ok-soft:#ecf5f0;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1280px;margin:0 auto;padding:28px 20px 80px;}
+  .doc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:34px 38px 42px;box-shadow:0 1px 3px rgba(20,30,40,.05);}
+  header.top{border-bottom:2px solid var(--line-2);padding-bottom:18px;margin-bottom:24px;}
+  .eyebrow{font-size:12px;letter-spacing:.12em;color:var(--ink-3);text-transform:uppercase;margin-bottom:8px;}
+  h1{font-size:23px;line-height:1.4;margin:0 0 10px;font-weight:650;letter-spacing:.01em;}
+  .sub{font-size:13.5px;color:var(--ink-2);margin:0;}
+  .badges{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;}
+  .badge{font-size:11.5px;padding:3px 9px;border-radius:20px;border:1px solid var(--line-2);color:var(--ink-2);background:#fafbfc;}
+  .badge.draft{background:var(--warn-soft);border-color:#efdfba;color:var(--warn);}
+  .badge.scope{background:var(--accent-soft);border-color:#cfe2ec;color:var(--accent);}
+  .badge.ok{background:var(--ok-soft);border-color:#cbe3d7;color:var(--ok);}
+  .badge.stop{background:var(--stop-soft);border-color:#f0d7d2;color:var(--stop);}
+
+  table.meta{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:18px;}
+  table.meta th,table.meta td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;}
+  table.meta th{background:#f7f8fa;font-weight:600;color:var(--ink-2);width:96px;white-space:nowrap;}
+
+  h2{font-size:16.5px;margin:38px 0 14px;padding-left:11px;border-left:4px solid var(--accent);line-height:1.4;font-weight:650;}
+  h3{font-size:14px;margin:22px 0 8px;color:var(--ink);font-weight:650;}
+  h4{font-size:13px;margin:16px 0 6px;color:var(--ink-2);font-weight:650;}
+  p{margin:8px 0;}
+  ul,ol{margin:8px 0;padding-left:22px;}
+  li{margin:4px 0;}
+  .muted{color:var(--ink-3);}
+  .small{font-size:12.5px;}
+
+  .note{background:#f7f8fa;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:12px 15px;margin:14px 0;font-size:13px;color:var(--ink-2);}
+  .note.warn{background:var(--warn-soft);border-color:#f0e3c4;border-left-color:#c99a2e;}
+  .note.stop{background:var(--stop-soft);border-color:#f0d7d2;border-left-color:var(--stop);}
+  .note.ok{background:var(--ok-soft);border-color:#cbe3d7;border-left-color:var(--ok);}
+  .note b{color:var(--ink);}
+
+  table.grid{width:100%;border-collapse:collapse;font-size:12.3px;margin:10px 0 4px;table-layout:fixed;}
+  table.grid th,table.grid td{border:1px solid var(--line);padding:8px 9px;vertical-align:top;text-align:left;word-break:break-word;}
+  table.grid th{background:var(--head);font-weight:600;color:#3c444d;font-size:12px;line-height:1.5;}
+  table.grid tbody tr:nth-child(even){background:#fafbfc;}
+  table.grid td.id{font-weight:650;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums;}
+  table.grid td.name{font-weight:600;}
+  table.grid td.risk{color:#6b5940;}
+  table.grid td.tbd{color:var(--stop);font-weight:600;}
+  table.grid td.done{color:var(--ok);}
+  table.grid td .u{color:var(--ink-3);}
+
+  .toc{columns:2;column-gap:34px;font-size:13px;margin-top:8px;}
+  .toc a{color:var(--ink-2);text-decoration:none;display:block;padding:3px 0;border-bottom:1px dotted #e8ebee;}
+  .toc a:hover{color:var(--accent);}
+  .toc span.n{display:inline-block;width:32px;color:var(--ink-3);font-variant-numeric:tabular-nums;}
+
+  .dim-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px;}
+  .tag{font-size:11px;padding:2px 7px;border-radius:4px;background:var(--accent-soft);color:var(--accent);border:1px solid #cfe2ec;}
+  .tag.add{background:var(--warn-soft);color:var(--warn);border-color:#efdfba;}
+  .tag.new{background:var(--ok-soft);color:var(--ok);border-color:#cbe3d7;}
+  .tag.stop{background:var(--stop-soft);color:var(--stop);border-color:#f0d7d2;}
+
+  .foot{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);}
+  @media print{
+    body{background:#fff;}
+    .wrap{max-width:none;padding:0;}
+    .doc{border:none;box-shadow:none;padding:0;}
+    h2{page-break-after:avoid;}
+    table.grid tr{page-break-inside:avoid;}
+    .toc{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="doc">
+
+<header class="top">
+  <div class="eyebrow">Product Requirements · Step 1 · Customer Concern Inventory · Rev v0.2</div>
+  <h1>仓储物流四向穿梭车（OKS-4W）客户关注点清单<br><span class="muted" style="font-weight:400;font-size:16px;">据客户六项决策答复更新 · 中文确认稿 v0.2</span></h1>
+  <p class="sub">本版落实 P1–P6 六项决策：产品形态转为「带腿料箱 + 顶升式四向车 + 货架内运行 + 第一层分拣工位」，场景为常温 + 冷藏，成本口径改为全包，噪音限值 60 dB(A) 落为验收条款。</p>
+  <div class="badges">
+    <span class="badge draft">状态：待用户确认（含 8 项新增待确认）</span>
+    <span class="badge">版本 v0.2 · 2026-12-19</span>
+    <span class="badge ok">P1 / P2 / P5 / P6 已落实</span>
+    <span class="badge stop">P3 与 P4 口径冲突 → 已标注，未自行取舍</span>
+    <span class="badge scope">阶段：只读分析 · 不写 PRD · 不做结构/电气设计</span>
+  </div>
+
+  <table class="meta">
+    <tr><th>交付物</th><td>客户关注点清单（含待咨询清单）中文确认稿 v0.2</td><th>项目代号</th><td>OKS-4W（暂用，待 N-10 确认）</td></tr>
+    <tr><th>上一版本</th><td>客户关注点清单_v0.1_2026-12-19.html（保留，不覆盖）</td><th>归档路径</th><td>deliverables/product/OKS-4W/2026-12-19/</td></tr>
+    <tr><th>本版变更</th><td colspan="3">① 据 P1 重写形态约束（§1.2）并新增 15 项派生待确认；② 场景定为常温 + 冷藏（P2）；③ 成本口径改全包并标注 P3/P4 冲突（§4.1）；④ 60 dB(A) 落为可验收条款（§5）；⑤ 新增 K 维度「分拣作业与人因工程」，维度数 10→11，关注点 42→47；⑥ 新增 §7 指标目标值框架（P6②）</td></tr>
+    <tr><th>验收方式</th><td colspan="3">由用户确认，不由作者自验；技术判断项一律转 §6 待咨询清单，由团队助理协调系统/机械/电气工程师答复</td></tr>
+  </table>
+</header>
+
+<div class="note">
+<b>一句话结论：</b>P1 把项目从"整托密集存储"改成了"<b>料箱级货到人分拣系统</b>"，客户真正在买的变成三件事：<b>分拣位的箱子供给能力（箱/h）、人机同处的安全与 60 dB(A) 噪音合规、以及全包口径下的 10 年 TCO</b>。v0.1 的整托类指标（托/h、托盘公差）已替换为料箱口径，但骨架维度保持不变。
+</div>
+
+<h2 id="toc">目录</h2>
+<div class="toc">
+  <a href="#boundary"><span class="n">0</span>本阶段边界与不做的事</a>
+  <a href="#p16"><span class="n">1</span>P1–P6 落实对照与需求约束基线</a>
+  <a href="#p1constraint"><span class="n">1.2</span>据 P1 形成的形态与作业约束</a>
+  <a href="#p1derive"><span class="n">1.4</span>由 P1 新产生的待确认问题</a>
+  <a href="#overview"><span class="n">2</span>维度总览与增删说明（11 维 / 47 项）</a>
+  <a href="#dA"><span class="n">3A</span>空间与存储密度（料箱口径）</a>
+  <a href="#dB"><span class="n">3B</span>分拣供给与出入库效率</a>
+  <a href="#dC"><span class="n">3C</span>SKU、订单结构与容器</a>
+  <a href="#dD"><span class="n">3D</span>初始投资与 10 年总成本</a>
+  <a href="#dE"><span class="n">3E</span>可靠性与可用率</a>
+  <a href="#dF"><span class="n">3F</span>运维与服务保障</a>
+  <a href="#dG"><span class="n">3G</span>安全与合规（日本现场）</a>
+  <a href="#dH"><span class="n">3H</span>部署、扩展与交付</a>
+  <a href="#dI"><span class="n">3I</span>系统集成与信息接口</a>
+  <a href="#dJ"><span class="n">3J</span>能耗、电池与噪音</a>
+  <a href="#dK"><span class="n">3K</span>分拣作业与人因工程（新增）</a>
+  <a href="#cost"><span class="n">4</span>成本专章：全包口径与 P3/P4 冲突</a>
+  <a href="#noise"><span class="n">5</span>噪音 60 dB(A) 验收条款草案</a>
+  <a href="#ask"><span class="n">6</span>待咨询清单（系统 / 机械 / 电气）</a>
+  <a href="#target"><span class="n">7</span>指标目标值框架（P6②）</a>
+  <a href="#decide"><span class="n">8</span>需用户确认的新增事项 N-1~N-10</a>
+  <a href="#next"><span class="n">9</span>下一步与版本计划</a>
+</div>
+
+<h2 id="boundary">0 · 本阶段边界与不做的事</h2>
+<table class="grid">
+  <colgroup><col style="width:22%"><col style="width:78%"></colgroup>
+  <tr><th>本阶段做</th><th>本阶段不做（明确排除，避免范围蔓延）</th></tr>
+  <tr>
+    <td>
+      <ul style="margin:0;padding-left:18px;">
+        <li>把 P1–P6 的客户答复转成可追踪的需求约束（CR 编号）</li>
+        <li>按新形态重写指标口径、收集清单与风险</li>
+        <li>把 60 dB(A) 落成可验收条款并列出测量条件待确认项</li>
+        <li>标出 P3/P4 口径冲突，给两套口径模板而不替客户裁定</li>
+        <li>把新形态带来的技术不确定项转为问题清单</li>
+      </ul>
+    </td>
+    <td>
+      <ul style="margin:0;padding-left:18px;">
+        <li>不写完整 PRD、不定义功能规格与验收细则全文</li>
+        <li>不做结构方案、不做器件选型、不签板级方案</li>
+        <li>不给速度/载重/精度/寿命/噪音可达值等结论（属机械/电气/系统判断）</li>
+        <li>不报价、不编造价格；不替客户裁定 P3/P4 冲突</li>
+        <li>不涉及软件与算法方案；不承诺 WMS/WCS 功能</li>
+        <li>不改仓库、不对外发送</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+<h2 id="p16">1 · P1–P6 落实对照与需求约束基线</h2>
+
+<h3>1.1 决策落实对照表</h3>
+<p class="small">严格按 v0.1 第 5 章的原有选项编号对应，未改动任何编号含义。</p>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:30%"><col style="width:36%"><col style="width:28%"></colgroup>
+  <tr><th>决策点</th><th>客户答复（原文要点）</th><th>本版落点</th><th>状态</th></tr>
+  <tr>
+    <td class="id">P1</td>
+    <td>四向车 + <b>带腿料箱</b>（类似小托盘）；单托负载 <b>50 kg</b>、尺寸 <b>650×450</b>；机器人<b>钻到底部顶升</b>（类顶升式 AGV）；<b>货架内行走、不出货架</b>；<b>分拣场景</b>：货架第一层预留分拣区（库位），人站货架边拣选</td>
+    <td>§1.2 形态约束 CR-01~CR-08；§1.4 派生待确认 Q1–Q15；A/B/C/J/K 维度按料箱口径重写；D1 成本项调整；I 维度权重下调、G 维度权重上调</td>
+    <td class="done">已落实<br><span class="small muted">含 15 项待确认</span></td>
+  </tr>
+  <tr>
+    <td class="id">P2</td>
+    <td><b>② 常温 + 冷藏</b>（不含冷冻）</td>
+    <td>§1.3 环境基线；A4 环境适应性；E1 可靠性降额；J2 电池低温；M-7 材料与润滑约束（保留并升级优先级）</td>
+    <td class="done">已落实<br><span class="small muted">冷藏温区待界定（N-3）</span></td>
+  </tr>
+  <tr>
+    <td class="id">P3</td>
+    <td><b>④ 全包（含货架 / 土建 / 软件 / 实施）+ 停机损失</b></td>
+    <td>§4.2 口径 B（全包口径）；§4.3 CAPEX 扩至货架、土建、软件、实施、分拣工位改造</td>
+    <td class="tbd">与 P4 冲突<br><span class="small">§4.1 已标注，待 N-1 裁定</span></td>
+  </tr>
+  <tr>
+    <td class="id">P4</td>
+    <td><b>② 停机损失单列供参考、不计入主口径</b></td>
+    <td>§4.2 口径 A（主口径，停 TCO 数字不含停机损失）</td>
+    <td class="tbd">与 P3 冲突<br><span class="small">§4.1 已标注，待 N-1 裁定</span></td>
+  </tr>
+  <tr>
+    <td class="id">P5</td>
+    <td><b>全部保留</b>；其中 J4 客户明确：<b>系统整体噪音 ≤ 60 dB</b>（客户在日本，疑为劳动法规要求，仓库内有人员工作）</td>
+    <td>A–J 十维全保留；J4 升级为硬性验收指标；§5 输出可验收条款与测量条件待确认项；新增 K 维度（理由见 §2）</td>
+    <td class="done">已落实<br><span class="small muted">K 维度为新增，待 N-2 确认</span></td>
+  </tr>
+  <tr>
+    <td class="id">P6</td>
+    <td><b>② 先出一版指标目标值</b>（需工程师答复后）</td>
+    <td>§7 指标目标值框架：已建表结构与设定原则，<b>数值待 §6 答复回收后填</b>（对应 v0.5）</td>
+    <td class="done">框架已建<br><span class="small muted">数值待工程师答复</span></td>
+  </tr>
+</table>
+
+<h2 id="p1constraint">1.2 据 P1 形成的形态与作业约束</h2>
+<p class="small">以下为把 P1 的口语描述转成的、可被系统工程师拆解的需求约束。凡属结构或器件判断的部分一律留空并转 §6，不在此处下结论。</p>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:21%"><col style="width:40%"><col style="width:16%"><col style="width:16%"></colgroup>
+  <tr><th>编号</th><th>约束项</th><th>约束内容（据 P1）</th><th>影响维度</th><th>状态</th></tr>
+  <tr>
+    <td class="id">CR-01</td><td class="name">机器人形态</td>
+    <td>四向行走机器人：可前后直行、左右横移、转向换巷；取放方式为<b>顶升式</b>（机器人钻入载具底部，顶升机构托举后行走），非叉取、非夹抱、非辊道接驳。</td>
+    <td>B4、A2、J4</td><td class="tbd">形态已定；顶升机构形式待确认（M-12）</td>
+  </tr>
+  <tr>
+    <td class="id">CR-02</td><td class="name">运行范围</td>
+    <td><b>仅在货架内部行走，不驶出货架区域</b>；不设置机器人到货架外的输送线/接驳口/外部缓存区。</td>
+    <td>B1、B3、I2、H2</td><td class="tbd">已定；但牵出换层/充电/检修/补货路径定义问题（Q5–Q7）</td>
+  </tr>
+  <tr>
+    <td class="id">CR-03</td><td class="name">搬运单元</td>
+    <td><b>带腿料箱（形似小托盘，四角支腿）</b>；外形 <b>650 × 450 mm</b>（长×宽）；单托最大负载 <b>50 kg</b>。</td>
+    <td>A1、A2、B1、M-1</td><td class="tbd">尺寸与负载已定；50 kg 为净载还是含箱自重待确认（Q2、N-7）</td>
+  </tr>
+  <tr>
+    <td class="id">CR-04</td><td class="name">取放动作</td>
+    <td>机器人行驶至料箱正下方 → 顶升 → 料箱支腿离开货位支撑面 → 搬运 → 到位下降放箱。货位为支撑料箱支腿的固定支撑结构。</td>
+    <td>B4、A2、E3、M-11</td><td class="tbd">顶升行程、支腿接口、支撑面形式待机械确认</td>
+  </tr>
+  <tr>
+    <td class="id">CR-05</td><td class="name">分拣工位布置</td>
+    <td>货架<b>第一层（地面层）预留分拣库位</b>，作为机器人送箱的目的位；<b>作业人员站在货架外侧通道边</b>，直接从分拣库位上的料箱内拣选，人员不进入货架巷道。</td>
+    <td>K1、K2、B1、A1</td><td class="tbd">布置方式已定；分拣位数量/位置/服务半径待确认（Q8、B-8）</td>
+  </tr>
+  <tr>
+    <td class="id">CR-06</td><td class="name">作业模式</td>
+    <td>货到人（料箱到固定分拣位）：出库以"系统把箱送到分拣位、人拣完、箱被送回"为基本循环；不是人找货的货到人变体。</td>
+    <td>B2、K3、C2</td><td class="tbd">已定；拣选时机器人是否离开/等待、空箱回流待确认（Q9、Q10）</td>
+  </tr>
+  <tr>
+    <td class="id">CR-07</td><td class="name">人机共处</td>
+    <td>作业人员与机器人在<b>同一库区、同一平面</b>（第一层）活动，人员紧邻货架与机器人运行区域。</td>
+    <td>G1、G2、J4、K4</td><td class="tbd">已定；是否允许人员进入机器人运行通道待确认（Q12、N-4）</td>
+  </tr>
+  <tr>
+    <td class="id">CR-08</td><td class="name">环境范围</td>
+    <td>适用<b>常温区 + 冷藏区</b>（P2②），不含冷冻区；冷藏区温区数值待界定。</td>
+    <td>A4、E1、J2、G3</td><td class="tbd">范围已定；温区数值待确认（N-3）</td>
+  </tr>
+</table>
+
+<h3>1.3 场景与环境基线（据 P1 + P2）</h3>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:24%"><col style="width:38%"><col style="width:32%"></colgroup>
+  <tr><th>#</th><th>基线项</th><th>本版暂定基线</th><th>待确认 / 影响</th></tr>
+  <tr><td class="id">A-1</td><td class="name">货物形态</td><td><b>料箱式</b>（带腿料箱，650×450，≤50 kg/托）；不再按整托托盘设计</td><td>已定（P1）</td></tr>
+  <tr><td class="id">A-2</td><td class="name">系统组成</td><td>四向车 + 料箱货架 + 第一层分拣库位 + 充电设施（位置待定）+ WCS/WMS（软件不在本团队范围）</td><td>提升机/换层设备是否仍需要 → Q5；输送线按 CR-02 取消，待系统确认</td></tr>
+  <tr><td class="id">A-3</td><td class="name">客户类型与作业</td><td>分拣场景（订单拆零拣选为主），作业人员常驻库区</td><td>整箱出库与拆零比例待客户提供（B-2）</td></tr>
+  <tr><td class="id">A-4</td><td class="name">场地与气候</td><td><b>常温区 + 冷藏区</b>；冷藏区内是否设分拣位待确认</td><td>冷藏温度范围（N-3）；冷藏区人员作业时长</td></tr>
+  <tr><td class="id">A-5</td><td class="name">适用法规体系</td><td><b>日本现场</b>：噪音按客户 60 dB(A) 要求（严于日本劳动卫生法规常见的 85 dB(A) 作业环境上限）；消防、建筑、劳动安全按日本当地法规</td><td>认证与验收标准体系是否为 JIS/日本法规而非 CE/EN 528 → G3、N-9</td></tr>
+</table>
+<div class="note warn">
+<b>本版最需要先解决的两个结构性前提：</b>①<b>机器人不出货架</b>（CR-02）与"如何换层、如何充电、故障如何救出、补货如何进入"存在直接张力；②<b>第一层既是机器人运行层又是人工分拣层</b>（CR-05 + CR-07），人机同处一个平面。这两项不定，系统方案与安全方案都无法收敛，已转为 Q5–Q12 与 §6 问题。
+</div>
+
+<h2 id="p1derive">1.4 由 P1 新产生的待确认问题</h2>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:39%"><col style="width:21%"><col style="width:17%"><col style="width:16%"></colgroup>
+  <tr><th>#</th><th>问题</th><th>为什么现在必须问</th><th>提出对象</th><th>优先级</th></tr>
+  <tr><td class="id">Q1</td><td>带腿料箱的具体结构：支腿高度、支腿间距、支腿承载面尺寸、是否有标准件或客户自制？</td><td>支腿尺寸决定顶升行程、货位支撑形式与机器人通过高度，是全部尺寸链的根</td><td>客户（图纸/样品）</td><td class="tbd">阻塞项</td></tr>
+  <tr><td class="id">Q2</td><td>50 kg 是净载还是含箱自重？料箱自重多少？是否允许满载偏载？</td><td>偏载影响轮压、顶升机构受力与稳定性判断</td><td>客户 / 机械</td><td>高</td></tr>
+  <tr><td class="id">Q3</td><td>料箱高度范围？单货位放一箱还是可叠放多箱？</td><td>决定层高、货格数与密度口径</td><td>客户 / 系统</td><td>高</td></tr>
+  <tr><td class="id">Q4</td><td>650×450 是否一箱一货格？货格是否需预留拣选手指间隙/抓取空间？</td><td>影响货位数量与存储密度</td><td>系统</td><td>高</td></tr>
+  <tr><td class="id">Q5</td><td><b>机器人不出货架，如何换层</b>：货架内设提升机？每层独立车队？还是仅单层运行？</td><td>这是 P1 最大的结构性缺口，直接决定系统规模与成本</td><td>系统工程师</td><td class="tbd">阻塞项</td></tr>
+  <tr><td class="id">Q6</td><td>机器人在何处充电？故障车如何移出货架检修？是否需要专用救援通道？</td><td>与 CR-02 冲突；不可维护等于可用率不成立</td><td>系统 + 机械</td><td class="tbd">阻塞项</td></tr>
+  <tr><td class="id">Q7</td><td>补货/入库如何进入货架：端部补货位、人工补货口还是外部接驳？机器人是否可短暂出架？</td><td>决定"不出货架"是否可放宽，以及入库效率上限</td><td>系统 + 客户</td><td class="tbd">阻塞项</td></tr>
+  <tr><td class="id">Q8</td><td>分拣位数量、位置（端部集中还是沿通道均布）、每个分拣位可服务多少货格？</td><td>直接决定分拣供给能力与人工效率</td><td>系统 + 客户</td><td>高</td></tr>
+  <tr><td class="id">Q9</td><td>拣选期间料箱停在分拣位时，机器人是否离开去执行其他任务？分拣位是否即缓存位？</td><td>决定车队利用率与分拣位占用率</td><td>系统</td><td>高</td></tr>
+  <tr><td class="id">Q10</td><td>拣选后的空箱/余货箱如何回流？空箱是否需要单独存放区与回运任务？</td><td>分拣场景的隐性作业量，影响实际吞吐与人工工时</td><td>系统 + 客户</td><td>高</td></tr>
+  <tr><td class="id">Q11</td><td>分拣位作业面高度、拣选深度、照明照度是否有客户要求？</td><td>人体工学直接影响拣选节拍与人员疲劳</td><td>客户 / 机械</td><td>中高</td></tr>
+  <tr><td class="id">Q12</td><td>是否允许作业人员进入机器人运行通道（含弯腰拾取、临时整理）？</td><td>决定安全方案等级与 60 dB(A) 测点定义</td><td>客户 / 电气</td><td class="tbd">阻塞项</td></tr>
+  <tr><td class="id">Q13</td><td><b>冷藏区内是否设分拣位</b>？若设，人员低温作业时长如何限制？</td><td>若在冷藏区设人工作业位，将同时触发低温法规与设备降额</td><td>客户 / 电气</td><td class="tbd">阻塞项</td></tr>
+  <tr><td class="id">Q14</td><td>整箱出库与拆零拣选的比例、单均行数、每行件数？</td><td>决定分拣位类型与人工配置，进而决定 TCO 中的人工项</td><td>客户</td><td>高</td></tr>
+  <tr><td class="id">Q15</td><td>P3 的"全包"是否包含 WCS/WMS 软件与总集成责任？若包含，由谁承接？</td><td>本团队只做硬件与本体；全包范围与团队边界存在直接张力</td><td>用户 / 商务</td><td class="tbd">阻塞项</td></tr>
+</table>
+
+<h2 id="overview">2 · 维度总览与增删说明（11 维 / 47 项）</h2>
+<p class="small">v0.1 的 A–J 十维<b>全部保留</b>（P5），并按 P1 的料箱形态重写指标口径；<b>新增 K 维度</b>（理由见下方说明，待 N-2 确认）。每个关注点仍固定四要素：客户为什么关心 → 可量化指标（含单位）→ 需向客户收集的数据 → 常见取舍/风险。</p>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:18%"><col style="width:37%"><col style="width:22%"><col style="width:18%"></colgroup>
+  <tr><th>维</th><th>维度</th><th>客户语言里真正在问的问题</th><th>本版变化</th><th>权重 / 承接角色</th></tr>
+  <tr><td class="id">A</td><td class="name">空间与存储密度</td><td>"同样的库，能放多少个料箱？"</td><td>由托/㎡ 改为<b>箱/㎡</b>；新增"分拣区占用货位"的密度损失</td><td>高 · 系统/机械</td></tr>
+  <tr><td class="id">B</td><td class="name">分拣供给与出入库效率</td><td>"每小时能给我的分拣位送多少箱？"</td><td>核心指标由托/h 改为<b>箱/h 到分拣位</b>；B4 增顶升-放箱循环</td><td>最高 · 系统/机械</td></tr>
+  <tr><td class="id">C</td><td class="name">SKU、订单结构与容器</td><td>"我的货杂、箱子多，这套撑得住吗？"</td><td>新增 C5 容器管理与空箱回流</td><td>高（上调）· 产品/系统</td></tr>
+  <tr><td class="id">D</td><td class="name">初始投资与 10 年总成本</td><td>"全包下来，10 年到底多少钱？"</td><td>口径改<b>全包含停机损失边界</b>（P3），并标注 P4 冲突</td><td>最高 · 产品/商务</td></tr>
+  <tr><td class="id">E</td><td class="name">可靠性与可用率</td><td>"会不会停？停了谁担？"</td><td>可用率增"分拣位可用性"；失效后果因砸人风险升级</td><td>最高 · 系统/机械/电气</td></tr>
+  <tr><td class="id">F</td><td class="name">运维与服务保障</td><td>"坏了谁修、多久到、能不能拖出来？"</td><td>F4 增"货架内故障车救援时间"（CR-02 派生）</td><td>中高 · 产品/电气</td></tr>
+  <tr><td class="id">G</td><td class="name">安全与合规（日本）</td><td>"人在旁边走，出事谁负责？能验收吗？"</td><td>权重上调；G3 改按<b>日本法规/JIS</b>体系，非 CE/EN 528</td><td>高（否决项）· 系统/机械/电气</td></tr>
+  <tr><td class="id">H</td><td class="name">部署、扩展与交付</td><td>"多久上线？以后扩产要不要推倒重来？"</td><td>扩容单元增"分拣位"；H3 增冷藏隔断与分拣区改造</td><td>中 · 产品/系统</td></tr>
+  <tr><td class="id">I</td><td class="name">系统集成与信息接口</td><td>"能不能接上 WMS？谁做总集成？"</td><td>权重下调（无外部接驳）；I4 因全包而升级为最大范围风险</td><td>中（I4 为高）· 系统</td></tr>
+  <tr><td class="id">J</td><td class="name">能耗、电池与噪音</td><td>"电费多少？有多吵？"</td><td>J4 升级为硬性验收 ≤60 dB(A)（§5）；J2 增冷藏低温</td><td>中高 · 电气/机械</td></tr>
+  <tr><td class="id">K</td><td class="name">分拣作业与人因工程</td><td>"人站在这儿拣，好不好干？累不累？"</td><td><b>本版新增</b>：P1 把人工分拣位纳入系统本体边界内</td><td>高 · 产品/机械</td></tr>
+</table>
+<div class="note">
+<b>本版增删理由：</b>
+<ul style="margin:6px 0 0;">
+  <li><b>保留 A–J 十维</b>：P5 明确"全部保留"，无删除。</li>
+  <li><b>新增 K 分拣作业与人因工程</b>：v0.1 假设"客户侧人工不在系统边界内"；P1 明确分拣库位属货架第一层的系统组成部分、人员常驻货架边，<b>分拣位的布置与人体工学已成为影响产能、安全与 60 dB(A) 合规的一等变量</b>，继续塞进"运维"或"其他"会漏掉。此为新增项，需 N-2 确认。</li>
+  <li><b>B 维度改名</b>（出入库效率 → 分拣供给与出入库效率）：料箱模式下系统产出由"送到分拣位的箱数"决定，而非"出入库托数"，改名是为了让指标可验收。</li>
+  <li><b>I 维度权重下调</b>：CR-02 取消外部接驳后，联锁点减少；但 P3 全包使 I4（责任矩阵）风险反而升高，故单独标为高。</li>
+  <li><b>G 维度权重上调</b>：人机同处一层（CR-05/CR-07）+ 日本法规体系，安全从"文档项"变成"验收前置条件"。</li>
+</ul>
+</div>
+
+<h2 id="dA">3A · 空间与存储密度（料箱口径）</h2>
+<div class="dim-head"><span class="tag">来源：用户举例</span><span class="tag">权重：高</span><span class="tag">据 P1 重写</span></div>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:15%"><col style="width:22%"><col style="width:21%"><col style="width:19%"><col style="width:18%"></colgroup>
+  <tr><th>#</th><th>客户关注点</th><th>客户为什么关心</th><th>可量化指标（单位）</th><th>需向客户收集的数据</th><th>常见取舍 / 风险</th></tr>
+  <tr>
+    <td class="id">A1</td><td class="name">料箱存储密度</td>
+    <td>租金与面积是刚性支出；同样的库区多放料箱，直接摊薄单个货位的 10 年成本。</td>
+    <td>料箱密度（<b>箱/㎡</b>）；容积利用率（%）；巷道占比（%）；有效存储面积占比（%）；<b>分拣区占用面积与货格数（㎡、格）</b></td>
+    <td>仓库平面图与柱网、梁下净高、消防分区、目标总箱位数、料箱外形（650×450）与高度分布、分拣位规划数量</td>
+    <td><b>分拣区占用第一层货格是纯密度损失</b>（P1 派生）：分拣位越多、密度越低；且 650×450 属小尺寸载具，货格公差与通道占比相对更敏感</td>
+  </tr>
+  <tr>
+    <td class="id">A2</td><td class="name">料箱与货格适配</td>
+    <td>带腿料箱靠支腿落在货位支撑上，尺寸或支腿不匹配会造成放箱失败、卡阻与掉落——在有人作业的库区还牵涉安全。</td>
+    <td>适配料箱尺寸（mm）；货格净尺寸与公差（mm）；支腿支撑面尺寸（mm）；料箱高度范围（mm）；混用箱型比例（%）；破损/变形容忍度</td>
+    <td><b>带腿料箱图纸或实物样品</b>（支腿高度、间距、承载面）、箱体自重、变形与破损现状、是否多种箱型混用、单箱最大重量</td>
+    <td>货格放宽容差 → 密度下降；收紧 → 变形箱卡阻率上升；<b>料箱由客户自制时一致性最不可控</b>（Q1 为阻塞项）</td>
+  </tr>
+  <tr>
+    <td class="id">A3</td><td class="name">竖向层数与净高利用</td>
+    <td>层高是近乎免费的库容来源，但料箱模式每层还需容纳支腿高度与顶升行程，单位高度的有效库容低于整托。</td>
+    <td>支持层数（层）；提升高度（m）；<b>单层净高 = 箱高 + 支腿高 + 顶升行程 + 安全余量（mm）</b>；顶层余量（mm）；第一层分拣作业净高（mm）</td>
+    <td>梁下净高、屋面与喷淋高度、料箱高度分布、目标层数、是否预留加层</td>
+    <td>层数↑ → 换层方式成为瓶颈（Q5）；顶层余量不足无法检修；<b>第一层要留人工拣选空间，实际可用层数与理论值有差</b></td>
+  </tr>
+  <tr>
+    <td class="id">A4</td><td class="name">常温/冷藏环境适应性</td>
+    <td>P2 定案为常温 + 冷藏，冷藏区的低温、结露与除霜直接改变设备寿命、电池表现与人员作业条件。</td>
+    <td>工作温度范围（℃）；相对湿度（%RH）；结露/结霜工况；地坪平整度（mm/m）；地坪承载力（kN/㎡）；防护等级（IP）；冷藏区面积占比（%）</td>
+    <td>各库区温湿度曲线与分区（常温/冷藏）；地坪检测报告；冷藏区进出方式（门/风幕）；是否在冷藏区设分拣位</td>
+    <td>低温 → 电池容量衰减、润滑与密封失效、结露短路；<b>冷藏区若设人工作业位，将同时触发低温作业限制（Q13）</b>；造价与维护成本上升</td>
+  </tr>
+</table>
+
+<h2 id="dB">3B · 分拣供给与出入库效率</h2>
+<div class="dim-head"><span class="tag">来源：用户举例（出入库效率）</span><span class="tag">权重：最高</span><span class="tag">据 P1 改核心指标</span></div>
+<div class="note"><b>口径变更说明：</b>P1 为分拣场景且机器人不出货架，系统产出的真实度量是"<b>单位时间送达分拣位的料箱数</b>"，而非 v0.1 的"出入库托数"。原"入库/出库吞吐（托/h）"指标保留为派生项，但不再作为主验收口径。</div>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:15%"><col style="width:22%"><col style="width:21%"><col style="width:19%"><col style="width:18%"></colgroup>
+  <tr><th>#</th><th>客户关注点</th><th>客户为什么关心</th><th>可量化指标（单位）</th><th>需向客户收集的数据</th><th>常见取舍 / 风险</th></tr>
+  <tr>
+    <td class="id">B1</td><td class="name">分拣位供给能力（主指标）</td>
+    <td>分拣线不等人：分拣位断箱就是人员空转，人员空转就是白付工资——这是分拣场景客户最直接的成本感受。</td>
+    <td><b>系统分拣供给能力（箱/h）</b>；单分拣位供给能力（箱/h·位）；单机搬运能力（箱/h）；峰值/均值比（倍）；分拣位断箱率（%）</td>
+    <td>每日分拣箱数、峰值时段与持续时长、分拣位规划数量、每箱拣选耗时（s/箱）、班制</td>
+    <td>按峰值配车 → 平时闲置；按均值配 → 峰值断箱；<b>单机能力必须绑定工况</b>（取放层高、行走距离、顶升次数）才可比</td>
+  </tr>
+  <tr>
+    <td class="id">B2</td><td class="name">订单响应与分拣时效</td>
+    <td>客户的发货承诺由"下单到拣完"兑现；分拣位上等箱的时间会直接转成拣选员的等待浪费。</td>
+    <td>下单到料箱抵达分拣位时长（min，均值/P95）；拣选行效率（行/h）；订单满足率（%）；准时交付率 OTD（%）；超时订单占比（%）</td>
+    <td>订单结构与行数分布、截单时间、现有拣选效率基线（行/h）、超时与投诉现状</td>
+    <td>时效↑要求 → 需更多车与分拣位、成本↑；<b>P95 比均值更能反映客户体感</b>，验收应双列</td>
+  </tr>
+  <tr>
+    <td class="id">B3</td><td class="name">系统节拍匹配与瓶颈定位</td>
+    <td>客户感知的是整库产出；任一环节卡住，加车也无效，而加车是最容易做的错误决策。</td>
+    <td>各环节节拍（s/次）；车数/换层设备/分拣位/补货口能力匹配度（%）；系统综合效率（实际/理论，%）；瓶颈环节位置</td>
+    <td>客户对系统组成的期望、货架层数与布局、补货方式（Q7）、分拣位数量（Q8）</td>
+    <td>木桶效应；<b>不出货架（CR-02）后，换层与补货口极可能成为新瓶颈</b>；需系统工程师先定瓶颈再定台数</td>
+  </tr>
+  <tr>
+    <td class="id">B4</td><td class="name">换向与货架内通过性（四向专属）</td>
+    <td>"四向"的价值在货架内跨巷道直取；换向与顶升/放箱动作的耗时叠加，直接吃掉单机产能。</td>
+    <td>换向时间（s）；直行/横移速度（m/s）；加速度（m/s²）；定位与重复定位精度（mm）；巷道净宽（mm）；<b>顶升时间与放箱时间（s/次）</b>；单次取放循环时间（s）</td>
+    <td>货架巷道净宽要求、地面条件、料箱支腿高度（Q1）、是否允许人员在巷道内</td>
+    <td>速度↑ → 精度、轮/凸轮磨损、稳定性、噪音同时恶化；<b>顶升+放箱在每次搬运中出现两次，对 50 kg 小载具的循环时间占比很高</b></td>
+  </tr>
+</table>
+
+<h2 id="dC">3C · SKU、订单结构与容器</h2>
+<div class="dim-head"><span class="tag">来源：用户举例（SKU）</span><span class="tag">权重：高（上调）</span><span class="tag">新增 C5</span></div>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:15%"><col style="width:22%"><col style="width:21%"><col style="width:19%"><col style="width:18%"></colgroup>
+  <tr><th>#</th><th>客户关注点</th><th>客户为什么关心</th><th>可量化指标（单位）</th><th>需向客户收集的数据</th><th>常见取舍 / 风险</th></tr>
+  <tr>
+    <td class="id">C1</td><td class="name">SKU 规模与料箱周转</td>
+    <td>分拣场景 SKU 多、单箱周转快；料箱周转次数决定分拣位的访问频次，也决定投资回收。</td>
+    <td>SKU 数量（个）；ABC 分类占比（%）；长尾/慢动占比（%）；料箱年周转次数（次/年）；周转天数（天）</td>
+    <td>SKU 主数据、近 12 个月出入库明细、季节性、新品导入节奏</td>
+    <td>长尾多 → 分拣位被低周转箱占据、单位成本失真；SKU 增长会加速货格与分拣位见顶</td>
+  </tr>
+  <tr>
+    <td class="id">C2</td><td class="name">拣选粒度与拆零比例</td>
+    <td>决定系统是"存储型"还是"拣选型"投资；也决定分拣位需要何种作业台与复核手段。</td>
+    <td>整箱/拆零比例（%）；单均行数（行/单）；单行件数（件/行）；分拣位处理能力（行/h）</td>
+    <td>订单样本（建议近 3 个月）、每行拣选耗时、是否需复核/称重/贴标</td>
+    <td>拆零↑ → 分拣位占用时间长、单箱产出下降、人工成为瓶颈（人工不在设备可控范围）</td>
+  </tr>
+  <tr>
+    <td class="id">C3</td><td class="name">库存准确率与盘点</td>
+    <td>料箱级管理粒度更细，账实不符会直接造成分拣缺件与二次搬运，客户对此极敏感。</td>
+    <td>库存准确率（%）；账实差异率（%）；盘点频次与方式；盘点停机时长（h/次）；箱级定位准确率（%）</td>
+    <td>客户现有准确率与考核口径；是否需批次/效期/序列号管理；是否要求箱级实时可见</td>
+    <td>箱级实时定位需更强的数据能力（软件侧）；全库盘点需停机窗口，与分拣供给冲突</td>
+  </tr>
+  <tr>
+    <td class="id">C4</td><td class="name">业务波动与促销冲击</td>
+    <td>客户按平峰还是大促设计分拣位与车数，直接决定投资规模与峰值体验。</td>
+    <td>峰谷比（倍）；季节波动系数；促销峰值倍数（倍）；业务增长率（%/年）</td>
+    <td>近 2–3 年峰值数据、大促日历、客户对峰值降级的接受度</td>
+    <td>为峰值买冗余 → 平时闲置；不买 → 峰值断箱、人员空转；冗余方式（加车/加分拣位）需系统判断</td>
+  </tr>
+  <tr>
+    <td class="id">C5</td><td class="name">容器管理与空箱回流（新增）</td>
+    <td>分拣场景里"箱子"本身就是资产：拣空的料箱要回流、要存放、要补给，这条链路不设计好，系统会自己堵自己。</td>
+    <td>在线料箱总数（个）；空箱回流任务占比（%）；空箱缓存位数量（个）；料箱丢失率（%/年）；料箱年损耗补充量（个/年）</td>
+    <td>客户料箱资产总量与折旧口径、空箱处理现行做法、是否需要空箱暂存区</td>
+    <td>空箱回流会占用分拣位与运力（Q10）；料箱损耗与补充属客户 OPEX，需在 TCO 中单列</td>
+  </tr>
+</table>
+
+<h2 id="dD">3D · 初始投资与 10 年总成本</h2>
+<div class="dim-head"><span class="tag">来源：用户举例（成本 / 10 年总成本）</span><span class="tag">权重：最高</span><span class="tag stop">P3 与 P4 冲突待裁定</span></div>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:15%"><col style="width:22%"><col style="width:21%"><col style="width:19%"><col style="width:18%"></colgroup>
+  <tr><th>#</th><th>客户关注点</th><th>客户为什么关心</th><th>可量化指标（单位）</th><th>需向客户收集的数据</th><th>常见取舍 / 风险</th></tr>
+  <tr>
+    <td class="id">D1</td><td class="name">CAPEX 与单位投资</td>
+    <td>按 P3④ 全包口径，客户看到的是一个"总包价"，而不是设备价；单位投资必须按"箱位"和"分拣位"两个分母同时给。</td>
+    <td>总投资（元）；<b>单位箱位投资（元/箱位）</b>；<b>单位分拣位投资（元/分拣位）</b>；单位供给能力投资（元/(箱/h)）；各分项占比（%）</td>
+    <td>客户预算区间与审批口径；全包范围确认（含货架、土建、软件、实施，Q15）；分拣位数量；付款方式</td>
+    <td>全包口径下"元/箱位"会因土建与软件摊入而显著抬高，与只报设备的竞品不可比 → 必须在同一口径下比较</td>
+  </tr>
+  <tr>
+    <td class="id">D2</td><td class="name">OPEX 与年度运行成本</td>
+    <td>客户财务真正敏感的是每年还要掏多少；分拣场景的 OPEX 中人工占比很高，设备侧只是其中一部分。</td>
+    <td>年运维服务费（元/年）；备件消耗（元/年）；能耗（kWh/年，含冷藏制冷联动）；分拣与运维人力（人·班）；软件维保（元/年）；料箱补充（个/年）</td>
+    <td>客户电价（含峰谷）、人工成本（元/人·年）、现有拣选人员编制、质保期后服务预算</td>
+    <td>人工成本涨幅会放大自动化收益，须逐年建模；冷藏区制冷负荷与设备发热相关，能耗不能只算设备侧（J1）</td>
+  </tr>
+  <tr>
+    <td class="id">D3</td><td class="name">10 年 TCO 与投资回收</td>
+    <td>资本决策最终看 10 年总成本与回收期；全包口径让 TCO 更接近客户真实支出，但也要求边界写得极清楚。</td>
+    <td>TCO（元/10 年，<b>口径见 §4.2</b>）；单位箱位年成本（元/箱位·年）；单箱分拣成本（元/箱）；对比人工分拣的回收期（年）；NPV / IRR</td>
+    <td>客户折现率与项目寿命、现有人工分拣单位成本、扩容计划、ESG 收益是否计入</td>
+    <td>折现率、电价、人工涨幅、稼动率、电池更换、大修节点、残值任一变动都会翻转结论（§4.5）</td>
+  </tr>
+  <tr>
+    <td class="id">D4</td><td class="name">成本敏感性与商务条款</td>
+    <td>全包项目的客户最怕"中途加项加价"；价格机制本身是采购决策的一部分。</td>
+    <td>关键变量 ±20% 对 TCO 的影响（%）；报价有效期（月）；变更计价规则；汇率/关税敞口（%）</td>
+    <td>客户采购制度对锁价与变更的要求；是否分批采购；集团框架协议</td>
+    <td>全包范围越宽，变更边界越容易争议 → 必须有界面清单与变更计价规则（I4）</td>
+  </tr>
+  <tr>
+    <td class="id">D5</td><td class="name">全生命周期责任边界</td>
+    <td>TCO 最常见的失真不是价格，而是"这笔钱谁出"没写清楚；全包口径下这一项权重更高。</td>
+    <td>质保期（年）；质保范围项数；备件保障年限（年）；年服务费率（%/年，待定）；土建/消防/软件的责任方（1 个）</td>
+    <td>客户对延保的期望；客户 IT/设备部门自维护能力；土建与消防由谁总包</td>
+    <td>边界不清 → 后期争议；<b>全包含土建与软件时，本团队（仅硬件与本体）的履约主体需要额外确认（Q15、N-8）</b></td>
+  </tr>
+</table>
+
+<h2 id="dE">3E · 可靠性与可用率</h2>
+<div class="dim-head"><span class="tag">来源：用户举例（整机可靠性）</span><span class="tag">权重：最高</span><span class="tag">据 P1 增分拣位可用性</span></div>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:15%"><col style="width:22%"><col style="width:21%"><col style="width:19%"><col style="width:18%"></colgroup>
+  <tr><th>#</th><th>客户关注点</th><th>客户为什么关心</th><th>可量化指标（单位）</th><th>需向客户收集的数据</th><th>常见取舍 / 风险</th></tr>
+  <tr>
+    <td class="id">E1</td><td class="name">整机可靠性</td>
+    <td>设备停机即分拣位断箱、人工空转；客户按"因设备原因损失了多少分拣工时"算账。</td>
+    <td>MTBF（h）；年故障次数（次/台·年）；顶升机构寿命（万次）；行走轮/凸轮寿命（万次）；电池循环寿命（次）；首年重大故障次数（次）</td>
+    <td>客户可接受停机窗口与时段；SLA 要求；冷藏区故障处理时限（低温下人员不能久留）</td>
+    <td>可靠性↑ → 成本↑；MTBF 不代表可用率；<b>冷藏工况需降额，实测值与常温不可直接互用（M-14）</b></td>
+  </tr>
+  <tr>
+    <td class="id">E2</td><td class="name">系统可用率与冗余</td>
+    <td>客户要"分拣位不停"，而不是"某台车不坏"；单台车故障不应导致整条分拣线断供。</td>
+    <td>系统可用率（%）；<b>分拣位可用率（%）</b>；单点故障影响分拣位数（个）；冗余配置项（车数/充电位/换层设备/控制器）；MTTR（min）；年非计划停机时长（h/年）</td>
+    <td>业务连续性要求；停机损失估算（元/h）；是否接受分区降级运行</td>
+    <td>冗余成本 vs 停机损失；<b>"可用率"是否含计划停机、按整库还是按分拣位统计，必须在合同里写死（S-2）</b></td>
+  </tr>
+  <tr>
+    <td class="id">E3</td><td class="name">故障模式与失效后果</td>
+    <td>人机同处一层（CR-07）后，失效后果从"停线"升级为"<b>可能砸人</b>"，这是本版最高等级的风险项。</td>
+    <td>典型故障模式清单及占比（%）；平均修复时间（min）；<b>满载料箱掉落概率（次/万次作业）</b>；掉落高度（mm）；电池安全风险等级</td>
+    <td>客户对货损与人身事故的赔付要求；现场人员作业姿态（是否弯腰、伸入货格）；历史事故记录</td>
+    <td>失效模式与概率属机械/电气判断，产品不得假设；<b>若分拣位正上方为存储货位，掉落风险需在方案阶段就被界定</b>（M-8）</td>
+  </tr>
+  <tr>
+    <td class="id">E4</td><td class="name">可观测性与预测性维护</td>
+    <td>客户希望把非计划停机变成计划停机；冷藏区尤其需要远程诊断，减少人员进库次数。</td>
+    <td>关键参数采集点数（个）；预警提前量（h）；告警准确率/误报率（%）；数据上报频率（s）</td>
+    <td>客户网络条件与 IT 安全策略；是否允许数据出园区；冰箱/冷藏区网络覆盖</td>
+    <td>传感器↑ → 成本与自身故障点↑；数据可用性受客户 IT 策略制约</td>
+  </tr>
+</table>
+
+<h2 id="dF">3F · 运维与服务保障</h2>
+<div class="dim-head"><span class="tag add">v0.1 新增维度，本版保留</span><span class="tag">权重：中高</span><span class="tag">据 CR-02 增救援项</span></div>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:15%"><col style="width:22%"><col style="width:21%"><col style="width:19%"><col style="width:18%"></colgroup>
+  <tr><th>#</th><th>客户关注点</th><th>客户为什么关心</th><th>可量化指标（单位）</th><th>需向客户收集的数据</th><th>常见取舍 / 风险</th></tr>
+  <tr>
+    <td class="id">F1</td><td class="name">服务响应与 SLA</td>
+    <td>客户按"故障到恢复小时数"考核供应商；人机同区场景下，安全相关故障的响应要求更高。</td>
+    <td>远程响应时间（min）；到场时间（h）；修复时间（h）；服务覆盖时段（7×24 / 5×8）</td>
+    <td>库址与服务网点距离、客户值班制度、是否接受远程接入诊断</td>
+    <td>SLA 越严服务成本越高且进 TCO；偏远现场到场时间不可控，应如实约定</td>
+  </tr>
+  <tr>
+    <td class="id">F2</td><td class="name">备件保障</td>
+    <td>备件不到位则 SLA 失效；而备件库存又占客户资金，客户两头为难。</td>
+    <td>关键备件清单覆盖率（%）；备件到货周期（天）；备件价格年涨幅（%）；建议备件库存金额（元）；备件保障年限（年）</td>
+    <td>客户是否愿自建备件库、是否接受寄售/VMI、停产后供应的期望年限</td>
+    <td>备件库存占现金流；寄售推高单价；<b>日本现场需考虑跨境备件物流周期</b></td>
+  </tr>
+  <tr>
+    <td class="id">F3</td><td class="name">运维人力与技能门槛</td>
+    <td>客户担心"买了设备还要养技术团队"，这在海外现场（日本）尤为敏感。</td>
+    <td>运维人员配置（人/班）；培训时长（天）；客户独立排障比例（%）；是否需厂商驻场或本地服务商</td>
+    <td>客户现有设备团队规模与技能、是否接受驻场、语言与文档要求（日文）</td>
+    <td>客户无技术人员 → 依赖厂商 → OPEX 上升；<b>日文版操作与维护文档、本地服务商能力需在范围中明确</b></td>
+  </tr>
+  <tr>
+    <td class="id">F4</td><td class="name">可维护性与故障车救援（据 CR-02 强化）</td>
+    <td>"机器人不出货架"意味着故障车可能停在货架深处：能不能救出来、要多久，直接决定 MTTR 与可用率。</td>
+    <td>关键件平均更换时间（min）；<b>故障车移除时间（min）</b>；是否需专用救援通道/吊装口；是否需清空巷道；单机可下线维护（是/否）；故障自诊断覆盖率（%）</td>
+    <td>客户可提供的检修空间与时间窗口、是否允许局部停区、货架端部是否有操作空间</td>
+    <td>可维护性设计阶段锁定、后期极难改善；<b>若救援必须在货架内完成，需预留通道或顶升脱困手段（Q6、M-13）</b></td>
+  </tr>
+  <tr>
+    <td class="id">F5</td><td class="name">供应商连续性与退出成本</td>
+    <td>客户最怕"五年后买不到配件只能任其涨价"；跨境项目还叠加服务主体存续风险。</td>
+    <td>质保期与延保年限（年）；软件升级政策；备件保障年限（年）；二手残值率（%，待定）；可替代供应商数量（个）</td>
+    <td>客户单一来源采购限制、集团框架、是否要求技术资料与备件清单交付</td>
+    <td>供应商锁定属高风险项，需在合同约定资料交付与备件承诺；本项不涉价格承诺，仅列口径</td>
+  </tr>
+</table>
+
+<h2 id="dG">3G · 安全与合规（日本现场）</h2>
+<div class="dim-head"><span class="tag add">v0.1 新增维度</span><span class="tag stop">权重上调为：高（否决项）</span><span class="tag">据 P2 改法规体系</span></div>
+<div class="note stop"><b>本版最需要提前锁定的合规前提：</b>现场在日本（P2/P5），因此 v0.1 默认的 CE / EN 528 体系不能直接套用；噪音、消防、劳动安全应按日本当地法规与 JIS 标准确认（N-9）。此类问题一旦在验收阶段暴露，整改往往牵动土建，属项目级否决风险。</div>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:15%"><col style="width:22%"><col style="width:21%"><col style="width:19%"><col style="width:18%"></colgroup>
+  <tr><th>#</th><th>客户关注点</th><th>客户为什么关心</th><th>可量化指标（单位）</th><th>需向客户收集的数据</th><th>常见取舍 / 风险</th></tr>
+  <tr>
+    <td class="id">G1</td><td class="name">人员安全（人机同层）</td>
+    <td>P1 的分拣位在第一层、人员站货架边，与机器人运行区同层相邻——这是本项目最直接的安全暴露面。</td>
+    <td>安全功能目标等级（PL/SIL，待确认）；急停响应时间（ms）；人机隔离方式（物理/感应/区域限制）；<b>人员进入机器人通道的允许性（是/否）</b>；险情/事故记录（次/年）</td>
+    <td>分拣作业动作描述（是否弯腰、伸手入货格）、人员动线、客户 EHS 规范、日本劳动安全卫生要求</td>
+    <td>安全等级↑ → 成本与节拍代价↑；<b>若允许人员进入通道，需限速/降级运行，与 B1 供给能力直接冲突</b></td>
+  </tr>
+  <tr>
+    <td class="id">G2</td><td class="name">货物与设备安全</td>
+    <td>料箱从货位顶升/放箱过程存在掉落可能，且分拣位有人站立，货损会升级为人身风险。</td>
+    <td>掉落率（次/万次作业）；超载/偏载保护项；货位存在检测方式与准确率（%）；放箱到位确认方式</td>
+    <td>货物价值与赔付标准、料箱一致性现状、是否允许超载 10% 运行</td>
+    <td>保护策略越保守 → 节拍越慢；责任边界需按"箱体质量/设备动作"划分（M-8）</td>
+  </tr>
+  <tr>
+    <td class="id">G3</td><td class="name">日本法规与认证</td>
+    <td>客户在日本，验收依据是日本法规与 JIS，而不是欧洲标准；搞错体系会导致"做完了但不能验收"。</td>
+    <td>适用法规与标准清单（项）；消防方案适配项；是否需要第三方认证/检验（有/无）；噪音合规判定标准（JIS Z 8731 等）；照度要求（lx）</td>
+    <td>项目所在地、当地消防与建筑审查意见、客户所属行业的监管要求、客户既有验收惯例</td>
+    <td>属地差异大，必须以当地意见为准；<b>噪音 60 dB(A) 严于常见 85 dB(A) 作业环境上限，属客户自主要求，需明确测量与判定方法（§5）</b></td>
+  </tr>
+  <tr>
+    <td class="id">G4</td><td class="name">数据与信息安全</td>
+    <td>设备接入客户网络，客户 IT 会审查隔离、权限与数据出境，影响上线进度。</td>
+    <td>网络隔离方式；账号权限与审计项；数据是否可出境（是/否）；数据留存期（天）</td>
+    <td>客户 IT 安全基线、是否允许无线专网、远程诊断的接入审批流程</td>
+    <td>本体侧只做必要数据交互；远程诊断与数据出境在跨境项目中常被卡，需提前确认</td>
+  </tr>
+</table>
+
+<h2 id="dH">3H · 部署、扩展与交付</h2>
+<div class="dim-head"><span class="tag add">v0.1 新增维度</span><span class="tag">权重：中</span><span class="tag">据 P3 全包调整</span></div>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:15%"><col style="width:22%"><col style="width:21%"><col style="width:19%"><col style="width:18%"></colgroup>
+  <tr><th>#</th><th>客户关注点</th><th>客户为什么关心</th><th>可量化指标（单位）</th><th>需向客户收集的数据</th><th>常见取舍 / 风险</th></tr>
+  <tr>
+    <td class="id">H1</td><td class="name">交付周期</td>
+    <td>客户的开业或改造窗口通常刚性；跨境项目还要叠加海运、清关与现场施工周期。</td>
+    <td>设计/制造/发运/清关/安装/调试/试运行/验收各阶段周期（周）；首台可用时间（周）</td>
+    <td>客户要求的切换日期、现场移交时间、日本当地审批与检验耗时</td>
+    <td>周期压缩 → 调试不足 → 问题沉淀到运维期；跨境物流与清关是不可压缩的真实长周期项</td>
+  </tr>
+  <tr>
+    <td class="id">H2</td><td class="name">分期扩容能力</td>
+    <td>客户常先上一期跑通再扩；但货架、分拣位与换层设备的扩容往往牵动在运行的库区。</td>
+    <td>最小扩容单元（车/箱位/<b>分拣位</b>）；扩容期间停机时长（h）；预留接口与预留空间项数（项）；扩容后性能保持率（%）</td>
+    <td>客户分期投资计划、二期规模与时间、是否允许扩容期停机</td>
+    <td>一次到位 vs 分期现金流；<b>分拣位增加需同步土建与人工配置，扩容不是纯设备动作</b></td>
+  </tr>
+  <tr>
+    <td class="id">H3</td><td class="name">场地与土建改造（全包口径）</td>
+    <td>P3④ 把土建纳入全包，客户会更关注"改造量能不能控住"，而改造恰恰是最易超支的部分。</td>
+    <td>需改造项数（项）；改造投资（元）；改造工期（周）；<b>冷藏隔断与保温改造项数（项）</b>；分拣区地面与照明改造项数（项）</td>
+    <td>地坪检测报告、现有配电容量（kVA）、冷藏分区现状、消防改造计划、分拣区划线与照明现状</td>
+    <td>改造超支会直接吃掉全包利润；<b>土建由谁总包需在合同明确，本团队仅覆盖硬件与本体（Q15）</b></td>
+  </tr>
+  <tr>
+    <td class="id">H4</td><td class="name">切换与产能爬坡</td>
+    <td>人工分拣转货到人的切换期，人员需要重新学习作业方式，是新旧模式冲突最激烈的阶段。</td>
+    <td>新旧并行期（周）；爬坡至目标产能时间（周）；切换期分拣能力下降幅度（%）；人员再培训时长（天）</td>
+    <td>客户现有人工分拣模式与人员规模、可接受的过渡期产能损失、是否可分批切换</td>
+    <td>过渡方案与考核口径需共同确认，否则爬坡期缺口会被计入设备责任</td>
+  </tr>
+</table>
+
+<h2 id="dI">3I · 系统集成与信息接口</h2>
+<div class="dim-head"><span class="tag add">v0.1 新增维度</span><span class="tag">权重：中（I4 为高）</span><span class="tag">据 CR-02 下调</span></div>
+<div class="note warn"><b>范围提醒：</b>本体团队只覆盖硬件与本体（机械、电子电气、本体测试），<b>不承担软件与算法</b>。P3④ 的全包口径包含软件与实施，与团队边界存在张力，已列为 Q15 / N-8，需用户确认履约主体。</div>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:15%"><col style="width:22%"><col style="width:21%"><col style="width:19%"><col style="width:18%"></colgroup>
+  <tr><th>#</th><th>客户关注点</th><th>客户为什么关心</th><th>可量化指标（单位）</th><th>需向客户收集的数据</th><th>常见取舍 / 风险</th></tr>
+  <tr>
+    <td class="id">I1</td><td class="name">与 WMS/WCS/ERP 的接口</td>
+    <td>分拣任务来自客户订单系统，接口不通则整套系统无法并入客户的作业流程。</td>
+    <td>接口协议类型；接口数量（个）；数据时延（s）；分拣任务下发与回传字段数（个）；对接工作量（人天）</td>
+    <td>客户现有 WMS/WCS 厂商与版本、接口规范、客户 IT 排期</td>
+    <td>接口边界不清 → 责任推诿；本体侧只定义数据字段与交互时序，软件实现不在本团队范围</td>
+  </tr>
+  <tr>
+    <td class="id">I2</td><td class="name">与现场设备联动</td>
+    <td>CR-02 取外接驳后，联锁点主要在库门、消防与冷藏设备上，但任何一处联锁失效都会导致停库。</td>
+    <td>联锁点数量（个）；通信方式；故障隔离范围（区/巷道/整库）；冷藏门与风幕的联锁要求（项）</td>
+    <td>现场既有设备清单与品牌、各设备供应商、联锁逻辑由谁定义</td>
+    <td>跨供应商联锁必须落到责任矩阵；冷藏门开启与除霜周期会影响可用率</td>
+  </tr>
+  <tr>
+    <td class="id">I3</td><td class="name">数据上报与可视化</td>
+    <td>客户管理层需要 KPI（分拣箱数、分拣位断箱率、可用率、能耗、噪音）来验证投资效果。</td>
+    <td>上报字段数（个）；上报频率（s）；KPI 看板项数（项）；数据留存期（天）</td>
+    <td>客户需要的 KPI 清单与考核周期、报表格式与语言（日文）</td>
+    <td>过度上报增加控制器与网络负担；看板与报表由软件方实现</td>
+  </tr>
+  <tr>
+    <td class="id">I4</td><td class="name">供货范围与责任矩阵（全包口径下最大风险）</td>
+    <td>P3④ 让客户默认"你全包"，而团队只做本体；界面不清会在实施期直接演变成工期与成本争议。</td>
+    <td>供货清单项数（项）；界面责任矩阵完成度（%）；总集成责任方（1 个）；分包方数量（个）</td>
+    <td>客户期望的供货范围、是否已有总集成商、合同界面划分要求</td>
+    <td><b>必须先确认"谁签总包、谁做土建与软件"，否则本团队无法履约全包（Q15、N-8）</b></td>
+  </tr>
+</table>
+
+<h2 id="dJ">3J · 能耗、电池与噪音</h2>
+<div class="dim-head"><span class="tag add">v0.1 新增维度</span><span class="tag stop">J4 升级为硬性验收指标</span><span class="tag">权重：中高</span></div>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:15%"><col style="width:22%"><col style="width:21%"><col style="width:19%"><col style="width:18%"></colgroup>
+  <tr><th>#</th><th>客户关注点</th><th>客户为什么关心</th><th>可量化指标（单位）</th><th>需向客户收集的数据</th><th>常见取舍 / 风险</th></tr>
+  <tr>
+    <td class="id">J1</td><td class="name">单次作业能耗</td>
+    <td>电费进 OPEX；冷藏区还要为设备发热额外付制冷费，能耗在冷藏场景是双重成本。</td>
+    <td>单箱搬运能耗（kWh/箱·次）；待机功耗（W）；是否具备能量回收；<b>冷藏区设备发热量（W）</b></td>
+    <td>客户电价与峰谷结构、年搬运次数、碳核算口径、冷藏区制冷 COP</td>
+    <td>能耗与布局强相关（行走距离），脱离实际布局谈 kWh/次 无意义；具体量级待电气确认（E-3）</td>
+  </tr>
+  <tr>
+    <td class="id">J2</td><td class="name">电池与充电（含冷藏低温）</td>
+    <td>电池是 10 年内必然更换项；冷藏低温会显著缩短续航，而 CR-02 又限制了充电位的位置选择。</td>
+    <td>电池容量（Ah）；续航（h，常温/冷藏分列）；充电时间（min）；机会充电窗口（min/次）；循环寿命（次）；更换成本（元/次）；<b>低温容量保持率（%）</b></td>
+    <td>客户班制与可用充电时间、是否允许在冷藏区内或区外充电、冷藏区温度下限</td>
+    <td>容量↑ → 自重与成本↑；快充 → 寿命↓；<b>冷藏 + 不出货架 = 充电位布置受限，可能反过来压低车队稼动率（Q6）</b></td>
+  </tr>
+  <tr>
+    <td class="id">J3</td><td class="name">碳排放与 ESG</td>
+    <td>日本客户普遍有碳披露要求，数据缺失会导致"说不清收益"。</td>
+    <td>年碳排放（tCO₂e）；单位箱位碳强度（kgCO₂e/箱位·年）；绿电适配能力</td>
+    <td>客户碳核算边界与口径、是否有碳中和目标</td>
+    <td>口径差异大，数据不足时只能给区间并标注假设，不宜作硬承诺</td>
+  </tr>
+  <tr>
+    <td class="id">J4</td><td class="name">噪音 ≤ 60 dB(A)（客户硬性要求）</td>
+    <td>客户明确要求：<b>系统整体噪音不得高于 60 dB</b>，现场在日本、仓库内有人员工作（疑为劳动法规要求）。噪音不达标即无法验收，且直接影响人员作业环境。</td>
+    <td><b>系统整体等效声级 LAeq,T（dB(A)）≤ 60</b>；峰值声级 LAmax（dB(A)，限值待确认）；测点数量（个）；测点距设备表面距离（m）；测点高度（m，人耳）；背景噪声（dB(A)）；工况条件（速度/台数/载荷）</td>
+    <td>客户要求的测点位置与判定方式、背景噪声现状、仓库混响条件、是否含制冷机组与消防设备、由谁测量与是否需第三方见证</td>
+    <td><b>本项已落为可验收条款，见 §5。</b>与 B1 供给能力存在潜在冲突：降速可降噪但降产能；多台同时动作与顶升/放箱冲击声是主要声源，需机械/电气给出量级后再判断可达性（M-15、E-12）</td>
+  </tr>
+</table>
+
+<h2 id="dK">3K · 分拣作业与人因工程（本版新增）</h2>
+<div class="dim-head"><span class="tag new">新增维度（待 N-2 确认）</span><span class="tag">权重：高</span><span class="tag">据 P1/CR-05 派生</span></div>
+<div class="note"><b>新增理由：</b>v0.1 把人工视为客户侧事项；P1 明确"货架第一层预留分拣区、人站货架边拣选"，人工工位已成为系统的一部分——分拣位的<u>位置、间距、作业面高度、供给节奏</u>同时决定产能（B1）、安全（G1）与噪音合规（J4）。继续把它塞进"运维"或"其他"会漏掉关键约束，故独立成维。</div>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:15%"><col style="width:22%"><col style="width:21%"><col style="width:19%"><col style="width:18%"></colgroup>
+  <tr><th>#</th><th>客户关注点</th><th>客户为什么关心</th><th>可量化指标（单位）</th><th>需向客户收集的数据</th><th>常见取舍 / 风险</th></tr>
+  <tr>
+    <td class="id">K1</td><td class="name">分拣工位布局与供给半径</td>
+    <td>分拣位放哪儿，决定机器人平均送箱距离与送箱时间；布局错了，后面加车也补不回来。</td>
+    <td>分拣位数量（个）；分拣位间距（m）；平均/最远送箱距离（m）；平均送箱时间（s）；每工位服务箱位数（个）</td>
+    <td>客户分拣区可占用长度（m）、人员数量与排布、是否要求按品类/线路分区、未来工位扩展预留</td>
+    <td><b>分拣位越集中 → 送箱距离短但人员拥挤；越分散 → 送箱距离长、车队效率降</b>；分拣位占第一层货格，直接损失密度（A1）</td>
+  </tr>
+  <tr>
+    <td class="id">K2</td><td class="name">人体工学与作业面</td>
+    <td>拣选员每天要弯腰/伸手数百次；作业面不合适会直接降低行效率并带来工伤与抱怨。</td>
+    <td>分拣作业面高度（mm）；拣选深度（mm）；货格开口尺寸（mm）；照度（lx）；连续作业时长（h/班）</td>
+    <td>客户对作业面高度的要求、人员身高分布、是否配置拣选台车/看板/扫码设备、照明现状</td>
+    <td>作业面抬高 → 需料箱举升到人舒适高度，牵动顶升行程与结构；<b>料箱 650×450、50 kg 的边界下人仍不宜直接搬箱</b>，只能拣内件</td>
+  </tr>
+  <tr>
+    <td class="id">K3</td><td class="name">人机协同作业流程</td>
+    <td>分拣位被占、机器人等待、空箱占位、补货干扰——这些流程细节决定实际产能与人员体感。</td>
+    <td>分拣位占用率（%）；机器人等待时间（s/次）；空箱回流任务占比（%）；补货干扰次数（次/班）；单箱分拣循环时间（s）</td>
+    <td>客户拣选作业 SOP、是否边拣边补、换箱规则、是否需要"拣完呼叫下一箱"的交互方式</td>
+    <td>拣选时机器人是否离位（Q9）影响车队利用率；空箱回流（Q10）会占用分拣位与运力</td>
+  </tr>
+  <tr>
+    <td class="id">K4</td><td class="name">作业环境与人员舒适</td>
+    <td>噪音 60 dB(A)、冷藏低温、气流与照明共同决定人员能否长期在该工位作业。</td>
+    <td>分拣工位噪音（dB(A)）；温度（℃）；风速（m/s）；照度（lx）；冷藏区连续作业时长（min/次）</td>
+    <td>客户 EHS 对低温作业的规定、轮岗制度、是否提供防寒装备、工位是否靠近冷库门</td>
+    <td><b>若在冷藏区设分拣位，低温作业时长将成为硬约束（Q13）</b>；降噪、保温与产能三者常互相牵制</td>
+  </tr>
+</table>
+
+<h2 id="cost">4 · 成本专章：全包口径与 P3/P4 冲突</h2>
+<div class="note stop"><b>本章仍不含任何价格数字。</b>所有金额字段为"待商务报价 / 待客户提供"。本章只定义成本结构、计算口径与假设项；对外报价须经商务与用户确认，产品不自行给价。</div>
+
+<h3>4.1 P3 与 P4 的口径冲突（已标注，未自行取舍）</h3>
+<table class="grid">
+  <colgroup><col style="width:14%"><col style="width:43%"><col style="width:43%"></colgroup>
+  <tr><th>项目</th><th>P3 答复（④）</th><th>P4 答复（②）</th></tr>
+  <tr>
+    <td class="name">原文要点</td>
+    <td>TCO 边界为<b>全包</b>（含货架 / 土建 / 软件 / 实施）<b>+ 停机损失</b></td>
+    <td><b>停机损失单列供参考</b>，<b>不计入主口径</b></td>
+  </tr>
+  <tr>
+    <td class="name">字面含义</td>
+    <td>停机损失属于 TCO 的组成部分</td>
+    <td>停机损失不属于 TCO 主口径</td>
+  </tr>
+  <tr>
+    <td class="name">冲突点</td>
+    <td colspan="2"><b>同一项（停机损失）在 P3 中"进"、在 P4 中"不进"，两者字面上互相排斥。产品不替客户裁定。</b></td>
+  </tr>
+</table>
+
+<h4>三种可能的解读（供用户选择，本版不预设其一为答案）</h4>
+<table class="grid">
+  <colgroup><col style="width:8%"><col style="width:44%"><col style="width:48%"></colgroup>
+  <tr><th>解读</th><th>内容</th><th>对交付的影响</th></tr>
+  <tr>
+    <td class="id">R1</td>
+    <td><b>两者可共存（推荐核对项）</b>：P3④ 说的是"评估/报价<b>范围</b>包含停机损失这一项"，即全包范围内要把停机损失显性算出来；P4② 说的是"<b>主口径数字</b>不含停机损失"。→ 主 TCO 数字不含，另附含停机损失的对比口径。</td>
+    <td>与两项答复都不矛盾；对客户呈现"两个数"，需说明差异原因。<b>若用户认可 R1，则冲突自然消解</b></td>
+  </tr>
+  <tr>
+    <td class="id">R2</td>
+    <td><b>P3 优先</b>：停机损失直接计入对外主口径 TCO。</td>
+    <td>可靠性价值显性化，但 TCO 数字对停机时长假设极敏感，易被质疑；与 P4 原文冲突</td>
+  </tr>
+  <tr>
+    <td class="id">R3</td>
+    <td><b>P4 优先</b>：停机损失绝不进入主口径，且不对外展示含停机损失的数（仅内部参考）。</td>
+    <td>数字更稳健、可辩护；但 P3④ 中"含停机损失"的要求未被满足</td>
+  </tr>
+</table>
+
+<div class="note warn">
+<b>本版的处理方式（不代表取舍）：</b>同时保留两套口径模板（口径 A / 口径 B，见 §4.2），两份都能算；<b>对外引用哪一份、是否允许同时给两个数，由用户在 N-1 中裁定</b>。在裁定前，所有对外文件仅使用<b>口径 A</b> 并注明"停机损失另附参考"，且该做法本身也待确认。
+</div>
+
+<h3>4.2 两套 TCO 口径定义</h3>
+<table class="grid">
+  <colgroup><col style="width:14%"><col style="width:86%"></colgroup>
+  <tr><th>口径</th><th>公式与说明</th></tr>
+  <tr>
+    <td class="name">口径 A<br><span class="small muted">主口径 · 据 P4②</span></td>
+    <td>TCO<sub>A</sub> = CAPEX（全包边界） + Σ<sub>y=1..10</sub> OPEX<sub>y</sub> + 扩容/改造投入 + 退役处置费 − 残值<br>
+    折现版：NPV<sub>A</sub> = CAPEX + Σ OPEX<sub>y</sub>/(1+r)<sup>y</sup> + 扩容投入贴现值 − 残值贴现值<br>
+    <b>停机损失不进入上式</b>，以"附注参考"形式单列：年停机损失 = 年非计划停机时长（h）× 单位时间损失（元/h）。</td>
+  </tr>
+  <tr>
+    <td class="name">口径 B<br><span class="small muted">全包口径 · 据 P3④</span></td>
+    <td>TCO<sub>B</sub> = TCO<sub>A</sub> + Σ<sub>y=1..10</sub> 年停机损失<sub>y</sub>（按同折现率贴现）<br>
+    <b>停机损失计入</b>；其输入（停机时长、单位时间损失）须逐项标注来源与假设，否则整份口径不可辩护。</td>
+  </tr>
+  <tr>
+    <td class="name">单位化指标</td>
+    <td>单位箱位年成本 = TCO / 箱位数 / 10（元/箱位·年）；单箱分拣成本 = (TCO − 残值) / 10 年分拣总箱数（元/箱）；单位分拣位投资 = CAPEX / 分拣位数（元/分拣位）</td>
+  </tr>
+  <tr>
+    <td class="name">对比基线</td>
+    <td>与客户现有人工分拣对比：静态回收期 = CAPEX /（人工分拣年成本 − 自动化年 OPEX）；人工分拣年成本须含人工、场地、差错与货损、加班与外租</td>
+  </tr>
+</table>
+
+<h3>4.3 CAPEX 结构（据 P3④ 扩为全包边界）</h3>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:25%"><col style="width:27%"><col style="width:18%"><col style="width:24%"></colgroup>
+  <tr><th>#</th><th>成本项</th><th>计量口径</th><th>数据来源</th><th>状态 / 待确认</th></tr>
+  <tr><td class="id">C1</td><td>四向车本体（含备机）</td><td>单价 × 台数（元）；备机单列</td><td>商务报价</td><td class="tbd">待报价；台数待系统确认</td></tr>
+  <tr><td class="id">C2</td><td><b>料箱货架系统</b></td><td>箱位数 × 单价，或按投影面积（元）</td><td>商务 / 供应商</td><td class="done">据 P3④ 纳入全包</td></tr>
+  <tr><td class="id">C3</td><td>换层设备（如需）</td><td>台数 × 单价（元）</td><td>商务 / 系统</td><td class="tbd"><b>是否存在取决于 Q5（换层方式）</b></td></tr>
+  <tr><td class="id">C4</td><td>输送线与外部接驳</td><td>—（元）</td><td>—</td><td class="tbd">按 CR-02 取消，待系统确认是否完全不需要</td></tr>
+  <tr><td class="id">C5</td><td>充电设施与充电位</td><td>充电位数 × 单价（元）</td><td>商务 / 电气</td><td class="tbd">位置与数量受 CR-02 与冷藏约束（Q6）</td></tr>
+  <tr><td class="id">C6</td><td>控制系统与调度软件（WCS）</td><td>套（元）</td><td>软件方</td><td class="tbd">据 P3④ 计入全包；<b>承接主体待 Q15</b></td></tr>
+  <tr><td class="id">C7</td><td>与 WMS/ERP 接口实施</td><td>人天 × 单价（元）</td><td>软件方</td><td class="tbd">据 P3④ 计入全包；工作量取决于 I1</td></tr>
+  <tr><td class="id">C8</td><td>供电与配电改造</td><td>kVA 增容 + 施工（元）</td><td>客户 / 施工方</td><td class="done">据 P3④ 计入全包</td></tr>
+  <tr><td class="id">C9</td><td>网络与无线覆盖</td><td>AP 数量 + 布线（元）</td><td>客户 IT</td><td class="tbd">含冷藏区覆盖；方案待电气确认</td></tr>
+  <tr><td class="id">C10</td><td>土建 / 地坪 / 消防改造</td><td>按项（元）</td><td>客户 / 施工方</td><td class="tbd">据 P3④ 计入全包；<b>总包主体待 Q15</b></td></tr>
+  <tr><td class="id">C11</td><td><b>冷藏隔断与保温改造</b></td><td>按项（元）</td><td>施工方</td><td class="tbd">据 P2 新增；范围待现场确认</td></tr>
+  <tr><td class="id">C12</td><td><b>分拣工位改造（作业面/照明/划线/拣选台车）</b></td><td>工位数 × 单价（元）</td><td>商务 / 客户</td><td class="tbd">据 P1/CR-05 新增；规格待 K2 确定</td></tr>
+  <tr><td class="id">C13</td><td>安装、调试、试运行（含跨境差旅）</td><td>人天 + 差旅（元）</td><td>商务</td><td class="tbd">受 H1 与日本现场条件影响</td></tr>
+  <tr><td class="id">C14</td><td>初始备件包与培训（含日文资料）</td><td>项（元）</td><td>商务 / 服务</td><td class="tbd">最低备件清单待 F2；日文化工作量待确认</td></tr>
+  <tr><td class="id">C15</td><td>运输、保险、关税</td><td>项（元；汇率浮动）</td><td>商务</td><td class="tbd">跨境，汇率敞口见 D4</td></tr>
+</table>
+
+<h3>4.4 OPEX 结构（按年发生）</h3>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:25%"><col style="width:27%"><col style="width:18%"><col style="width:24%"></colgroup>
+  <tr><th>#</th><th>成本项</th><th>计量口径</th><th>数据来源</th><th>状态 / 待确认</th></tr>
+  <tr><td class="id">O1</td><td>预防性维护</td><td>年保养次数 × 单次费用（元/年）</td><td>服务方案</td><td class="tbd">保养周期待机械确认（M-6）</td></tr>
+  <tr><td class="id">O2</td><td>故障维修与备件消耗</td><td>年故障次数 × 平均单次成本（元/年）</td><td>服务 / 现场数据</td><td class="tbd">依赖 E1，首年可用保内数据代替</td></tr>
+  <tr><td class="id">O3</td><td>设备能耗</td><td>kWh/年 × 电价（元/kWh）</td><td>电气 + 客户电价</td><td class="tbd">量级待 E-3；电价按客户合同</td></tr>
+  <tr><td class="id">O4</td><td><b>冷藏制冷负荷增量</b></td><td>设备发热量（W）× 年运行小时 ÷ COP × 电价（元/年）</td><td>电气 + 客户设施</td><td class="tbd">据 P2 新增；COP 待客户提供</td></tr>
+  <tr><td class="id">O5</td><td><b>分拣人工</b></td><td>人数 × 元/人·年（含社保与管理）</td><td>客户 HR</td><td class="tbd">分拣场景 OPEX 主体；编制取决于 K1/Q8</td></tr>
+  <tr><td class="id">O6</td><td>运维人力</td><td>人数 × 元/人·年</td><td>客户 HR</td><td class="tbd">编制取决于 F3</td></tr>
+  <tr><td class="id">O7</td><td><b>料箱损耗与补充</b></td><td>年损耗数（个）× 单箱价（元/年）</td><td>客户</td><td class="tbd">据 C5 新增；属客户资产但计入其 TCO</td></tr>
+  <tr><td class="id">O8</td><td>软件维保与升级</td><td>软件合同额 × 年费率（%/年）</td><td>软件方</td><td class="tbd">据 P3④ 计入全包</td></tr>
+  <tr><td class="id">O9</td><td>电池更换（按年计提）</td><td>更换费用 ÷ 更换周期（元/年）</td><td>电气 + 商务</td><td class="tbd">低温寿命口径待 E-1</td></tr>
+  <tr><td class="id">O10</td><td>大修 / 部件翻新</td><td>第 N 年一次性投入，摊或单列</td><td>机械 + 服务</td><td class="tbd">节点待 M-10</td></tr>
+  <tr><td class="id">O11</td><td>停机损失（仅口径 B 计入）</td><td>年非计划停机时长（h）× 单位时间损失（元/h）</td><td>客户业务数据</td><td class="tbd"><b>是否进主口径 = N-1 裁定</b></td></tr>
+</table>
+
+<h3>4.5 关键假设与敏感性</h3>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:26%"><col style="width:26%"><col style="width:20%"><col style="width:22%"></colgroup>
+  <tr><th>#</th><th>假设项</th><th>取值来源</th><th>敏感性</th><th>状态</th></tr>
+  <tr><td class="id">S1</td><td>项目寿命 10 年</td><td>用户指定口径</td><td>—</td><td class="done">已定</td></tr>
+  <tr><td class="id">S2</td><td>折现率 r</td><td>客户财务口径</td><td class="risk">高</td><td class="tbd">待客户提供</td></tr>
+  <tr><td class="id">S3</td><td>电价（含峰谷）</td><td>客户用电合同</td><td class="risk">高（冷藏场景极高）</td><td class="tbd">待客户提供</td></tr>
+  <tr><td class="id">S4</td><td>人工成本及年涨幅</td><td>客户 HR</td><td class="risk">高（决定回收期）</td><td class="tbd">待客户提供</td></tr>
+  <tr><td class="id">S5</td><td>稼动率 / 年分拣箱数</td><td>客户业务量</td><td class="risk">高</td><td class="tbd">待客户提供</td></tr>
+  <tr><td class="id">S6</td><td>故障率与备件价格</td><td>系统/电气/服务</td><td class="risk">中高</td><td class="tbd">待工程师确认</td></tr>
+  <tr><td class="id">S7</td><td>大修节点 / 电池更换周期</td><td>机械 / 电气</td><td class="risk">中高</td><td class="tbd">待工程师确认</td></tr>
+  <tr><td class="id">S8</td><td>残值率</td><td>商务 / 行业惯例</td><td>低</td><td class="tbd">待定</td></tr>
+  <tr><td class="id">S9</td><td>扩容节奏与规模</td><td>客户投资计划</td><td>中</td><td class="tbd">待客户提供</td></tr>
+  <tr><td class="id">S10</td><td>成本边界（含货架/土建/软件/实施）</td><td>P3④ 已定：<b>全包</b></td><td class="risk">极高</td><td class="done">已定（P3）</td></tr>
+  <tr><td class="id">S11</td><td><b>停机损失是否入主口径</b></td><td>P3④ 与 P4② 冲突</td><td class="risk">极高</td><td class="tbd">待 N-1 裁定</td></tr>
+  <tr><td class="id">S12</td><td><b>冷藏区面积占比</b></td><td>客户平面图</td><td class="risk">中高（能耗与降额）</td><td class="tbd">待客户提供</td></tr>
+  <tr><td class="id">S13</td><td><b>为满足 60 dB(A) 的降速/降噪投入</b></td><td>机械/电气评估后</td><td class="risk">中高（可能反向压低产能）</td><td class="tbd">待 §5 结论</td></tr>
+</table>
+<div class="note warn">
+<b>敏感性分析做法（暂定，不含数字）：</b>对 S2–S7、S11–S13 逐项做 ±20% 单因素变动，输出"对 10 年 TCO 的影响排序表"。预计高敏感项：<b>S11 停机损失口径、S5 稼动率、S4 人工涨幅、S3 电价、S13 降噪投入、S7 电池与大修节点</b>。正式版给排序表，而非单一 TCO 数字。
+</div>
+
+<h2 id="noise">5 · 噪音 60 dB(A) 验收条款草案</h2>
+<div class="note ok"><b>客户要求（P5/J4）：</b>系统整体噪音 <b>≤ 60 dB</b>。背景：客户现场在日本，仓库内有人员工作，疑为劳动法规要求。<b>说明：</b>60 dB(A) 明显严于常见"作业环境 85 dB(A) 上限"类法规阈值，应视为<b>客户自主要求（更严的合同约定）</b>；具体法条引用与判定标准由客户/EHS 确认（N-9），产品不代为认定法条。</div>
+
+<h3>5.1 可验收条款（草案 AC-N01 ~ AC-N08）</h3>
+<table class="grid">
+  <colgroup><col style="width:9%"><col style="width:34%"><col style="width:29%"><col style="width:14%"><col style="width:14%"></colgroup>
+  <tr><th>条款</th><th>要求</th><th>判定方法</th><th>依据</th><th>状态</th></tr>
+  <tr><td class="id">AC-N01</td><td><b>系统整体等效连续 A 计权声级 LAeq,T ≤ 60 dB(A)</b>，在规定的全部测点上均成立</td><td>在规定工况下连续测量 ≥ 10 min，取等效声级</td><td>客户要求（P5/J4）</td><td class="done">要求已定</td></tr>
+  <tr><td class="id">AC-N02</td><td>测点：<b>每个分拣工位人耳高度处</b>（建议距地 1.2–1.5 m），且<b>距最近设备外表面 1.0 m</b></td><td>按测点布置图逐点测量并记录</td><td>待确认（N-5）</td><td class="tbd">距离/高度待确认</td></tr>
+  <tr><td class="id">AC-N03</td><td>附加测点：货架端部通道、库区中心、人员主要动线；冷藏区与常温区分别判定</td><td>同上</td><td>待确认</td><td class="tbd">测点清单待确认</td></tr>
+  <tr><td class="id">AC-N04</td><td>工况：<b>额定载荷（50 kg/托）× 额定速度 × 规定同时运行台数</b>，且必须<b>覆盖换向与顶升/放箱动作</b></td><td>按工况卡执行，记录台数、载荷、速度、动作次数</td><td>待确认（N-6）</td><td class="tbd">"最不利工况"定义待确认</td></tr>
+  <tr><td class="id">AC-N05</td><td>背景噪声：测量时背景应<b>低于限值 ≥ 10 dB(A)</b>（即 ≤ 50 dB(A)）；否则按标准做背景修正后再判定</td><td>先测背景，再测运行；按修正规则处理</td><td>参照 ISO 11202 / GB-T 3768 做法</td><td class="tbd">修正规则待确认</td></tr>
+  <tr><td class="id">AC-N06</td><td>仪器：IEC 61672 <b>2 级及以上</b>声级计（建议 1 级），A 计权、Fast 时间常数；测量前后校准</td><td>提交仪器校准证书</td><td>通用做法</td><td class="tbd">等级与证书要求待确认</td></tr>
+  <tr><td class="id">AC-N07</td><td>"<b>系统整体</b>"范围界定：是否包含制冷机组、消防设备、照明、外部搬运设备等非本体声源</td><td>在验收方案中以"含/不含清单"固定</td><td>待确认（N-5）</td><td class="tbd">范围待确认</td></tr>
+  <tr><td class="id">AC-N08</td><td>判定：<b>全部测点均达标为合格</b>；任一点超标即不合格，须整改后复测</td><td>逐点判定 + 汇总表</td><td>待确认</td><td class="tbd">是否允许单点豁免待确认</td></tr>
+</table>
+
+<h3>5.2 测量条件待确认项</h3>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:30%"><col style="width:40%"><col style="width:23%"></colgroup>
+  <tr><th>#</th><th>待确认条件</th><th>为什么影响判定</th><th>默认建议（待确认）</th></tr>
+  <tr><td class="id">N5-1</td><td>测点距设备表面距离</td><td>声压级随距离衰减，1 m 与 3 m 的结果可能差 5–10 dB(A)</td><td>统一 1.0 m，并另报分拣工位人耳位置值</td></tr>
+  <tr><td class="id">N5-2</td><td>测点高度</td><td>声源多在低处（行走、顶升），高度不同结果不同</td><td>1.2 m（人耳）+ 0.3 m（近声源）双高度</td></tr>
+  <tr><td class="id">N5-3</td><td>背景噪声门槛与修正规则</td><td>背景偏高会掩盖真实值，导致"看起来达标"</td><td>背景 ≤ 50 dB(A) 方直接判定，否则修正</td></tr>
+  <tr><td class="id">N5-4</td><td>"系统整体"包含哪些设备</td><td>制冷机组与消防设备常是最大声源，纳入与否结论完全不同</td><td>本体 + 换层设备；第三方设备单列</td></tr>
+  <tr><td class="id">N5-5</td><td>工况：台数、速度、载荷、动作类型</td><td>单台空载与多台满载差异极大</td><td>额定量最不利组合，含换向与顶升</td></tr>
+  <tr><td class="id">N5-6</td><td>是否含瞬态峰值 LAmax 限值</td><td>顶升/放箱冲击声瞬时可达标但峰值超标</td><td>建议增设 LAmax ≤ 65 dB(A)（待定）</td></tr>
+  <tr><td class="id">N5-7</td><td>空库 / 满库状态</td><td>混响与吸声条件不同，满库通常更低</td><td>以满库（或规定装载率）为准</td></tr>
+  <tr><td class="id">N5-8</td><td>测量主体与见证</td><td>自测与第三方见证的争议成本不同</td><td>建议第三方见证，费用进全包范围</td></tr>
+  <tr><td class="id">N5-9</td><td>判定标准版本（JIS Z 8731 等）</td><td>不同标准的环境修正方式不同</td><td>按日本现场适用标准（N-9）</td></tr>
+</table>
+
+<div class="note stop">
+<b>风险提示（不预设结论）：</b>60 dB(A) 对"多台设备同时动作 + 频繁换向 + 顶升/放箱冲击"的密集库属于较严的限值。若机械/电气评估后认为<b>必须降速或增加隔声/减振措施才能达标</b>，将直接冲击 B1 的分拣供给能力与 D1 的 CAPEX。<b>该冲突不由产品取舍</b>，待 M-11 / E-12 给出声源量级与可行手段后，由用户裁定"降噪优先"还是"产能优先"。在此之前，B1 的目标值暂不锁定。
+</div>
+
+<h2 id="ask">6 · 待咨询清单</h2>
+<p class="small">以下问题<b>不由产品自行结论</b>，需团队助理协调对应工程师答复。新增项标注「新」，原有项按 P1/P2 做了口径调整。</p>
+
+<h3>6.1 系统工程师（System）</h3>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:38%"><col style="width:20%"><col style="width:22%"><col style="width:14%"></colgroup>
+  <tr><th>#</th><th>待确认问题</th><th>影响关注点</th><th>期望答复形式</th><th>优先级</th></tr>
+  <tr><td class="id">S-1</td><td>系统边界：四向车 + 料箱货架 + 分拣位 + 换层设备 + 充电位 + WCS，哪些属本团队供货？</td><td>I4、D1、C2/C3</td><td>范围清单（含/不含）</td><td class="tbd">高（先决）</td></tr>
+  <tr><td class="id">S-2</td><td>系统可用率与分拣位可用率的定义与统计口径（是否含计划停机、按整库还是按分拣位）</td><td>E2、D5</td><td>口径定义（1 页）</td><td class="tbd">高</td></tr>
+  <tr><td class="id">S-3</td><td>冗余判定规则：按峰值供给、按业务连续性等级，还是按 SLA 反推</td><td>E2、C4、D1</td><td>判定规则</td><td>高</td></tr>
+  <tr><td class="id">S-4</td><td>单机搬运能力（箱/h）的测试工况定义：取放层高、行走距离、载荷、顶升次数</td><td>B1、B3</td><td>工况定义 + 口径说明</td><td>高</td></tr>
+  <tr><td class="id">S-5</td><td>瓶颈通常出现在哪（车/换层/充电/分拣位/补货口），节拍匹配如何计算</td><td>B3、A1</td><td>瓶颈排序 + 方法</td><td>高</td></tr>
+  <tr><td class="id">S-6</td><td>本体与 WCS/WMS 的接口字段与时序：分拣任务下发、到位确认、异常回传</td><td>I1、I3、B2</td><td>字段清单 + 时序说明</td><td>中高</td></tr>
+  <tr><td class="id">S-7</td><td>最小扩容单元与预留规则（空间、电力、通信、控制、分拣位）</td><td>H2、D1</td><td>预留规则清单</td><td>中</td></tr>
+  <tr><td class="id">S-8</td><td>料箱密集库在日本的消防配合方式与常见不通过原因</td><td>G3、A3</td><td>风险清单</td><td class="tbd">高（否决项）</td></tr>
+  <tr><td class="id">S-9</td><td><b>【新】</b>机器人不出货架时如何换层：货架内提升机 / 每层独立车队 / 仅单层运行？各方案对密度与成本的影响</td><td>B3、D1、A3</td><td>方案对比（不含价格）</td><td class="tbd">阻塞</td></tr>
+  <tr><td class="id">S-10</td><td><b>【新】</b>充电位与故障车救援路径如何布置（货架内/端部/专用通道）</td><td>F4、J2、E2</td><td>布置逻辑 + 约束</td><td class="tbd">阻塞</td></tr>
+  <tr><td class="id">S-11</td><td><b>【新】</b>补货/入库如何进入货架（端部补货位/人工补货口/是否允许短暂出架）</td><td>B1、B3、H2</td><td>方案选项 + 影响</td><td class="tbd">阻塞</td></tr>
+  <tr><td class="id">S-12</td><td><b>【新】</b>分拣位数量与位置如何定，单分拣位供给能力如何计算（含拣选时机器人是否离位）</td><td>B1、K1、K3</td><td>计算方法 + 配置建议</td><td>高</td></tr>
+  <tr><td class="id">S-13</td><td><b>【新】</b>P3 全包口径下谁做总集成、分包界面如何划（土建/软件/消防）</td><td>I4、D5、H3</td><td>界面矩阵草案</td><td class="tbd">高（范围风险）</td></tr>
+</table>
+
+<h3>6.2 机械工程师（Mechanical）</h3>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:38%"><col style="width:20%"><col style="width:22%"><col style="width:14%"></colgroup>
+  <tr><th>#</th><th>待确认问题</th><th>影响关注点</th><th>期望答复形式</th><th>优先级</th></tr>
+  <tr><td class="id">M-1</td><td>可适配料箱尺寸/重量范围与货格公差带（以 650×450、≤50 kg 为基准，上下边界在哪）</td><td>A2、A1</td><td>范围表 + 边界限制</td><td class="tbd">高</td></tr>
+  <tr><td class="id">M-2</td><td><b>【新】</b>顶升机构形式（凸轮/丝杠/剪叉）、顶升行程、顶升与放箱时间、寿命与维护周期</td><td>B4、E1、A3</td><td>方案区间 + 指标</td><td class="tbd">高</td></tr>
+  <tr><td class="id">M-3</td><td>换向机构可达换向时间、寿命与维护周期</td><td>B4、E1、F4</td><td>指标区间 + 维护要求</td><td>高</td></tr>
+  <tr><td class="id">M-4</td><td>定位与重复定位精度可达水平，及其与速度的制约关系</td><td>B4、A2</td><td>指标 + 制约说明</td><td>高</td></tr>
+  <tr><td class="id">M-5</td><td>巷道净宽、车身外形、地坪平整度与承载力要求</td><td>A1、A4、H3</td><td>要求值 + 场地条件清单</td><td>高</td></tr>
+  <tr><td class="id">M-6</td><td>关键磨损件（行走轮、凸轮/顶升件、传动件）寿命与更换工时，是否需清空巷道</td><td>E1、F4、O2</td><td>清单（件名/寿命/工时）</td><td>高</td></tr>
+  <tr><td class="id">M-7</td><td>单机自重与轮压范围（50 kg 载具工况），对货架与地坪的接口要求</td><td>A4、H3、D1</td><td>参数范围 + 接口要求</td><td>中高</td></tr>
+  <tr><td class="id">M-8</td><td><b>【升级】</b>冷藏工况（P2②）对材料、润滑、密封、结露的约束与降额系数</td><td>A4、E1、O1</td><td>约束清单 + 降额说明</td><td class="tbd">高（P2 已定）</td></tr>
+  <tr><td class="id">M-9</td><td>失效模式与防护边界：掉落、卡阻、料箱倾覆，尤其<b>分拣位上方为存储货位</b>时的风险界定</td><td>E3、G1、G2</td><td>失效清单 + 责任边界</td><td class="tbd">高</td></tr>
+  <tr><td class="id">M-10</td><td>大修节点（第几年、涉及部件）建议</td><td>O10、D3</td><td>大修计划建议</td><td>中</td></tr>
+  <tr><td class="id">M-11</td><td><b>【新】</b>噪音声源清单与量级（行走、换向、顶升、放箱、碰撞），可行降噪手段及其代价</td><td>J4、B1、§5</td><td>声源/量级/手段清单</td><td class="tbd">高（验收项）</td></tr>
+  <tr><td class="id">M-12</td><td><b>【新】</b>货架内故障车如何脱困（顶升脱困/专用救援通道/吊装口）及所需时间</td><td>F4、E2</td><td>救援方式 + 时间</td><td class="tbd">高</td></tr>
+  <tr><td class="id">M-13</td><td><b>【新】</b>分拣位作业面高度可实现范围，料箱如何举升到人员舒适高度（是否需额外举升平台）</td><td>K2、A3</td><td>可实现范围 + 方案选项</td><td>中高</td></tr>
+  <tr><td class="id">M-14</td><td><b>【新】</b>料箱支腿的支撑面形式与放箱到位检测手段（机械限位/传感）</td><td>A2、G2、E3</td><td>接口方案 + 检测方式</td><td>高</td></tr>
+</table>
+
+<h3>6.3 电气工程师（Electrical）</h3>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:38%"><col style="width:20%"><col style="width:22%"><col style="width:14%"></colgroup>
+  <tr><th>#</th><th>待确认问题</th><th>影响关注点</th><th>期望答复形式</th><th>优先级</th></tr>
+  <tr><td class="id">E-1</td><td><b>【升级】</b>电池方案（体系、容量档位、充电方式）、循环寿命与<b>冷藏低温容量保持率</b></td><td>J2、O9、A4</td><td>方案区间 + 寿命口径</td><td class="tbd">高</td></tr>
+  <tr><td class="id">E-2</td><td>续航与充电位配置的计算口径（班制、机会充电、峰值补电），冷藏工况如何折算</td><td>B1、J2、C5</td><td>计算方法 + 配置逻辑</td><td>高</td></tr>
+  <tr><td class="id">E-3</td><td>单机平均功耗、待机功耗与<b>发热量</b>量级（用于能耗与冷负荷）</td><td>J1、O3、O4</td><td>量级区间 + 测试条件</td><td>高</td></tr>
+  <tr><td class="id">E-4</td><td>通信方案与漫游/丢包对可用率的影响，<b>冷藏区覆盖</b>的最低要求</td><td>E2、I2、C9</td><td>方案选项 + 覆盖要求</td><td>高</td></tr>
+  <tr><td class="id">E-5</td><td><b>【新】</b>人机同层（CR-07）的安全方案：区域限制/降速/安全传感，目标功能等级如何定</td><td>G1、B1</td><td>方案选项 + 等级目标</td><td class="tbd">高（否决项）</td></tr>
+  <tr><td class="id">E-6</td><td>电气件 MTBF、建议备件清单与备件价格年涨幅假设</td><td>E1、F2、O2</td><td>清单 + 假设</td><td>中高</td></tr>
+  <tr><td class="id">E-7</td><td>与库门、消防、冷藏设备的联锁方式与责任边界</td><td>I2、G3</td><td>联锁点清单 + 责任划分</td><td>中高</td></tr>
+  <tr><td class="id">E-8</td><td>控制器数据采集能力上限（字段数、频率、本地留存）</td><td>E4、I3</td><td>能力上限说明</td><td>中</td></tr>
+  <tr><td class="id">E-9</td><td>现场 EMC 与电磁干扰的常见问题与规避要求</td><td>E2、G4</td><td>要求清单</td><td>低中</td></tr>
+  <tr><td class="id">E-10</td><td><b>【新】</b>日本现场适用的认证与标准体系（是否需 JIS/日本本地认证，CE/EN 528 是否适用）</td><td>G3、H1</td><td>适用清单 + 差距项</td><td class="tbd">高（否决项）</td></tr>
+  <tr><td class="id">E-11</td><td><b>【新】</b>急停与安全回路响应时间、安全功能目标等级（PL/SIL）</td><td>G1</td><td>指标 + 等级</td><td>高</td></tr>
+  <tr><td class="id">E-12</td><td><b>【新】</b>电气侧噪音源（电机、减速器、驱动器载频）量级与降噪可行性</td><td>J4、§5</td><td>声源量级 + 手段</td><td class="tbd">高（验收项）</td></tr>
+  <tr><td class="id">E-13</td><td><b>【新】</b>冷藏区充电的结露、绝缘监测与安全措施</td><td>G1、J2、O1</td><td>措施清单</td><td>中高</td></tr>
+</table>
+
+<h3>6.4 客户 / 商务侧待确认</h3>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:38%"><col style="width:20%"><col style="width:22%"><col style="width:14%"></colgroup>
+  <tr><th>#</th><th>待确认问题</th><th>影响关注点</th><th>期望答复形式</th><th>优先级</th></tr>
+  <tr><td class="id">B-1</td><td>目标客户/标杆项目的完整背景（行业、库区规模、现有作业模式）</td><td>全部（决定权重）</td><td>项目背景说明</td><td class="tbd">高（先决）</td></tr>
+  <tr><td class="id">B-2</td><td>业务基线：日分拣箱数、峰值、SKU 数、班制、每箱拣选耗时、分拣位数量</td><td>A/B/C/K</td><td>数据表</td><td class="tbd">高</td></tr>
+  <tr><td class="id">B-3</td><td>成本口径裁定：P3④ 与 P4② 冲突如何取（见 §4.1 / N-1）</td><td>D1–D3、S11</td><td>裁定结论</td><td class="tbd">高</td></tr>
+  <tr><td class="id">B-4</td><td>项目代号 OKS-4W 是否沿用</td><td>交付路径</td><td>确认/替换</td><td>中</td></tr>
+  <tr><td class="id">B-5</td><td>是否需要对标竞品参数以设定目标值</td><td>全部（目标值）</td><td>确认/清单</td><td>中</td></tr>
+  <tr><td class="id">B-6</td><td><b>【新】</b>带腿料箱图纸或实物样品：支腿高度、间距、承载面、箱体自重、箱高范围</td><td>A2、B4、M-14</td><td>图纸/样品</td><td class="tbd">阻塞</td></tr>
+  <tr><td class="id">B-7</td><td><b>【新】</b>冷藏温区具体范围（建议 0~+8℃ 或 -5~+5℃，请客户给值）及冷藏区是否设分拣位</td><td>A4、J2、K4</td><td>数值 + 是/否</td><td class="tbd">高</td></tr>
+  <tr><td class="id">B-8</td><td><b>【新】</b>分拣位数量、间距、可占用长度与人员数量规划</td><td>K1、B1、A1</td><td>布局要求</td><td>高</td></tr>
+  <tr><td class="id">B-9</td><td><b>【新】</b>日本当地适用的噪音/消防/劳动安全具体要求与客户验收惯例（是否第三方检测）</td><td>G3、J4、§5</td><td>法规条款/验收方案</td><td class="tbd">高（否决项）</td></tr>
+  <tr><td class="id">B-10</td><td><b>【新】</b>P3 全包范围与履约主体：是否由本团队签总包，土建与软件如何分包</td><td>I4、D5、Q15</td><td>范围与主体确认</td><td class="tbd">高</td></tr>
+</table>
+
+<h2 id="target">7 · 指标目标值框架（据 P6②）</h2>
+<p class="small">P6② 要求"先出一版指标目标值"。按 v0.1 的版本计划，目标值需在系统/机械/电气答复 §6 后才能给数；本版先建立框架与设定原则，<b>数值列留空，待 v0.5 回填</b>。</p>
+
+<h3>7.1 设定原则</h3>
+<ol class="small">
+  <li><b>三列分离，禁止混用：</b>「客户要求值」（合同/客户的硬性要求）、「法规与标准值」（底线）、「工程可达值」（工程师答复）→ 目标值取三者中<b>更严者</b>并留裕度。</li>
+  <li><b>客户明确给值即视为硬约束</b>：≤60 dB(A)、50 kg/托、650×450 mm、常温+冷藏，不参与"是否合理"的讨论，只讨论"如何达成与如何验收"。</li>
+  <li><b>无答复不给数</b>：凡需工程师判断的可达值（速度、精度、寿命、噪音量级、功耗），一律留空并标"待 v0.5"，不用行业经验值填充。</li>
+  <li><b>每个目标值必须绑定工况与测点</b>，否则不可验收（尤其噪音与供给能力）。</li>
+</ol>
+
+<h3>7.2 目标值表（已定项 + 待填项）</h3>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:24%"><col style="width:9%"><col style="width:15%"><col style="width:13%"><col style="width:14%"><col style="width:20%"></colgroup>
+  <tr><th>#</th><th>指标</th><th>单位</th><th>客户要求值</th><th>法规/标准值</th><th>可达值</th><th>目标值 / 状态</th></tr>
+  <tr><td class="id">T01</td><td>系统整体噪音（LAeq,T）</td><td>dB(A)</td><td class="done">≤ 60</td><td>待确认（N-9）</td><td class="tbd">待 M-11 / E-12</td><td><b>≤ 60 dB(A)</b>（已定为验收条款，§5）</td></tr>
+  <tr><td class="id">T02</td><td>单托最大负载</td><td>kg</td><td class="done">50</td><td>—</td><td class="tbd">待 M-1</td><td><b>≥ 50 kg</b>；净载/总重待 Q2 确认</td></tr>
+  <tr><td class="id">T03</td><td>适配料箱外形</td><td>mm</td><td class="done">650 × 450</td><td>—</td><td class="tbd">待 M-1</td><td><b>覆盖 650×450 并留公差带</b></td></tr>
+  <tr><td class="id">T04</td><td>适用环境</td><td>—</td><td class="done">常温 + 冷藏</td><td>—</td><td class="tbd">待 M-8 / E-1</td><td>温区数值待 B-7</td></tr>
+  <tr><td class="id">T05</td><td>系统分拣供给能力</td><td>箱/h</td><td class="tbd">待 B-2</td><td>—</td><td class="tbd">待 S-4 / S-12</td><td class="tbd">待填（v0.5）</td></tr>
+  <tr><td class="id">T06</td><td>单分拣位供给能力</td><td>箱/h·位</td><td class="tbd">待 B-2</td><td>—</td><td class="tbd">待 S-12</td><td class="tbd">待填（v0.5）</td></tr>
+  <tr><td class="id">T07</td><td>下单到料箱到位（P95）</td><td>min</td><td class="tbd">待 B-2</td><td>—</td><td class="tbd">待 S-4</td><td class="tbd">待填（v0.5）</td></tr>
+  <tr><td class="id">T08</td><td>系统可用率 / 分拣位可用率</td><td>%</td><td class="tbd">待 B-2</td><td>—</td><td class="tbd">待 S-2</td><td class="tbd">待填；口径须先定义</td></tr>
+  <tr><td class="id">T09</td><td>整机 MTBF</td><td>h</td><td class="tbd">待 B-2</td><td>—</td><td class="tbd">待 M/E</td><td class="tbd">待填（v0.5）</td></tr>
+  <tr><td class="id">T10</td><td>换向时间</td><td>s</td><td>—</td><td>—</td><td class="tbd">待 M-3</td><td class="tbd">待填（v0.5）</td></tr>
+  <tr><td class="id">T11</td><td>顶升 + 放箱时间</td><td>s/次</td><td>—</td><td>—</td><td class="tbd">待 M-2</td><td class="tbd">待填（v0.5）</td></tr>
+  <tr><td class="id">T12</td><td>故障车移除时间</td><td>min</td><td>—</td><td>—</td><td class="tbd">待 M-12</td><td class="tbd">待填（v0.5）</td></tr>
+  <tr><td class="id">T13</td><td>单箱搬运能耗</td><td>kWh/箱·次</td><td>—</td><td>—</td><td class="tbd">待 E-3</td><td class="tbd">待填（v0.5）</td></tr>
+  <tr><td class="id">T14</td><td>10 年 TCO</td><td>元/10 年</td><td class="tbd">待 B-3</td><td>—</td><td>—</td><td class="tbd">待口径裁定后建模</td></tr>
+</table>
+
+<h2 id="decide">8 · 需用户确认的新增事项（N-1 ~ N-10）</h2>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:26%"><col style="width:44%"><col style="width:24%"></colgroup>
+  <tr><th>#</th><th>待确认事项</th><th>选项 / 说明</th><th>不定的后果</th></tr>
+  <tr><td class="id">N-1</td><td class="name">P3/P4 口径冲突裁定</td><td>① 采纳 §4.1 解读 R1（两者共存：主口径不含停机损失，另附含停机损失的对比口径）；② R2（P3 优先，停机损失进主口径）；③ R3（P4 优先，不对外展示含停机损失的数）</td><td class="tbd">TCO 无法对外，D3/S11 无法落值</td></tr>
+  <tr><td class="id">N-2</td><td class="name">是否接受新增 K 维度</td><td>① 接受（分拣作业与人因工程独立成维，4 项）；② 并入 B/K 相关项；③ 删除</td><td>分拣位与人工相关约束可能漏项</td></tr>
+  <tr><td class="id">N-3</td><td class="name">冷藏温区数值</td><td>① 0 ~ +8℃（冷藏）；② -5 ~ +5℃；③ 客户另行给定</td><td class="tbd">电池、润滑、结露方案与降额无法定版</td></tr>
+  <tr><td class="id">N-4</td><td class="name">冷藏区是否设分拣位</td><td>① 设（人员低温作业，需限时与保暖）；② 不设（仅常温区分拣，冷藏区仅存储）</td><td class="tbd">影响 G1/K4 与冷藏区布局</td></tr>
+  <tr><td class="id">N-5</td><td class="name">噪音"系统整体"范围与测点</td><td>① 仅本体 + 换层设备；② 含全部现场设备（含制冷机组、消防等）；测点距离 1 m 是否接受</td><td class="tbd">60 dB(A) 可能无法判定合格与否</td></tr>
+  <tr><td class="id">N-6</td><td class="name">噪音是否含瞬态峰值</td><td>① 仅 LAeq,T ≤ 60；② 增设 LAmax ≤ 65 dB(A)（建议值待定）</td><td>顶升/放箱冲击声可能不达标却判合格</td></tr>
+  <tr><td class="id">N-7</td><td class="name">50 kg 的口径</td><td>① 净载（不含箱自重）；② 总重（含箱）；是否允许偏载</td><td class="tbd">轮压、顶升机构受力判断基准不同</td></tr>
+  <tr><td class="id">N-8</td><td class="name">"不出货架"的弹性</td><td>① 严格不出架；② 允许在端部短暂出架取放/维护；③ 允许专用维护支线</td><td class="tbd">换层、充电、救援、补货四个方案都卡在这里</td></tr>
+  <tr><td class="id">N-9</td><td class="name">日本适用标准与认证路径</td><td>① 按 JIS/日本当地法规验收，CE/EN 528 仅作参考；② 双轨（日本法规 + CE 认证）</td><td class="tbd">G3/E-10 无法给差距清单</td></tr>
+  <tr><td class="id">N-10</td><td class="name">项目代号与全包履约主体</td><td>① OKS-4W 沿用，总包由本团队签；② 代号改；③ 由集成商签总包，本团队供本体</td><td class="tbd">交付路径与责任矩阵无法定版</td></tr>
+</table>
+
+<h2 id="next">9 · 下一步与版本计划</h2>
+<table class="grid">
+  <colgroup><col style="width:9%"><col style="width:32%"><col style="width:33%"><col style="width:26%"></colgroup>
+  <tr><th>版本</th><th>内容</th><th>触发条件</th><th>责任人 / 状态</th></tr>
+  <tr><td class="name">v0.1</td><td>客户关注点清单首版（10 维 / 42 项，中文确认稿）</td><td>—</td><td>产品经理 / 已被 v0.2 取代（文件保留）</td></tr>
+  <tr><td class="name">v0.2</td><td>据 P1–P6 落实：形态约束 CR-01~CR-08、15 项派生待确认、11 维/47 项、P3/P4 冲突标注、60 dB(A) 验收条款、指标目标值框架（本文件）</td><td>客户答复 P1–P6</td><td>产品经理 / <b>待用户确认</b></td></tr>
+  <tr><td class="name">v0.3</td><td>并入 N-1~N-10 裁定与客户补充数据（料箱图纸、分拣位布局、冷藏温区、日本法规要求）；锁定阻塞项 Q1/Q5/Q6/Q7/Q12/Q13/Q15</td><td>用户回复 N 项 + 客户提供资料</td><td>产品经理 / 待启动</td></tr>
+  <tr><td class="name">v0.5</td><td>并入系统/机械/电气答复，回填 §7 目标值（客户要求值 / 法规值 / 可达值 / 目标值四列齐备），输出 B1 与 J4 冲突的裁定建议</td><td>§6 待咨询清单回收</td><td>产品 + 三工种 / 待启动</td></tr>
+  <tr><td class="name">v1.0</td><td>正式需求文档（三语：英文为主，中文、日文逐行小字），含验收标准全文与 BOM 范围说明</td><td>v0.5 通过交叉评审</td><td>产品经理 / 待启动</td></tr>
+</table>
+<div class="note">
+<b>本稿如何确认：</b>请回复 ①"N-1 选 R1/R2/R3"、②"N-2 接受/并入/删除"、③ 其余 N-3~N-10 的选择，或直接按编号提意见。收到后我出 v0.3；若 §6 答复同时到位，可直接进入 v0.5。
+</div>
+
+<div class="foot">
+OKS-4W · 客户关注点清单 v0.2 · 2026-12-19 · 产品经理（硬件产品方向）· 状态：待用户确认 · 归档路径 deliverables/product/OKS-4W/2026-12-19/（GitHub 归档待仓库授权）<br>
+本文件不含价格、不含结构/电气方案、不含软件方案；技术可达值一律列为待咨询项；P3 与 P4 的口径冲突已标注但未自行取舍。
+</div>
+</div>
+</div>
+</body>
+</html>

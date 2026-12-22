@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OKS-4W · 产品需求表 v0.1</title>
+<style>
+  :root{
+    --bg:#f2f3f5; --card:#ffffff; --ink:#22262b; --ink-2:#4b535c; --ink-3:#79828c;
+    --line:#e4e7eb; --line-2:#d5dae0; --head:#eef1f4;
+    --accent:#2f6f8f; --accent-soft:#eaf2f6;
+    --warn:#8a5a00; --warn-soft:#fdf6e7;
+    --stop:#a03b2e; --stop-soft:#fbeeec;
+    --ok:#2c6b4f; --ok-soft:#ecf5f0;
+    --purple:#5a4b8f; --purple-soft:#f0edf8;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1280px;margin:0 auto;padding:28px 20px 80px;}
+  .doc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:34px 38px 42px;box-shadow:0 1px 3px rgba(20,30,40,.05);}
+  header.top{border-bottom:2px solid var(--line-2);padding-bottom:18px;margin-bottom:24px;}
+  .eyebrow{font-size:12px;letter-spacing:.12em;color:var(--ink-3);text-transform:uppercase;margin-bottom:8px;}
+  h1{font-size:23px;line-height:1.4;margin:0 0 10px;font-weight:650;letter-spacing:.01em;}
+  .sub{font-size:13.5px;color:var(--ink-2);margin:0;}
+  .badges{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;}
+  .badge{font-size:11.5px;padding:3px 9px;border-radius:20px;border:1px solid var(--line-2);color:var(--ink-2);background:#fafbfc;}
+  .badge.draft{background:var(--warn-soft);border-color:#efdfba;color:var(--warn);}
+  .badge.scope{background:var(--accent-soft);border-color:#cfe2ec;color:var(--accent);}
+  .badge.ok{background:var(--ok-soft);border-color:#cbe3d7;color:var(--ok);}
+  .badge.stop{background:var(--stop-soft);border-color:#f0d7d2;color:var(--stop);}
+  .badge.purple{background:var(--purple-soft);border-color:#d9d1ee;color:var(--purple);}
+
+  table.meta{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:18px;}
+  table.meta th,table.meta td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;}
+  table.meta th{background:#f7f8fa;font-weight:600;color:var(--ink-2);width:96px;white-space:nowrap;}
+
+  h2{font-size:16.5px;margin:38px 0 14px;padding-left:11px;border-left:4px solid var(--accent);line-height:1.4;font-weight:650;}
+  h3{font-size:14px;margin:22px 0 8px;color:var(--ink);font-weight:650;}
+  h4{font-size:13px;margin:16px 0 6px;color:var(--ink-2);font-weight:650;}
+  p{margin:8px 0;}
+  ul,ol{margin:8px 0;padding-left:22px;}
+  li{margin:4px 0;}
+  .muted{color:var(--ink-3);}
+  .small{font-size:12.5px;}
+
+  .note{background:#f7f8fa;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:12px 15px;margin:14px 0;font-size:13px;color:var(--ink-2);}
+  .note.warn{background:var(--warn-soft);border-color:#f0e3c4;border-left-color:#c99a2e;}
+  .note.stop{background:var(--stop-soft);border-color:#f0d7d2;border-left-color:var(--stop);}
+  .note.ok{background:var(--ok-soft);border-color:#cbe3d7;border-left-color:var(--ok);}
+  .note.purple{background:var(--purple-soft);border-color:#d9d1ee;border-left-color:var(--purple);}
+  .note b{color:var(--ink);}
+
+  table.grid{width:100%;border-collapse:collapse;font-size:12.1px;margin:10px 0 4px;table-layout:fixed;}
+  table.grid th,table.grid td{border:1px solid var(--line);padding:7px 8px;vertical-align:top;text-align:left;word-break:break-word;}
+  table.grid th{background:var(--head);font-weight:600;color:#3c444d;font-size:11.8px;line-height:1.5;}
+  table.grid tbody tr:nth-child(even){background:#fafbfc;}
+  table.grid td.id{font-weight:650;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums;}
+  table.grid td.name{font-weight:600;}
+  table.grid td.risk{color:#6b5940;}
+  table.grid td.tbd{color:var(--stop);font-weight:600;}
+  table.grid td.done{color:var(--ok);}
+  table.grid td.open{color:var(--purple);font-weight:600;}
+  .pri{display:inline-block;font-size:10.5px;padding:1px 5px;border-radius:3px;font-weight:700;}
+  .pri.m{background:var(--stop-soft);color:var(--stop);border:1px solid #f0d7d2;}
+  .pri.s{background:var(--warn-soft);color:var(--warn);border:1px solid #efdfba;}
+  .pri.c{background:#f2f4f6;color:var(--ink-3);border:1px solid var(--line-2);}
+  .pri.w{background:var(--purple-soft);color:var(--purple);border:1px solid #d9d1ee;}
+
+  .toc{columns:2;column-gap:34px;font-size:13px;margin-top:8px;}
+  .toc a{color:var(--ink-2);text-decoration:none;display:block;padding:3px 0;border-bottom:1px dotted #e8ebee;}
+  .toc a:hover{color:var(--accent);}
+  .toc span.n{display:inline-block;width:30px;color:var(--ink-3);font-variant-numeric:tabular-nums;}
+
+  .formula{background:#fbfcfd;border:1px dashed var(--line-2);border-radius:6px;padding:10px 14px;margin:10px 0;font-size:12.5px;font-family:"SF Mono",Menlo,Consolas,monospace;line-height:1.8;color:#33404a;}
+  .cc{border:1px solid var(--line-2);border-radius:8px;padding:0;margin:14px 0;overflow:hidden;}
+  .cc-h{background:#f7f8fa;padding:9px 14px;font-size:12.8px;font-weight:650;color:var(--ink);border-bottom:1px solid var(--line);}
+  .cc-b{padding:12px 14px;font-size:12.6px;color:var(--ink-2);}
+  .cc-b p{margin:6px 0;}
+  .cc-b .k{font-weight:650;color:var(--ink);}
+
+  .foot{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);}
+  @media print{
+    body{background:#fff;}
+    .wrap{max-width:none;padding:0;}
+    .doc{border:none;box-shadow:none;padding:0;}
+    h2{page-break-after:avoid;}
+    table.grid tr{page-break-inside:avoid;}
+    .toc{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="doc">
+
+<header class="top">
+  <div class="eyebrow">Product Requirements Table · v0.1</div>
+  <h1>OKS-4W 四向穿梭车（料箱式分拣）产品需求表<br><span class="muted" style="font-weight:400;font-size:16px;">Version 0.1 · 中文确认稿</span></h1>
+  <p class="sub">上游输入：《客户关注点清单 v0.3》的参数基线（11 项硬约束、13 项暂定、8 项开放输入、7 项挂起）与《产品方案评估架构 v0.1》。本表把关注点转成<b>可编号、可判据、可验收</b>的需求条目，供系统工程师拆解、机械/电气承接。</p>
+  <div class="badges">
+    <span class="badge draft">状态：待用户确认</span>
+    <span class="badge">版本 v0.1 · 2026-12-19</span>
+    <span class="badge ok">需求条目 52 条（六类）</span>
+    <span class="badge stop">D-1 以条件条款写入，挂起不阻塞</span>
+    <span class="badge scope">不选型 · 不做结构/电气设计 · 不含价格</span>
+  </div>
+
+  <table class="meta">
+    <tr><th>交付物</th><td>产品需求表 v0.1（需求条目 + 条件条款 + 验收标准 + BOM 范围）</td><th>项目代号</th><td>OKS-4W（暂用）</td></tr>
+    <tr><th>上游文件</th><td><a href="客户关注点清单_v0.3_2026-12-19.html" style="color:#2f6f8f;">客户关注点清单 v0.3</a>／<a href="产品方案评估架构_v0.1_2026-12-19.html" style="color:#2f6f8f;">产品方案评估架构 v0.1</a></td><th>归档路径</th><td>deliverables/product/OKS-4W/2026-12-19/</td></tr>
+    <tr><th>本版范围</th><td colspan="3">把 v0.3 的约束与暂定值转成需求条目（FR/PR/IR/SR/ER/MR/BR 六类），给出判据、优先级、来源追溯、验证方式与状态；把 D-1 写成条件条款；把 D-2/D-3/D-5/D-6 及全部开放输入标为待定。<b>不写详细设计、不做器件选型、不给报价。</b></td></tr>
+    <tr><th>状态标签含义</th><td colspan="3"><b>已定</b>＝可直接验收；<b>暂定</b>＝主观目标/预估，验收须附"暂定"标注；<b>待定</b>＝判据未锁定，不可作为合同验收条款；<b>挂起</b>＝本轮不定义，入 §6。</td></tr>
+    <tr><th>验收方式</th><td colspan="3">作者不自验：需求条目由系统工程师确认可拆解性、机械/电气确认可承接性，最终由用户确认</td></tr>
+  </table>
+</header>
+
+<div class="note">
+<b>读法（三句话）：</b>① 每条需求都有唯一编号，<b>来源列可回溯到 v0.3 的编号</b>，不存在"凭空新增"；② 判据列要么给数值、要么明确写"待定 + 阻塞项编号"，<b>不允许写"满足使用要求"这类不可验收表述</b>；③ 凡标"暂定"的数值，验收时必须同时标注其暂定属性，防止在合同里被当成承诺。
+</div>
+
+<h2 id="toc">目录</h2>
+<div class="toc">
+  <a href="#position"><span class="n">0</span>文档定位与三份文件的关系</a>
+  <a href="#scope"><span class="n">1</span>产品定义、系统边界与团队边界</a>
+  <a href="#flow"><span class="n">2</span>作业流程与场景</a>
+  <a href="#terms"><span class="n">3</span>术语与代号</a>
+  <a href="#req"><span class="n">4</span>需求条目表（52 条）</a>
+  <a href="#req-fr"><span class="n">4.1</span>功能需求 FR（12）</a>
+  <a href="#req-pr"><span class="n">4.2</span>性能需求 PR（14）</a>
+  <a href="#req-ir"><span class="n">4.3</span>接口需求 IR（8）</a>
+  <a href="#req-sr"><span class="n">4.4</span>安全与合规 SR（7）</a>
+  <a href="#req-er"><span class="n">4.5</span>环境与可靠性 ER（5）</a>
+  <a href="#req-mr"><span class="n">4.6</span>运维与服务 MR（3）</a>
+  <a href="#req-br"><span class="n">4.7</span>商务与成本约束 BR（3）</a>
+  <a href="#cc"><span class="n">5</span>条件条款（D-1 / D-2 / D-3 / D-5 / D-6）</a>
+  <a href="#pending"><span class="n">6</span>待定项与挂起项（不阻塞定稿）</a>
+  <a href="#accept"><span class="n">7</span>验收标准包（A–E 五组）</a>
+  <a href="#bom"><span class="n">8</span>BOM 范围说明（只界范围，不选型）</a>
+  <a href="#link"><span class="n">9</span>与评估架构的接口（需求→门控/KPI）</a>
+  <a href="#version"><span class="n">10</span>变更规则与版本计划</a>
+  <a href="#ask"><span class="n">11</span>需用户确认的事项</a>
+</div>
+
+<h2 id="position">0 · 文档定位与三份文件的关系</h2>
+<table class="grid">
+  <colgroup><col style="width:22%"><col style="width:30%"><col style="width:48%"></colgroup>
+  <tr><th>文件</th><th>回答什么</th><th>与本表的关系</th></tr>
+  <tr><td class="name">客户关注点清单 v0.3</td><td>客户关心什么、用什么指标、还缺什么数据</td><td><b>输入</b>：提供 11 项硬约束与暂定值；本表"来源"列直接引用其编号（如 N-7①、M-2、S-4）</td></tr>
+  <tr><td class="name">产品需求表 v0.1（本文件）</td><td>把这些约束落成可编号、可判据、可验收的需求条目</td><td><b>承接</b>：五类需求 + 条件条款 + 验收包 + BOM 范围</td></tr>
+  <tr><td class="name">产品方案评估架构 v0.1</td><td>方案之间怎么比、瓶颈怎么处理</td><td><b>下游</b>：本表的 SR/PR 条目成为其硬约束门控（C 项）与 KPI（K-R/K-S）；其 F 表从本表取值</td></tr>
+</table>
+<div class="note purple"><b>为什么要单独有这份表：</b>关注点清单是"客户语言"，评估架构是"比较规则"，中间缺一层"<b>要求语言</b>"——即能写进技术协议、能被工程师拆解、能在验收时判定的条目。本表就是这一层。缺了它，评估架构里的门控项无出处，验收时也无据可依。</div>
+
+<h2 id="scope">1 · 产品定义、系统边界与团队边界</h2>
+
+<h3>1.1 一句话产品定义</h3>
+<div class="note ok"><b>OKS-4W</b> 是一台<b>在料箱货架内部运行、不出货架</b>的四向顶升机器人：钻入带腿料箱底部顶升取箱，沿货架内巷道直行/横移/换向，经提升机换层，把料箱送到<b>货架第一层的分拣库位</b>供人工拣选（常温区），拣毕回库；单托净载 50 kg、料箱 650×450 mm，适用常温与 0~+8℃ 冷藏区（冷藏区只存不分拣）。</div>
+
+<h3>1.2 系统边界（据 S-1 / S-13 / N-10③）</h3>
+<table class="grid">
+  <colgroup><col style="width:22%"><col style="width:16%"><col style="width:40%"><col style="width:22%"></colgroup>
+  <tr><th>组成</th><th>是否在系统内</th><th>说明</th><th>本表覆盖?</th></tr>
+  <tr><td class="name">四向车本体</td><td class="done">在</td><td>行走/换向/顶升/定位/电池/安全</td><td class="done">是（本表主体）</td></tr>
+  <tr><td class="name">料箱货架（含支撑与凹槽）</td><td class="done">在</td><td>模块 800×600 暂定；支腿-货架 2 mm 凹槽配合</td><td>仅<b>接口要求</b>，不做货架设计</td></tr>
+  <tr><td class="name">提升机（换层）</td><td class="done">在</td><td>换层唯一方式（S-9）</td><td>仅<b>对接接口要求</b></td></tr>
+  <tr><td class="name">第一层分拣库位</td><td class="done">在</td><td>作业面高度由货架固定（M-13），不需举升</td><td>仅<b>布置与接口要求</b></td></tr>
+  <tr><td class="name">人工补货口</td><td class="done">在</td><td>独立，远离分拣区，无播种墙（S-11）</td><td>仅<b>接口要求</b></td></tr>
+  <tr><td class="name">充电桩</td><td class="done">在</td><td>货架内、靠边缘专用库位（S-10）</td><td>仅<b>接口与布置要求</b></td></tr>
+  <tr><td class="name">WCS / WMS 软件</td><td class="done">在（公司提供）</td><td>S-6 挂起，不影响本体评估</td><td class="tbd">否（仅数据接口）</td></tr>
+  <tr><td class="name">土建 / 消防 / 装饰</td><td class="done">在（全包范围）</td><td>N-10③ 公司为集成商</td><td class="tbd">否（仅配合要求）</td></tr>
+</table>
+
+<h3>1.3 团队边界（不越界声明）</h3>
+<div class="note stop">
+本团队职责范围＝<b>机器人本体</b>（机械、电子电气、本体测试）。因此：<br>
+① 本表对货架、提升机、分拣位、补货口、充电桩、WCS、土建<b>只提接口与配合要求，不提设计方案</b>；<br>
+② N-10③"公司就是集成商"指<b>公司层面</b>签总包，<b>不等于本团队承担软件与土建</b>；<br>
+③ 本表不含价格；成本口径（全包、口径 A）仅作为约束登记（BR-01/BR-02），报价由商务出。
+</div>
+
+<h2 id="flow">2 · 作业流程与场景</h2>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:16%"><col style="width:44%"><col style="width:34%"></colgroup>
+  <tr><th>步</th><th>环节</th><th>动作</th><th>对应需求</th></tr>
+  <tr><td class="id">1</td><td>补货入库</td><td>人工在补货口把料箱放到补货位 → 系统分配货位 → 机器人至补货位顶升取箱 → 送至目标货位 → 放箱</td><td>FR-02、FR-03、IR-03</td></tr>
+  <tr><td class="id">2</td><td>存储</td><td>料箱以支腿落在货位支撑（2 mm 凹槽）上；机器人空载离开</td><td>FR-02、SR-03</td></tr>
+  <tr><td class="id">3</td><td>出库到分拣位</td><td>接收任务 → 行走/换向 → （必要时）提升机换层 → 至目标货位取箱 → 送第一层分拣库位 → 放箱</td><td>FR-01、FR-02、FR-04、IR-02</td></tr>
+  <tr><td class="id">4</td><td>人工拣选</td><td>人员站货架外侧，从分拣位料箱内拣货（作业面高度由货架固定）</td><td>PR-09、IR-02</td></tr>
+  <tr><td class="id">5</td><td>回库/空箱</td><td>拣毕回库；空箱与余货箱回流方式<b>待定（W-07）</b></td><td>FR-02、<span class="tbd">待定</span></td></tr>
+  <tr><td class="id">6</td><td>补能</td><td>按策略随时充电或到最低阈值强制充电；充电位在货架内靠边专用库位</td><td>FR-05、PR-06、IR-04</td></tr>
+  <tr><td class="id">7</td><td>异常</td><td>故障 → 人工遥控脱困（≤30 min）→ 借用主通道移出 → 检修</td><td>FR-06、ER-07</td></tr>
+  <tr><td class="id">8</td><td>点检</td><td>季度点检约 10 min/台，进入专用点检区，按区域停机，可借用波次间隙</td><td>FR-11、MR-01</td></tr>
+</table>
+<div class="note warn"><b>场景前提（若变化需改版）：</b>分拣位在常温区；冷藏区仅存储；人员不进入机器人运行通道（围栏隔离）；机器人严格不出货架。<b>这四条任一变化都会改写 FR/SR 条目。</b></div>
+
+<h2 id="terms">3 · 术语与代号</h2>
+<table class="grid">
+  <colgroup><col style="width:18%"><col style="width:12%"><col style="width:70%"></colgroup>
+  <tr><th>术语</th><th>代号</th><th>定义</th></tr>
+  <tr><td class="name">单机搬运能力</td><td>q_single</td><td>单位时间单台机器人完成的箱次搬运数（箱/h），须绑定工况（取放层高、行走距离、载荷）</td></tr>
+  <tr><td class="name">系统供给能力</td><td>Q_sys</td><td>系统整体对分拣位的送箱能力＝min(车队/提升机/分拣位/补货口/充电)（箱/h）</td></tr>
+  <tr><td class="name">稼动率</td><td>η_avail</td><td>可用于搬运作业的时间占比＝1 − 充电占比 − 维护占比 − 故障占比</td></tr>
+  <tr><td class="name">顶升 / 放箱动作</td><td>—</td><td>机器人将料箱托起离位（顶升）与放回支撑面（放箱）的动作；行程 25 mm、时间 1 s（暂定，口径待 D-2）</td></tr>
+  <tr><td class="name">分拣库位</td><td>—</td><td>货架第一层预留的、供机器人送箱且人员可从货架外侧拣选的库位</td></tr>
+  <tr><td class="name">播种墙</td><td>—</td><td>分拣侧用于订单分播的墙式缓存结构；本系统分"人工+固定播种墙"与"人工+全自动播种墙"两类（S-12）</td></tr>
+  <tr><td class="name">凹槽配合</td><td>—</td><td>料箱支腿与货架支撑间的 2 mm 凹槽定位配合（M-14）</td></tr>
+  <tr><td class="name">口径 A</td><td>TCO_A</td><td>对外唯一 TCO 口径：CAPEX 全包 + ΣOPEX + 扩容 − 残值；<b>停机损失不进、不对外</b>（N-1③）</td></tr>
+</table>
+
+<h2 id="req">4 · 需求条目表（52 条）</h2>
+<div class="note"><b>编号规则：</b>FR 功能 / PR 性能 / IR 接口 / SR 安全合规 / ER 环境可靠 / MR 运维 / BR 商务约束。<b>优先级用 MoSCoW：</b><span class="pri m">M 必须</span> <span class="pri s">S 应该</span> <span class="pri c">C 可选</span> <span class="pri w">W 本轮不做</span>。<br><b>判据要求：</b>必须给出数值或"待定 + 阻塞编号"；<b>禁止</b>"满足使用要求""性能良好"等不可验收表述。</div>
+
+<h3 id="req-fr">4.1 功能需求 FR（12 条）</h3>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:20%"><col style="width:32%"><col style="width:6%"><col style="width:12%"><col style="width:13%"><col style="width:11%"></colgroup>
+  <tr><th>编号</th><th>需求</th><th>判据（量化 / 可验收）</th><th>优先级</th><th>来源</th><th>验证方式</th><th>状态</th></tr>
+  <tr><td class="id">FR-01</td><td>四向行走</td><td>支持直行、横移、换向三种运动；可在相邻巷道间换向；<b>运行轨迹不越出货架边界</b>（提升机轿厢归属见 CC-04）</td><td><span class="pri m">M</span></td><td>CR-01、N-8①、S-9</td><td>功能测试 + 轨迹记录</td><td class="done">已定</td></tr>
+  <tr><td class="id">FR-02</td><td>顶升取箱</td><td>可钻入带腿料箱底部，顶升托举使支腿<b>完全脱离货位支撑面</b>后行走；顶升行程 <b>25 mm</b>、动作时间 <b>1 s</b>（均暂定，口径见 CC-02）</td><td><span class="pri m">M</span></td><td>CR-01、CR-04、M-2、R-25mm</td><td>台架实测（空载/满载/偏载）</td><td class="open">暂定</td></tr>
+  <tr><td class="id">FR-03</td><td>放箱与到位确认</td><td>以巡线传感器确定精确停止位置后释放；支腿落入货架 <b>2 mm 凹槽</b>；<b>顶部限位开关</b>确认机器人与料箱脱离后方可驶离；放箱成功率见 PR-13</td><td><span class="pri m">M</span></td><td>CR-04、M-14、D-3</td><td>循环测试 ≥1000 次 + 失效统计</td><td class="done">已定（判据部分待定）</td></tr>
+  <tr><td class="id">FR-04</td><td>提升机换层</td><td>可与提升机完成<b>进轿厢、定位、停稳、驶出</b>四段动作；换层是唯一跨层方式；对接成功率与对接时间见 IR-01</td><td><span class="pri m">M</span></td><td>S-9、CR-02</td><td>系统联调</td><td class="done">已定</td></tr>
+  <tr><td class="id">FR-05</td><td>充电</td><td>支持"随时补电"与"最低阈值强制充电"两种策略；充电位位于<b>货架内靠边缘专用库位</b>；充电桩数量由能量法反算（待 W-12）</td><td><span class="pri m">M</span></td><td>S-10、E-2</td><td>联调 + 连续运行试验</td><td class="done">已定（数量待定）</td></tr>
+  <tr><td class="id">FR-06</td><td>故障脱困</td><td>支持<b>人工遥控</b>方式将故障车移出货架；<b>单次脱困 ≤30 min</b>（暂定）；不设专用救援通道，借用主通道</td><td><span class="pri m">M</span></td><td>M-12、S-10</td><td>现场演练（≥3 次）</td><td class="open">暂定</td></tr>
+  <tr><td class="id">FR-07</td><td>定位与精确停止</td><td>行走定位精度 <b>±2 mm</b>、举升定位精度 <b>±1 mm</b>（暂定）；支持巡线方式的精确停止</td><td><span class="pri m">M</span></td><td>M-4、M-14</td><td>激光/量具实测（≥30 次取分布）</td><td class="open">暂定</td></tr>
+  <tr><td class="id">FR-08</td><td>冷藏区运行</td><td>可在 <b>0~+8℃</b> 连续运行；<b>凝露敏感区域密封加热</b>，且加热面温度<b>始终高于环境温度</b>；冷藏区不执行分拣作业</td><td><span class="pri m">M</span></td><td>N-3①、N-4②、E-13、M-8</td><td>低温环境舱试验 + 结露目视检查</td><td class="done">已定</td></tr>
+  <tr><td class="id">FR-09</td><td>人机隔离</td><td>机器人运行区设<b>物理围栏</b>；围栏门开启即停止运行；隔离后允许<b>全速全功能</b>运行，不设降速区</td><td><span class="pri m">M</span></td><td>E-5、CR-07</td><td>安全功能测试 + 联锁验证</td><td class="done">已定</td></tr>
+  <tr><td class="id">FR-10</td><td>状态与故障上报</td><td>可上报运行状态、故障代码、位置与任务状态；<b>采集字段清单待 W-06</b></td><td><span class="pri s">S</span></td><td>E-8、I3</td><td>接口联调 + 日志核对</td><td class="tbd">待定</td></tr>
+  <tr><td class="id">FR-11</td><td>点检与检修可达</td><td>可驶入<b>专用点检区</b>（不占分拣区）；单台点检 <b>≤10 min</b>；支持按区域停机而不影响全局</td><td><span class="pri m">M</span></td><td>S-2、C09</td><td>点检作业计时</td><td class="done">已定</td></tr>
+  <tr><td class="id">FR-12</td><td>超限拒运保护</td><td>检测到超载（净载 &gt;50 kg）或偏载超限时<b>拒绝顶升/拒绝搬运</b>并上报；<b>偏载允许极限待机械给定</b></td><td><span class="pri m">M</span></td><td>N-7①、SR-04</td><td>加载试验（含偏载工况）</td><td class="open">暂定（极限待定）</td></tr>
+</table>
+
+<h3 id="req-pr">4.2 性能需求 PR（14 条）</h3>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:20%"><col style="width:32%"><col style="width:6%"><col style="width:12%"><col style="width:13%"><col style="width:11%"></colgroup>
+  <tr><th>编号</th><th>需求</th><th>判据（量化 / 可验收）</th><th>优先级</th><th>来源</th><th>验证方式</th><th>状态</th></tr>
+  <tr><td class="id">PR-01</td><td>单机搬运能力</td><td><b>≥35 箱/h</b>（<b>主管决定的粗略目标值</b>）；<b>必须绑定工况</b>（取放层高、行走距离、载荷、是否复合循环）方可验收；与噪音限值的冲突见 <b>CC-01</b></td><td><span class="pri s">S</span></td><td>S-4、T07</td><td>仿真 + 台架循环测试（≥1 h 连续）</td><td class="open">暂定（受 CC-01 约束）</td></tr>
+  <tr><td class="id">PR-02</td><td>循环时间分解</td><td>T_cycle = 行走 + 换向 + 顶升 + 放箱 + 等待；<b>等待项由调度策略决定（W-01 挂起）</b>；须在测试报告中逐项列出</td><td><span class="pri m">M</span></td><td>评估架构 §6.2</td><td>测试报告分解表</td><td class="done">口径已定</td></tr>
+  <tr><td class="id">PR-03</td><td>行走速度 / 加速度</td><td><b>开放输入</b>，随方案定；须与 CC-01（噪音）同时报告</td><td><span class="pri c">C</span></td><td>M-5、评估架构 V02</td><td>实测</td><td class="tbd">待定（方案给定）</td></tr>
+  <tr><td class="id">PR-04</td><td>换向时间</td><td>待寿命折算表与方案给出数值（M-3）</td><td><span class="pri s">S</span></td><td>M-3</td><td>台架实测</td><td class="tbd">待定</td></tr>
+  <tr><td class="id">PR-05</td><td>顶升/放箱动作时间</td><td><b>1 s</b>（暂定）；<b>1 s 是"单次顶升"还是"顶升+放箱合计"未澄清 → CC-02</b></td><td><span class="pri m">M</span></td><td>M-2</td><td>台架实测（高速摄像计时）</td><td class="open">暂定（口径待定）</td></tr>
+  <tr><td class="id">PR-06</td><td>稼动率</td><td><b>≥90%</b>（充电 9.9%、维护 0.1%）——<b>客户极限假设</b>；须与季度点检工时的兼容性核对（见 §6 D-4）</td><td><span class="pri s">S</span></td><td>S-10、T09</td><td>连续运行统计（≥30 天）</td><td class="open">暂定</td></tr>
+  <tr><td class="id">PR-07</td><td>系统供给能力 Q_sys</td><td>Q_sys = min(车队/提升机/分拣位/补货口/充电)；<b>数值待仿真（W-11）</b>，且须同时报告瓶颈位置</td><td><span class="pri m">M</span></td><td>S-4/S-5、评估架构 §5</td><td>仿真 + 现场产能验证</td><td class="tbd">待定</td></tr>
+  <tr><td class="id">PR-08</td><td>单分拣位供给能力</td><td>随分拣方式变化：全自动播种墙<b>约为人工播种 2 倍以上</b>（受命中率影响）；数值待仿真</td><td><span class="pri s">S</span></td><td>S-12、T13</td><td>仿真 + 工时测定</td><td class="tbd">待定</td></tr>
+  <tr><td class="id">PR-09</td><td>下单到料箱到位</td><td>P95 时长（min）——数值待仿真；须同时给均值与 P95</td><td><span class="pri s">S</span></td><td>B2、评估架构 K-S05</td><td>仿真</td><td class="tbd">待定</td></tr>
+  <tr><td class="id">PR-10</td><td>存储密度</td><td>箱/㎡ —— 待仿真；输入需箱高、层数、仓库净高（Q3/B-2）</td><td><span class="pri s">S</span></td><td>A1、评估架构 K-S04</td><td>方案图纸计算 + 仿真</td><td class="tbd">待定</td></tr>
+  <tr><td class="id">PR-11</td><td>系统可用率</td><td>统计口径须写死：<b>是否含计划停机、按整库还是按分拣位</b>；计划停机已可算（季度点检约 40 min/台·年）</td><td><span class="pri m">M</span></td><td>S-2/S-3、E2</td><td>连续运行统计 + 口径确认书</td><td class="tbd">待定（口径先定）</td></tr>
+  <tr><td class="id">PR-12</td><td>单机功耗</td><td>平均 <b>150 W</b>、待机 <b>15 W</b>（<b>预估</b>）；须同时报<b>发热量</b>（冷藏冷负荷用）</td><td><span class="pri s">S</span></td><td>E-3、T20</td><td>功率计实测（常温/冷藏）</td><td class="open">暂定（预估）</td></tr>
+  <tr><td class="id">PR-13</td><td>放箱成功率</td><td>目标值<b>待定</b>（依赖 CC-03 公差链结论）；须给出失败模式与复现条件</td><td><span class="pri m">M</span></td><td>D-3、评估架构 K-R04</td><td>≥1000 次循环测试</td><td class="tbd">待定</td></tr>
+  <tr><td class="id">PR-14</td><td>产能余量</td><td>在需求产能基础上<b>预留 10% 容量</b></td><td><span class="pri s">S</span></td><td>S-7、T26</td><td>配置核算</td><td class="done">已定</td></tr>
+</table>
+
+<h3 id="req-ir">4.3 接口需求 IR（8 条）</h3>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:20%"><col style="width:32%"><col style="width:6%"><col style="width:12%"><col style="width:13%"><col style="width:11%"></colgroup>
+  <tr><th>编号</th><th>需求</th><th>判据（量化 / 可验收）</th><th>优先级</th><th>来源</th><th>验证方式</th><th>状态</th></tr>
+  <tr><td class="id">IR-01</td><td>与提升机对接</td><td>轿厢停位精度与本体定位匹配；车型/位姿识别；进出轿厢时序；<b>对接成功率与对接时间待系统定义</b>；安全联锁见 IR-06</td><td><span class="pri m">M</span></td><td>S-9、FR-04</td><td>系统联调（≥100 次）</td><td class="tbd">待定</td></tr>
+  <tr><td class="id">IR-02</td><td>与分拣位/播种墙</td><td>送箱到位信号、拣选完成信号、回库指令三要素；分拣位数量与形式待仿真（S-12）</td><td><span class="pri m">M</span></td><td>CR-05、S-12</td><td>接口联调</td><td class="tbd">待定</td></tr>
+  <tr><td class="id">IR-03</td><td>与人工补货口</td><td>补货位数量与位置由系统定（<b>远离分拣区、无播种墙</b>）；补货箱进入货架深处的方式待定（见 §6 D-7）</td><td><span class="pri m">M</span></td><td>S-11</td><td>接口联调 + 流程演练</td><td class="open">已定（细节待定）</td></tr>
+  <tr><td class="id">IR-04</td><td>与充电桩</td><td>充电位位于货架内靠边缘专用库位；充电对接方式与防火要求待系统/消防确认（W-02）</td><td><span class="pri m">M</span></td><td>S-10</td><td>联调 + 消防审查</td><td class="tbd">待定</td></tr>
+  <tr><td class="id">IR-05</td><td>与 WCS 任务接口</td><td>任务下发/状态回报/异常回传字段与时序；<b>本轮挂起，不影响本体评估</b></td><td><span class="pri w">W</span></td><td>S-6、W-01</td><td>—</td><td class="tbd">挂起</td></tr>
+  <tr><td class="id">IR-06</td><td>与消防/库门联锁</td><td>联锁点清单与故障隔离范围；<b>挂起</b></td><td><span class="pri w">W</span></td><td>E-7、S-8</td><td>—</td><td class="tbd">挂起</td></tr>
+  <tr><td class="id">IR-07</td><td>供电接口</td><td>本体用电接口形式与容量；<b>容量按项目计算</b>，本表不给定值</td><td><span class="pri s">S</span></td><td>C08、E-2</td><td>项目设计核算</td><td class="tbd">待定</td></tr>
+  <tr><td class="id">IR-08</td><td>数据上报与 KPI</td><td>上报字段、频率、留存期；<b>挂起（依赖 W-06）</b></td><td><span class="pri w">W</span></td><td>E-8、I3</td><td>—</td><td class="tbd">挂起</td></tr>
+</table>
+
+<h3 id="req-sr">4.4 安全与合规 SR（7 条）</h3>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:20%"><col style="width:32%"><col style="width:6%"><col style="width:12%"><col style="width:13%"><col style="width:11%"></colgroup>
+  <tr><th>编号</th><th>需求</th><th>判据（量化 / 可验收）</th><th>优先级</th><th>来源</th><th>验证方式</th><th>状态</th></tr>
+  <tr><td class="id">SR-01</td><td>物理隔离</td><td>运行区四周设物理围栏；<b>任一围栏门开启 → 区域内机器人停止</b>；人员进入门禁受控</td><td><span class="pri m">M</span></td><td>E-5、G1</td><td>安全功能测试</td><td class="done">已定</td></tr>
+  <tr><td class="id">SR-02</td><td>急停与安全回路</td><td>设置本体急停与区域急停；<b>安全功能目标等级（PL/SIL）与急停响应时间待电气给出</b></td><td><span class="pri m">M</span></td><td>E-11、G1</td><td>安全功能测试 + 评估</td><td class="tbd">待定</td></tr>
+  <tr><td class="id">SR-03</td><td>防掉落</td><td>三重保障：支腿-货架 <b>2 mm 凹槽</b>定位、<b>顶部限位开关</b>脱离确认、超载拒运（FR-12）；<b>满载掉落概率目标待 DFMEA（W-03）</b></td><td><span class="pri m">M</span></td><td>M-14、M-9、G2</td><td>DFMEA + 循环测试统计</td><td class="tbd">待定（判据待 DFMEA）</td></tr>
+  <tr><td class="id">SR-04</td><td>超载与偏载</td><td>净载 <b>50 kg</b>、箱自重 <b>≈5 kg</b>、<b>允许偏载</b>；偏载<b>允许极限未给</b>（需机械给出偏心量与对应姿态约束）</td><td><span class="pri m">M</span></td><td>N-7①、M-1</td><td>加载与偏载试验</td><td class="open">暂定（极限待定）</td></tr>
+  <tr><td class="id">SR-05</td><td>认证</td><td><b>日本项目无需认证</b>；出口美国需 <b>UL + FCC</b>、出口欧洲需 <b>CE</b>（按四向穿梭车标准），<b>为必须满足项</b></td><td><span class="pri m">M</span></td><td>N-9、E-10</td><td>第三方认证报告</td><td class="done">已定</td></tr>
+  <tr><td class="id">SR-06</td><td>噪音</td><td><b>LAeq,T ≤ 60 dB(A)</b> 且 <b>LAmax ≤ 65 dB(A)</b>（后者暂定）；测点：距设备外表面 <b>1 m</b>、高度 <b>1.2–1.5 m</b>（人耳）；范围＝<b>本体 + 换层设备</b>，不含制冷/消防；背景 ≤50 dB(A) 方可直判</td><td><span class="pri m">M</span></td><td>P5/J4、N-5①、N-6②</td><td>第三方见证实测（多台同时运行、含换向与顶升）</td><td class="open">已定（65 暂定）</td></tr>
+  <tr><td class="id">SR-07</td><td>消防配合</td><td>货架内充电位的消防可行性、与喷淋/防火分区的配合要求；<b>挂起（W-02）</b></td><td><span class="pri w">W</span></td><td>S-8、G3</td><td>消防审查</td><td class="tbd">挂起</td></tr>
+</table>
+
+<h3 id="req-er">4.5 环境与可靠性 ER（5 条）</h3>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:20%"><col style="width:32%"><col style="width:6%"><col style="width:12%"><col style="width:13%"><col style="width:11%"></colgroup>
+  <tr><th>编号</th><th>需求</th><th>判据（量化 / 可验收）</th><th>优先级</th><th>来源</th><th>验证方式</th><th>状态</th></tr>
+  <tr><td class="id">ER-01</td><td>工作温度</td><td>常温区 + 冷藏区 <b>0~+8℃</b>；冷藏区仅存储、不设分拣位；冷藏使用<b>专用零件</b></td><td><span class="pri m">M</span></td><td>N-3①、N-4②、M-8</td><td>高低温环境试验</td><td class="done">已定</td></tr>
+  <tr><td class="id">ER-02</td><td>结露防护</td><td>凝露敏感区域<b>密封加热</b>，加热面温度<b>始终高于环境温度</b>；需给出加热功率与控温策略（详评）</td><td><span class="pri m">M</span></td><td>E-13</td><td>低温高湿试验 + 目视/绝缘检测</td><td class="done">方向已定</td></tr>
+  <tr><td class="id">ER-03</td><td>安装基面</td><td>机器人<b>不在地面行走</b>（沿货架轨道），因此<b>地坪平整度不作要求</b>；货架承载按项目仓库高度与存货计算，<b>不由本体单方给定</b></td><td><span class="pri m">M</span></td><td>M-5、M-7</td><td>项目设计核算</td><td class="done">已定</td></tr>
+  <tr><td class="id">ER-04</td><td>可靠性与整机寿命</td><td>电气件 <b>MTBF ≥10000 h</b>（暂定）；整机寿命 <b>10 年</b>，<b>冷藏环境损耗件允许降至 50%</b>、其余件仍须满足 10 年；须提交<b>寿命折算表</b>（W-10）</td><td><span class="pri m">M</span></td><td>E-6、M-8、M-2</td><td>寿命折算计算书 + 关键件台架寿命试验</td><td class="open">暂定（MTBF）／已定（寿命规则）</td></tr>
+  <tr><td class="id">ER-05</td><td>电池寿命</td><td>循环寿命 <b>2000 次</b>且<b>容量不低于 70%</b>；<b>冷藏容量保持率 80%</b>（均暂定）</td><td><span class="pri s">S</span></td><td>E-1、T18/T19</td><td>电芯厂数据 + 工况循环试验</td><td class="open">暂定</td></tr>
+</table>
+
+<h3 id="req-mr">4.6 运维与服务 MR（3 条）</h3>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:20%"><col style="width:32%"><col style="width:6%"><col style="width:12%"><col style="width:13%"><col style="width:11%"></colgroup>
+  <tr><th>编号</th><th>需求</th><th>判据（量化 / 可验收）</th><th>优先级</th><th>来源</th><th>验证方式</th><th>状态</th></tr>
+  <tr><td class="id">MR-01</td><td>点检</td><td><b>季度点检、≤10 min/台</b>；在专用点检区进行，不占分拣区；可按区域停机、借用波次间隙分批执行</td><td><span class="pri m">M</span></td><td>S-2、C09</td><td>点检工时实测</td><td class="done">已定</td></tr>
+  <tr><td class="id">MR-02</td><td>维护与可维护性</td><td>维护周期 <b>1 年</b>（暂定）；<b>关键件更换时间未给</b>（待 M-6 寿命折算表）；救援 ≤30 min（FR-06）</td><td><span class="pri m">M</span></td><td>M-2、M-6、M-12</td><td>维修演练计时</td><td class="open">暂定（更换时间待定）</td></tr>
+  <tr><td class="id">MR-03</td><td>备件与文档</td><td>须提供关键备件清单与<b>保障年限</b>（未定）；备件价格年涨幅按 <b>2%</b> 计入 TCO；现场文档需<b>日文/中文</b></td><td><span class="pri s">S</span></td><td>E-6、F2、F3</td><td>文件交付核验</td><td class="open">部分已定</td></tr>
+</table>
+
+<h3 id="req-br">4.7 商务与成本约束 BR（3 条）</h3>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:20%"><col style="width:32%"><col style="width:6%"><col style="width:12%"><col style="width:13%"><col style="width:11%"></colgroup>
+  <tr><th>编号</th><th>需求</th><th>判据（量化 / 可验收）</th><th>优先级</th><th>来源</th><th>验证方式</th><th>状态</th></tr>
+  <tr><td class="id">BR-01</td><td>交付边界</td><td>公司为集成商、签<b>全包</b>（货架/提升机/分拣位/补货口/充电桩/WCS/土建/实施）；<b>本团队只交付本体</b>，其余在公司内其他单元</td><td><span class="pri m">M</span></td><td>S-1、S-13、N-10③</td><td>合同界面清单核对</td><td class="done">已定</td></tr>
+  <tr><td class="id">BR-02</td><td>TCO 口径</td><td>对外唯一口径为<b>口径 A</b>（CAPEX 全包 + ΣOPEX + 扩容 − 残值）；<b>停机损失不进主口径、不对外展示</b>（口径 B 仅内部参考）</td><td><span class="pri m">M</span></td><td>N-1③、§4.1</td><td>对外文件抽查</td><td class="done">已定</td></tr>
+  <tr><td class="id">BR-03</td><td>成本假设</td><td>备件价格年涨幅 <b>2%</b>；电池按 <b>10 年内更换 1 次</b>计提（按日 1 次满循环粗算）；<b>10 年 TCO 数值待建模（W-12 后）</b></td><td><span class="pri s">S</span></td><td>E-6、E-1、T24</td><td>TCO 模型复核</td><td class="tbd">部分待定</td></tr>
+</table>
+
+<h2 id="cc">5 · 条件条款（CC-01 ~ CC-05）</h2>
+<div class="note warn">
+<b>为什么用条件条款：</b>这几项是"两件事同时成立才能定值"的情形。在用户裁定前，<b>产品不做单方面取舍</b>：把冲突写成"若…则…"的条款，既能让需求表定稿，又不把未决的判断偷偷变成一个数。<b>所有条件条款均不阻塞本表定稿</b>，只约束对应判据的锁定与验收。
+</div>
+
+<div class="cc">
+  <div class="cc-h">CC-01｜单机搬运能力（35 箱/h）与噪音限值（60 / 65 dB(A)）的互斥风险　<span class="badge stop" style="margin-left:6px;">D-1 · 挂起 / 未决</span></div>
+  <div class="cc-b">
+    <p><span class="k">若</span>　经 DFMEA、仿真或实测证明：在同时满足 <b>LAeq,T ≤60 dB(A)</b> 与 <b>LAmax ≤65 dB(A)</b> 的前提下，单机搬运能力<b>无法达到 35 箱/h</b>；</p>
+    <p><span class="k">则</span>　按下列顺序处理，<b>不得跳步</b>：① 先由机械/电气给出"降噪—降速"的量化权衡曲线（速度 vs 声级 vs 能力）；② 由系统按 §9 接口重算 Q_sys 与木桶排序，报告由此造成的产能缺口与成本变化；③ <b>由用户裁定</b>——保产能（申请放宽噪音限值）或保噪音（下调产能目标），二者其一；</p>
+    <p><span class="k">否则</span>　若两者可同时满足，则 PR-01 与 SR-06 同时按现值锁定，本条自动失效、留档备查。</p>
+    <p><span class="k">当前状态</span>　<b>未决／挂起（用户明确：暂不裁定，不阻塞后续）</b>。在此状态下：PR-01 与 SR-06 <b>同时保留为约束</b>，任何方案不得单方面取舍；评估时必须<b>同时报告两项实测值</b>，不得只报其一；PR-01 的验收判据保持"暂定"，不进入合同性能承诺。</p>
+    <p><span class="k">不做的事</span>　本文<b>不</b>给出"35 箱/h 与 60 dB(A) 哪个优先"的结论，<b>不</b>预设降速比例，<b>不</b>替换 35 这个数。</p>
+  </div>
+</div>
+
+<div class="cc">
+  <div class="cc-h">CC-02｜"顶升放箱动作时间 1 s"的口径　<span class="badge purple" style="margin-left:6px;">D-2 · 待定</span></div>
+  <div class="cc-b">
+    <p><span class="k">若</span>　1 s 指<b>单次顶升</b>（放箱另计），则单次搬运循环含两次动作，<b>动作时间合计按 2 s 计</b>；</p>
+    <p><span class="k">若</span>　1 s 指<b>顶升 + 放箱合计</b>，则循环内动作时间<b>按 1 s 计</b>；</p>
+    <p><span class="k">则</span>　两种口径将使 q_single 相差约 1 s/循环，<b>直接影响 PR-01 与 PR-07</b>；口径澄清前，PR-05 标"暂定"，所有引用该值的仿真须注明所用口径。</p>
+    <p><span class="k">当前状态</span>　待机械工程师澄清（一句话即可）。不阻塞定稿，阻塞 PR-05 判据锁定。</p>
+  </div>
+</div>
+
+<div class="cc">
+  <div class="cc-h">CC-03｜公差链是否闭合（定位精度 vs 2 mm 凹槽配合）　<span class="badge purple" style="margin-left:6px;">D-3 · 待定</span></div>
+  <div class="cc-b">
+    <p><span class="k">若</span>　行走定位 <b>±2 mm</b>、举升定位 <b>±1 mm</b> 与支腿-货架 <b>2 mm 凹槽</b> 叠加后，最不利工况仍能可靠落槽（由机械给出公差分配与概率分析）；</p>
+    <p><span class="k">则</span>　PR-13 放箱成功率按机械建议值定为验收判据；</p>
+    <p><span class="k">否则</span>　须在下列三条中择一（<b>禁止</b>以放宽防掉落要求换取成功率）：① 收紧定位精度要求；② 修改凹槽/支腿配合设计；③ 增加落槽导向或二次对位动作（并交代节拍代价）；</p>
+    <p><span class="k">当前状态</span>　待定。不阻塞定稿；<b>阻塞 PR-13 与 SR-03 的判据锁定</b>——即放箱成功率与掉落概率在 DFMEA 完成前不得写进合同。</p>
+  </div>
+</div>
+
+<div class="cc">
+  <div class="cc-h">CC-04｜"不出货架"是否包含提升机轿厢内部　<span class="badge purple" style="margin-left:6px;">D-6 · 待定</span></div>
+  <div class="cc-b">
+    <p><span class="k">若</span>　进入提升机轿厢<b>不属于</b>"出架"，则 FR-01 的边界表述为"货架几何范围内 + 提升机轿厢内"，轿厢内定位与安全要求并入 IR-01；</p>
+    <p><span class="k">若</span>　轿厢内<b>属于</b>"出架"，则与 N-8①"严格不出货架"冲突，须由用户重新确认该约束的含义或调整换层方式；</p>
+    <p><span class="k">当前状态</span>　待定（建议按前者解释，但<b>由用户确认</b>）。不阻塞定稿；阻塞 FR-01 边界条款的最终表述。</p>
+  </div>
+</div>
+
+<div class="cc">
+  <div class="cc-h">CC-05｜冷藏区不设分拣位的连带物流　<span class="badge purple" style="margin-left:6px;">D-5 · 待定</span></div>
+  <div class="cc-b">
+    <p><span class="k">若</span>　冷藏区货物必须在常温区分拣，且需在库内设置<b>冷藏→常温缓冲区</b>或二次搬运；</p>
+    <p><span class="k">则</span>　须<b>新增需求条目</b>（缓冲位数量、温度过渡时长、二次搬运是否占用同一车队），并按评估架构重算 Q_sys 与木桶排序；在新增条目前，PR-07 不得视为完整；</p>
+    <p><span class="k">当前状态</span>　待定（依赖 W-08 客户调研的冷藏业务量占比）。不阻塞定稿；<b>阻塞 PR-07 的完整性</b>。</p>
+  </div>
+</div>
+
+<h2 id="pending">6 · 待定项与挂起项（均不阻塞本表定稿）</h2>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:9%"><col style="width:32%"><col style="width:26%"><col style="width:26%"></colgroup>
+  <tr><th>编号</th><th>类型</th><th>内容</th><th>影响的需求条目</th><th>是否阻塞定稿</th></tr>
+  <tr><td class="id">D-1</td><td class="tbd">挂起 · 未决</td><td>35 箱/h 与 60/65 dB(A) 的互斥风险（CC-01）</td><td>PR-01、SR-06</td><td class="done">不阻塞（判据保持暂定）</td></tr>
+  <tr><td class="id">D-2</td><td class="open">待定</td><td>顶升 1 s 的口径（CC-02）</td><td>PR-05、PR-01、PR-07</td><td class="done">不阻塞（PR-05 标暂定）</td></tr>
+  <tr><td class="id">D-3</td><td class="open">待定</td><td>公差链是否闭合（CC-03）</td><td>PR-13、SR-03</td><td class="done">不阻塞（判据待 DFMEA）</td></tr>
+  <tr><td class="id">D-5</td><td class="open">待定</td><td>冷藏区不设分拣位的连带物流（CC-05）</td><td>PR-07</td><td class="done">不阻塞（完整性待补）</td></tr>
+  <tr><td class="id">D-6</td><td class="open">待定</td><td>提升机轿厢是否算出架（CC-04）</td><td>FR-01、IR-01</td><td class="done">不阻塞</td></tr>
+  <tr><td class="id">D-4</td><td class="open">待定</td><td>90% 稼动率（充电 9.9%／维护 0.1%）与季度点检 10 min/台、电池更换是否兼容</td><td>PR-06、PR-11</td><td class="done">不阻塞</td></tr>
+  <tr><td class="id">D-7</td><td class="open">待定</td><td>补货口远离分拣区后，补货箱如何进入货架深处、是否占用运力</td><td>IR-03、PR-07</td><td class="done">不阻塞</td></tr>
+  <tr><td class="id">D-8</td><td class="open">待定</td><td>"自动播种效率 ≥2 倍"的口径（行/h 或箱/h，命中率如何折算）</td><td>PR-08</td><td class="done">不阻塞</td></tr>
+  <tr><td class="id">D-9</td><td class="open">待定</td><td>电池更换方式（人工/自动）与耗时</td><td>MR-02、ER-05</td><td class="done">不阻塞</td></tr>
+  <tr><td class="id">D-10</td><td class="open">待定</td><td>欧美 UL+FCC、CE 是否本机型同步设计</td><td>SR-05</td><td class="done">不阻塞</td></tr>
+  <tr><td class="id">W-02</td><td class="tbd">挂起</td><td>消防方案（含货架内充电位）</td><td>SR-07、IR-04</td><td class="done">不阻塞（条目保留为 W 级）</td></tr>
+  <tr><td class="id">W-03</td><td class="tbd">挂起</td><td>DFMEA（失效模式 + 噪音声源量级）</td><td>SR-03、SR-06、PR-13</td><td class="done">不阻塞；<b>但阻塞其判据锁定</b></td></tr>
+  <tr><td class="id">W-05</td><td class="tbd">挂起</td><td>设备联锁（冷库门/消防/提升机）</td><td>IR-06</td><td class="done">不阻塞</td></tr>
+  <tr><td class="id">W-06</td><td class="tbd">挂起</td><td>数据采集能力与 EMC</td><td>FR-10、IR-08</td><td class="done">不阻塞</td></tr>
+  <tr><td class="id">W-07</td><td class="tbd">挂起</td><td>空箱与余货箱回流</td><td>流程第 5 步（待补条目）</td><td class="done">不阻塞</td></tr>
+  <tr><td class="id">W-08</td><td class="tbd">缺口</td><td>客户调研：仓库几何、订单结构、料箱图纸、照度</td><td>PR-07/09/10、FR-02 尺寸链</td><td class="done">不阻塞定稿；<b>阻塞数值回填</b></td></tr>
+  <tr><td class="id">W-11</td><td class="tbd">缺口</td><td>仿真工具（仓库几何 + 随机订单）</td><td>PR-01/07/08/09/10</td><td class="done">不阻塞定稿；<b>阻塞数值回填</b></td></tr>
+  <tr><td class="id">W-12</td><td class="tbd">缺口</td><td>电池容量与充电桩数反算</td><td>FR-05、ER-05、IR-04</td><td class="done">不阻塞</td></tr>
+</table>
+<div class="note"><b>本表能定稿、但这些不能省：</b>需求表定稿的含义是"<b>条目与判据框架已定</b>"，不是"所有数值已定"。上表 18 项中，<b>14 项只影响数值回填、不影响条目成立</b>；4 项（D-1、D-3、W-03、W-08/W-11 相关）会影响<b>判据能否写进合同</b>——这才是下一阶段的真正关口。</div>
+
+<h2 id="accept">7 · 验收标准包（A–E 五组）</h2>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:20%"><col style="width:29%"><col style="width:22%"><col style="width:22%"></colgroup>
+  <tr><th>组</th><th>覆盖需求</th><th>工况与抽样</th><th>判定规则</th><th>见证方</th></tr>
+  <tr><td class="id">A</td><td>功能验收<br><span class="small muted">FR-01~FR-12</span></td><td>满/空载、常温、单台与多台；FAT（工厂）+ SAT（现场）两段</td><td>逐条通过；任一条失败即整组不通过</td><td>机械 / 电气 + 需求方</td></tr>
+  <tr><td class="id">B</td><td>性能验收<br><span class="small muted">PR-01~PR-14</span></td><td>按 PR-02 分解表逐项；能力测试连续 ≥1 h；产能按波次场景</td><td>实测 ≥ 判据；<b>暂定项须在报告中标注"暂定"</b>，不自动转合同承诺</td><td>系统 + 产品</td></tr>
+  <tr><td class="id">C</td><td>安全与噪音<br><span class="small muted">SR-01~SR-06</span></td><td>噪音：多台同时运行、含换向与顶升、测距 1 m、高度 1.2–1.5 m、背景 ≤50 dB(A)</td><td>全部测点 LAeq≤60 且 LAmax≤65（暂定）为合格；单点超标即不合格</td><td><b>第三方见证</b> + 客户</td></tr>
+  <tr><td class="id">D</td><td>可靠性与寿命<br><span class="small muted">ER-01~ER-05</span></td><td>常温 + 冷藏环境舱；关键件台架加速试验；连续运行统计 ≥30 天</td><td>见下方"替代验证约定"——<b>10 年寿命不可直接实测</b></td><td>机械 / 电气 + 第三方</td></tr>
+  <tr><td class="id">E</td><td>接口与联调<br><span class="small muted">IR-01~IR-04、IR-07</span></td><td>与提升机 ≥100 次对接；与分拣位/补货口流程演练；充电连续循环</td><td>对接成功率与流程无阻塞；IR-05/06/08 为 W 级不计入</td><td>系统 + 客户运维</td></tr>
+</table>
+
+<h3>7.1 三条必须在合同里写清的验收约定</h3>
+<table class="grid">
+  <colgroup><col style="width:20%"><col style="width:44%"><col style="width:36%"></colgroup>
+  <tr><th>事项</th><th>问题</th><th>本表建议的处理（待用户确认）</th></tr>
+  <tr><td class="name">10 年寿命</td><td>无法在验收期实测 10 年</td><td>以<b>寿命折算表 + 关键件台架加速试验 + 供应商额定寿命</b>三者替代，并在合同中约定替代方法与举证责任（W-10）</td></tr>
+  <tr><td class="name">系统可用率</td><td>口径未定（是否含计划停机、按整库还是按分拣位）</td><td><b>先签口径确认书，再谈数值</b>；建议写明"不含计划停机、按分拣位统计、以 30 天滚动窗口计"（待 PR-11 定）</td></tr>
+  <tr><td class="name">产能 Q_sys</td><td>仿真值与现场值常有差距</td><td>双轨：<b>仿真值作设计基线、现场实测作验收判据</b>；两者差异超过 ±10% 时启动联合复盘，而非直接判违约</td></tr>
+</table>
+
+<h2 id="bom">8 · BOM 范围说明（只界范围，不选型）</h2>
+<div class="note stop"><b>边界声明：</b>本节只界定"哪些类别属于本体交付、哪些不属于"，<b>不列型号、不列数量、不列供应商</b>——器件选型与结构设计不在本角色范围。数量由方案定，价格由商务出。</div>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:20%"><col style="width:38%"><col style="width:18%"><col style="width:18%"></colgroup>
+  <tr><th>#</th><th>类别</th><th>范围说明（含什么 / 不含什么）</th><th>归属</th><th>对应需求</th></tr>
+  <tr><td class="id">B-1</td><td>车架与承载结构</td><td>含车身主体、顶升承载面、与料箱支腿接触的承载件；<b>不含</b>货架支撑结构</td><td>本体</td><td>FR-02、SR-03</td></tr>
+  <tr><td class="id">B-2</td><td>行走与换向机构</td><td>含行走轮组、换向机构、导向/巡线相关机械件；不含货架轨道（属货架）</td><td>本体</td><td>FR-01、FR-07</td></tr>
+  <tr><td class="id">B-3</td><td>顶升机构</td><td>含凸轮顶升机构及传动件（形式已定凸轮，M-2）；<b>不含</b>分拣位举升装置（M-13 明确不需要）</td><td>本体</td><td>FR-02、ER-04</td></tr>
+  <tr><td class="id">B-4</td><td>驱动与传动</td><td>含驱动电机、减速/传动件；<b>不指定</b>品牌与规格</td><td>本体</td><td>PR-03、PR-12</td></tr>
+  <tr><td class="id">B-5</td><td>电池与受电</td><td>含车载电池、受电/充电对接部件；<b>不含</b>充电桩本体（属系统配套）</td><td>本体 / 配套</td><td>FR-05、ER-05</td></tr>
+  <tr><td class="id">B-6</td><td>控制与传感</td><td>含车载控制器、巡线传感器、限位开关（顶部脱离检测）、状态采集件</td><td>本体</td><td>FR-03、FR-07、FR-10</td></tr>
+  <tr><td class="id">B-7</td><td>安全器件</td><td>含本体急停、门联锁接口件、安全回路器件；<b>不含</b>围栏本体（属现场设施）</td><td>本体 / 现场</td><td>SR-01、SR-02</td></tr>
+  <tr><td class="id">B-8</td><td>线束、连接器、外壳防护</td><td>含整车线束、连接器、外壳与冷藏适配的密封/加热件</td><td>本体</td><td>ER-01、ER-02</td></tr>
+  <tr><td class="id">B-9</td><td>随机备件与专用工装</td><td>含首批随机备件、遥控脱困所需工装/手柄；<b>清单待 MR-03 确定</b></td><td>本体</td><td>FR-06、MR-03</td></tr>
+  <tr><td class="id">B-10</td><td><b>不在本体 BOM</b></td><td>货架系统、提升机、分拣位与播种墙、人工补货口、充电桩本体、WCS/WMS 软件、土建与消防</td><td>系统其他单元</td><td>IR-01~IR-04</td></tr>
+</table>
+
+<h2 id="link">9 · 与评估架构的接口（需求 → 门控 / KPI）</h2>
+<p class="small">本表条目在《产品方案评估架构 v0.1》中的落点。评估时<b>不得绕过</b>：标"门控"的条目触犯即淘汰，标"KPI"的条目参与评分。</p>
+<table class="grid">
+  <colgroup><col style="width:12%"><col style="width:26%"><col style="width:14%"><col style="width:48%"></colgroup>
+  <tr><th>需求编号</th><th>内容</th><th>评估落点</th><th>说明</th></tr>
+  <tr><td class="id">FR-02/FR-03</td><td>顶升取放与放箱确认</td><td>门控 + V 变量</td><td>V04 顶升行程、V05 动作时间；触犯箱规即淘汰</td></tr>
+  <tr><td class="id">FR-06</td><td>救援 ≤30 min</td><td class="open">KPI K-R06</td><td>进 MTTR 与可用率</td></tr>
+  <tr><td class="id">FR-07</td><td>定位精度 ±1 / ±2 mm</td><td class="tbd">门控</td><td>C 项精度门控（暂定值，触犯即淘汰）</td></tr>
+  <tr><td class="id">PR-01</td><td>单机能力 35 箱/h</td><td>KPI K-R01</td><td>受 CC-01 约束；评分时须同时报噪音</td></tr>
+  <tr><td class="id">PR-06</td><td>稼动率 90%</td><td class="tbd">门控 C05</td><td>由能量法校核</td></tr>
+  <tr><td class="id">PR-07</td><td>Q_sys</td><td>K-S01 + 木桶</td><td><b>评估架构 §5 的核心输入</b>；瓶颈不在本体时排名无效</td></tr>
+  <tr><td class="id">PR-12</td><td>功耗 150/15 W</td><td>KPI K-R07</td><td>进 OPEX 与冷藏冷负荷</td></tr>
+  <tr><td class="id">SR-05</td><td>认证范围</td><td class="tbd">门控 C07</td><td>日本无需；欧美必须满足</td></tr>
+  <tr><td class="id">SR-06</td><td>噪音 60 / 65 dB(A)</td><td class="tbd">门控 C04</td><td>受 CC-01 约束；多台叠加口径见评估架构 §6.5</td></tr>
+  <tr><td class="id">ER-04</td><td>10 年寿命 / 冷藏 50%</td><td class="tbd">门控 C06</td><td>凭寿命折算表核验</td></tr>
+  <tr><td class="id">BR-02</td><td>TCO 口径 A</td><td>K-C03</td><td>停机损失不计入、不对外</td></tr>
+</table>
+<div class="note purple"><b>联动规则：</b>本表任一条目变更 → 评估架构的 F 表/门控项同步更新 → <b>历史评估结论须重跑</b>，不得新旧混用。这条与评估架构 §5.3 R4 一致。</div>
+
+<h2 id="version">10 · 变更规则与版本计划</h2>
+<table class="grid">
+  <colgroup><col style="width:9%"><col style="width:33%"><col style="width:32%"><col style="width:26%"></colgroup>
+  <tr><th>版本</th><th>内容</th><th>触发条件</th><th>责任人 / 状态</th></tr>
+  <tr><td class="name">v0.1</td><td>首版需求表：52 条需求（FR/PR/IR/SR/ER/MR/BR）、5 条条件条款、18 项待定/挂起、验收包 A–E、BOM 范围 10 类、评估架构接口表<b>（本文件）</b></td><td>v0.3 参数基线 + 评估架构 v0.1</td><td>产品经理 / <b>待用户确认</b></td></tr>
+  <tr><td class="name">v0.2</td><td>并入 W-08 客户调研与 W-11 仿真结果，回填 PR-01/07/08/09/10 数值；澄清 D-2/D-4/D-7/D-8/D-9 五项口径</td><td>调研 + 仿真到位</td><td>产品 + 三工种 / 待启动</td></tr>
+  <tr><td class="name">v0.3</td><td>并入 DFMEA 与寿命折算表，锁定 SR-03 / PR-13 判据；处理 CC-01~CC-05 的裁定结果</td><td>W-03 / W-10 完成 + 用户裁定</td><td>产品 + 机械 / 待启动</td></tr>
+  <tr><td class="name">v1.0</td><td>三语正式版（英文为主，中文、日文逐行小字）；判据全部锁定或明确标注替代验证方式；作为技术协议附件</td><td>v0.3 通过交叉评审</td><td>产品经理 / 待启动</td></tr>
+</table>
+<h3>10.1 变更规则</h3>
+<ol class="small">
+  <li>任何条目变更须<b>另存新版本</b>，不覆盖旧版；目录 index.md 记录版本、日期、变更摘要、责任人与状态。</li>
+  <li>变更须标注<b>影响面</b>：是否触发评估重跑、是否影响已签技术协议、是否影响 TCO。</li>
+  <li><b>暂定值转正</b>必须附证据（仿真/实测/客户书面确认），并在版本记录中写明证据编号。</li>
+  <li>删除条目只允许通过"改优先级为 W（本轮不做）"实现，<b>不直接删行</b>，保留追溯。</li>
+</ol>
+
+<h2 id="ask">11 · 需用户确认的事项</h2>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:31%"><col style="width:40%"><col style="width:22%"></colgroup>
+  <tr><th>#</th><th>事项</th><th>选项 / 说明</th><th>不定的后果</th></tr>
+  <tr><td class="id">U-1</td><td>52 条需求条目是否认可</td><td>逐类确认（FR 12 / PR 14 / IR 8 / SR 7 / ER 5 / MR 3 / BR 3）；可要求增删</td><td>下游拆解无依据</td></tr>
+  <tr><td class="id">U-2</td><td>CC-01 的挂起处理是否认可</td><td>① 认可（35 箱/h 与噪音同时保留为约束，判据保持暂定）；② 改为只保留噪音、产能目标待定；③ 改为只保留产能、噪音待定</td><td>PR-01 无法写进技术协议</td></tr>
+  <tr><td class="id">U-3</td><td>PR-01 的优先级是否合适</td><td>本表定为 <b>S（应该）</b>而非 M（必须），理由：35 箱/h 为主管粗估且受 CC-01 约束</td><td>若定 M，则等同对外承诺</td></tr>
+  <tr><td class="id">U-4</td><td>LAmax ≤65 dB(A) 是否为最终值</td><td>① 维持暂定，待客户书面确认；② 直接按 65 写入合同</td><td>峰值条款在验收时可能争议</td></tr>
+  <tr><td class="id">U-5</td><td>D-6（轿厢是否算出架）</td><td>① 不算出架；② 算出架，需调整换层方式</td><td>FR-01 边界条款无法定稿</td></tr>
+  <tr><td class="id">U-6</td><td>BOM 范围粒度是否够用</td><td>① 够用（类别级，10 类）；② 需细到部件族但不出型号</td><td>采购与核价缺输入</td></tr>
+  <tr><td class="id">U-7</td><td>是否现在出三语版</td><td>① 先中文迭代到 v0.3，v1.0 再三语；② 立即三语（成本高、改版频繁）</td><td>改版返工量</td></tr>
+  <tr><td class="id">U-8</td><td>下一步优先级</td><td>① 先推 W-08 客户调研 + W-11 仿真（回填数值）；② 先并入三工种对 52 条的承接性评审</td><td>数值长期悬空</td></tr>
+</table>
+<div class="note">
+<b>本稿如何确认：</b>回复"确认，按 U-8① 推进"或按编号提修改。确认后我出 v0.2（并入调研与仿真结果）或按你指定的顺序推进。
+</div>
+
+<div class="foot">
+OKS-4W · 产品需求表 v0.1 · 2026-12-19 · 产品经理（硬件产品方向）· 状态：待用户确认 · 归档路径 deliverables/product/OKS-4W/2026-12-19/（GitHub 归档待仓库授权）<br>
+本表不含价格、不含结构/电气设计、不含器件选型。标"暂定"的数值为主管或工程师主观目标/预估/极限假设，<b>不得表述为客户已确认</b>；D-1 按用户指示以条件条款（CC-01）形式挂起，不阻塞本表定稿。
+</div>
+</div>
+</div>
+</body>
+</html>

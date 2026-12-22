@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OKS-4W · 产品方案评估架构 v0.1（控制变量 + 木桶效应迭代）</title>
+<style>
+  :root{
+    --bg:#f2f3f5; --card:#ffffff; --ink:#22262b; --ink-2:#4b535c; --ink-3:#79828c;
+    --line:#e4e7eb; --line-2:#d5dae0; --head:#eef1f4;
+    --accent:#2f6f8f; --accent-soft:#eaf2f6;
+    --warn:#8a5a00; --warn-soft:#fdf6e7;
+    --stop:#a03b2e; --stop-soft:#fbeeec;
+    --ok:#2c6b4f; --ok-soft:#ecf5f0;
+    --purple:#5a4b8f; --purple-soft:#f0edf8;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1280px;margin:0 auto;padding:28px 20px 80px;}
+  .doc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:34px 38px 42px;box-shadow:0 1px 3px rgba(20,30,40,.05);}
+  header.top{border-bottom:2px solid var(--line-2);padding-bottom:18px;margin-bottom:24px;}
+  .eyebrow{font-size:12px;letter-spacing:.12em;color:var(--ink-3);text-transform:uppercase;margin-bottom:8px;}
+  h1{font-size:23px;line-height:1.4;margin:0 0 10px;font-weight:650;letter-spacing:.01em;}
+  .sub{font-size:13.5px;color:var(--ink-2);margin:0;}
+  .badges{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;}
+  .badge{font-size:11.5px;padding:3px 9px;border-radius:20px;border:1px solid var(--line-2);color:var(--ink-2);background:#fafbfc;}
+  .badge.draft{background:var(--warn-soft);border-color:#efdfba;color:var(--warn);}
+  .badge.scope{background:var(--accent-soft);border-color:#cfe2ec;color:var(--accent);}
+  .badge.ok{background:var(--ok-soft);border-color:#cbe3d7;color:var(--ok);}
+  .badge.purple{background:var(--purple-soft);border-color:#d9d1ee;color:var(--purple);}
+
+  table.meta{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:18px;}
+  table.meta th,table.meta td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;}
+  table.meta th{background:#f7f8fa;font-weight:600;color:var(--ink-2);width:96px;white-space:nowrap;}
+
+  h2{font-size:16.5px;margin:38px 0 14px;padding-left:11px;border-left:4px solid var(--accent);line-height:1.4;font-weight:650;}
+  h3{font-size:14px;margin:22px 0 8px;color:var(--ink);font-weight:650;}
+  h4{font-size:13px;margin:16px 0 6px;color:var(--ink-2);font-weight:650;}
+  p{margin:8px 0;}
+  ul,ol{margin:8px 0;padding-left:22px;}
+  li{margin:4px 0;}
+  .muted{color:var(--ink-3);}
+  .small{font-size:12.5px;}
+
+  .note{background:#f7f8fa;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:12px 15px;margin:14px 0;font-size:13px;color:var(--ink-2);}
+  .note.warn{background:var(--warn-soft);border-color:#f0e3c4;border-left-color:#c99a2e;}
+  .note.stop{background:var(--stop-soft);border-color:#f0d7d2;border-left-color:var(--stop);}
+  .note.ok{background:var(--ok-soft);border-color:#cbe3d7;border-left-color:var(--ok);}
+  .note.purple{background:var(--purple-soft);border-color:#d9d1ee;border-left-color:var(--purple);}
+  .note b{color:var(--ink);}
+
+  table.grid{width:100%;border-collapse:collapse;font-size:12.3px;margin:10px 0 4px;table-layout:fixed;}
+  table.grid th,table.grid td{border:1px solid var(--line);padding:8px 9px;vertical-align:top;text-align:left;word-break:break-word;}
+  table.grid th{background:var(--head);font-weight:600;color:#3c444d;font-size:12px;line-height:1.5;}
+  table.grid tbody tr:nth-child(even){background:#fafbfc;}
+  table.grid td.id{font-weight:650;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums;}
+  table.grid td.name{font-weight:600;}
+  table.grid td.risk{color:#6b5940;}
+  table.grid td.tbd{color:var(--stop);font-weight:600;}
+  table.grid td.done{color:var(--ok);}
+  table.grid td.open{color:var(--purple);font-weight:600;}
+
+  .tag{font-size:11px;padding:2px 7px;border-radius:4px;background:var(--accent-soft);color:var(--accent);border:1px solid #cfe2ec;white-space:nowrap;display:inline-block;}
+  .tag.fix{background:#f7f8fa;color:var(--ink-2);border-color:var(--line-2);}
+  .tag.var{background:var(--purple-soft);color:var(--purple);border-color:#d9d1ee;}
+  .tag.con{background:var(--stop-soft);color:var(--stop);border-color:#f0d7d2;}
+  .tag.oi{background:var(--warn-soft);color:var(--warn);border-color:#efdfba;}
+
+  pre{background:#f7f8fa;border:1px solid var(--line);border-radius:6px;padding:14px 16px;font-size:12px;line-height:1.7;overflow-x:auto;
+    font-family:"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;color:#33404a;}
+  code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px;background:#f2f4f6;padding:1px 5px;border-radius:3px;color:#33404a;}
+  .formula{background:#fbfcfd;border:1px dashed var(--line-2);border-radius:6px;padding:10px 14px;margin:10px 0;font-size:12.5px;font-family:"SF Mono",Menlo,Consolas,monospace;line-height:1.8;color:#33404a;}
+
+  .toc{columns:2;column-gap:34px;font-size:13px;margin-top:8px;}
+  .toc a{color:var(--ink-2);text-decoration:none;display:block;padding:3px 0;border-bottom:1px dotted #e8ebee;}
+  .toc a:hover{color:var(--accent);}
+  .toc span.n{display:inline-block;width:28px;color:var(--ink-3);font-variant-numeric:tabular-nums;}
+
+  .layer{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0;}
+  .lbox{flex:1 1 200px;border:1px solid var(--line-2);border-radius:8px;padding:12px 14px;background:#fbfcfd;}
+  .lbox h4{margin:0 0 6px;color:var(--accent);font-size:13px;}
+  .lbox p{margin:0;font-size:12px;color:var(--ink-2);}
+
+  .foot{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);}
+  @media print{
+    body{background:#fff;}
+    .wrap{max-width:none;padding:0;}
+    .doc{border:none;box-shadow:none;padding:0;}
+    h2{page-break-after:avoid;}
+    table.grid tr{page-break-inside:avoid;}
+    .toc{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="doc">
+
+<header class="top">
+  <div class="eyebrow">Product Proposal Evaluation Architecture · v0.1</div>
+  <h1>产品方案评估架构（OKS-4W）<br><span class="muted" style="font-weight:400;font-size:16px;">控制变量法 + 系统层木桶效应迭代</span></h1>
+  <p class="sub">用途：为系统工程师、机械工程师、电气工程师提交的产品方案建立统一的评估骨架——固定非本体变量、只比本体变量，先做木桶校验，发现外部瓶颈就提出并算出最优值，再按修改后的参数重评。</p>
+  <div class="badges">
+    <span class="badge draft">状态：待用户确认（架构草案）</span>
+    <span class="badge">版本 v0.1 · 2026-12-19</span>
+    <span class="badge scope">只定义评估规则与表结构 · 不给方案结论 · 不报价</span>
+    <span class="badge purple">前置：客户关注点清单 v0.3</span>
+  </div>
+
+  <table class="meta">
+    <tr><th>文档定位</th><td>评估"方法骨架 + 表格模板 + 计算口径"，<b>不是评估结果</b>；结果由工程团队按此填写后另行评审</td><th>项目代号</th><td>OKS-4W（暂用）</td></tr>
+    <tr><th>适用对象</th><td>系统方案（L1）与本体方案（L2，机械/电气/控制）的对比与决策</td><th>归档路径</th><td>deliverables/product/OKS-4W/2026-12-19/</td></tr>
+    <tr><th>与需求的关系</th><td colspan="3">需求侧《客户关注点清单 v0.3》提供硬约束与目标值 → 本架构负责"怎么比" → 评估结果回写《产品需求表》作为验收基线</td></tr>
+    <tr><th>作者不自验</th><td colspan="3">本架构定义的权重、门控阈值须经三工种交叉确认；评估结论由用户/评审会裁定</td></tr>
+  </table>
+</header>
+
+<div class="note purple">
+<b>一句话原理：</b>系统产出由<b>最弱环节</b>决定，而"最弱环节通常不在机器人身上"。所以评估机器人方案必须先<b>锁死其他环节</b>（提升机、货架、分拣位、补货口、充电桩、拣选效率），算出该前提下机器人的排名；<b>再回头检查这些被锁死的环节是否已成为瓶颈</b>——若成为瓶颈，先算出让瓶颈消失所需的最小参数（最优值），把参数改掉，<b>在同一套新参数下重排所有方案</b>。否则就会得出"加车没用"或"加车万能"这类错误结论。
+</div>
+
+<h2 id="toc">目录</h2>
+<div class="toc">
+  <a href="#purpose"><span class="n">1</span>目的、范围与五条原则</a>
+  <a href="#layers"><span class="n">2</span>四层评估结构（L0–L3）</a>
+  <a href="#vars"><span class="n">3</span>变量体系：冻结 / 自变量 / KPI / 约束 / 开放输入</a>
+  <a href="#flow"><span class="n">4</span>评估流程 Step 0–9</a>
+  <a href="#bucket"><span class="n">5</span>木桶效应机制与迭代重评规则</a>
+  <a href="#kpi"><span class="n">6</span>KPI 体系与计算口径</a>
+  <a href="#table"><span class="n">7</span>评估表模板与评分方法</a>
+  <a href="#tool"><span class="n">8</span>数据来源与工具（仿真 / 寿命折算 / TCO / DFMEA）</a>
+  <a href="#resp"><span class="n">9</span>责任矩阵与数据状态标签</a>
+  <a href="#demo"><span class="n">10</span>流程演算示意（占位值，仅演示步骤）</a>
+  <a href="#next"><span class="n">11</span>版本计划与待完成项</a>
+</div>
+
+<h2 id="purpose">1 · 目的、范围与五条原则</h2>
+<table class="grid">
+  <colgroup><col style="width:8%"><col style="width:24%"><col style="width:68%"></colgroup>
+  <tr><th>#</th><th>原则</th><th>含义与落地做法</th></tr>
+  <tr><td class="id">P1</td><td class="name">控制变量</td><td>评本体方案时，<b>冻结</b>所有非本体变量（提升机、货架、分拣位、补货口、拣选效率、仓库尺寸、订单分布），并在评估表首页登记"冻结清单 + 取值 + 来源"。同一轮评估中<b>任何冻结值不得随方案变化</b>，否则结论无效。</td></tr>
+  <tr><td class="id">P2</td><td class="name">木桶校验</td><td>任何"方案排名"必须附一次系统瓶颈检查。<b>若瓶颈不在被评对象上，该排名视为"条件性结论"</b>，必须标注瓶颈位置与外部参数最优值，不得直接用于决策。</td></tr>
+  <tr><td class="id">P3</td><td class="name">三列分离</td><td>每个参数必须区分「<b>客户要求值</b>」「<b>法规/标准值</b>」「<b>工程可达值</b>」，目标值取更严者。禁止把主管粗估、仿真中间值当作客户确认值。</td></tr>
+  <tr><td class="id">P4</td><td class="name">数据状态可追溯</td><td>每个输入必须带状态标签：<span class="tag">已定</span> <span class="tag oi">暂定</span> <span class="tag oi">待仿真</span> <span class="tag oi">开放输入</span> <span class="tag con">挂起</span>，并记录提供人与日期。<b>状态为"暂定"的参数不得进入对外文件</b>。</td></tr>
+  <tr><td class="id">P5</td><td class="name">结论三态</td><td>评估结论只允许三种：<b>占优（Dominant）</b>、<b>权衡（Trade-off）</b>、<b>不可行（Infeasible）</b>。不允许出现"综合较好""基本可行"这类无法追责的表述。</td></tr>
+</table>
+
+<h2 id="layers">2 · 四层评估结构（L0–L3）</h2>
+<div class="layer">
+  <div class="lbox"><h4>L0 需求基线</h4><p>来自《客户关注点清单 v0.3》：硬约束（CR/C 编号）与目标值。只增不减，任何修改需版本化。</p></div>
+  <div class="lbox"><h4>L1 系统层</h4><p>系统配置与木桶校验。输出：各环节能力、瓶颈位置、外部参数最优值、系统供给能力。</p></div>
+  <div class="lbox"><h4>L2 本体层</h4><p>控制变量下的机器人方案对比（机械/电气/控制）。输出：KPI 矩阵与排名。</p></div>
+  <div class="lbox"><h4>L3 决策记录</h4><p>结论三态 + 权重 + 敏感性 + 签署。输出：决策记录单，回写需求表验收基线。</p></div>
+</div>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:20%"><col style="width:38%"><col style="width:35%"></colgroup>
+  <tr><th>层</th><th>回答的问题</th><th>主要产出</th><th>责任角色</th></tr>
+  <tr><td class="id">L0</td><td>什么不能碰？</td><td>硬约束清单（箱规、载荷、噪音、精度、寿命、稼动率、认证）+ 目标值表</td><td>产品（发起）/ 用户（确认）</td></tr>
+  <tr><td class="id">L1</td><td>系统能不能做到？瓶颈在哪？</td><td>环节能力清单、木桶排序、最优值建议、系统供给能力 Q_sys</td><td>系统工程师</td></tr>
+  <tr><td class="id">L2</td><td>哪个本体方案更好？好多少？</td><td>变量表（冻结 + 自变量）、KPI 矩阵、加权排名</td><td>机械 / 电气（分别提供参数）→ 产品汇总</td></tr>
+  <tr><td class="id">L3</td><td>选谁？凭什么？</td><td>决策记录单（结论三态 + 敏感性 + 遗留风险）</td><td>评审会 / 用户裁定</td></tr>
+</table>
+<div class="note warn"><b>顺序不可颠倒：</b>必须先完成 L1 木桶校验，再进 L2 排名；否则会出现"在瓶颈环节被冻结的错误前提下选出最优机器人"的典型误判（例如提升机只有 120 箱/h 时，比较 35 箱/h 与 45 箱/h 的机器人没有意义）。</div>
+
+<h2 id="vars">3 · 变量体系</h2>
+<p class="small">五类变量必须在评估表首页一次性登记齐全，缺一类则该轮评估不成立。</p>
+<table class="grid">
+  <colgroup><col style="width:14%"><col style="width:20%"><col style="width:66%"></colgroup>
+  <tr><th>类别</th><th>符号</th><th>定义与处理规则</th></tr>
+  <tr><td class="name">冻结变量</td><td>F（Freeze）</td><td>非被评对象的参数。<b>整轮评估中恒定</b>；仅在 §5 木桶迭代中被"最优值"更新（更新须整轮重算并留版本号）。</td></tr>
+  <tr><td class="name">自变量</td><td>V（Variable）</td><td>被评方案之间真正不同的参数（速度、加速度、换向时间、电池容量、车数…）。评分只允许由 V 的差异产生。</td></tr>
+  <tr><td class="name">因变量</td><td>K（KPI）</td><td>由 F + V 共同决定的指标（供给能力、可用率、TCO、噪音…），见 §6。K 必须可计算、可复现。</td></tr>
+  <tr><td class="name">约束</td><td>C（Constraint）</td><td>硬性门槛，触犯即淘汰（箱规、载荷、精度、噪音限值、寿命、认证、稼动率）。<b>约束不参与打分</b>，只做门控。</td></tr>
+  <tr><td class="name">开放输入</td><td>OI（Open Input）</td><td>当前无值、需仿真或客户数据才能填的输入。评估表中保留字段与公式，<b>允许"带空值运行"并标注结论的置信度</b>。</td></tr>
+</table>
+
+<h3>3.1 冻结变量登记表（F）</h3>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:23%"><col style="width:9%"><col style="width:12%"><col style="width:16%"><col style="width:16%"><col style="width:17%"></colgroup>
+  <tr><th>#</th><th>冻结变量</th><th>单位</th><th>当前值</th><th>来源</th><th>状态</th><th>影响 KPI</th></tr>
+  <tr><td class="id">F01</td><td>提升机数量与单机能力</td><td>台 / 箱·h⁻¹</td><td class="tbd">待定</td><td>系统（S-9：提升机换层）</td><td><span class="tag oi">待仿真</span></td><td>Q_sys、瓶颈</td></tr>
+  <tr><td class="id">F02</td><td>货架模块尺寸</td><td>mm</td><td>800 × 600</td><td>机械（M-5）</td><td><span class="tag oi">暂定</span></td><td>密度、箱位数</td></tr>
+  <tr><td class="id">F03</td><td>货架层数 / 总高</td><td>层 / mm</td><td class="tbd">待定</td><td>系统 + 客户仓库净高</td><td><span class="tag open">开放输入</span></td><td>密度、提升机行程</td></tr>
+  <tr><td class="id">F04</td><td>分拣位数量与形式</td><td>个 / 箱·h⁻¹</td><td class="tbd">待定</td><td>系统（S-12：人工+固定播种墙 / 人工+全自动播种墙）</td><td><span class="tag oi">待仿真</span></td><td>Q_sys、瓶颈</td></tr>
+  <tr><td class="id">F05</td><td>播种墙缓存箱数</td><td>个</td><td class="tbd">待定</td><td>系统</td><td><span class="tag oi">待仿真</span></td><td>波次订单量、命中率</td></tr>
+  <tr><td class="id">F06</td><td>补货口数量与位置</td><td>个 / m</td><td class="tbd">待定</td><td>系统（S-11：独立人工补货口，远离分拣区）</td><td><span class="tag open">开放输入</span></td><td>补货能力、Q_sys</td></tr>
+  <tr><td class="id">F07</td><td>充电桩数量与位置</td><td>个</td><td class="tbd">由 §6.3 反算</td><td>电气（S-10：货架内靠边专用库位）</td><td><span class="tag oi">待计算</span></td><td>稼动率、Q_sys</td></tr>
+  <tr><td class="id">F08</td><td>仓库面积 / 净高</td><td>㎡ / mm</td><td class="tbd">待客户</td><td>客户（B-1 松本清，需调研）</td><td><span class="tag open">开放输入</span></td><td>密度、箱位数、TCO</td></tr>
+  <tr><td class="id">F09</td><td>订单分布 / 波次结构</td><td>—</td><td class="tbd">待仿真</td><td>仿真（随机订单生成）</td><td><span class="tag oi">待仿真</span></td><td>命中率、分拣节拍</td></tr>
+  <tr><td class="id">F10</td><td>WCS 调度策略</td><td>—</td><td class="tbd">未定</td><td>系统（S-6 挂起）</td><td><span class="tag con">挂起</span></td><td>车队效率、等待时间</td></tr>
+</table>
+
+<h3>3.2 自变量登记表（V，被评方案之间可变）</h3>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:23%"><col style="width:10%"><col style="width:14%"><col style="width:14%"><col style="width:16%"><col style="width:16%"></colgroup>
+  <tr><th>#</th><th>自变量</th><th>单位</th><th>基准值</th><th>提供方</th><th>状态</th><th>影响 KPI</th></tr>
+  <tr><td class="id">V01</td><td>车数 N</td><td>台</td><td class="tbd">由 §6.3 反算</td><td>系统 + 电气</td><td><span class="tag oi">待计算</span></td><td>Q_sys、CAPEX</td></tr>
+  <tr><td class="id">V02</td><td>行走速度 / 加速度</td><td>m·s⁻¹ / m·s⁻²</td><td class="tbd">方案给定</td><td>机械 / 电气</td><td><span class="tag open">开放输入</span></td><td>循环时间、噪音</td></tr>
+  <tr><td class="id">V03</td><td>换向时间</td><td>s</td><td class="tbd">方案给定</td><td>机械</td><td><span class="tag open">开放输入</span></td><td>循环时间</td></tr>
+  <tr><td class="id">V04</td><td>顶升行程</td><td>mm</td><td>25</td><td>机械（M-2）</td><td><span class="tag oi">暂定</span></td><td>层高、密度</td></tr>
+  <tr><td class="id">V05</td><td>顶升 / 放箱动作时间</td><td>s</td><td>1</td><td>机械（M-2）</td><td><span class="tag oi">暂定</span></td><td>循环时间</td></tr>
+  <tr><td class="id">V06</td><td>定位精度（举升 / 行走）</td><td>mm</td><td>±1 / ±2</td><td>机械（M-4）</td><td><span class="tag oi">暂定</span></td><td>放箱成功率、约束门控</td></tr>
+  <tr><td class="id">V07</td><td>电池容量</td><td>Wh</td><td class="tbd">由能量法反算</td><td>电气（E-1/E-2）</td><td><span class="tag oi">待计算</span></td><td>续航、桩数、CAPEX</td></tr>
+  <tr><td class="id">V08</td><td>单机平均 / 待机功耗</td><td>W</td><td>150 / 15</td><td>电气（E-3）</td><td><span class="tag oi">暂定（预估）</span></td><td>OPEX、冷负荷</td></tr>
+  <tr><td class="id">V09</td><td>整车自重与轮压</td><td>kg / kN</td><td class="tbd">待方案</td><td>机械（M-7）</td><td><span class="tag open">开放输入</span></td><td>货架承载、成本</td></tr>
+  <tr><td class="id">V10</td><td>车身外形</td><td>mm</td><td>570 × 360</td><td>机械（M-5）</td><td><span class="tag oi">暂定</span></td><td>通道宽、密度</td></tr>
+  <tr><td class="id">V11</td><td>整机 MTBF</td><td>h</td><td>10000（电气件）</td><td>电气（E-6）</td><td><span class="tag oi">暂定</span></td><td>可用率、服务成本</td></tr>
+  <tr><td class="id">V12</td><td>单机噪音</td><td>dB(A)</td><td class="tbd">待 DFMEA / 实测</td><td>机械 + 电气（M-11/E-12）</td><td><span class="tag con">挂起</span></td><td>噪音合规（门控）</td></tr>
+  <tr><td class="id">V13</td><td>故障救援方式与时间</td><td>min</td><td>人工遥控，≤30</td><td>机械（M-12）</td><td><span class="tag oi">暂定</span></td><td>MTTR、可用率</td></tr>
+</table>
+
+<h3>3.3 硬约束登记表（C，门控用，不参与打分）</h3>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:26%"><col style="width:22%"><col style="width:22%"><col style="width:23%"></colgroup>
+  <tr><th>#</th><th>约束</th><th>限值</th><th>来源</th><th>判定方式</th></tr>
+  <tr><td class="id">C01</td><td>料箱规格（唯一且固定）</td><td>650 × 450 mm，净载 ≤50 kg，箱自重 ≈5 kg</td><td>客户（M-1 / N-7①）</td><td>方案必须覆盖，不可裁剪</td></tr>
+  <tr><td class="id">C02</td><td>运行范围</td><td>严格不出货架</td><td>客户（N-8①）</td><td>方案图纸核对</td></tr>
+  <tr><td class="id">C03</td><td>环境</td><td>常温 + 冷藏 0~+8℃，冷藏区不设分拣位</td><td>客户（N-3① / N-4②）</td><td>配置清单核对</td></tr>
+  <tr><td class="id">C04</td><td>噪音</td><td>LAeq,T ≤ 60 dB(A)；LAmax ≤ 65 dB(A)</td><td>客户（N-5① / N-6②）</td><td>验收测量（1 m、人耳高度）</td></tr>
+  <tr><td class="id">C05</td><td>稼动率</td><td>≥ 90%（充电 9.9%、维护 0.1%）</td><td>客户极限假设（S-10）</td><td>能量法校核</td></tr>
+  <tr><td class="id">C06</td><td>寿命</td><td>整机 10 年；冷藏损耗件允许降至 50%</td><td>客户 + 机械（M-8）</td><td>寿命折算表核对</td></tr>
+  <tr><td class="id">C07</td><td>认证</td><td>日本：无需认证；欧美：UL + FCC、CE（必须满足）</td><td>客户（N-9 / E-10）</td><td>认证清单核对</td></tr>
+  <tr><td class="id">C08</td><td>人机隔离</td><td>物理围栏隔离，可全速全功能运行</td><td>电气（E-5）</td><td>安全方案核对</td></tr>
+  <tr><td class="id">C09</td><td>点检</td><td>季度、约 10 min/台、按区域停机、专用点检区</td><td>客户（S-2）</td><td>可用率计算时扣除</td></tr>
+  <tr><td class="id">C10</td><td>成本口径</td><td>全包；停机损失<b>不进</b>主 TCO 口径</td><td>客户（N-1③ / N-10③）</td><td>口径表核对</td></tr>
+</table>
+
+<h2 id="flow">4 · 评估流程 Step 0–9</h2>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:22%"><col style="width:40%"><col style="width:16%"><col style="width:15%"></colgroup>
+  <tr><th>步骤</th><th>动作</th><th>输出物</th><th>责任</th><th>门控</th></tr>
+  <tr><td class="id">S0</td><td>锁定需求基线</td><td>L0 硬约束清单 + 目标值表（引用清单 v0.3 编号）</td><td>产品</td><td>G0</td></tr>
+  <tr><td class="id">S1</td><td>登记冻结变量 F</td><td>冻结登记表（含取值、来源、状态）</td><td>系统 + 产品</td><td>G0</td></tr>
+  <tr><td class="id">S2</td><td>收集候选方案与自变量 V</td><td>方案说明书 + 变量表（机械段 / 电气段）</td><td>机械 / 电气</td><td>G1</td></tr>
+  <tr><td class="id">S3</td><td>系统层能力计算</td><td>各环节能力 B_i 与系统能力 Q_sys</td><td>系统</td><td>G2</td></tr>
+  <tr><td class="id">S4</td><td><b>木桶校验</b></td><td>瓶颈排序、瓶颈位置、是否属被评对象</td><td>系统 + 产品</td><td>G2</td></tr>
+  <tr><td class="id">S5</td><td><b>最优值求解</b>（仅当瓶颈在外部）</td><td>消除瓶颈的最小参数变化 p*（含代价与可行性）</td><td>系统（+ 产品复核）</td><td>G3</td></tr>
+  <tr><td class="id">S6</td><td><b>参数更新并重评</b></td><td>新版冻结表 + 全方案重算（同一 F 下）</td><td>系统 + 产品</td><td>G2（循环）</td></tr>
+  <tr><td class="id">S7</td><td>本体 KPI 计算</td><td>KPI 矩阵（逐方案逐指标）</td><td>机械 / 电气 / 系统</td><td>G1</td></tr>
+  <tr><td class="id">S8</td><td>评分与敏感性</td><td>加权排名 + ±20% 敏感性与权重扰动</td><td>产品</td><td>G3</td></tr>
+  <tr><td class="id">S9</td><td>决策记录</td><td>结论三态 + 遗留风险 + 签署</td><td>评审会 / 用户</td><td>G4</td></tr>
+</table>
+<div class="note">
+<b>四道门控（Gate）：</b><br>
+<b>G0 基线门</b>：L0 未锁定、F 未登记 → 不允许开始计算。<br>
+<b>G1 数据门</b>：任一关键变量状态为"挂起"且直接影响门控指标（如噪音、精度）→ 允许计算但结论只能标"条件性"，不得进决策。<br>
+<b>G2 木桶门</b>：瓶颈未识别，或瓶颈在外部却未给最优值 → 排名无效，退回 S5。<br>
+<b>G3 稳定性门</b>：排名在参数 ±20% 或权重 ±10% 扰动下翻转 → 结论不得写"占优"，必须写"权衡"并说明翻转条件。<br>
+<b>G4 决策门</b>：结论三态 + 遗留风险 + 签署齐全方可归档。
+</div>
+
+<h2 id="bucket">5 · 木桶效应机制与迭代重评规则</h2>
+
+<h3>5.1 系统能力的计算口径</h3>
+<div class="formula">
+Q_sys = min( B_robot , B_lift , B_sort , B_replenish , B_charge )      ← 木桶：取最弱环节
+B_robot = N × q_single × η_avail                                     ← 车队能力
+q_single = 3600 / T_cycle                                            ← 单机搬运能力（箱/h）
+T_cycle = t_drive + n_turn × t_turn + t_lift + t_drop + t_wait         ← 单次循环时间（s）
+η_avail = 1 − η_charge − η_maint − η_fault                            ← 稼动率（C05：≥ 90%）
+B_sort  = 分拣位数 × 单工位拣选能力（人工或播种墙）                     ← 系统/仿真提供
+B_lift  = 3600 / T_lift_cycle × 提升机台数                             ← 供应商/仿真提供
+B_replenish = 补货口数 × 单口补货能力                                  ← 系统提供
+</div>
+<p class="small">说明：<b>以上为口径定义，不含任何实测结论</b>。各 B_i 的取值责任在系统工程师与仿真；产品只定义"必须用同一口径比较"。</p>
+
+<h3>5.2 瓶颈判定规则</h3>
+<table class="grid">
+  <colgroup><col style="width:10%"><col style="width:26%"><col style="width:32%"><col style="width:32%"></colgroup>
+  <tr><th>判定码</th><th>条件</th><th>含义</th><th>动作</th></tr>
+  <tr><td class="id">BN-0</td><td>argmin(B_i) = B_robot</td><td>瓶颈在机器人本体（被评对象）</td><td>正常进入 S7 评分；排名可直接用于决策</td></tr>
+  <tr><td class="id">BN-1</td><td>argmin(B_i) ≠ B_robot，且与 B_robot 差距 &lt; 5%</td><td>临界瓶颈，排名对参数扰动敏感</td><td>标注"临界"；必须做 ±20% 敏感性后再定论（G3）</td></tr>
+  <tr><td class="id">BN-2</td><td>argmin(B_i) ≠ B_robot，且差距 ≥ 5%</td><td><b>外部瓶颈</b>：当前排名为条件性结论</td><td>必须进入 S5 求 p*，改参数后重评（G2 拦截）</td></tr>
+  <tr><td class="id">BN-3</td><td>多个环节同时接近最弱值（差距 &lt; 5%）</td><td>多点瓶颈，单一参数优化无效</td><td>提出组合优化需求，交系统工程师做联合求解</td></tr>
+</table>
+<div class="note warn"><b>5% 阈值是暂定值</b>，需经系统工程师确认后固化；阈值一旦变更须版本化并重跑历史评估，否则新旧结论不可比。</div>
+
+<h3>5.3 最优值（p*）求解规则</h3>
+<p class="small">"最优值"不是最大能力，而是<b>让该环节退出瓶颈身份所需的最小参数变化</b>，即"最小代价消除瓶颈"。</p>
+<div class="formula">
+p* = min{ p ∈ 可行域 | B(p) ≥ Q_target }       其中 Q_target = 次弱环节能力（或客户需求能力，取较大者）
+可行域约束：空间、电力容量、预算上限、消防要求、寿命与噪音约束
+</div>
+<table class="grid">
+  <colgroup><col style="width:8%"><col style="width:24%"><col style="width:34%"><col style="width:34%"></colgroup>
+  <tr><th>#</th><th>规则</th><th>说明</th><th>产物</th></tr>
+  <tr><td class="id">R1</td><td>只提到"不再是最弱"，不做过度配置</td><td>避免把瓶颈环节一次性做大到远超需求，导致 CAPEX 浪费与新的不平衡</td><td>p* 值 + 对应成本增量</td></tr>
+  <tr><td class="id">R2</td><td>一次只解一个瓶颈</td><td>多瓶颈按 §5.2 BN-3 转组合优化，不由产品逐个拍板</td><td>瓶颈序列（依次消除）</td></tr>
+  <tr><td class="id">R3</td><td>若 p* 超出可行域，则回退到 L0</td><td>说明需求本身不可达（如空间不足、噪音无法满足），必须回改需求并由用户确认</td><td>需求变更请求（版本化）</td></tr>
+  <tr><td class="id">R4</td><td>最优值入 F 表并标注版本</td><td>后续所有方案必须用新 F 重算；不允许混用新旧 F 的结论</td><td>F 表 v(n+1)</td></tr>
+  <tr><td class="id">R5</td><td>重评后若排名不变 → 结论加固；若翻转 → 以翻转后为准并记录原因</td><td>这正是用户所述"按照修改后的重新评价机器人"的落地方式</td><td>评估记录（含翻转说明）</td></tr>
+</table>
+
+<h3>5.4 迭代终止条件</h3>
+<ol class="small">
+  <li>瓶颈已落在被评对象（BN-0），或</li>
+  <li>已达到客户需求能力 Q_target 且各环节余量 ≥ 5%，或</li>
+  <li>继续优化会触犯硬约束（C01–C10）或超出预算/空间上限 → 转"需求变更"流程，</li>
+  <li>迭代次数上限 3 轮，超过则升级为用户决策（防止无限调参）。</li>
+</ol>
+
+<h2 id="kpi">6 · KPI 体系与计算口径</h2>
+<p class="small">每个 KPI 必须写明：定义、计算式、单位、数据来源、责任角色、是否可验收。缺一列不得进入评估表。</p>
+
+<h3>6.1 系统级 KPI（L1）</h3>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:19%"><col style="width:9%"><col style="width:27%"><col style="width:16%"><col style="width:11%"><col style="width:11%"></colgroup>
+  <tr><th>#</th><th>KPI</th><th>单位</th><th>计算口径</th><th>数据来源</th><th>责任</th><th>可验收</th></tr>
+  <tr><td class="id">K-S01</td><td>系统供给能力 Q_sys</td><td>箱/h</td><td>min(B_robot, B_lift, B_sort, B_replenish, B_charge)</td><td>系统 + 仿真</td><td>系统</td><td>可（仿真 + 实测）</td></tr>
+  <tr><td class="id">K-S02</td><td>瓶颈位置与余量</td><td>— / %</td><td>argmin(B_i)；余量 = (Q_sys − Q_demand)/Q_demand</td><td>系统</td><td>系统</td><td>可</td></tr>
+  <tr><td class="id">K-S03</td><td>系统可用率 U_sys</td><td>%</td><td>1 − (计划停机 + 非计划停机)/日历时间；计划停机含季度点检（C09）</td><td>系统 + 电气</td><td>系统</td><td>可（需定义统计口径）</td></tr>
+  <tr><td class="id">K-S04</td><td>存储密度 ρ</td><td>箱/㎡</td><td>箱位数/占地面积；箱位数由货架模块、层数、仓库净高决定</td><td>机械 + 仿真</td><td>机械</td><td>可（方案图纸）</td></tr>
+  <tr><td class="id">K-S05</td><td>波次完成时间</td><td>min</td><td>由仿真给出，含命中率影响</td><td>仿真</td><td>系统</td><td>可（仿真）</td></tr>
+  <tr><td class="id">K-S06</td><td>分拣位占用率 / 断箱率</td><td>%</td><td>占用时间/可用时间；断箱时间/可用时间</td><td>仿真</td><td>系统</td><td>可</td></tr>
+</table>
+
+<h3>6.2 本体级 KPI（L2）</h3>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:19%"><col style="width:9%"><col style="width:27%"><col style="width:16%"><col style="width:11%"><col style="width:11%"></colgroup>
+  <tr><th>#</th><th>KPI</th><th>单位</th><th>计算口径</th><th>数据来源</th><th>责任</th><th>可验收</th></tr>
+  <tr><td class="id">K-R01</td><td>单机搬运能力 q_single</td><td>箱/h</td><td>3600 / T_cycle；<b>须绑定工况</b>（取放层高、行走距离、是否满载）</td><td>机械 + 仿真</td><td>机械</td><td>可（台架实测）</td></tr>
+  <tr><td class="id">K-R02</td><td>单次循环时间 T_cycle</td><td>s</td><td>行走 + 换向 + 顶升 + 放箱 + 等待；等待项由 WCS 策略决定（F10 挂起）</td><td>机械 + 系统</td><td>机械</td><td>可</td></tr>
+  <tr><td class="id">K-R03</td><td>定位精度（举升 / 行走）</td><td>mm</td><td>门控项：举升 ±1、行走 ±2</td><td>机械（M-4）</td><td>机械</td><td>可（实测）</td></tr>
+  <tr><td class="id">K-R04</td><td>放箱成功率</td><td>%</td><td>1 − 放箱失败次数/总放箱次数；依赖 2 mm 凹槽配合与顶部限位检测（M-14）</td><td>机械</td><td>机械</td><td>可</td></tr>
+  <tr><td class="id">K-R05</td><td>年故障次数</td><td>次/台·年</td><td>年运行小时 / MTBF（MTBF 暂 10000 h）</td><td>电气（E-6）</td><td>电气</td><td>可（保内数据）</td></tr>
+  <tr><td class="id">K-R06</td><td>MTTR / 救援时间</td><td>min</td><td>人工遥控脱困 ≤30 min（暂定）；含诊断、到现场、脱困、恢复</td><td>机械（M-12）</td><td>机械 + 服务</td><td>可</td></tr>
+  <tr><td class="id">K-R07</td><td>单箱搬运能耗</td><td>kWh/箱·次</td><td>(P_run × t_run + P_standby × t_standby) / 搬运箱数；P_run 150 W、P_standby 15 W（暂定预估）</td><td>电气（E-3）</td><td>电气</td><td>可（实测修正）</td></tr>
+  <tr><td class="id">K-R08</td><td>单机噪音 L_single</td><td>dB(A)</td><td>实测 LAeq,T（1 m、人耳高度）；门控叠加见 §6.5</td><td>机械 + 电气（DFMEA）</td><td>机械 + 电气</td><td>可（第三方见证）</td></tr>
+  <tr><td class="id">K-R09</td><td>整车寿命达成率</td><td>%</td><td>由寿命折算表核验：各部件折算寿命 ≥ 10 年要求（冷藏损耗件 ≥50%）</td><td>机械（寿命折算表）</td><td>机械</td><td>可（计算书）</td></tr>
+</table>
+
+<h3>6.3 车队与能量反算口径（由稼动率反推配置）</h3>
+<div class="formula">
+① 车数        N = ⌈ Q_demand / ( q_single × η_avail ) ⌉ × (1 + 预留率)
+② 日耗能      E_day = P_run × t_run + P_standby × t_standby        （单台，Wh/日）
+③ 有效容量    C_eff = C_batt × DoD × k_temp                        （冷藏 k_temp ≈ 0.8，E-1 暂定）
+④ 日充电次数  n_chg = E_day / C_eff
+⑤ 充电桩数    n_pile = ⌈ (N × η_charge × T_avail) / (24 h × k_pile) ⌉
+⑥ 电池寿命    Y_batt = 循环寿命 / (每年等效满循环次数) ；循环寿命目标 2000 次 @容量 ≥70%
+</div>
+<table class="grid">
+  <colgroup><col style="width:8%"><col style="width:26%"><col style="width:30%"><col style="width:36%"></colgroup>
+  <tr><th>#</th><th>已知约束</th><th>取值</th><th>说明与待确认</th></tr>
+  <tr><td class="id">E-A</td><td>稼动率上限</td><td>90%（充电 9.9%、维护 0.1%）</td><td>客户极限假设（S-10）。注意：该 0.1% 维护占比与季度点检（C09）需核对是否矛盾——季度点检每台每年 40 min ≈ 0.0076%，量级可兼容，<b>但口径需系统工程师确认</b></td></tr>
+  <tr><td class="id">E-B</td><td>电池循环寿命</td><td>2000 次（容量 ≥70%）</td><td>若按"每日 1 次等效满循环"粗算，寿命约 5.5 年 → <b>10 年内预计更换 1 次</b>；该假设须由实际循环强度修正（口径，不代表结论）</td></tr>
+  <tr><td class="id">E-C</td><td>冷藏容量保持率</td><td>80%</td><td>冷藏区充电频率上升 → 桩稼动率下降 → 桩数与车数可能同时上升</td></tr>
+  <tr><td class="id">E-D</td><td>充电桩位置</td><td>货架内、靠边缘专用库位</td><td>需同时满足消防要求（S-10 提示）；消防方案挂起（S-8）→ 该项为<b>条件性配置</b></td></tr>
+  <tr><td class="id">E-E</td><td>充电策略</td><td>随时可充 + 最低阈值强制充</td><td>策略参数（阈值 SOC）为开放输入，影响桩数与电池寿命</td></tr>
+</table>
+
+<h3>6.4 成本 KPI（成本口径以清单 v0.3 §4 为准）</h3>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:22%"><col style="width:11%"><col style="width:30%"><col style="width:30%"></colgroup>
+  <tr><th>#</th><th>KPI</th><th>单位</th><th>口径</th><th>备注</th></tr>
+  <tr><td class="id">K-C01</td><td>CAPEX（全包）</td><td>元</td><td>含货架、提升机、分拣位、补货口、充电桩、WCS、土建、实施（S-1/S-13）</td><td>不含价格，待商务</td></tr>
+  <tr><td class="id">K-C02</td><td>OPEX（年）</td><td>元/年</td><td>维护 + 备件（年涨幅 2%，E-6）+ 能耗 + 分拣人工 + 软件维保</td><td>停机损失单列，<b>不进主口径</b>（N-1③）</td></tr>
+  <tr><td class="id">K-C03</td><td>10 年 TCO（口径 A）</td><td>元/10 年</td><td>CAPEX + ΣOPEX + 扩容 − 残值（含电池更换 1 次计提）</td><td>对外唯一主口径</td></tr>
+  <tr><td class="id">K-C04</td><td>单位箱位年成本</td><td>元/箱位·年</td><td>TCO / 箱位数 / 10</td><td>密度与成本的交叉指标</td></tr>
+  <tr><td class="id">K-C05</td><td>单箱分拣成本</td><td>元/箱</td><td>(TCO − 残值) / 10 年总箱数</td><td>与人工分拣可比</td></tr>
+  <tr><td class="id">K-C06</td><td>回收期</td><td>年</td><td>CAPEX /（人工分拣年成本 − 自动化年 OPEX）</td><td>需客户人工基线</td></tr>
+</table>
+
+<h3>6.5 噪音叠加口径（多台同时运行，用于 60 dB(A) 门控）</h3>
+<div class="formula">
+非相干叠加：L_total = 10 · lg( Σ 10^(L_i / 10) )
+等声级近似：L_total = L_single + 10 · lg(n)          →  单机上限 L_single ≤ 60 − 10·lg(n)
+</div>
+<table class="grid">
+  <colgroup><col style="width:22%"><col style="width:26%"><col style="width:26%"><col style="width:26%"></colgroup>
+  <tr><th>同时运行台数 n</th><th>叠加增量 10·lg(n)</th><th>单机允许声级（满足 ≤60）</th><th>说明</th></tr>
+  <tr><td>1</td><td>0 dB</td><td>60.0 dB(A)</td><td>单台基准</td></tr>
+  <tr><td>5</td><td>≈ 7.0 dB</td><td>≈ 53.0 dB(A)</td><td rowspan="5" class="risk">此为<b>口径换算</b>，不代表可达性结论。<b>关键提示：</b>车数越多，单机噪音预算越紧；若方案需要靠"加车"提产能，噪音门控会先于产能触顶 → 必须在 L2 评估中把 n 作为噪音门控的输入变量（与 §5 木桶迭代联动）</td></tr>
+  <tr><td>10</td><td>≈ 10.0 dB</td><td>≈ 50.0 dB(A)</td></tr>
+  <tr><td>20</td><td>≈ 13.0 dB</td><td>≈ 47.0 dB(A)</td></tr>
+  <tr><td>50</td><td>≈ 17.0 dB</td><td>≈ 43.0 dB(A)</td></tr>
+  <tr><td>100</td><td>≈ 20.0 dB</td><td>≈ 40.0 dB(A)</td></tr>
+</table>
+<div class="note warn"><b>适用条件：</b>上表按"各台声级相同、非相干叠加、无遮挡"估算；实际需考虑距离衰减、货架遮挡、混响与测点位置（1 m、人耳高度，N-5①）。LAmax ≤ 65 dB(A)（N-6②）需单独按冲击声源评估。</div>
+
+<h2 id="table">7 · 评估表模板与评分方法</h2>
+
+<h3>7.1 表 1 · 评估封面（冻结清单页）</h3>
+<table class="grid">
+  <colgroup><col style="width:22%"><col style="width:26%"><col style="width:26%"><col style="width:26%"></colgroup>
+  <tr><th>字段</th><th>内容</th><th>字段</th><th>内容</th></tr>
+  <tr><td class="name">评估编号</td><td>EV-OKS4W-YYYYMMDD-序号</td><td class="name">评估对象</td><td>机器人本体（机械 / 电气 / 控制）</td></tr>
+  <tr><td class="name">方案清单</td><td>方案 A / B / C…（各自版本号）</td><td class="name">冻结表版本</td><td>F-v1 / F-v2…（最优值更新后递增）</td></tr>
+  <tr><td class="name">需求基线</td><td>引用清单 v0.3 的 C01–C10 与目标值表</td><td class="name">瓶颈判定码</td><td>BN-0 / BN-1 / BN-2 / BN-3</td></tr>
+  <tr><td class="name">数据完整度</td><td>已定 x 项 / 暂定 y 项 / 待仿真 z 项 / 挂起 w 项</td><td class="name">结论</td><td>占优 / 权衡 / 不可行</td></tr>
+</table>
+
+<h3>7.2 表 2 · 参数对比矩阵（只允许 V 有差异）</h3>
+<table class="grid">
+  <colgroup><col style="width:10%"><col style="width:20%"><col style="width:9%"><col style="width:13%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:12%"></colgroup>
+  <tr><th>编号</th><th>参数</th><th>单位</th><th>方案 A</th><th>方案 B</th><th>差值 (B−A)</th><th>数据状态</th><th>影响 KPI</th></tr>
+  <tr><td class="id">V02</td><td>行走速度</td><td>m/s</td><td>【A】</td><td>【B】</td><td>【Δ】</td><td><span class="tag oi">待填</span></td><td>K-R01</td></tr>
+  <tr><td class="id">V03</td><td>换向时间</td><td>s</td><td>【A】</td><td>【B】</td><td>【Δ】</td><td><span class="tag oi">待填</span></td><td>K-R01</td></tr>
+  <tr><td class="id">V04</td><td>顶升行程</td><td>mm</td><td>【A】</td><td>【B】</td><td>【Δ】</td><td><span class="tag oi">待填</span></td><td>K-S04</td></tr>
+  <tr><td class="id">V07</td><td>电池容量</td><td>Wh</td><td>【A】</td><td>【B】</td><td>【Δ】</td><td><span class="tag oi">待填</span></td><td>K-R07、桩数</td></tr>
+  <tr><td colspan="8" class="muted small">…按 V 表逐项展开；冻结项（F01–F10）只在表 1 出现，<b>不得在本表重复填值</b>，避免同一参数两处取值不一致。</td></tr>
+</table>
+
+<h3>7.3 表 3 · KPI 矩阵与归一化</h3>
+<div class="formula">
+正向指标（越大越好）：x' = (x − x_min) / (x_max − x_min)
+反向指标（越小越好）：x' = (x_max − x) / (x_max − x_min)
+加权总分：S = Σ ( w_i × x'_i )，Σ w_i = 1
+门控失败（触犯 C 项）的方案：<b>不参与评分</b>，直接判"不可行"
+</div>
+<table class="grid">
+  <colgroup><col style="width:8%"><col style="width:20%"><col style="width:8%"><col style="width:8%"><col style="width:11%"><col style="width:11%"><col style="width:11%"><col style="width:11%"><col style="width:12%"></colgroup>
+  <tr><th>KPI</th><th>名称</th><th>单位</th><th>方向</th><th>方案 A</th><th>方案 B</th><th>A 归一化</th><th>B 归一化</th><th>权重 w</th></tr>
+  <tr><td class="id">K-R01</td><td>单机搬运能力</td><td>箱/h</td><td>正向</td><td>【A】</td><td>【B】</td><td>x'</td><td>x'</td><td rowspan="6" class="tbd">权重待用户确认（见 7.4）</td></tr>
+  <tr><td class="id">K-R07</td><td>单箱搬运能耗</td><td>kWh/箱</td><td>反向</td><td>【A】</td><td>【B】</td><td>x'</td><td>x'</td></tr>
+  <tr><td class="id">K-R05</td><td>年故障次数</td><td>次/台·年</td><td>反向</td><td>【A】</td><td>【B】</td><td>x'</td><td>x'</td></tr>
+  <tr><td class="id">K-R06</td><td>救援时间 MTTR</td><td>min</td><td>反向</td><td>【A】</td><td>【B】</td><td>x'</td><td>x'</td></tr>
+  <tr><td class="id">K-C03</td><td>10 年 TCO</td><td>元</td><td>反向</td><td>【A】</td><td>【B】</td><td>x'</td><td>x'</td></tr>
+  <tr><td class="id">K-R08</td><td>单机噪音（相对 60 dB 余量）</td><td>dB(A)</td><td>反向</td><td>【A】</td><td>【B】</td><td>x'</td><td>x'</td></tr>
+</table>
+
+<h3>7.4 默认权重（<b>待确认，未定稿</b>）</h3>
+<table class="grid">
+  <colgroup><col style="width:26%"><col style="width:14%"><col style="width:60%"></colgroup>
+  <tr><th>KPI 组</th><th>建议权重</th><th>理由</th></tr>
+  <tr><td class="name">产能类（K-R01/K-R02）</td><td>30%</td><td>分拣场景产能即收入；但产能若为外部瓶颈（BN-2）则权重应下调，避免奖励无效产能</td></tr>
+  <tr><td class="name">成本类（K-C03/K-C04）</td><td>30%</td><td>客户为 10 年 TCO 决策；全包口径下成本项完整</td></tr>
+  <tr><td class="name">可靠性类（K-R05/K-R06）</td><td>25%</td><td>客户明确强调可靠性；MTTR 对可用率影响最大</td></tr>
+  <tr><td class="name">能耗与环境类（K-R07/K-R08）</td><td>10%</td><td>能耗进 OPEX；噪音已作为门控（不重复计分，仅取余量作区分）</td></tr>
+  <tr><td class="name">其他（K-R03/K-R04/K-R09）</td><td>5%</td><td>精度与寿命主要走门控，评分权重低</td></tr>
+  <tr><td class="name">合计</td><td>100%</td><td class="tbd">待用户确认；确认后写死并版本化，中途不得调权改结论</td></tr>
+</table>
+
+<h3>7.5 结论三态与决策记录单</h3>
+<table class="grid">
+  <colgroup><col style="width:14%"><col style="width:40%"><col style="width:46%"></colgroup>
+  <tr><th>结论</th><th>判定条件</th><th>允许的后续动作</th></tr>
+  <tr><td class="name">占优 Dominant</td><td>方案在<b>全部</b> KPI 上不劣于其他方案，且至少一项严格更优；且门控全部通过；±20% 扰动下排名不翻转</td><td>可直接推荐，进入方案评审</td></tr>
+  <tr><td class="name">权衡 Trade-off</td><td>互有优劣，或扰动下排名翻转，或瓶颈为 BN-1/BN-2</td><td>必须写明"选 A 的前提是…"，并给出翻转条件与剩余风险</td></tr>
+  <tr><td class="name">不可行 Infeasible</td><td>触犯任一 C 项（箱规、载荷、噪音、精度、寿命、认证、稼动率）</td><td>不得进入评分；反馈给方案提出方整改</td></tr>
+</table>
+<table class="grid">
+  <colgroup><col style="width:22%"><col style="width:78%"></colgroup>
+  <tr><th>决策记录单字段</th><th>要求</th></tr>
+  <tr><td class="name">评估编号 / 冻结表版本</td><td>可复现：任何人按该版本 F 表与参数可重算出同一结论</td></tr>
+  <tr><td class="name">瓶颈记录</td><td>BN 判定码 + 瓶颈环节 + 最优值 p* + 是否已更新 F 表</td></tr>
+  <tr><td class="name">结论与前提</td><td>三态之一 + 成立前提（尤其 BN-1/BN-2 的条件性结论）</td></tr>
+  <tr><td class="name">敏感性与翻转条件</td><td>哪些参数变化到什么程度会改变结论</td></tr>
+  <tr><td class="name">遗留风险与待完成项</td><td>挂起项（S-6/S-7/S-8/E-4/E-7/E-8/E-9）对结论的影响</td></tr>
+  <tr><td class="name">签署</td><td>提案方（机械/电气）、评估方（产品）、裁定方（用户/评审会）——<b>作者不自验</b></td></tr>
+</table>
+
+<h2 id="tool">8 · 数据来源与工具</h2>
+
+<h3>8.1 仿真工具需求（由系统工程师开发）</h3>
+<table class="grid">
+  <colgroup><col style="width:16%"><col style="width:44%"><col style="width:40%"></colgroup>
+  <tr><th>项目</th><th>输入</th><th>输出</th></tr>
+  <tr><td class="name">仓库几何</td><td>面积、净高、柱网、货架模块（800×600 暂定）、层数、分拣位与补货口位置、充电桩位置</td><td>箱位数、密度 ρ、机器人与提升机行走/升降距离分布</td></tr>
+  <tr><td class="name">订单模型</td><td><b>随机生成订单</b>（行数分布、SKU 命中分布、波次划分）、播种墙缓存箱数</td><td>命中率、波次订单量、拣选节拍需求</td></tr>
+  <tr><td class="name">设备模型</td><td>车速、加速度、换向时间、顶升/放箱时间、提升机能力、分拣位能力、补货口能力、车数 N</td><td>T_cycle 分布、q_single、各环节能力 B_i、Q_sys、瓶颈位置</td></tr>
+  <tr><td class="name">策略模型</td><td>充电策略（随时/阈值）、调度策略（挂起）、任务优先级</td><td>稼动率、桩占用率、等待时间</td></tr>
+  <tr><td class="name">统计要求</td><td>随机种子固定、重复次数、置信区间</td><td>均值/P95 + 置信区间；<b>评估表只用 P95 或均值须统一注明</b></td></tr>
+</table>
+<div class="note"><b>仿真工具的定位：</b>它产出 <b>F 表与 KPI 的取值</b>，不产出决策。决策由 §7 的评分与 §5 的木桶迭代共同产生。工具未上线前，评估表允许带空值运行，但结论只能标"条件性"。</div>
+
+<h3>8.2 寿命折算表模板（用户 M-2 明确要求）</h3>
+<div class="formula">
+部件所需寿命 N_req = (年动作次数 × 设计寿命年数 × 安全系数) / 降额系数 k_env
+整机要求 10 年；冷藏环境损耗件 k_env = 0.5（M-8）；其余件 k_env = 1.0
+</div>
+<table class="grid">
+  <colgroup><col style="width:6%"><col style="width:20%"><col style="width:12%"><col style="width:12%"><col style="width:14%"><col style="width:12%"><col style="width:12%"><col style="width:12%"></colgroup>
+  <tr><th>#</th><th>部件 / 机构</th><th>动作频次</th><th>折算寿命需求</th><th>供应商额定寿命</th><th>余量</th><th>维护周期</th><th>判定</th></tr>
+  <tr><td class="id">L01</td><td>顶升机构（凸轮）</td><td>【次/年】</td><td>【次】</td><td>【次】</td><td>【%】</td><td>1 年（M-2 暂定）</td><td>通过/不通过</td></tr>
+  <tr><td class="id">L02</td><td>换向机构</td><td>【次/年】</td><td>【次】</td><td>【次】</td><td>【%】</td><td>【】</td><td>—</td></tr>
+  <tr><td class="id">L03</td><td>行走轮 / 轴承</td><td>【次/年】</td><td>【次】</td><td>【次】</td><td>【%】</td><td>【】</td><td>—</td></tr>
+  <tr><td class="id">L04</td><td>电池</td><td>【循环/年】</td><td>2000 次 @≥70%</td><td>【】</td><td>【%】</td><td>更换制</td><td>—</td></tr>
+  <tr><td class="id">L05</td><td>巡线传感器 / 限位开关</td><td>【次/年】</td><td>【次】</td><td>【次】</td><td>【%】</td><td>【】</td><td>—</td></tr>
+  <tr><td colspan="8" class="muted small">注：本表为模板，需机械工程师按方案逐项填写；<b>产品只定义折算口径，不填技术数值</b>。冷藏区部件须在"判定"列注明是否按 50% 降额核算。</td></tr>
+</table>
+
+<h3>8.3 其他工具与接口</h3>
+<table class="grid">
+  <colgroup><col style="width:18%"><col style="width:44%"><col style="width:18%"><col style="width:20%"></colgroup>
+  <tr><th>工具</th><th>用途</th><th>责任</th><th>状态</th></tr>
+  <tr><td class="name">TCO 模型</td><td>口径 A（停机损失不进主口径，N-1③）；备件年涨幅 2%（E-6）；电池 10 年内计提更换</td><td>产品 + 商务</td><td><span class="tag oi">框架已定，数值待填</span></td></tr>
+  <tr><td class="name">DFMEA</td><td>失效模式与噪音声源评估（M-9/M-11/E-12），详细设计阶段输出</td><td>机械 + 电气</td><td><span class="tag con">挂起（详细设计）</span></td></tr>
+  <tr><td class="name">寿命折算表</td><td>§8.2 模板</td><td>机械</td><td><span class="tag oi">模板已备</span></td></tr>
+  <tr><td class="name">噪音测试方案</td><td>按清单 v0.3 §5 的验收条款（1 m、人耳高度、LAeq 与 LAmax）</td><td>电气 + 第三方</td><td><span class="tag oi">条款已定，执行待排</span></td></tr>
+</table>
+
+<h2 id="resp">9 · 责任矩阵与数据状态标签</h2>
+<table class="grid">
+  <colgroup><col style="width:20%"><col style="width:46%"><col style="width:34%"></colgroup>
+  <tr><th>角色</th><th>在评估中的职责</th><th>不得越界</th></tr>
+  <tr><td class="name">产品（本角色）</td><td>维护 L0 基线与本架构、汇总评分工、出结论提案、记录决策单</td><td>不填技术参数、不做结构或电气方案、不裁定权重</td></tr>
+  <tr><td class="name">系统工程师</td><td>F 表取值、B_i 计算、木桶判定、p* 求解、仿真工具</td><td>不改 L0 硬约束</td></tr>
+  <tr><td class="name">机械工程师</td><td>V 表机械段、寿命折算、DFMEA、精度与结构可达性</td><td>不改系统配置与成本口径</td></tr>
+  <tr><td class="name">电气工程师</td><td>V 表电气段、能量与充电反算、MTBF、认证与安全方案</td><td>同上</td></tr>
+  <tr><td class="name">用户 / 评审会</td><td>裁定权重、阈值、结论；批准需求变更</td><td>—</td></tr>
+</table>
+<table class="grid">
+  <colgroup><col style="width:16%"><col style="width:44%"><col style="width:40%"></colgroup>
+  <tr><th>状态标签</th><th>含义</th><th>使用限制</th></tr>
+  <tr><td><span class="tag">已定</span></td><td>客户书面确认或法规规定</td><td>可直接用于对外文件</td></tr>
+  <tr><td><span class="tag oi">暂定</span></td><td>主管/工程师主观目标或粗估</td><td><b>不得写成"客户已确认"</b>；对外须标注"暂定/待仿真"</td></tr>
+  <tr><td><span class="tag oi">待仿真</span></td><td>需仿真工具或现场数据才能定值</td><td>可带空值运行，结论标"条件性"</td></tr>
+  <tr><td><span class="tag open">开放输入</span></td><td>本轮不取值，后续方案评估时再定</td><td>不得用行业经验值顶替</td></tr>
+  <tr><td><span class="tag con">挂起</span></td><td>本轮明确不做，记入待完成项</td><td>须在决策单"遗留风险"中列明</td></tr>
+</table>
+
+<h2 id="demo">10 · 流程演算示意（仅演示步骤，数值为占位）</h2>
+<div class="note stop"><b>本节的数字全部是流程占位示例，不来自任何方案，也不构成参数承诺或结论。</b>目的是让三工种看到"木桶迭代如何改变排名"，以便评审本架构的逻辑是否成立。</div>
+<table class="grid">
+  <colgroup><col style="width:8%"><col style="width:26%"><col style="width:32%"><col style="width:34%"></colgroup>
+  <tr><th>步骤</th><th>动作</th><th>占位算例</th><th>结果与判断</th></tr>
+  <tr><td class="id">S0</td><td>锁定 L0</td><td>料箱 650×450、净载 50 kg、60 dB(A)、稼动 90%</td><td>基线锁定</td></tr>
+  <tr><td class="id">S1</td><td>冻结 F</td><td>提升机 120 箱/h；分拣位 8 个 × 25 箱/h = 200 箱/h；补货口 1 个</td><td>F 表 v1</td></tr>
+  <tr><td class="id">S2–S3</td><td>算车队能力</td><td>方案 A：q_single 30、N 12；方案 B：q_single 35、N 12</td><td>B_A = 12×30×0.9 = 324；B_B = 12×35×0.9 = 378</td></tr>
+  <tr><td class="id">S4</td><td>木桶校验</td><td>Q_sys = min(324 或 378, 120, 200, 补货)</td><td><b>瓶颈 = 提升机 120</b>，远低于机器人 → <b>BN-2</b>，排名无效</td></tr>
+  <tr><td class="id">S5</td><td>求 p*</td><td>次弱环节 = 分拣位 200；需 B_lift ≥ 200</td><td>p* = 提升机需 ≥200 箱/h（加台或改型），代价待系统报价</td></tr>
+  <tr><td class="id">S6</td><td>更新 F 并重评</td><td>F 表 v2：提升机 200 箱/h</td><td>Q_sys = min(324/378, 200, 200) → 瓶颈转为机器人（方案 A 时 BN-0）</td></tr>
+  <tr><td class="id">S8</td><td>评分</td><td>方案 B 单机能力高但成本与能耗高</td><td>结论：<b>权衡</b>（B 胜产能、A 胜 TCO），需权重裁定</td></tr>
+  <tr><td class="id">—</td><td>反例对照</td><td>若跳过 S4/S5 直接比 A/B</td><td>会得出"B 比 A 好 17%"的假结论——实际系统只跑到 200 箱/h，两台都是浪费</td></tr>
+</table>
+<div class="note ok"><b>该示意要说明的一件事：</b>控制变量法只能保证"比较公平"，<b>不能保证"比较有意义"</b>。意义由木桶校验提供——这就是为什么 §4 把控 S4/S5/S6 设为强制门控（G2）。</div>
+
+<h2 id="next">11 · 版本计划与待完成项</h2>
+<table class="grid">
+  <colgroup><col style="width:9%"><col style="width:38%"><col style="width:29%"><col style="width:24%"></colgroup>
+  <tr><th>版本</th><th>内容</th><th>触发条件</th><th>责任人 / 状态</th></tr>
+  <tr><td class="name">v0.1</td><td>评估架构首版：四层结构、变量体系、Step 0–9、木桶迭代规则、KPI 与表模板（本文件）</td><td>用户提出评估架构需求</td><td>产品经理 / 待确认</td></tr>
+  <tr><td class="name">v0.2</td><td>固化瓶颈阈值（当前 5% 为暂定）、确认默认权重、纳入仿真工具输出字段</td><td>系统/机械/电气评审意见回收</td><td>产品 + 三工种 / 待启动</td></tr>
+  <tr><td class="name">v0.3</td><td>接入首次真实评估（F 表 v1 填值），产出 EV 记录单</td><td>仿真工具首版可用 + 仓库几何数据到位</td><td>系统 + 产品 / 待启动</td></tr>
+  <tr><td class="name">v1.0</td><td>随《产品需求表》定稿，作为验收与方案变更的评价依据（三语版）</td><td>需求表 v1.0 发布</td><td>产品经理 / 待启动</td></tr>
+</table>
+
+<h3>11.1 待完成项（挂起与缺口）</h3>
+<table class="grid">
+  <colgroup><col style="width:7%"><col style="width:32%"><col style="width:16%"><col style="width:22%"><col style="width:23%"></colgroup>
+  <tr><th>#</th><th>待完成项</th><th>责任</th><th>阻塞什么</th><th>状态</th></tr>
+  <tr><td class="id">T-01</td><td>仿真工具（随机订单生成 + 仓库几何 → 单机能力与各环节能力）</td><td>系统工程师</td><td>F01/F04/F09、K-S01~K-S06 全部</td><td class="tbd">未开始（用户已要求）</td></tr>
+  <tr><td class="id">T-02</td><td>寿命折算表：按方案逐部件填充</td><td>机械工程师</td><td>K-R09、TCO 中大修与备件</td><td class="tbd">模板已备，待填</td></tr>
+  <tr><td class="id">T-03</td><td>仓库存量数据：面积、净高、柱网、分拣区可用长度（松本清项目需调研）</td><td>产品 + 客户</td><td>F03/F08、密度与箱位数</td><td class="tbd">待调研（B-1/B-2）</td></tr>
+  <tr><td class="id">T-04</td><td>现有项目现场运行数据（单机能力、故障率、点检工时）</td><td>服务 + 系统</td><td>q_single、MTBF 校准</td><td class="tbd">待收集（S-4）</td></tr>
+  <tr><td class="id">T-05</td><td>默认权重与瓶颈阈值（5%）确认</td><td>用户</td><td>评分与结论效力</td><td class="tbd">待确认</td></tr>
+  <tr><td class="id">T-06</td><td>噪音声源量级与单机目标值（受台数约束，见 §6.5）</td><td>机械 + 电气（DFMEA）</td><td>60/65 dB(A) 门控能否通过</td><td class="tbd">挂起至详细设计</td></tr>
+  <tr><td class="id">T-07</td><td>WCS 调度策略（影响 t_wait 与车队效率）</td><td>系统</td><td>K-R02 等待项</td><td class="tbd">挂起（S-6）</td></tr>
+  <tr><td class="id">T-08</td><td>消防对货架内充电位的约束</td><td>系统</td><td>E-D 充电桩布置可行性</td><td class="tbd">挂起（S-8）</td></tr>
+</table>
+<div class="note">
+<b>本架构如何使用：</b>下一轮拿到系统/机械/电气方案后，直接按 §7 的三张表填写，并强制走 S0–S9。若评估中出现"排名看起来很好但系统跑不满"的情况，说明 G2 门控被跳过，应退回 S4。本架构不替代工程判断，只负责让判断<b>可复现、可追责、可比</b>。
+</div>
+
+<div class="foot">
+OKS-4W · 产品方案评估架构 v0.1 · 2026-12-19 · 产品经理（硬件产品方向）· 状态：待用户确认 · 归档路径 deliverables/product/OKS-4W/2026-12-19/（GitHub 归档待仓库授权）<br>
+本文件只定义评估方法与表结构：不含价格、不含结构/电气方案、不含方案结论；§10 全部数值为流程占位示例。
+</div>
+</div>
+</div>
+</body>
+</html>

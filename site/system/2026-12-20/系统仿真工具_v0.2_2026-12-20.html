@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OKS-robot System Simulator v0.2</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#f1f3f6; --card:#fff; --line:#d7dde6; --line-soft:#e6eaf0;
+    --ink:#1b2430; --muted:#5d6b7d; --muted2:#7c8898;
+    --accent:#1f5fd0; --accent-soft:#e8effb;
+    --ok:#0b7a4b; --ok-soft:#e6f5ee;
+    --warn:#b54708; --warn-soft:#fdf1e3;
+    --bad:#b42318; --bad-soft:#fdeceb;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);
+    font:14px/1.5 system-ui,-apple-system,"Segoe UI","Noto Sans SC","Hiragino Sans","Yu Gothic",sans-serif}
+  .app-head{background:var(--card);border-bottom:1px solid var(--line);padding:16px 24px;
+    display:flex;gap:20px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+  .kicker{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+  h1{font-size:22px;margin:0 0 3px;font-weight:650;letter-spacing:-.01em}
+  h1 .ver{font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);
+    border:1px solid #c7d8f5;border-radius:5px;padding:2px 7px;vertical-align:middle;margin-left:8px}
+  .sub{font-size:12.5px;color:var(--muted);max-width:820px}
+  .head-r{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  .lang{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .lang button{border:none;background:#fff;font:inherit;font-size:12.5px;padding:6px 12px;cursor:pointer;color:var(--muted);
+    border-right:1px solid var(--line-soft)}
+  .lang button:last-child{border-right:none}
+  .lang button.on{background:var(--accent);color:#fff;font-weight:600}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .badge{font-size:10.5px;font-weight:600;border-radius:999px;padding:2px 9px;border:1px solid}
+  .badge.b1{color:var(--accent);background:var(--accent-soft);border-color:#c7d8f5}
+  .badge.b2{color:var(--warn);background:var(--warn-soft);border-color:#f0d3ae}
+  .notice{background:#fffdf6;border-bottom:1px solid #ece2c9;padding:9px 24px;font-size:12px;color:#6b5b2e}
+  .strip{display:grid;background:var(--card);border-bottom:1px solid var(--line)}
+  .strip .cell{padding:11px 20px;border-right:1px solid var(--line-soft)}
+  .strip .cell:last-child{border-right:none}
+  .strip .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .strip .v{font-size:19px;font-weight:660;margin-top:2px;font-variant-numeric:tabular-nums}
+  .strip .s{font-size:11px;color:var(--muted)}
+  .v.ok{color:var(--ok)} .v.bad{color:var(--bad)} .v.warn{color:var(--warn)}
+  .layout{display:grid;grid-template-columns:minmax(460px,.95fr) minmax(520px,1.05fr);gap:14px;padding:14px 20px 6px;align-items:start}
+  @media (max-width:1200px){.layout{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:12px;overflow:hidden}
+  .card-h{padding:10px 14px;border-bottom:1px solid var(--line-soft);display:flex;justify-content:space-between;
+    align-items:center;gap:10px;background:#fbfcfd;flex-wrap:wrap}
+  .card-h h2{font-size:14px;margin:0;font-weight:640}
+  .card-h .hint{font-size:11px;color:var(--muted)}
+  .card-b{padding:12px 14px}
+  button.btn{font:inherit;font-size:12px;padding:5px 10px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+  button.btn:hover{background:#f4f7fa;border-color:#c3ccd9}
+  button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.btn.primary:hover{background:#1a51b4}
+  button.btn:disabled{opacity:.45;cursor:not-allowed}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:9px 14px;border-bottom:1px solid var(--line-soft);background:#fbfcfd;align-items:center}
+  .grp{border-top:1px solid var(--line-soft)}
+  .grp:first-child{border-top:none}
+  .grp-h{padding:7px 14px;background:#f7f9fb;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .grp-h .t{font-size:12px;font-weight:650}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+  .seg button{border:none;background:#fff;font:inherit;font-size:11px;padding:3px 9px;cursor:pointer;color:var(--muted)}
+  .seg button.on{background:#e8effb;color:var(--accent);font-weight:650}
+  .grid-head,.frow{display:grid;gap:6px;align-items:center;padding:4px 14px}
+  .grid-head{padding-top:5px;padding-bottom:4px;font-size:10.5px;color:var(--muted)}
+  .frow:hover{background:#fafbfd}
+  .flabel .en{font-size:12px;line-height:1.25}
+  .flabel .u{font-size:10.5px;color:var(--muted2);margin-left:5px}
+  .fstat .chip{font-size:9px;padding:0 5px;line-height:15px}
+  .chip{display:inline-block;font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;border:1px solid;white-space:nowrap}
+  .chip.tbd{color:var(--warn);background:var(--warn-soft);border-color:#f0d3ae}
+  .chip.def{color:var(--muted);background:#f2f5f8;border-color:var(--line)}
+  .chip.ok{color:var(--ok);background:var(--ok-soft);border-color:#bfe3d1}
+  .chip.bad{color:var(--bad);background:var(--bad-soft);border-color:#f3c9c5}
+  .chip.na{color:#5b4b8a;background:#f0ebfa;border-color:#d8cff0}
+  input.num{width:100%;font:inherit;font-size:12px;padding:4px 5px;border:1px solid var(--line);border-radius:5px;
+    background:#fff;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;min-width:0}
+  input.num:focus{outline:2px solid #bcd2f4;outline-offset:-1px;border-color:var(--accent)}
+  input.num:disabled{background:#f3f5f8;color:#7d8797;cursor:not-allowed;border-style:dashed}
+  input.num.err{border-color:var(--bad);background:var(--bad-soft)}
+  .scheme-head{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .scheme-head input{width:100%;font:inherit;font-size:11px;text-align:center;border:1px dashed var(--line);
+    border-radius:4px;padding:1px 2px;background:#fff;color:var(--ink);min-width:0}
+  .scheme-head .x{border:none;background:none;color:var(--muted2);font-size:11px;cursor:pointer;padding:0;line-height:1}
+  .scheme-head .x:hover{color:var(--bad)}
+  .locked{position:relative}
+  .locked::after{content:"🔒";position:absolute;right:2px;top:0;font-size:8px;opacity:.55}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px}
+  .kpi{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fcfdfe;border-left:3px solid var(--accent)}
+  .kpi .top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .kpi .tag{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+  .kpi .big{font-size:25px;font-weight:680;line-height:1.15;margin-top:3px;font-variant-numeric:tabular-nums}
+  .kpi .big small{font-size:12px;font-weight:500;color:var(--muted);margin-left:3px}
+  .kpi .sub2{font-size:11px;color:var(--muted);margin-top:2px}
+  .kpi .bot{margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);font-size:11.5px}
+  .ebb{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+  .ebb .l{color:var(--muted)} .ebb .r{font-variant-numeric:tabular-nums;font-weight:600}
+  .warnbox{margin:0 0 10px;border:1px solid #f0c9b8;background:var(--warn-soft);border-radius:7px;padding:9px 11px;font-size:12px;color:#7a3c07}
+  .warnbox .ttl{font-weight:700;margin-bottom:2px}
+  .warnbox.bad{border-color:#f0c0bb;background:var(--bad-soft);color:#7a1c14}
+  .warnbox ul{margin:5px 0 0 16px;padding:0}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{padding:5px 7px;border-bottom:1px solid var(--line-soft);text-align:right;font-variant-numeric:tabular-nums;vertical-align:middle}
+  th:first-child,td:first-child{text-align:left;font-variant-numeric:normal}
+  th{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;background:#fbfcfd;text-align:center}
+  th:first-child{text-align:left}
+  .bar{height:5px;border-radius:3px;background:#e9edf3;overflow:hidden;min-width:40px;margin-top:3px}
+  .bar>i{display:block;height:100%;background:var(--accent)}
+  .bar>i.over{background:var(--bad)}
+  .chart-t{font-size:12px;font-weight:640;margin:2px 0 6px}
+  .chartwrap{position:relative;height:225px}
+  .legend-note{font-size:10.5px;color:var(--muted);margin-top:3px}
+  .wide{padding:2px 20px 24px}
+  .doc{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:15px 17px;margin-bottom:12px}
+  .doc h2{font-size:15px;margin:0 0 6px;font-weight:650}
+  .doc h3{font-size:12.5px;margin:14px 0 5px;color:#2a3644}
+  .doc p,.doc li{font-size:12.5px;color:#2f3b4a}
+  .doc ul,.doc ol{margin:4px 0 0 18px;padding:0}
+  .doc li{margin:2px 0}
+  pre.f{background:#f7f9fb;border:1px solid var(--line-soft);border-left:3px solid var(--accent);border-radius:5px;
+    padding:9px 11px;overflow-x:auto;font-size:12px;line-height:1.55;margin:5px 0 9px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#22303f}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+  @media (max-width:1000px){.grid2{grid-template-columns:1fr}}
+  .foot{padding:0 20px 26px;font-size:11px;color:var(--muted)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+
+<header class="app-head">
+  <div class="head-l">
+    <div class="kicker" id="kicker">System-level capacity model</div>
+    <h1><span data-i18n="appTitle">OKS-robot System Simulator</span><span class="ver">v0.2</span></h1>
+    <div class="sub" id="sub"></div>
+    <div class="badges" style="justify-content:flex-start;margin-top:7px">
+      <span class="badge b1" id="badgeVer"></span>
+      <span class="badge b2" id="badgeTbd"></span>
+    </div>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="zh">中文</button>
+    <button type="button" data-lang="en">English</button>
+    <button type="button" data-lang="ja">日本語</button>
+  </div>
+</header>
+
+<div class="notice" id="notice"></div>
+<div class="strip" id="strip"></div>
+
+<div class="layout">
+  <section class="card" id="inputsCard">
+    <div class="card-h">
+      <h2 id="inputsTitle"></h2>
+      <span class="hint" id="inputsHint"></span>
+    </div>
+    <div class="toolbar" id="toolbar"></div>
+    <div id="formHost"></div>
+  </section>
+
+  <div id="resultsCol">
+    <div id="warnHost"></div>
+    <section class="card">
+      <div class="card-h"><h2 id="resTitle"></h2><span class="hint" id="resHint"></span></div>
+      <div class="card-b"><div class="kpis" id="kpiHost"></div></div>
+    </section>
+    <section class="card">
+      <div class="card-h"><h2 id="chartTitle"></h2><span class="hint" id="chartHint"></span></div>
+      <div class="card-b">
+        <div class="chart-t" id="tCap"></div>
+        <div class="chartwrap"><canvas id="chartCap"></canvas></div>
+        <div style="height:12px"></div>
+        <div class="chart-t" id="tUtil"></div>
+        <div class="chartwrap"><canvas id="chartUtil"></canvas></div>
+        <div style="height:12px"></div>
+        <div class="chart-t" id="tSens"></div>
+        <div class="chartwrap"><canvas id="chartSens"></canvas></div>
+        <div class="legend-note" id="chartNote"></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-h"><h2 id="elemTitle"></h2><span class="hint" id="elemHint"></span></div>
+      <div class="card-b" style="padding:0"><div id="elemHost"></div></div>
+    </section>
+    <section class="card">
+      <div class="card-h"><h2 id="metricTitle"></h2><span class="hint" id="metricHint"></span></div>
+      <div class="card-b" style="padding:0"><div id="metricHost"></div></div>
+    </section>
+  </div>
+</div>
+
+<div class="wide">
+  <div class="doc" id="modelDoc"></div>
+</div>
+<div class="foot" id="foot"></div>
+
+<script id="sim-core">
+(function (global) {
+  'use strict';
+  var G = 9.81;
+
+  /* ---------------- i18n ---------------- */
+  var DICT = {
+    kicker:        ['System-level capacity model · v0.2', '系统级产能模型 · v0.2', 'システム能力モデル · v0.2'],
+    appTitle:      ['OKS-robot System Simulator', 'OKS-robot 系统仿真工具', 'OKS-robot システムシミュレータ'],
+    sub:           ['Four-way OKS-robot cold-chain warehouse — analytical throughput, bottleneck and cost model with N-scheme comparison.',
+                    'OKS-robot 冷链仓储系统 — 多方案并排的产能、瓶颈与成本解析模型。',
+                    'OKS-robot 冷鏈倉庫 — 複数案を並べて比較する処理能力・ボトルネック・コスト解析モデル。'],
+    badgeTbd:      ['Inputs provisional / to be confirmed', '输入为暂定值，待确认', '入力は暫定値・要確認'],
+    notice:        ['All inputs are provisional placeholders derived from the PM baseline. Nothing here is customer-confirmed. Modules set to “Universal” are shared by all schemes; “Compare” modules are edited per scheme.',
+                    '全部输入为 PM 基线的占位值，不代表客户已确认。“通用”模块的所有方案共用同一组参数；“对比”模块按方案分别编辑。',
+                    '入力はすべて PM 基線の仮値であり、顧客確認済みではありません。「共通」モジュールは全案で共用し、「比較」モジュールは案ごとに編集します。'],
+    inputsTitle:   ['Inputs', '输入参数', '入力パラメータ'],
+    inputsHint:    ['One column per scheme · changes recalculate immediately', '每个方案一列 · 修改后立即重算', '案ごとに1列 · 変更は即時再計算'],
+    addScheme:     ['Add scheme', '新增方案', '案を追加'],
+    reset:         ['Reset defaults', '恢复默认值', '初期値に戻す'],
+    export:        ['Export JSON', '导出 JSON', 'JSON 書き出し'],
+    delScheme:     ['Delete', '删除', '削除'],
+    modeUni:       ['Universal', '通用', '共通'],
+    modeCmp:       ['Compare', '对比', '比較'],
+    confirmUni:    ['Switching to Universal makes every other scheme reference the first scheme for this module; differences in the other columns will be overwritten. Continue?',
+                    '切换为“通用”后，本模块其他方案将引用第一方案，其他列的差异会被覆盖。是否继续？',
+                    '「共通」に切り替えると、このモジュールの他の案は第1案を参照し、他の列の差異は上書きされます。続行しますか？'],
+    refFirst:      ['References the first scheme', '引用第一方案', '第1案を参照'],
+    minOne:        ['At least one scheme must remain.', '至少保留一个方案。', '案は最低1つ必要です。'],
+    resTitle:      ['System result', '系统结果', 'システム結果'],
+    resHint:       ['Q_sys = min(robot, elevator, station, port, charger)', 'Q_sys = min(机器人, 提升机, 分拣位, 补货口, 充电)', 'Q_sys = min(ロボット, エレベータ, 仕分け, 補充口, 充電)'],
+    chartTitle:    ['Capacity analysis', '能力分析', '能力分析'],
+    chartHint:     ['totes/h at the design point', '设计工况下的箱/小时', '設計点の箱/時'],
+    stripDemand:   ['Design demand', '设计需求', '設計需要'],
+    stripSchemes:  ['Schemes', '方案数', '案の数'],
+    stripHeadroom: ['Headroom range', '余量区间', '余裕の範囲'],
+    stripBottle:   ['Bottlenecks', '瓶颈', 'ボトルネック'],
+    kpiDemand:     ['Design demand', '设计需求', '設計需要'],
+    kpiUtil:       ['Bottleneck utilisation', '瓶颈利用率', 'ボトルネック稼働率'],
+    kpiRobots:     ['Robots needed / installed', '所需车数 / 装机', '必要台数 / 設置'],
+    kpiChargers:   ['Chargers needed / installed', '所需充电桩 / 装机', '必要充電器 / 設置'],
+    kpiEnergy:     ['Energy per tote', '单箱能耗', '箱当たりエネルギー'],
+    kpiCost:       ['Unit cost per tote', '单箱成本', '箱当たりコスト'],
+    kpiMargin:     ['Marginal gain of +1 robot', '再加 1 台车边际收益', '1台追加の限界効果'],
+    statusPass:    ['Meets demand', '满足需求', '需要を満たす'],
+    statusFail:    ['Below demand', '不满足需求', '需要に不足'],
+    statusOver:    ['Oversized', '富余过大', '過剰'],
+    bottleneck:    ['Bottleneck', '瓶颈', 'ボトルネック'],
+    warnNotRobotT: ['Bottleneck is not the robot fleet', '瓶颈不是机器人', 'ボトルネックはロボットではない'],
+    warnNotRobotB: ['Robot productivity ranking is invalid for this scheme: adding robots will not raise Q_sys. Remove the bottleneck first. Marginal gain of one extra robot: {v}.',
+                    '本方案的机器人排名无效：增加车辆不会提升系统产能。须先消除该瓶颈。再加 1 台车的边际收益：{v}。',
+                    'この案のロボット順位は無効です：台数を増やしても能力は上がりません。まずボトルネックを解消してください。1台追加の限界効果：{v}。'],
+    warnFailT:     ['Scheme cannot meet the design demand', '方案不满足设计需求', '案は設計需要を満たさない'],
+    warnFailB:     ['Q_sys = {q} totes/h is below the design demand {d} totes/h (shortfall {s}). The binding element “{e}” is at {u} utilisation, which is physically impossible (>100 %).',
+                    '系统产能 {q} 箱/h 低于设计需求 {d} 箱/h（缺口 {s}）。瓶颈“{e}”利用率 {u}，超过 100%，物理上不可行。',
+                    'システム能力 {q} 箱/h は設計需要 {d} 箱/h を下回ります（不足 {s}）。ボトルネック「{e}」の稼働率 {u} は 100% を超え、実現不可能です。'],
+    checkTitle:    ['Input consistency check', '输入一致性检查', '入力整合性チェック'],
+    checkLiftH:    ['Elevator travel height is smaller than the rack height (levels × level pitch = {v} m).', '提升机行程小于货架总高（层数 × 层高 = {v} m）。', 'エレベータのストロークがラック高さ（段数×ピッチ = {v} m）より小さい。'],
+    checkAisle:    ['Aisle length is smaller than the total cross-aisle span — geometry is inconsistent.', '巷道长度小于总巷道跨度，几何参数不一致。', '通路長が全通路幅より小さく、形状が矛盾しています。'],
+    checkAvail:    ['Combined availability below 60 %; capacity is dominated by availability, not mechanics.', '综合可用度低于 60%，产能主要受可用度约束。', '総合稼働率が60%未満。能力は機構ではなく稼働率で決まります。'],
+    checkCharger:  ['Fewer chargers than robots with on-board charging — charging duty strongly reduces fleet availability.', '充电桩少于机器人数量且为车载充电，充电占时会显著降低车队可用度。', '充電器がロボット台数より少なく、稼働率が大きく低下します。'],
+    elemTitle:     ['Element detail', '环节明细', '要素明細'],
+    elemHint:      ['capacity / utilisation per scheme', '各方案的产能与利用率', '案ごとの能力と稼働率'],
+    colElement:    ['Element', '环节', '要素'],
+    metricTitle:   ['Scheme comparison', '方案对比', '案の比較'],
+    metricHint:    ['all schemes side by side', '全部方案并排', '全案を並記'],
+    tCap:          ['Element capacity vs design demand', '各环节产能与设计需求', '要素別能力と設計需要'],
+    tUtil:         ['Utilisation of each element', '各环节利用率', '各要素の稼働率'],
+    tSens:         ['Q_sys vs number of robots', '产能与车数敏感度', '能力と台数の感度'],
+    axTotes:       ['totes / h', '箱 / 小时', '箱 / 時'],
+    axUtil:        ['% of design demand', '占设计需求的百分比', '設計需要に対する割合'],
+    axRobots:      ['Robots installed', '装机台数', '設置台数'],
+    demand:        ['Design demand', '设计需求', '設計需要'],
+    chartNote:     ['Bars are element capacity, grouped by scheme; the lowest bar sets Q_sys. In the utilisation chart the dashed line marks 100 % of the design demand. Legend entries are the scheme names.',
+                    '柱为各环节产能，按方案分组，最低者决定 Q_sys；利用率图中的虚线为设计需求的 100%。图例为方案名。',
+                    '棒は各要素の能力を案ごとに表示。最小の棒が Q_sys を決めます。稼働率図の破線は設計需要の 100% です。凡例は案の名前です。'],
+    modelTitle:    ['Model definition', '模型定义', 'モデル定義'],
+    modelText:     ['Analytical, deterministic, steady-state model. v0.2 is not a discrete-event simulation: no queueing, no stochastic task mix, no WCS scheduling logic. Every element is sized on an average cycle and the system capacity is the minimum over all elements.',
+                    '解析式（确定性、稳态）模型。v0.2 不是离散事件仿真：不考虑排队、任务随机分布与 WCS 调度逻辑。各环节按平均作业周期计算，系统产能取所有环节最小值。',
+                    '解析的（決定論・定常）モデル。v0.2 は離散事象シミュレーションではありません。待ち行列・タスク分布・WCS スケジューリングは未考慮。各要素の平均サイクルから算出し、システム能力は全要素の最小値。'],
+    f1:            ['1 · Robot cycle time', '1 · 机器人作业周期', '1 · ロボットサイクルタイム'],
+    f2:            ['2 · Other elements', '2 · 其他环节', '2 · その他の要素'],
+    f3:            ['3 · Energy and charging', '3 · 能耗与充电', '3 · エネルギーと充電'],
+    f4:            ['4 · Cost', '4 · 成本', '4 · コスト'],
+    assumpT:       ['Assumptions', '模型假设', '前提条件'],
+    boundT:        ['Boundary and known limitations', '适用边界与已知限制', '適用範囲と既知の制約'],
+    a1:            ['Single-deep, single-load tote shuttle; one tote per task; storage and retrieval cycles are assumed equal.',
+                    '单深位、单载具料箱机器人；一箱一次任务；存取周期按相同处理。',
+                    'シングルディープ・単載トート。1タスク1箱。入庫・出庫は同一サイクルとして扱う。'],
+    a2:            ['Random-storage average travel; no ABC zoning, batching or pre-positioning.',
+                    '按随机存储取平均行程；不考虑 ABC 分区、任务合并与预定位。',
+                    'ランダム保管の平均走行。ABC ゾーニング・バッチ処理・事前待機は考慮しない。'],
+    a3:            ['Every task is counted against elevator, station, port and charger capacity (worst case).',
+                    '每个任务都计入提升机、分拣位、补货口与充电能力（最坏情况）。',
+                    '全タスクをエレベータ・仕分け・補充口・充電の能力に計上（最悪条件）。'],
+    a4:            ['Elevator cycle uses a constant-speed profile; acceleration, dwell and level-to-level transfers are ignored.',
+                    '提升机按匀速计算；忽略加减速、停靠与层间转运。',
+                    'エレベータは等速計算。加减速・停止・層間搬送は無視。'],
+    a5:            ['Charging is sequential per robot; contention is modelled by a duty factor, not by queueing.',
+                    '充电按逐台串行；竞争用占空系数近似，不做排队。',
+                    '充電は1台ずつ直列。競合はデューティ係数で近似し、待ち行列は扱わない。'],
+    a6:            ['Cold store 0…+8 °C is represented by one throughput derating factor, not yet validated by test data.',
+                    '冷藏 0…+8 ℃ 仅用单一产能折减系数表示，尚未经试验验证。',
+                    '冷蔵 0…+8 ℃ は単一の能力低減係数で表現。試験データ未検証。'],
+    b1:            ['Valid only below roughly 85 % utilisation; above that the model is optimistic.',
+                    '仅在约 85% 利用率以下有效，之上模型偏乐观。',
+                    'おおむね稼働率85%以下で有効。それを超えると楽観的。'],
+    b2:            ['No WCS policy effect: task sequencing, dwell points, double cycles and opportunistic charging are ignored.',
+                    '不含 WCS 策略影响：任务排序、待机点、复合作业与机会充电均未建模。',
+                    'WCS 方策（タスク順序・待機点・複合サイクル・機会充電）は未考慮。'],
+    b3:            ['Does not model rescue/recovery, fault availability losses or shift start/end peaks.',
+                    '不建模救援/恢复、故障可用度损失与班次首尾峰值。',
+                    '救援・復旧、故障による稼働損失、シフト端のピークは未考慮。'],
+    b4:            ['When the bottleneck is not the robot fleet, any robot productivity ranking is invalid until it is removed.',
+                    '瓶颈不是机器人时，机器人排名无效，须先消除瓶颈。',
+                    'ボトルネックがロボットでない場合、ロボット順位は無効。'],
+    b5:            ['Cost figures are first-order LCC estimates, not a quotation.',
+                    '成本为一级 LCC 估算，不是报价。',
+                    'コストは一次 LCC 概算であり見積ではない。'],
+    foot:          ['Generated for internal engineering evaluation. Not a customer deliverable. Author self-test only; mechanical / electrical cross-review pending.',
+                    '内部工程评估用途，非客户交付物。仅完成作者自测，机械/电气交叉复核待进行。',
+                    '社内エンジニアリング評価用。顧客向け成果物ではありません。作成者自主テストのみ、機械・電気レビューは未実施。'],
+    unitEa:        ['units', '台', '台'],
+    unitPcs:       ['pcs', '个', '個'],
+    unitToteH:     ['totes/h', '箱/小时', '箱/時'],
+    unitMs:        ['m/s', 'm/s', 'm/s'],
+    unitCny:       ['CNY', '元', '元'],
+    unitCnyKwh:    ['CNY/kWh', '元/kWh', '元/kWh'],
+    unitPctY:      ['%/yr', '%/年', '%/年'],
+    unitSecLvl:    ['s/level', 's/层', 's/段'],
+    unitDays:      ['days', '天', '日'],
+    unitHours:     ['h', 'h', 'h'],
+    unitMin:       ['min', '分钟', '分'],
+    unitYears:     ['years', '年', '年'],
+    unitWh:        ['Wh', 'Wh', 'Wh'],
+    unitKwh:       ['kWh', 'kWh', 'kWh'],
+    unitW:         ['W', 'W', 'W'],
+    unitKg:        ['kg', 'kg', 'kg'],
+    unitM:         ['m', 'm', 'm'],
+    unitMm:        ['mm', 'mm', 'mm'],
+    unitSec:       ['s', 's', 's'],
+    unitRpm:       ['rpm', 'rpm', 'rpm'],
+    badgeVer:      ['DRAFT v0.2', '草案 v0.2', '草案 v0.2'],
+    language:      ['Language', '语言', '言語'],
+    colParam:      ['Parameter · unit', '参数 · 单位', 'パラメータ · 単位'],
+    renameHint:    ['Click to rename this scheme', '点击可修改方案名', 'クリックで案名を変更'],
+    addHint:       ['New schemes copy the current values of the first scheme', '新增方案默认复制第一方案的当前值', '追加した案は第1案の現在値をコピーします'],
+    modeHintUni:   ['one set of values for all schemes', '全方案共用一组参数', '全案で1組の値を共用'],
+    modeHintCmp:   ['each scheme edited independently', '各方案独立编辑', '案ごとに個別に編集'],
+    lockedTip:     ['Read-only · references {n}', '只读 · 引用 {n}', '読み取り専用 · {n} を参照'],
+    chipTbd:       ['provisional', '暂定', '暫定'],
+    kpiBottleneck: ['Bottleneck', '瓶颈', 'ボトルネック'],
+    chipBottle:    ['bottleneck', '瓶颈', 'ボトルネック'],
+    confirmReset:  ['Reset all schemes and module modes to the defaults?', '恢复全部方案与模块模式到默认值？', '全案とモジュールモードを初期値に戻しますか？'],
+    toastReset:    ['Reset to defaults', '已恢复默认值', '初期値に戻しました'],
+    toastAdd:      ['Scheme {n} added — values copied from {f}', '已新增方案 {n}，数值复制自 {f}', '案 {n} を追加、{f} からコピー'],
+    toastDel:      ['Scheme {n} deleted', '已删除方案 {n}', '案 {n} を削除しました'],
+    toastExport:   ['JSON exported: {f}', '已导出 JSON：{f}', 'JSON を書き出しました：{f}'],
+    toastBad:      ['Value must be a number inside the allowed range — change ignored', '须为允许范围内的数值，本次修改已忽略', '許容範囲内の数値が必要です。変更は無視されました'],
+    optOnboard:    ['On-board charging', '车载充电', '車載充電'],
+    optSwap:       ['Battery swap', '换电', 'バッテリ交換'],
+    ref100:        ['100 % of design demand', '设计需求的 100%', '設計需要の 100%'],
+    noChart:       ['Chart library not loaded (offline?) — the numbers above are still valid.', '图表库未加载（可能离线），上方数值仍然有效。', 'グラフライブラリ未読込（オフライン？）。上記の数値は有効です。'],
+    allOk:         ['All schemes meet the design demand and the robot fleet is the binding element.', '全部方案满足设计需求，瓶颈为机器人车队。', '全案が設計需要を満たし、ボトルネックはロボットです。'],
+    el_robot:      ['OKS-robot', 'OKS-robot', 'OKS-robot'],
+    el_elevator:   ['Elevator', '提升机', 'エレベータ'],
+    el_station:    ['Sorting station', '分拣位', '仕分け台'],
+    el_port:       ['Replenishment port', '补货口', '補充口'],
+    el_charger:    ['Charger', '充电桩', '充電器'],
+    mQReq:         ['Required rate, average', '平均需求速率', '平均必要能力'],
+    mDesign:       ['Design demand, peak × season', '设计需求（峰值×季节）', '設計需要（ピーク×季節）'],
+    mQsys:         ['Q_sys, system capacity', 'Q_sys 系统产能', 'Q_sys システム能力'],
+    mBottle:       ['Bottleneck element', '瓶颈环节', 'ボトルネック要素'],
+    mUtil:         ['Bottleneck utilisation', '瓶颈利用率', 'ボトルネック稼働率'],
+    mCycle:        ['Robot cycle time', '机器人作业周期', 'ロボットサイクルタイム'],
+    mSingle:       ['Robot capacity per unit', '单台机器人产能', '1台当たり能力'],
+    mRobots:       ['Robots, needed / installed', '机器人，所需 / 装机', 'ロボット，必要 / 設置'],
+    mElev:         ['Elevators, needed / installed', '提升机，所需 / 装机', 'エレベータ，必要 / 設置'],
+    mStat:         ['Sorting stations, needed / installed', '分拣位，所需 / 装机', '仕分け，必要 / 設置'],
+    mPort:         ['Ports, needed / installed', '补货口，所需 / 装机', '補充口，必要 / 設置'],
+    mChg:          ['Chargers, needed / installed', '充电桩，所需 / 装机', '充電器，必要 / 設置'],
+    mEnergy:       ['Energy per tote', '单箱能耗', '箱当たりエネルギー'],
+    mDuty:         ['Charging duty factor', '充电占空系数', '充電デューティ係数'],
+    mCapex:        ['CAPEX', '设备投资 CAPEX', '設備投資 CAPEX'],
+    mOpex:         ['OPEX per year', '年运营成本', '年間運用費'],
+    mUnit:         ['Unit cost per tote', '单箱成本', '箱当たりコスト'],
+    mMarg:         ['Marginal gain, +1 robot', '边际收益（+1 台车）', '限界効果（+1 台）'],
+    mStatus:       ['Status vs demand', '需求满足状态', '需要に対する状態'],
+  };
+
+  var LANGS = ['en', 'zh', 'ja'];
+
+  function t(key, lang, vars) {
+    var arr = DICT[key];
+    if (!arr) return key;
+    var s = arr[LANGS.indexOf(lang)] || arr[0];
+    if (vars) Object.keys(vars).forEach(function (k) { s = s.replace('{' + k + '}', vars[k]); });
+    return s;
+  }
+
+  /* ---------------- fields ---------------- */
+  function f(k, en, zh, ja, unit, min, max, step, tbd) {
+    return { k: k, en: en, zh: zh, ja: ja, unit: unit, min: min, max: max, step: step, tbd: !!tbd };
+  }
+
+  var MODULES = [
+    {
+      id: 'geometry', en: 'Warehouse & rack geometry', zh: '仓库与货架几何', ja: '倉庫・ラック形状',
+      fields: [
+        f('aisles', 'Aisle count', '巷道数', '通路数', 'ea', 1, 64, 1, true),
+        f('levels', 'Levels per aisle', '每巷道层数', '通路あたり段数', 'ea', 1, 30, 1, true),
+        f('binsPerLevel', 'Bins per level', '每层货位数', '1段あたり棚数', 'ea', 10, 500, 1, true),
+        f('aisleLength', 'Aisle length', '巷道长度', '通路長さ', 'm', 5, 200, 1, true),
+        f('levelHeight', 'Level pitch', '层高', '段ピッチ', 'm', 0.2, 2, 0.05, true),
+        f('aisleSpacing', 'Aisle spacing', '巷道间距', '通路間隔', 'm', 2, 10, 0.1, true)
+      ]
+    },
+    {
+      id: 'robot', en: 'OKS-robot', zh: 'OKS-robot 机器人', ja: 'OKS-robot 本体',
+      fields: [
+        f('robotCount', 'Robots installed', '机器人数量', '台数', 'ea', 1, 60, 1, false),
+        f('vLong', 'Longitudinal speed', '纵向速度', '縦走行速度', 'm/s', 0.3, 5, 0.1, true),
+        f('vLat', 'Lateral speed', '横向速度', '横走行速度', 'm/s', 0.2, 3, 0.1, true),
+        f('accel', 'Acceleration', '加速度', '加速度', 'm/s', 0.2, 3, 0.1, false),
+        f('tSwitch', 'Direction-change time', '换向时间', '方向転換時間', 's', 0, 20, 0.5, true),
+        f('tHoist', 'Lift time per level', '单层顶升时间', '1段昇降時間', '', 0.05, 3, 0.05, true),
+        f('tFork', 'Fork / transfer time', '取放货时间', '移載時間', 's', 1, 30, 0.5, false),
+        f('techAvail', 'Technical availability', '技术可用度', '技術稼働率', '-', 0.5, 1, 0.01, true),
+        f('envFactor', 'Cold-environment factor', '低温环境系数', '低温環境係数', '-', 0.5, 1, 0.01, true),
+        f('mRobot', 'Robot mass', '机器人自重', '本体質量', 'kg', 50, 600, 5, true),
+        f('mTote', 'Payload per tote', '单箱载荷', '積載質量', 'kg', 1, 60, 1, false),
+        f('crr', 'Rolling resistance coeff.', '滚动阻力系数', '転がり抵抗係数', '-', 0.005, 0.05, 0.001, true),
+        f('pIdle', 'Auxiliary power (avg.)', '辅助平均功率', '補機平均電力', 'W', 0, 1000, 10, true),
+        f('etaDrive', 'Drive efficiency', '驱动系统效率', '駆動効率', '-', 0.4, 0.95, 0.01, false),
+        f('regen', 'Lift energy recovery', '顶升能量回收率', '回生率', '-', 0, 0.6, 0.05, false)
+      ]
+    },
+    {
+      id: 'elevator', en: 'Elevator', zh: '提升机', ja: 'エレベータ',
+      fields: [
+        f('elevatorCount', 'Elevators installed', '提升机数量', 'エレベータ台数', 'ea', 1, 12, 1, false),
+        f('elevatorSpeed', 'Elevator vertical speed', '提升速度', '昇降速度', 'm/s', 0.1, 3, 0.05, true),
+        f('elevatorHeight', 'Elevator travel height', '提升行程', '昇降ストローク', 'm', 2, 40, 0.5, true),
+        f('elevatorHandling', 'Handling time per transfer', '单次交接时间', '1回受渡時間', 's', 2, 60, 0.5, true),
+        f('elevatorAvail', 'Elevator availability', '提升机可用度', 'エレベータ稼働率', '-', 0.5, 1, 0.01, false)
+      ]
+    },
+    {
+      id: 'station', en: 'Sorting & replenishment', zh: '分拣位与补货口', ja: '仕分け・補充口',
+      fields: [
+        f('stationCount', 'Sorting stations', '分拣位数量', '仕分け台数', 'ea', 1, 20, 1, true),
+        f('stationCycle', 'Station cycle per tote', '分拣节拍', '仕分けサイクル', 's', 5, 300, 1, true),
+        f('stationAvail', 'Station availability', '分拣位可用度', '仕分け稼働率', '-', 0.5, 1, 0.01, false),
+        f('portCount', 'Replenishment ports', '补货口数量', '補充口数', 'ea', 1, 20, 1, true),
+        f('portCycle', 'Port cycle per tote', '补货节拍', '補充サイクル', 's', 5, 300, 1, true),
+        f('portAvail', 'Port availability', '补货口可用度', '補充口稼働率', '-', 0.5, 1, 0.01, false)
+      ]
+    },
+    {
+      id: 'charging', en: 'Battery & charging', zh: '电池与充电', ja: 'バッテリ・充電',
+      fields: [
+        f('chargerCount', 'Chargers installed', '充电桩数量', '充電器台数', 'ea', 1, 40, 1, true),
+        f('chargerPower', 'Charger power', '单桩充电功率', '充電電力', 'W', 100, 20000, 50, true),
+        f('chargerEff', 'Charging efficiency', '充电效率', '充電効率', '-', 0.7, 1, 0.01, false),
+        f('plugTime', 'Plug / dock time', '插枪/对接时间', '接続時間', 's', 0, 600, 10, false),
+        f('batteryWh', 'Battery capacity', '电池容量', 'バッテリ容量', 'Wh', 200, 20000, 50, true),
+        f('dod', 'Usable depth of discharge', '可用放电深度', '使用可能DOD', '-', 0.4, 1, 0.05, false),
+        f('chargeMode', 'Charging strategy', '充电策略', '充電方式', '', 0, 0, 0, true, 'select')
+      ]
+    },
+    {
+      id: 'demand', en: 'Demand & shift pattern', zh: '任务量与班次', ja: '需要・シフト',
+      fields: [
+        f('dailyTasks', 'Demand per day', '日任务量', '1日需要', 'totes/day', 50, 200000, 10, true),
+        f('shifts', 'Shifts per day', '每日班次', '1日シフト数', 'ea', 1, 4, 1, true),
+        f('hoursPerShift', 'Hours per shift', '每班工时', '1シフト時間', 'h', 4, 12, 0.5, true),
+        f('breakMin', 'Non-productive time per day', '每日非作业时间', '1日非稼働時間', 'min', 0, 180, 5, true),
+        f('peakFactor', 'Peak factor', '峰值系数', 'ピーク係数', '-', 1, 2, 0.05, true),
+        f('seasonFactor', 'Season factor', '季节系数', '季節係数', '-', 1, 2, 0.05, true),
+        f('opDays', 'Operating days per year', '年作业天数', '年間稼働日数', 'days', 1, 365, 1, true)
+      ]
+    },
+    {
+      id: 'cost', en: 'Cost inputs (illustrative)', zh: '成本输入（仅示意）', ja: 'コスト入力（参考値）',
+      fields: [
+        f('priceRobot', 'Robot unit price', '单台机器人价格', 'ロボット単価', 'CNY', 0, 2000000, 1000, true),
+        f('priceElevator', 'Elevator unit price', '单台提升机价格', 'エレベータ単価', 'CNY', 0, 5000000, 1000, true),
+        f('priceStation', 'Sorting station price', '单个分拣位价格', '仕分け台単価', 'CNY', 0, 2000000, 1000, true),
+        f('pricePort', 'Replenishment port price', '单个补货口价格', '補充口単価', 'CNY', 0, 2000000, 1000, true),
+        f('priceCharger', 'Charger unit price', '单桩价格', '充電器単価', 'CNY', 0, 500000, 500, true),
+        f('elecPrice', 'Electricity price', '电价', '電力単価', 'CNY/kWh', 0, 5, 0.05, true),
+        f('maintRate', 'Maintenance rate', '年维护费率', '年間維持率', '%/yr', 0, 20, 0.5, true),
+        f('amortYears', 'Amortisation period', '折旧年限', '償却年数', 'years', 1, 20, 1, false)
+      ]
+    }
+  ];
+
+  var DEFAULTS = {
+    aisles: 6, levels: 10, binsPerLevel: 80, aisleLength: 45, levelHeight: 0.45, aisleSpacing: 3.6,
+    robotCount: 2, vLong: 3, vLat: 1.2, accel: 1, tSwitch: 4, tHoist: 0.35, tFork: 3,
+    techAvail: 0.95, envFactor: 0.9, mRobot: 280, mTote: 25, crr: 0.015, pIdle: 130, etaDrive: 0.72, regen: 0.3,
+    elevatorCount: 2, elevatorSpeed: 0.8, elevatorHeight: 12, elevatorHandling: 8, elevatorAvail: 0.95,
+    stationCount: 2, stationCycle: 30, stationAvail: 0.97,
+    portCount: 2, portCycle: 30, portAvail: 0.95,
+    chargerCount: 2, chargerPower: 600, chargerEff: 0.92, plugTime: 300, batteryWh: 1920, dod: 0.8, chargeMode: 'onboard',
+    dailyTasks: 800, shifts: 3, hoursPerShift: 8, breakMin: 30, peakFactor: 1.2, seasonFactor: 1, opDays: 350,
+    priceRobot: 180000, priceElevator: 350000, priceStation: 120000, pricePort: 80000, priceCharger: 25000,
+    elecPrice: 0.75, maintRate: 4, amortYears: 8
+  };
+
+  var FIELDS = {};
+  MODULES.forEach(function (m) { m.fields.forEach(function (x) { FIELDS[x.k] = x; }); });
+
+  function travelTime(d, v, a) {
+    if (!(d > 0) || !(v > 0) || !(a > 0)) return 0;
+    var dAcc = v * v / a;
+    return d >= dAcc ? d / v + v / a : 2 * Math.sqrt(d / a);
+  }
+  function div(a, b, fb) { return (!isFinite(a) || !isFinite(b) || b === 0) ? (fb === undefined ? 0 : fb) : a / b; }
+
+  /* Pure numeric core: no labels, no recursion, safe to call for what-if runs. */
+  function core(s) {
+    var opHours = Math.max(0.5, s.shifts * s.hoursPerShift - s.breakMin / 60);
+    var qReq = s.dailyTasks / opHours;
+    var qDesign = qReq * s.peakFactor * s.seasonFactor;
+
+    var dLong = s.aisleLength / 2, dLat = s.aisleSpacing * s.aisles / 4;
+    var zAvg = (s.levels + 1) / 2, hAvg = zAvg * s.levelHeight;
+    var tx = travelTime(dLong, s.vLong, s.accel), ty = travelTime(dLat, s.vLat, s.accel), tz = zAvg * s.tHoist;
+    var ct = Math.max(1, 2 * (tx + ty + tz) + 2 * s.tFork + 2 * s.tSwitch);
+    var qSingle = 3600 / ct, robotRate = qSingle * s.techAvail * s.envFactor;
+
+    var mTotal = s.mRobot + s.mTote;
+    var eRoll = mTotal * G * s.crr * 2 * (dLong + dLat);
+    var eLift = mTotal * G * hAvg * (1 - s.regen);
+    var eTask = Math.max(1, (eRoll + eLift) / 3600 / s.etaDrive + s.pIdle * ct / 3600);
+
+    var usable = s.batteryWh * s.dod;
+    var tRun = div(usable, robotRate * eTask, 0);
+    var tChargeH = div(usable, s.chargerPower * s.chargerEff, 0);
+    var aCharge = s.chargeMode === 'swap' ? 1 : div(tRun, tRun + tChargeH, 0);
+
+    var qRobot = s.robotCount * robotRate * aCharge;
+    var ctElev = Math.max(1, 2 * s.elevatorHeight / s.elevatorSpeed + 2 * s.elevatorHandling);
+    var qElevOne = 3600 / ctElev;
+    var qElev = s.elevatorCount * qElevOne * s.elevatorAvail;
+    var qStationOne = 3600 / s.stationCycle, qStation = s.stationCount * qStationOne * s.stationAvail;
+    var qPortOne = 3600 / s.portCycle, qPort = s.portCount * qPortOne * s.portAvail;
+    var sessions = div(3600, tChargeH * 3600 + s.plugTime, 0);
+    var qChgPower = div(s.chargerCount * s.chargerPower, eTask, 0);
+    var qChgSess = s.chargerCount * sessions * (tRun * robotRate);
+    var qChg = Math.min(qChgPower, qChgSess);
+
+    var els = [
+      { key: 'robot', q: qRobot, inst: s.robotCount },
+      { key: 'elevator', q: qElev, inst: s.elevatorCount },
+      { key: 'station', q: qStation, inst: s.stationCount },
+      { key: 'port', q: qPort, inst: s.portCount },
+      { key: 'charger', q: qChg, inst: s.chargerCount }
+    ];
+    var qSys = Infinity, bKey = 'robot';
+    els.forEach(function (e) { if (e.q < qSys) { qSys = e.q; bKey = e.key; } });
+    if (!isFinite(qSys)) qSys = 0;
+
+    return {
+      qReq: qReq, qDesign: qDesign, qSys: qSys, els: els, bKey: bKey,
+      ct: ct, qSingle: qSingle, robotRate: robotRate,
+      eTask: eTask, tRun: tRun, tChargeH: tChargeH, aCharge: aCharge,
+      qElevOne: qElevOne, qStationOne: qStationOne, qPortOne: qPortOne, qChg: qChg
+    };
+  }
+
+  function compute(s, lang) {
+    var c = core(s);
+    var elemKey = { robot: 'el_robot', elevator: 'el_elevator', station: 'el_station', port: 'el_port', charger: 'el_charger' };
+    var els = c.els.map(function (e) {
+      return {
+        key: e.key, label: t(elemKey[e.key], lang), q: e.q, inst: e.inst,
+        util: div(c.qDesign, e.q, 0), isBottle: e.key === c.bKey
+      };
+    });
+    var bottle = els.filter(function (e) { return e.isBottle; })[0] || els[0];
+    var plus = core(Object.assign({}, s, { robotCount: s.robotCount + 1 }));
+
+    var capex = s.robotCount * s.priceRobot + s.elevatorCount * s.priceElevator + s.stationCount * s.priceStation +
+                s.portCount * s.pricePort + s.chargerCount * s.priceCharger;
+    var annualTotes = s.dailyTasks * s.opDays;
+    var annualKwh = annualTotes * c.eTask / 1000;
+    var annualOpex = capex * s.maintRate / 100 + annualKwh * s.elecPrice;
+
+    return {
+      qReq: c.qReq, qDesign: c.qDesign, qSys: c.qSys, elements: els,
+      bottleneck: bottle, robotBound: c.bKey === 'robot',
+      cycle: { ct: c.ct, qSingle: c.qSingle },
+      energy: { eTask: c.eTask, aCharge: c.aCharge },
+      installed: {
+        robots: s.robotCount, elevators: s.elevatorCount, stations: s.stationCount,
+        ports: s.portCount, chargers: s.chargerCount
+      },
+      need: {
+        robots: Math.max(1, Math.ceil(div(c.qDesign, c.robotRate * c.aCharge, 1))),
+        elevators: Math.max(1, Math.ceil(div(c.qDesign, c.qElevOne * s.elevatorAvail, 1))),
+        stations: Math.max(1, Math.ceil(div(c.qDesign, c.qStationOne * s.stationAvail, 1))),
+        ports: Math.max(1, Math.ceil(div(c.qDesign, c.qPortOne * s.portAvail, 1))),
+        chargers: Math.max(1, Math.ceil(div(c.qDesign, div(c.qChg, Math.max(1, s.chargerCount), 1), 1)))
+      },
+      cost: { capex: capex, annualKwh: annualKwh, annualOpex: annualOpex,
+              unitCost: div(capex / Math.max(1, s.amortYears) + annualOpex, annualTotes, 0) },
+      marginalRobot: div(plus.qSys - c.qSys, c.qSys, 0),
+      ratio: div(c.qSys, c.qDesign, 0),
+      status: c.qSys >= c.qDesign ? 'pass' : 'fail'
+    };
+  }
+
+  function qSysOnly(s) { return core(s).qSys; }
+
+  function sensitivity(s, maxExtra, lang) {
+    var out = [];
+    for (var i = -1; i <= maxExtra; i++) {
+      var n = Math.max(1, s.robotCount + i);
+      out.push({ robots: n, q: qSysOnly(Object.assign({}, s, { robotCount: n })) });
+    }
+    return out;
+  }
+
+  function validate(s, lang) {
+    var m = [];
+    if (s.elevatorHeight < s.levels * s.levelHeight * 0.9)
+      m.push(t('checkLiftH', lang, { v: (s.levels * s.levelHeight).toFixed(2) }));
+    if (s.aisleLength < s.aisles * s.aisleSpacing) m.push(t('checkAisle', lang));
+    if (s.techAvail * s.envFactor < 0.6) m.push(t('checkAvail', lang));
+    if (s.chargeMode === 'onboard' && s.chargerCount < s.robotCount) m.push(t('checkCharger', lang));
+    return m;
+  }
+
+  global.OKS_SIM = {
+    DICT: DICT, LANGS: LANGS, t: t, MODULES: MODULES, FIELDS: FIELDS, DEFAULTS: DEFAULTS,
+    compute: compute, qSysOnly: qSysOnly, sensitivity: sensitivity, validate: validate
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<style id="ui-css">
+  #formHost{overflow-x:auto}
+  .app-head{padding-right:210px}
+  .lang{position:fixed;top:10px;right:14px;z-index:50;box-shadow:0 2px 8px rgba(16,24,40,.10);opacity:.97}
+  .lang button{padding:4px 10px}
+  @media (max-width:820px){.app-head{padding-right:24px;padding-top:58px}.lang{top:8px;right:8px}}
+  .locked::after{left:2px;right:auto;top:-1px;font-size:9px;opacity:.7}
+  select.num{padding:3px 2px;text-align:left}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,12px);background:#1b2430;color:#fff;
+    font-size:12.5px;padding:9px 15px;border-radius:7px;box-shadow:0 6px 18px rgba(16,24,40,.22);
+    opacity:0;pointer-events:none;transition:.22s;max-width:min(720px,90vw);z-index:60}
+  .toast.on{opacity:.96;transform:translate(-50%,0)}
+  @page{size:A3 landscape;margin:10mm}
+  @media print{
+    body{background:#fff}
+    .toast,.toolbar,.lang,.badges,.notice{display:none!important}
+    .layout{grid-template-columns:1fr 1fr;gap:8px;padding:0}
+    .card,.doc{break-inside:avoid;page-break-inside:avoid;border-color:#c9d1dc}
+    .chartwrap{height:200px}
+    .grp-h{break-after:avoid}
+    #formHost{overflow:visible}
+    input.num:disabled{background:#f3f5f8}
+  }
+</style>
+
+<script id="sim-ui">
+(function () {
+  'use strict';
+  var S = window.OKS_SIM, t = S.t, MODULES = S.MODULES, FIELDS = S.FIELDS, DEFAULTS = S.DEFAULTS;
+  var LANGS3 = S.LANGS;
+  var PALETTE = ['#1f5fd0', '#c2410c', '#0b7a4b', '#7c3aed', '#b45309', '#0891b2', '#be123c', '#4d7c0f', '#7c2d12', '#0f766e'];
+  var STORE = 'oks-sim-v02-state';
+  var UNIT = {
+    'ea': ['units', '台', '台'], 'm': ['m', 'm', 'm'], 'm/s': ['m/s', 'm/s', 'm/s'], 's': ['s', 's', 's'],
+    's/level': ['s/level', 's/层', 's/段'], 'kg': ['kg', 'kg', 'kg'], 'W': ['W', 'W', 'W'],
+    'totes/h': ['totes/h', '箱/时', '箱/時'], 'totes/day': ['totes/day', '箱/天', '箱/日'],
+    'min': ['min', 'min', '分'], 'h': ['h', 'h', 'h'], 'days': ['days', '天', '日'],
+    'years': ['years', '年', '年'], 'Wh': ['Wh', 'Wh', 'Wh'], 'CNY': ['CNY', '元', '元'],
+    'CNY/kWh': ['CNY/kWh', '元/kWh', '元/kWh'], '%/yr': ['%/yr', '%/年', '%/年'],
+    '-': ['–', '–', '–'], '': ['', '', '']
+  };
+  var charts = {};
+  var state = null;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(v) {
+    return String(v === null || v === undefined ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function rnd(v, d) { var p = Math.pow(10, d || 0); return Math.round((+v || 0) * p) / p; }
+  function num(v, d) {
+    if (v === null || v === undefined || !isFinite(v)) return '–';
+    var s = (+v).toFixed(d === undefined ? 1 : d);
+    if (s.indexOf('.') >= 0) { s = s.replace(/0+$/, '').replace(/\.$/, ''); }
+    return s;
+  }
+  function pct(v, d) { return num((+v || 0) * 100, d === undefined ? 1 : d) + ' %'; }
+  function unitText(u, L) { var a = UNIT[u]; return a ? a[LANGS3.indexOf(L)] : (u || ''); }
+  function schemeName(n) { return (n >= 0 && n < 26) ? String.fromCharCode(65 + n) : ('S' + (n + 1)); }
+  function hexA(h, a) {
+    var n = parseInt(h.slice(1), 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + (a || 0.78) + ')';
+  }
+
+  /* ---------------- state ---------------- */
+  function clone(o) { var r = {}; Object.keys(o).forEach(function (k) { r[k] = o[k]; }); return r; }
+
+  function freshState() {
+    var modes = {};
+    MODULES.forEach(function (m) { modes[m.id] = 'uni'; });
+    return {
+      lang: 'zh',
+      modes: modes,
+      seq: 2,
+      schemes: [
+        { id: 's1', name: 'A', values: clone(DEFAULTS) },
+        { id: 's2', name: 'B', values: clone(DEFAULTS) }
+      ]
+    };
+  }
+
+  function loadState() {
+    try {
+      var raw = window.localStorage.getItem(STORE);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || !o.schemes || !o.schemes.length) return null;
+      o.schemes.forEach(function (s) {
+        var v = {};
+        Object.keys(DEFAULTS).forEach(function (k) {
+          v[k] = (s.values && s.values[k] !== undefined) ? s.values[k] : DEFAULTS[k];
+        });
+        s.values = v;
+        if (!s.name) s.name = 'A';
+      });
+      o.modes = o.modes || {};
+      MODULES.forEach(function (m) { if (o.modes[m.id] !== 'cmp') o.modes[m.id] = 'uni'; });
+      if (LANGS3.indexOf(o.lang) < 0) o.lang = 'zh';
+      if (!(+o.seq > 0)) o.seq = o.schemes.length;
+      return o;
+    } catch (e) { return null; }
+  }
+  function saveState() {
+    try { window.localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* private mode */ }
+  }
+
+  function effValues(i) {
+    var out = clone(state.schemes[i].values);
+    MODULES.forEach(function (m) {
+      if (state.modes[m.id] === 'uni') {
+        var first = state.schemes[0].values;
+        m.fields.forEach(function (x) { out[x.k] = first[x.k]; });
+      }
+    });
+    return out;
+  }
+  function results() {
+    return state.schemes.map(function (s, i) { return S.compute(effValues(i), state.lang); });
+  }
+
+  /* ---------------- chrome ---------------- */
+  function renderChrome() {
+    var L = state.lang;
+    document.documentElement.lang = L === 'zh' ? 'zh-CN' : (L === 'ja' ? 'ja' : 'en');
+    document.title = t('appTitle', L) + ' v0.2';
+    $('kicker').textContent = t('kicker', L);
+    var ti = document.querySelector('[data-i18n="appTitle"]');
+    if (ti) ti.textContent = t('appTitle', L);
+    $('sub').textContent = t('sub', L);
+    $('badgeVer').textContent = t('badgeVer', L);
+    $('badgeTbd').textContent = t('badgeTbd', L);
+    $('notice').textContent = t('notice', L);
+    $('inputsTitle').textContent = t('inputsTitle', L);
+    $('inputsHint').textContent = t('inputsHint', L);
+    $('resTitle').textContent = t('resTitle', L);
+    $('resHint').textContent = t('resHint', L);
+    $('chartTitle').textContent = t('chartTitle', L);
+    $('chartHint').textContent = t('chartHint', L);
+    $('elemTitle').textContent = t('elemTitle', L);
+    $('elemHint').textContent = t('elemHint', L);
+    $('metricTitle').textContent = t('metricTitle', L);
+    $('metricHint').textContent = t('metricHint', L);
+    $('tCap').textContent = t('tCap', L);
+    $('tUtil').textContent = t('tUtil', L);
+    $('tSens').textContent = t('tSens', L);
+    $('modelDoc').innerHTML = modelHTML(L);
+    $('foot').textContent = t('foot', L);
+    Array.prototype.forEach.call(document.querySelectorAll('.lang button'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-lang') === L);
+    });
+    var lg = document.querySelector('.lang');
+    if (lg) lg.setAttribute('aria-label', t('language', L));
+  }
+
+  function renderToolbar() {
+    var L = state.lang;
+    $('toolbar').innerHTML =
+      '<button class="btn primary" id="addBtn" type="button">+ ' + esc(t('addScheme', L)) + '</button>' +
+      '<button class="btn" id="resetBtn" type="button">' + esc(t('reset', L)) + '</button>' +
+      '<button class="btn" id="expBtn" type="button">' + esc(t('export', L)) + '</button>' +
+      '<span style="font-size:11px;color:#7c8898;margin-left:auto">' + esc(t('addHint', L)) + '</span>';
+    $('addBtn').onclick = addScheme;
+    $('resetBtn').onclick = resetAll;
+    $('expBtn').onclick = exportJSON;
+  }
+
+  /* ---------------- input form ---------------- */
+  function inputHTML(x, i, locked, val) {
+    var L = state.lang;
+    if (x.k === 'chargeMode') {
+      return '<select class="num" data-k="' + x.k + '" data-i="' + i + '"' + (locked ? ' disabled' : '') + '>' +
+        '<option value="onboard"' + (val === 'onboard' ? ' selected' : '') + '>' + esc(t('optOnboard', L)) + '</option>' +
+        '<option value="swap"' + (val === 'swap' ? ' selected' : '') + '>' + esc(t('optSwap', L)) + '</option>' +
+        '</select>';
+    }
+    return '<input class="num" type="number" inputmode="decimal" data-k="' + x.k + '" data-i="' + i + '" value="' + val +
+      '" min="' + x.min + '" max="' + x.max + '" step="' + x.step + '"' + (locked ? ' disabled' : '') + '>';
+  }
+
+  function moduleHTML(m, cols) {
+    var L = state.lang, uni = state.modes[m.id] === 'uni';
+    var effs = state.schemes.map(function (s, i) { return effValues(i); });
+    var h = '<div class="grp"><div class="grp-h"><span class="t">' + esc(m[L]) + '</span>' +
+      '<span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+      '<span class="hint">' + esc(uni ? t('modeHintUni', L) : t('modeHintCmp', L)) + '</span>' +
+      '<span class="seg" role="group">' +
+      '<button type="button" data-m="' + m.id + '" data-mode="uni" class="' + (uni ? 'on' : '') + '">' + esc(t('modeUni', L)) + '</button>' +
+      '<button type="button" data-m="' + m.id + '" data-mode="cmp" class="' + (uni ? '' : 'on') + '">' + esc(t('modeCmp', L)) + '</button>' +
+      '</span></span></div>';
+
+    m.fields.forEach(function (x) {
+      var unit = unitText(x.unit, L);
+      h += '<div class="frow" style="grid-template-columns:' + cols + '">' +
+        '<div class="flabel"><span class="en">' + esc(x[L]) + '</span>' +
+        (unit ? '<span class="u">' + esc(unit) + '</span>' : '') +
+        (x.tbd ? ' <span class="chip tbd">' + esc(t('chipTbd', L)) + '</span>' : '') + '</div>';
+      state.schemes.forEach(function (s, i) {
+        var locked = uni && i > 0;
+        var tip = locked ? t('lockedTip', L, { n: state.schemes[0].name }) : '';
+        h += '<div' + (locked ? ' class="locked" title="' + esc(tip) + '"' : '') + '>' +
+          inputHTML(x, i, locked, effs[i][x.k]) + '</div>';
+      });
+      h += '</div>';
+    });
+    return h + '</div>';
+  }
+
+  function renderForm() {
+    var L = state.lang;
+    var cols = 'minmax(150px,1.4fr) repeat(' + state.schemes.length + ', minmax(58px,1fr))';
+    var h = '<div class="grid-head" style="grid-template-columns:' + cols + '"><div>' +
+      esc(t('colParam', L)) + '</div>';
+    state.schemes.forEach(function (s, i) {
+      h += '<div class="scheme-head"><input type="text" data-name="' + i + '" value="' + esc(s.name) +
+        '" maxlength="8" title="' + esc(t('renameHint', L)) + '" aria-label="' + esc(t('renameHint', L)) + '">' +
+        (state.schemes.length > 1 ? '<button class="x" type="button" data-del="' + i + '" title="' +
+          esc(t('delScheme', L)) + '" aria-label="' + esc(t('delScheme', L)) + '">✕</button>' : '') +
+        '</div>';
+    });
+    h += '</div>';
+    MODULES.forEach(function (m) { h += moduleHTML(m, cols); });
+    $('formHost').innerHTML = h;
+  }
+
+  /* ---------------- results ---------------- */
+  function renderStrip(res, names) {
+    var L = state.lang;
+    var ds = res.map(function (r) { return r.qDesign; });
+    var rs = res.map(function (r) { return r.ratio; });
+    var seen = {}, bset = [];
+    res.forEach(function (r) {
+      if (!seen[r.bottleneck.key]) { seen[r.bottleneck.key] = 1; bset.push(r.bottleneck.label); }
+    });
+    var dSame = Math.abs(Math.min.apply(null, ds) - Math.max.apply(null, ds)) < 0.05;
+    var rSame = Math.abs(Math.min.apply(null, rs) - Math.max.apply(null, rs)) < 0.005;
+    var cells = [
+      [t('stripSchemes', L), String(state.schemes.length), names.join(' · ')],
+      [t('stripDemand', L), (dSame ? num(ds[0], 1) : num(Math.min.apply(null, ds), 0) + '–' + num(Math.max.apply(null, ds), 0)) + ' ' + unitText('totes/h', L), t('chartHint', L)],
+      [t('stripHeadroom', L), (rSame ? pct(rs[0]) : pct(Math.min.apply(null, rs)) + '–' + pct(Math.max.apply(null, rs))), 'Q_sys / Q_design'],
+      [t('stripBottle', L), bset.join(' · '), '']
+    ];
+    var host = $('strip');
+    host.style.gridTemplateColumns = 'repeat(4,1fr)';
+    host.innerHTML = cells.map(function (c) {
+      return '<div class="cell"><div class="k">' + esc(c[0]) + '</div><div class="v" style="font-size:' +
+        (c[1].length > 26 ? '13px' : '19px') + '">' + esc(c[1]) + '</div><div class="s">' + esc(c[2]) + '</div></div>';
+    }).join('');
+  }
+
+  function renderWarnings(res, names) {
+    var L = state.lang, out = '';
+    res.forEach(function (r, i) {
+      var pre = '<span style="font-weight:700">' + esc(names[i]) + '</span> · ';
+      if (!r.robotBound) {
+        out += '<div class="warnbox"><div class="ttl">' + pre + esc(t('warnNotRobotT', L)) + '</div>' +
+          esc(t('warnNotRobotB', L, { v: pct(r.marginalRobot) })) + '</div>';
+      }
+      if (r.status === 'fail') {
+        out += '<div class="warnbox bad"><div class="ttl">' + pre + esc(t('warnFailT', L)) + '</div>' +
+          esc(t('warnFailB', L, {
+            q: num(r.qSys, 1), d: num(r.qDesign, 1), s: num(r.qDesign - r.qSys, 1),
+            e: r.bottleneck.label, u: pct(r.bottleneck.util)
+          })) + '</div>';
+      }
+      var msgs = S.validate(effValues(i), L);
+      if (msgs.length) {
+        out += '<div class="warnbox"><div class="ttl">' + pre + esc(t('checkTitle', L)) + '</div><ul>' +
+          msgs.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+      }
+    });
+    if (!out) {
+      out = '<div class="warnbox" style="border-color:#bfe3d1;background:#e9f7f0;color:#0b5c3b">' +
+        '<div class="ttl">' + esc(t('allOk', L)) + '</div></div>';
+    }
+    $('warnHost').innerHTML = out;
+  }
+
+  function ebb(l, v) {
+    return '<div class="ebb"><span class="l">' + esc(l) + '</span><span class="r">' + esc(v) + '</span></div>';
+  }
+
+  function renderKPIs(res, names) {
+    var L = state.lang;
+    $('kpiHost').innerHTML = res.map(function (r, i) {
+      var ok = r.status === 'pass';
+      var col = PALETTE[i % PALETTE.length];
+      return '<div class="kpi" style="border-left-color:' + col + '">' +
+        '<div class="top"><span class="tag" style="color:' + col + '">' + esc(names[i]) + '</span>' +
+        '<span class="chip ' + (ok ? 'ok' : 'bad') + '">' + esc(t(ok ? 'statusPass' : 'statusFail', L)) + '</span></div>' +
+        '<div class="big">' + num(r.qSys, 1) + '<small>' + esc(unitText('totes/h', L)) + '</small></div>' +
+        '<div class="sub2">' + esc(t('kpiBottleneck', L)) + ': ' + esc(r.bottleneck.label) + ' · ' +
+        pct(r.bottleneck.util) + '</div>' +
+        '<div class="bot">' +
+        ebb(t('kpiRobots', L), r.need.robots + ' / ' + r.installed.robots) +
+        ebb(t('kpiEnergy', L), num(r.energy.eTask, 0) + ' ' + unitText('Wh', L)) +
+        ebb(t('kpiCost', L), num(r.cost.unitCost, 2) + ' ' + unitText('CNY', L)) +
+        ebb(t('kpiMargin', L), pct(r.marginalRobot)) +
+        '</div></div>';
+    }).join('');
+  }
+
+  function renderElemTable(res, names) {
+    var L = state.lang;
+    var labels = res[0].elements.map(function (e) { return e.label; });
+    var h = '<table><thead><tr><th>' + esc(t('colElement', L)) + '</th>';
+    names.forEach(function (n) { h += '<th>' + esc(n) + '</th>'; });
+    h += '</tr></thead><tbody>';
+    labels.forEach(function (lb, ei) {
+      h += '<tr><td>' + esc(lb) + '</td>';
+      res.forEach(function (r) {
+        var e = r.elements[ei], u = e.util;
+        h += '<td' + (e.isBottle ? ' style="font-weight:700"' : '') + '>' + num(e.q, 1) +
+          '<div class="bar"><i class="' + (u > 1 ? 'over' : '') + '" style="width:' + Math.min(100, Math.max(0, u * 100)) + '%"></i></div>' +
+          '<div style="font-size:9.5px;color:#7c8898">' + pct(u) + '</div></td>';
+      });
+      h += '</tr>';
+    });
+    h += '<tr style="background:#f7f9fb"><td style="font-weight:700">Q_sys</td>';
+    res.forEach(function (r) { h += '<td style="font-weight:700">' + num(r.qSys, 1) + '</td>'; });
+    h += '</tr></tbody></table>';
+    $('elemHost').innerHTML = h;
+  }
+
+  function renderMetricTable(res, names) {
+    var L = state.lang, TH = unitText('totes/h', L);
+    var rows = [
+      [t('mQReq', L), function (r) { return num(r.qReq, 1) + ' ' + TH; }],
+      [t('mDesign', L), function (r) { return num(r.qDesign, 1) + ' ' + TH; }],
+      [t('mQsys', L), function (r) { return num(r.qSys, 1) + ' ' + TH; }],
+      [t('mBottle', L), function (r) { return r.bottleneck.label; }],
+      [t('mUtil', L), function (r) { return pct(r.bottleneck.util); }],
+      [t('mCycle', L), function (r) { return num(r.cycle.ct, 1) + ' ' + unitText('s', L); }],
+      [t('mSingle', L), function (r) { return num(r.cycle.qSingle, 1) + ' ' + TH; }],
+      [t('mRobots', L), function (r) { return r.need.robots + ' / ' + r.installed.robots; }],
+      [t('mElev', L), function (r) { return r.need.elevators + ' / ' + r.installed.elevators; }],
+      [t('mStat', L), function (r) { return r.need.stations + ' / ' + r.installed.stations; }],
+      [t('mPort', L), function (r) { return r.need.ports + ' / ' + r.installed.ports; }],
+      [t('mChg', L), function (r) { return r.need.chargers + ' / ' + r.installed.chargers; }],
+      [t('mEnergy', L), function (r) { return num(r.energy.eTask, 0) + ' ' + unitText('Wh', L); }],
+      [t('mDuty', L), function (r) { return pct(r.energy.aCharge); }],
+      [t('mCapex', L), function (r) { return num(r.cost.capex, 0) + ' ' + unitText('CNY', L); }],
+      [t('mOpex', L), function (r) { return num(r.cost.annualOpex, 0) + ' ' + unitText('CNY', L); }],
+      [t('mUnit', L), function (r) { return num(r.cost.unitCost, 2) + ' ' + unitText('CNY', L); }],
+      [t('mMarg', L), function (r) { return pct(r.marginalRobot); }],
+      [t('mStatus', L), function (r) { return t(r.status === 'pass' ? 'statusPass' : 'statusFail', L); }]
+    ];
+    var h = '<table><thead><tr><th>' + esc(t('metricTitle', L)) + '</th>';
+    names.forEach(function (n) { h += '<th>' + esc(n) + '</th>'; });
+    h += '</tr></thead><tbody>';
+    rows.forEach(function (row) {
+      h += '<tr><td>' + esc(row[0]) + '</td>';
+      res.forEach(function (r) { h += '<td>' + esc(row[1](r)) + '</td>'; });
+      h += '</tr>';
+    });
+    h += '</tbody></table>';
+    $('metricHost').innerHTML = h;
+  }
+
+  function baseOpts(L, yTitle, ySuffix, xTitle) {
+    var opt = {
+      responsive: true, maintainAspectRatio: false, animation: { duration: 180 },
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { boxWidth: 9, boxHeight: 9, font: { size: 10 }, padding: 9, usePointStyle: true }
+        },
+        tooltip: {
+          callbacks: {
+            label: function (c) {
+              var v = (c.parsed && c.parsed.y !== undefined) ? c.parsed.y : c.raw;
+              return (c.dataset.label || '') + ': ' + num(v, 1) + (ySuffix || '');
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { font: { size: 10 }, maxRotation: 0, autoSkip: false },
+          title: { display: !!xTitle, text: xTitle || '', font: { size: 10 } }
+        },
+        y: {
+          beginAtZero: true,
+          grid: { color: '#eceff4' },
+          ticks: { font: { size: 10 } },
+          title: { display: !!yTitle, text: yTitle || '', font: { size: 10 } }
+        }
+      }
+    };
+    return opt;
+  }
+
+  function mk(id, cfg) {
+    if (!window.Chart) return;
+    try {
+      if (charts[id]) { charts[id].destroy(); }
+      charts[id] = new window.Chart($(id).getContext('2d'), cfg);
+    } catch (e) {
+      $('chartNote').textContent = t('noChart', state.lang);
+    }
+  }
+
+  function renderCharts(res, names) {
+    var L = state.lang, note = $('chartNote');
+    if (!window.Chart) {
+      note.textContent = t('noChart', L);
+      note.style.color = '#b54708';
+      return;
+    }
+    note.textContent = t('chartNote', L);
+    note.style.color = '';
+
+    if (!window.Chart.defaults.color || window.Chart.defaults.color === '#666') { window.Chart.defaults.color = '#5d6b7d'; }
+    window.Chart.defaults.font.family = 'system-ui,-apple-system,"Segoe UI","Noto Sans SC","Hiragino Sans","Yu Gothic",sans-serif';
+
+    var elLabels = res[0].elements.map(function (e) { return e.label; });
+    var TH = unitText('totes/h', L);
+
+    var dsCap = res.map(function (r, i) {
+      return {
+        label: names[i], data: r.elements.map(function (e) { return rnd(e.q, 1); }),
+        backgroundColor: hexA(PALETTE[i % PALETTE.length]), borderColor: PALETTE[i % PALETTE.length],
+        borderWidth: 1, borderRadius: 3, maxBarThickness: 24
+      };
+    });
+    mk('chartCap', { type: 'bar', data: { labels: elLabels, datasets: dsCap }, options: baseOpts(L, TH, ' ' + TH) });
+
+    var dsU = res.map(function (r, i) {
+      return {
+        label: names[i], data: r.elements.map(function (e) { return rnd(e.util * 100, 1); }),
+        backgroundColor: hexA(PALETTE[i % PALETTE.length]), borderColor: PALETTE[i % PALETTE.length],
+        borderWidth: 1, borderRadius: 3, maxBarThickness: 24
+      };
+    });
+    dsU.push({
+      label: t('ref100', L), type: 'line', data: elLabels.map(function () { return 100; }),
+      borderColor: '#8794a6', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, fill: false
+    });
+    mk('chartUtil', { type: 'bar', data: { labels: elLabels, datasets: dsU }, options: baseOpts(L, '%', ' %') });
+
+    var sens = res.map(function (r, i) {
+      var s = S.sensitivity(effValues(i), 3, L);
+      return {
+        label: names[i], data: s.map(function (p) { return rnd(p.q, 1); }),
+        borderColor: PALETTE[i % PALETTE.length], backgroundColor: hexA(PALETTE[i % PALETTE.length], 0.12),
+        borderWidth: 2, pointRadius: 2.5, tension: 0.2, fill: false
+      };
+    });
+    var xlab = S.sensitivity(effValues(0), 3, L).map(function (p) { return p.robots; });
+    mk('chartSens', {
+      type: 'line', data: { labels: xlab, datasets: sens },
+      options: baseOpts(L, TH, ' ' + TH, t('axRobots', L))
+    });
+  }
+
+  function renderResults() {
+    var res = results(), names = state.schemes.map(function (s) { return s.name; });
+    renderStrip(res, names);
+    renderWarnings(res, names);
+    renderKPIs(res, names);
+    renderElemTable(res, names);
+    renderMetricTable(res, names);
+    renderCharts(res, names);
+  }
+
+  /* ---------------- model document ---------------- */
+  function modelHTML(L) {
+    function ul(keys) {
+      return '<ul>' + keys.map(function (k) { return '<li>' + esc(t(k, L)) + '</li>'; }).join('') + '</ul>';
+    }
+    return '<h2>' + esc(t('modelTitle', L)) + '</h2><p>' + esc(t('modelText', L)) + '</p>' +
+      '<div class="grid2"><div>' +
+      '<h3>' + esc(t('f1', L)) + '</h3>' +
+      '<pre class="f">d_long = L_aisle / 2\nd_lat  = s_aisle × n_aisle / 4\nz_avg  = (n_level + 1) / 2\n\nt(d,v,a) = d/v + v/a       (d ≥ v²/a)\n         = 2·√(d/a)        (d &lt; v²/a)\n\nCT = 2·(t_x + t_y + t_z) + 2·t_fork + 2·t_switch\nt_z       = z_avg × t_lift\nq_single  = 3600 / CT\nq_robot   = q_single × A_tech × k_env</pre>' +
+      '<h3>' + esc(t('f2', L)) + '</h3>' +
+      '<pre class="f">CT_elev    = 2·H_elev / v_elev + 2·t_handover\nq_elevator = n_elev × 3600 / CT_elev × A_elev\nq_station  = n_stn × 3600 / t_stn × A_stn\nq_port     = n_port × 3600 / t_port × A_port\nq_charger  = min(n_chg·P_chg / E_task,\n             n_chg·sessions·q_robot·t_run)\n\nQ_sys = min(q_robot·A_chg, q_elevator,\n            q_station, q_port, q_charger)</pre>' +
+      '</div><div>' +
+      '<h3>' + esc(t('f3', L)) + '</h3>' +
+      '<pre class="f">E_roll = m · g · c_rr · 2·(d_long + d_lat)\nE_lift = m · g · h_avg · (1 - η_regen)\nE_task = (E_roll + E_lift)/3600/η_drive\n         + P_idle · CT/3600\n\nt_run    = E_usable / (q_robot · E_task)\nt_charge = E_usable / (P_chg · η_chg)\nA_chg    = t_run / (t_run + t_charge)   on-board\nA_chg    = 1                            swap</pre>' +
+      '<h3>' + esc(t('f4', L)) + '</h3>' +
+      '<pre class="f">CAPEX = Σ n_i · price_i\nOPEX  = CAPEX · r_maint + E_year · price_kWh\nc_unit = (CAPEX / n_amort + OPEX)\n         / (tasks_day · days_year)</pre>' +
+      '</div></div>' +
+      '<div class="grid2"><div><h3>' + esc(t('assumpT', L)) + '</h3>' + ul(['a1', 'a2', 'a3', 'a4', 'a5', 'a6']) + '</div>' +
+      '<div><h3>' + esc(t('boundT', L)) + '</h3>' + ul(['b1', 'b2', 'b3', 'b4', 'b5']) + '</div></div>';
+  }
+
+  /* ---------------- toast ---------------- */
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'toast';
+      el.className = 'toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('on');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('on'); }, 4200);
+  }
+
+  /* ---------------- actions ---------------- */
+  function setValue(k, idx, v) {
+    var mod = null;
+    MODULES.forEach(function (m) { if (m.fields.some(function (x) { return x.k === k; })) mod = m; });
+    state.schemes[idx].values[k] = v;
+    if (mod && state.modes[mod.id] === 'uni') {
+      state.schemes.forEach(function (s) { s.values[k] = v; });
+      Array.prototype.forEach.call($('formHost').querySelectorAll('[data-k="' + k + '"]'), function (inp) {
+        if (inp !== document.activeElement) inp.value = v;
+      });
+    }
+    saveState();
+    renderResults();
+  }
+
+  function addScheme() {
+    var used = {};
+    state.schemes.forEach(function (s) { used[s.name] = 1; });
+    var nm = '';
+    for (var i = 0; i < 26 && !nm; i++) { if (!used[schemeName(i)]) nm = schemeName(i); }
+    if (!nm) nm = 'S' + (state.schemes.length + 1);
+    var id = 's' + (++state.seq);
+    state.schemes.push({ id: id, name: nm, values: clone(state.schemes[0].values) });
+    saveState();
+    renderForm();
+    renderResults();
+    toast(t('toastAdd', state.lang, { n: nm, f: state.schemes[0].name }));
+  }
+
+  function delScheme(i) {
+    if (state.schemes.length <= 1) { toast(t('minOne', state.lang)); return; }
+    var nm = state.schemes[i].name;
+    state.schemes.splice(i, 1);
+    saveState();
+    renderForm();
+    renderResults();
+    toast(t('toastDel', state.lang, { n: nm }));
+  }
+
+  function setMode(mid, mode) {
+    var L = state.lang;
+    if (state.modes[mid] === mode) return;
+    var m = MODULES.filter(function (x) { return x.id === mid; })[0];
+    var first = state.schemes[0].values;
+    if (mode === 'uni') {
+      var diff = false;
+      for (var i = 1; i < state.schemes.length && !diff; i++) {
+        for (var j = 0; j < m.fields.length; j++) {
+          var k = m.fields[j].k;
+          var a = state.schemes[i].values[k], b = first[k];
+          if (typeof a === 'number' && typeof b === 'number') {
+            if (Math.abs(a - b) > 1e-9) { diff = true; break; }
+          } else if (String(a) !== String(b)) { diff = true; break; }
+        }
+      }
+      if (diff && !window.confirm(t('confirmUni', L))) return;
+      state.schemes.forEach(function (s) { m.fields.forEach(function (x) { s.values[x.k] = first[x.k]; }); });
+    } else {
+      state.schemes.forEach(function (s) { m.fields.forEach(function (x) { s.values[x.k] = first[x.k]; }); });
+    }
+    state.modes[mid] = mode;
+    saveState();
+    renderForm();
+    renderResults();
+  }
+
+  function resetAll() {
+    if (!window.confirm(t('confirmReset', state.lang))) return;
+    var lang = state.lang;
+    state = freshState();
+    state.lang = lang;
+    saveState();
+    renderChrome();
+    renderToolbar();
+    renderForm();
+    renderResults();
+    toast(t('toastReset', state.lang));
+  }
+
+  function roundObj(o) {
+    var r = {};
+    Object.keys(o).forEach(function (k) { r[k] = (typeof o[k] === 'number') ? rnd(o[k], 6) : o[k]; });
+    return r;
+  }
+
+  function stamp() {
+    var d = new Date(), p = function (v) { return (v < 10 ? '0' : '') + v; };
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+  }
+
+  function exportJSON() {
+    var L = state.lang;
+    try {
+      var out = {
+        tool: 'OKS-robot System Simulator',
+        product: 'OKS-robot',
+        version: '0.2',
+        document: '系统仿真工具_v0.2_2026-12-20.html',
+        exportedAt: new Date().toISOString(),
+        language: L,
+        moduleModes: {},
+        schemes: []
+      };
+      MODULES.forEach(function (m) {
+        out.moduleModes[m.id] = {
+          module: m.en,
+          mode: state.modes[m.id],
+          modeLabel: state.modes[m.id] === 'uni' ? t('modeUni', L) : t('modeCmp', L)
+        };
+      });
+      state.schemes.forEach(function (s, i) {
+        var eff = effValues(i), r = S.compute(eff, L);
+        out.schemes.push({
+          id: s.id,
+          name: s.name,
+          values: roundObj(s.values),
+          effectiveValues: roundObj(eff),
+          result: {
+            qRequired: rnd(r.qReq, 3), qDesign: rnd(r.qDesign, 3), qSys: rnd(r.qSys, 3),
+            bottleneckElement: r.bottleneck.key, bottleneckName: r.bottleneck.label,
+            bottleneckUtilisation: rnd(r.bottleneck.util, 4),
+            robotCycleTime_s: rnd(r.cycle.ct, 3), robotCapacityPerUnit: rnd(r.cycle.qSingle, 3),
+            elements: r.elements.map(function (e) {
+              return { key: e.key, name: e.label, capacity: rnd(e.q, 3), installed: e.inst, utilisation: rnd(e.util, 4) };
+            }),
+            need: r.need, installed: r.installed,
+            energyPerTote_Wh: rnd(r.energy.eTask, 2), chargingDuty: rnd(r.energy.aCharge, 4),
+            capex: Math.round(r.cost.capex), opexPerYear: Math.round(r.cost.annualOpex),
+            unitCostPerTote: rnd(r.cost.unitCost, 3),
+            marginalGainPlusOneRobot: rnd(r.marginalRobot, 4),
+            headroom: rnd(r.ratio, 4), status: r.status
+          }
+        });
+      });
+      var name = 'OKS-robot_sim_v0.2_' + stamp() + '.json';
+      var blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 2000);
+      toast(t('toastExport', L, { f: name }));
+    } catch (e) {
+      toast(t('toastExport', L, { f: '–' }));
+    }
+  }
+
+  /* ---------------- events ---------------- */
+  function onInput(e) {
+    var el = e.target, L = state.lang;
+    if (el.hasAttribute && el.hasAttribute('data-name')) {
+      var i = +el.getAttribute('data-name');
+      state.schemes[i].name = el.value.trim() || schemeName(i);
+      saveState();
+      renderResults();
+      return;
+    }
+    var k = el.getAttribute && el.getAttribute('data-k');
+    if (!k) return;
+    if (el.tagName === 'SELECT') { setValue(k, +el.getAttribute('data-i'), el.value); return; }
+    if (el.value === '') { el.classList.add('err'); return; }
+    var v = parseFloat(el.value), f = FIELDS[k];
+    if (!isFinite(v) || v < f.min || v > f.max) { el.classList.add('err'); return; }
+    el.classList.remove('err');
+    setValue(k, +el.getAttribute('data-i'), v);
+  }
+
+  function onChange(e) {
+    var el = e.target, k = el.getAttribute && el.getAttribute('data-k');
+    if (!k || el.tagName === 'SELECT') return;
+    var f = FIELDS[k], idx = +el.getAttribute('data-i'), v = parseFloat(el.value);
+    if (!isFinite(v)) {
+      el.classList.remove('err');
+      el.value = effValues(idx)[k];
+      return;
+    }
+    var c = Math.min(f.max, Math.max(f.min, v));
+    el.classList.remove('err');
+    if (c !== v) { el.value = c; toast(t('toastBad', state.lang)); }
+    setValue(k, idx, c);
+  }
+
+  function onClick(e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    if (b.hasAttribute('data-del')) { delScheme(+b.getAttribute('data-del')); return; }
+    var mid = b.getAttribute('data-m');
+    if (mid) setMode(mid, b.getAttribute('data-mode'));
+  }
+
+  function init() {
+    state = loadState() || freshState();
+    renderChrome();
+    renderToolbar();
+    renderForm();
+    $('formHost').addEventListener('input', onInput);
+    $('formHost').addEventListener('change', onChange);
+    $('formHost').addEventListener('click', onClick);
+    Array.prototype.forEach.call(document.querySelectorAll('.lang button'), function (b) {
+      b.addEventListener('click', function () {
+        var l = b.getAttribute('data-lang');
+        if (l === state.lang) return;
+        state.lang = l;
+        saveState();
+        renderChrome();
+        renderToolbar();
+        renderForm();
+        renderResults();
+      });
+    });
+    renderResults();
+  }
+
+  init();
+})();
+</script>
+
+</body>
+</html>

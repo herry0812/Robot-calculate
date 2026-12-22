@@ -1,0 +1,761 @@
+{
+  "site": "OKS-4W 设计交付物站点 / OKS-4W deliverables site",
+  "schema": 1,
+  "generated": "2026-12-22 09:11",
+  "base_url": "https://herry0812.github.io/Robot-calculate/",
+  "entry": "index.html",
+  "latest_scheme": "<category>/<family-slug>/latest.html → ../../<date>/<filename>",
+  "source_manifests": [
+    {
+      "category": "product",
+      "path": "/home/trae/deploy/2026-12-22/product/manifest.json",
+      "sha256": "4ce006fb32b215a5f097a569317d892e74f4285030ea2cf82b940f30981cfd98",
+      "file_count": 9
+    },
+    {
+      "category": "system",
+      "path": "/home/trae/deploy/2026-12-22/system/manifest.json",
+      "sha256": "29bc2bd4b8a85398f0c6fba712f8c90a5d7f3498fb4a40c45c1c7d12aaae30e3",
+      "file_count": 10
+    }
+  ],
+  "totals": {
+    "groups": 2,
+    "families": 6,
+    "versions": 15,
+    "companions": 4,
+    "published_files": 19
+  },
+  "groups": [
+    {
+      "key": "product",
+      "name": {
+        "zh": "产品",
+        "en": "Product",
+        "ja": "製品"
+      },
+      "description": {
+        "zh": "客户关注点、方案评估架构、需求表与参考需求评估",
+        "en": "Customer focus, evaluation framework, requirements and reference assessment",
+        "ja": "顧客着眼点、評価アーキテクチャ、要求仕様、参考要求評価"
+      },
+      "families": [
+        {
+          "key": "customer-focus-checklist",
+          "family": "客户关注点清单",
+          "category": "product",
+          "name": {
+            "zh": "客户关注点清单",
+            "en": "Customer Focus Checklist",
+            "ja": "顧客着眼点リスト"
+          },
+          "summary": {
+            "zh": "从客户视角梳理关注维度与关注点，落实三工种答复、参数基线与待关闭问题。",
+            "en": "Customer-side concerns by dimension, with engineering answers, parameter baseline and open items.",
+            "ja": "顧客視点の着眼点を整理し、各職種の回答・パラメータ基準・未決事項を記録。"
+          },
+          "translations_registered": true,
+          "latest": {
+            "version": "v0.3",
+            "date": "2026-12-19",
+            "title": "OKS-4W 四向穿梭车 · 客户关注点清单 v0.3（中文确认稿）",
+            "path": "product/2026-12-19/客户关注点清单_v0.3_2026-12-19.html",
+            "url": "product/customer-focus-checklist/latest.html"
+          },
+          "versions": [
+            {
+              "version": "v0.1",
+              "date": "2026-12-19",
+              "title": "OKS-4W 四向穿梭车 · 客户关注点清单（中文确认稿 v0.1）",
+              "description": "首版：从客户视角梳理 10 维度 42 项关注点，含指标、待收集数据、取舍风险与 CAPEX/OPEX/10 年 TCO 口径（无价格）。",
+              "path": "product/2026-12-19/客户关注点清单_v0.1_2026-12-19.html",
+              "sha256": "6dce55bf82a5a3a31bd13033c09d3cc84b2e3e8f14802241c9e1ff4531446d4e",
+              "bytes": 67238,
+              "latest": false,
+              "companions": []
+            },
+            {
+              "version": "v0.2",
+              "date": "2026-12-19",
+              "title": "OKS-4W 四向穿梭车 · 客户关注点清单 v0.2（中文确认稿）",
+              "description": "据客户答复 P1–P6 更新：形态约束 CR-01~CR-08（带腿料箱 650×450 / 50 kg）、常温+冷藏、60 dB(A) 落为可验收条款，维度增至 11、关注点 47 项。",
+              "path": "product/2026-12-19/客户关注点清单_v0.2_2026-12-19.html",
+              "sha256": "0355ace2af94d3865d7b4a51b0ef6f9a6ab04854971d8a7b0220d903a8716893",
+              "bytes": 106583,
+              "latest": false,
+              "companions": []
+            },
+            {
+              "version": "v0.3",
+              "date": "2026-12-19",
+              "title": "OKS-4W 四向穿梭车 · 客户关注点清单 v0.3（中文确认稿）",
+              "description": "据三工种 40 项答复 + 10 项裁定更新：51 项答复落实台账、参数基线（11 硬约束 / 13 暂定 / 8 开放 / 7 挂起）、10 项派生态问题。",
+              "path": "product/2026-12-19/客户关注点清单_v0.3_2026-12-19.html",
+              "sha256": "13bf1be441a9027edde93e467823a14b7dfaead232384d8e8b574ed535aa3125",
+              "bytes": 133225,
+              "latest": true,
+              "companions": []
+            }
+          ]
+        },
+        {
+          "key": "product-requirements",
+          "family": "产品需求表",
+          "category": "product",
+          "name": {
+            "zh": "产品需求表",
+            "en": "Product Requirements",
+            "ja": "製品要求仕様"
+          },
+          "summary": {
+            "zh": "分级需求条目、判据、MoSCoW 优先级、来源追溯与验证方式。",
+            "en": "Levelled requirements with criteria, MoSCoW priority, traceability and verification method.",
+            "ja": "階層化した要求項目、判定基準、MoSCoW 優先度、出所追跡と検証方法。"
+          },
+          "translations_registered": true,
+          "latest": {
+            "version": "v0.2",
+            "date": "2026-12-20",
+            "title": "OKS-4W · 产品需求表 v0.2",
+            "path": "product/2026-12-20/产品需求表_v0.2_2026-12-20.html",
+            "url": "product/product-requirements/latest.html"
+          },
+          "versions": [
+            {
+              "version": "v0.1",
+              "date": "2026-12-19",
+              "title": "OKS-4W · 产品需求表 v0.1",
+              "description": "首版 52 条需求（FR 12 / PR 14 / IR 8 / SR 7 / ER 5 / MR 3 / BR 3），每条含判据、MoSCoW、来源追溯、验证方式；含 5 条条件条款与验收包 A–E。",
+              "path": "product/2026-12-19/产品需求表_v0.1_2026-12-19.html",
+              "sha256": "bd762a66fea52bd6b5c126f1713bbdeeefb75f270c1d80e4dea71e486cf03a29",
+              "bytes": 60583,
+              "latest": false,
+              "companions": []
+            },
+            {
+              "version": "v0.2",
+              "date": "2026-12-20",
+              "title": "OKS-4W · 产品需求表 v0.2",
+              "description": "71 条（FR 15 / PR 17 / IR 8 / SR 13 / ER 8 / MR 6 / BR 4）：并入外部参考经评估通过的 26 条（19 新增 + 7 修订），新增 §4.8 并出台账，未通过评估的 6 条一条未入。",
+              "path": "product/2026-12-20/产品需求表_v0.2_2026-12-20.html",
+              "sha256": "5605ee8d10aab5b6b555e0c83de01484ca06252bbcaceaf2f49be56dfa7de744",
+              "bytes": 84625,
+              "latest": true,
+              "companions": []
+            }
+          ]
+        },
+        {
+          "key": "reference-requirements-assessment",
+          "family": "参考需求评估报告",
+          "category": "product",
+          "name": {
+            "zh": "参考需求评估报告",
+            "en": "Reference Requirements Assessment",
+            "ja": "参考要求評価レポート"
+          },
+          "summary": {
+            "zh": "对《REQ-PHY-AGV-021》关键声明的逐项判定与可复算核对。",
+            "en": "Item-by-item verdict on the key claims of REQ-PHY-AGV-021 with reproducible checks.",
+            "ja": "REQ-PHY-AGV-021 の主要記述に対する項目別判定と再計算可能な検証。"
+          },
+          "translations_registered": true,
+          "latest": {
+            "version": "v0.1",
+            "date": "2026-12-20",
+            "title": "OKS-4W · 参考需求评估报告 v0.1",
+            "path": "product/2026-12-20/参考需求评估报告_v0.1_2026-12-20.html",
+            "url": "product/reference-requirements-assessment/latest.html"
+          },
+          "versions": [
+            {
+              "version": "v0.1",
+              "date": "2026-12-20",
+              "title": "OKS-4W · 参考需求评估报告 v0.1",
+              "description": "对《REQ-PHY-AGV-021》38 条关键声明的逐项判定（可引用 18 / 修正后可用 14 / 不采用 4 / 待验证 2），含 C-1~C-9 九组可复算计算与不并入清单。",
+              "path": "product/2026-12-20/参考需求评估报告_v0.1_2026-12-20.html",
+              "sha256": "79de25cf161fb04f8ab9510c76c1b8a124ae60df48dd33826d68672a75fc1069",
+              "bytes": 59100,
+              "latest": true,
+              "companions": []
+            }
+          ]
+        },
+        {
+          "key": "solution-evaluation-framework",
+          "family": "产品方案评估架构",
+          "category": "product",
+          "name": {
+            "zh": "产品方案评估架构",
+            "en": "Solution Evaluation Framework",
+            "ja": "製品方案評価アーキテクチャ"
+          },
+          "summary": {
+            "zh": "指标字典、成本公式与权重体系，定义方案评分与门控规则。",
+            "en": "Metric dictionary, cost formulas and weight system that define scoring and gating rules.",
+            "ja": "指標辞書・コスト式・重み体系により、評価とゲート規則を定義。"
+          },
+          "translations_registered": true,
+          "latest": {
+            "version": "v0.3",
+            "date": "2026-12-20",
+            "title": "OKS-4W · 产品方案评估架构 v0.3（权重已锁定）",
+            "path": "product/2026-12-20/产品方案评估架构_v0.3_2026-12-20.html",
+            "url": "product/solution-evaluation-framework/latest.html"
+          },
+          "versions": [
+            {
+              "version": "v0.1",
+              "date": "2026-12-19",
+              "title": "OKS-4W · 产品方案评估架构 v0.1（控制变量 + 木桶效应迭代）",
+              "description": "首版评估方法：控制变量法（冻结非本体变量）+ 木桶效应迭代（Q_sys=min 各环节），四层结构 L0–L3、Step 0–9 与 G0–G4 门控。",
+              "path": "product/2026-12-19/产品方案评估架构_v0.1_2026-12-19.html",
+              "sha256": "9c6ff7cb070ca0aab1e63a9058ba52af80b9aebe4b3182a2ac431725e1f39990",
+              "bytes": 59038,
+              "latest": false,
+              "companions": []
+            },
+            {
+              "version": "v0.2",
+              "date": "2026-12-20",
+              "title": "OKS-4W · 产品方案评估架构 v0.2（综合评判标准）",
+              "description": "落成可执行标准：六组 69 项指标字典、12 条成本公式、ROI 五类收益、Scorecard、三张权衡图、A/B/C 示例与 JSON 数据契约。",
+              "path": "product/2026-12-20/产品方案评估架构_v0.2_2026-12-20.html",
+              "sha256": "9b059a20b6c90c2ce40c5f603fa3c0235931258eac7fbcd6980c2cff652cb28e",
+              "bytes": 84747,
+              "latest": false,
+              "companions": []
+            },
+            {
+              "version": "v0.3",
+              "date": "2026-12-20",
+              "title": "OKS-4W · 产品方案评估架构 v0.3（权重已锁定）",
+              "description": "权重锁定版（weights_version = W-2026-12-20-01）：EFF 30 / CST 30 / NRG 10 / REL 20 / FLX 10，SAF 纯门控；U-1~U-6 六项裁定全部关闭。",
+              "path": "product/2026-12-20/产品方案评估架构_v0.3_2026-12-20.html",
+              "sha256": "794b06232a2b02c6a27037f7a5feb967fd9578076bdd714cebfe171f746f087c",
+              "bytes": 88503,
+              "latest": true,
+              "companions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "system",
+      "name": {
+        "zh": "系统",
+        "en": "System",
+        "ja": "システム"
+      },
+      "description": {
+        "zh": "系统产能仿真与机器人方案评分工具",
+        "en": "Throughput simulation and scheme scoring tools",
+        "ja": "システム生産能力シミュレーションと方案スコアリングツール"
+      },
+      "families": [
+        {
+          "key": "scheme-scoring-tool",
+          "family": "机器人方案评分工具",
+          "category": "system",
+          "name": {
+            "zh": "机器人方案评分工具",
+            "en": "Scheme Scoring Tool",
+            "ja": "ロボット方案スコアリングツール"
+          },
+          "summary": {
+            "zh": "数据驱动的整机方案评分：门控、两层权重、排名、权衡图与导入导出。",
+            "en": "Data-driven scheme scoring: gating, two-level weights, ranking, trade-off charts and import/export.",
+            "ja": "データ駆動の方案評価：ゲート、二層重み、順位、トレードオフ図、入出力。"
+          },
+          "translations_registered": true,
+          "latest": {
+            "version": "v0.3",
+            "date": "2026-12-20",
+            "title": "OKS-robot Scheme Scoring Tool v0.3",
+            "path": "system/2026-12-20/机器人方案评分工具_v0.3_2026-12-20.html",
+            "url": "system/scheme-scoring-tool/latest.html"
+          },
+          "versions": [
+            {
+              "version": "v0.1",
+              "date": "2026-12-20",
+              "title": "OKS-robot Scheme Scoring Tool v0.1",
+              "description": "接入 PM 字典 v0.1 的数据驱动评分，门控 + 两层权重 + 排名与权衡图。",
+              "path": "system/2026-12-20/机器人方案评分工具_v0.1_2026-12-20.html",
+              "sha256": "480805a6605ec49715a11525a3bc34430928a470e117c9959e8c746f0595fef1",
+              "bytes": 198484,
+              "latest": false,
+              "companions": []
+            },
+            {
+              "version": "v0.2",
+              "date": "2026-12-20",
+              "title": "OKS-robot Scheme Scoring Tool v0.2",
+              "description": "按 PM 复核意见修 F-01~F-16：ROI 收益拆分、缺目标回退、电池次数推导、证据阈值与抑制显示。",
+              "path": "system/2026-12-20/机器人方案评分工具_v0.2_2026-12-20.html",
+              "sha256": "c83eb2d1515e0b28763f1fe6e5072aae76e48473c1d4f9aa59e1c9f417953e95",
+              "bytes": 209994,
+              "latest": false,
+              "companions": [
+                {
+                  "filename": "OKS-4W_评分结果_demo_v0.2_2026-12-20.json",
+                  "version": "v0.2",
+                  "kind": "JSON",
+                  "path": "system/2026-12-20/OKS-4W_评分结果_demo_v0.2_2026-12-20.json",
+                  "sha256": "bcd8e798eadf1df6f442518cfaf1569af5b72821a6fbfcc191c82ae1997da723",
+                  "bytes": 106357
+                },
+                {
+                  "filename": "OKS-4W_评分卡_demo_v0.2_2026-12-20.csv",
+                  "version": "v0.2",
+                  "kind": "CSV",
+                  "path": "system/2026-12-20/OKS-4W_评分卡_demo_v0.2_2026-12-20.csv",
+                  "sha256": "12adde1fa541bff5bcc347fd8c9492269367b04b28e1de31b05a18bfa80d2a6d",
+                  "bytes": 2071
+                }
+              ]
+            },
+            {
+              "version": "v0.3",
+              "date": "2026-12-20",
+              "title": "OKS-robot Scheme Scoring Tool v0.3",
+              "description": "内置字典 v0.3（±20% 容差带界面可见）、公式更正、电池按方案回填，A 78.85 / B 51.98 / C 不计总分。",
+              "path": "system/2026-12-20/机器人方案评分工具_v0.3_2026-12-20.html",
+              "sha256": "df296b6eced6262bd076abc0d4e11a193578a3b55aa6bc57abefaaef83c76007",
+              "bytes": 213140,
+              "latest": true,
+              "companions": [
+                {
+                  "filename": "OKS-4W_评分结果_demo_v0.3_2026-12-20.json",
+                  "version": "v0.3",
+                  "kind": "JSON",
+                  "path": "system/2026-12-20/OKS-4W_评分结果_demo_v0.3_2026-12-20.json",
+                  "sha256": "e40426a2354e008e0590f40f0d6cbd44a719776cac9ae9ba5775892bda5ee3dc",
+                  "bytes": 106704
+                },
+                {
+                  "filename": "OKS-4W_评分卡_demo_v0.3_2026-12-20.csv",
+                  "version": "v0.3",
+                  "kind": "CSV",
+                  "path": "system/2026-12-20/OKS-4W_评分卡_demo_v0.3_2026-12-20.csv",
+                  "sha256": "acb7b57f75b7db3b68da47ed5e5daf7923411c05d38c3bf4c53a2a67e15cc15a",
+                  "bytes": 2073
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "system-simulator",
+          "family": "系统仿真工具",
+          "category": "system",
+          "name": {
+            "zh": "系统仿真工具",
+            "en": "System Throughput Simulator",
+            "ja": "システムシミュレーションツール"
+          },
+          "summary": {
+            "zh": "仓库产能仿真：逐箱行走距离、顶升与换向次数、能耗与周期输出。",
+            "en": "Warehouse throughput simulation: per-tote travel distance, lifts, turns, energy and cycle time.",
+            "ja": "倉庫生産能力シミュレーション：箱ごとの走行距離・リフト・旋回回数・消費エネルギー・周期。"
+          },
+          "translations_registered": true,
+          "latest": {
+            "version": "v0.3",
+            "date": "2026-12-20",
+            "title": "OKS-robot 离散事件仿真工具 v0.3",
+            "path": "system/2026-12-20/系统仿真工具_v0.3_2026-12-20.html",
+            "url": "system/system-simulator/latest.html"
+          },
+          "versions": [
+            {
+              "version": "v0.1",
+              "date": "2026-12-19",
+              "title": "OKS-4W System Throughput Simulator v0.1（四向穿梭车系统产能仿真）",
+              "description": "首版解析式产能模型，A/B 两方案对照并含订单与成本粗估。",
+              "path": "system/2026-12-19/系统仿真工具_v0.1_2026-12-19.html",
+              "sha256": "5fdfa154b243f631cecadda1bbe39bc5db4c9cb5f6ea229be7b4469737878800",
+              "bytes": 68314,
+              "latest": false,
+              "companions": []
+            },
+            {
+              "version": "v0.2",
+              "date": "2026-12-20",
+              "title": "OKS-robot 系统仿真工具 v0.2",
+              "description": "解析式 Q_sys 稳态模型，支持 A/B 扩展到 N 方案与模块“通用 / 对比”。",
+              "path": "system/2026-12-20/系统仿真工具_v0.2_2026-12-20.html",
+              "sha256": "5b8458ea173730039a287fa97e7baeb8a1ff9ecae6e0bbc207eabb2f22602968",
+              "bytes": 78921,
+              "latest": false,
+              "companions": []
+            },
+            {
+              "version": "v0.3",
+              "date": "2026-12-20",
+              "title": "OKS-robot 离散事件仿真工具 v0.3",
+              "description": "离散事件仿真，订单集锁定与 hash 追溯，逐箱输出距离、顶升、换向、能耗与周期。",
+              "path": "system/2026-12-20/系统仿真工具_v0.3_2026-12-20.html",
+              "sha256": "4e496e1c64ccb20d6f764e88d96b91372ea3fc9bb60932bc3a5ab7ed6bade4f9",
+              "bytes": 131322,
+              "latest": true,
+              "companions": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "families": [
+    {
+      "key": "customer-focus-checklist",
+      "family": "客户关注点清单",
+      "category": "product",
+      "name": {
+        "zh": "客户关注点清单",
+        "en": "Customer Focus Checklist",
+        "ja": "顧客着眼点リスト"
+      },
+      "summary": {
+        "zh": "从客户视角梳理关注维度与关注点，落实三工种答复、参数基线与待关闭问题。",
+        "en": "Customer-side concerns by dimension, with engineering answers, parameter baseline and open items.",
+        "ja": "顧客視点の着眼点を整理し、各職種の回答・パラメータ基準・未決事項を記録。"
+      },
+      "translations_registered": true,
+      "latest": {
+        "version": "v0.3",
+        "date": "2026-12-19",
+        "title": "OKS-4W 四向穿梭车 · 客户关注点清单 v0.3（中文确认稿）",
+        "path": "product/2026-12-19/客户关注点清单_v0.3_2026-12-19.html",
+        "url": "product/customer-focus-checklist/latest.html"
+      },
+      "versions": [
+        {
+          "version": "v0.1",
+          "date": "2026-12-19",
+          "title": "OKS-4W 四向穿梭车 · 客户关注点清单（中文确认稿 v0.1）",
+          "description": "首版：从客户视角梳理 10 维度 42 项关注点，含指标、待收集数据、取舍风险与 CAPEX/OPEX/10 年 TCO 口径（无价格）。",
+          "path": "product/2026-12-19/客户关注点清单_v0.1_2026-12-19.html",
+          "sha256": "6dce55bf82a5a3a31bd13033c09d3cc84b2e3e8f14802241c9e1ff4531446d4e",
+          "bytes": 67238,
+          "latest": false,
+          "companions": []
+        },
+        {
+          "version": "v0.2",
+          "date": "2026-12-19",
+          "title": "OKS-4W 四向穿梭车 · 客户关注点清单 v0.2（中文确认稿）",
+          "description": "据客户答复 P1–P6 更新：形态约束 CR-01~CR-08（带腿料箱 650×450 / 50 kg）、常温+冷藏、60 dB(A) 落为可验收条款，维度增至 11、关注点 47 项。",
+          "path": "product/2026-12-19/客户关注点清单_v0.2_2026-12-19.html",
+          "sha256": "0355ace2af94d3865d7b4a51b0ef6f9a6ab04854971d8a7b0220d903a8716893",
+          "bytes": 106583,
+          "latest": false,
+          "companions": []
+        },
+        {
+          "version": "v0.3",
+          "date": "2026-12-19",
+          "title": "OKS-4W 四向穿梭车 · 客户关注点清单 v0.3（中文确认稿）",
+          "description": "据三工种 40 项答复 + 10 项裁定更新：51 项答复落实台账、参数基线（11 硬约束 / 13 暂定 / 8 开放 / 7 挂起）、10 项派生态问题。",
+          "path": "product/2026-12-19/客户关注点清单_v0.3_2026-12-19.html",
+          "sha256": "13bf1be441a9027edde93e467823a14b7dfaead232384d8e8b574ed535aa3125",
+          "bytes": 133225,
+          "latest": true,
+          "companions": []
+        }
+      ]
+    },
+    {
+      "key": "product-requirements",
+      "family": "产品需求表",
+      "category": "product",
+      "name": {
+        "zh": "产品需求表",
+        "en": "Product Requirements",
+        "ja": "製品要求仕様"
+      },
+      "summary": {
+        "zh": "分级需求条目、判据、MoSCoW 优先级、来源追溯与验证方式。",
+        "en": "Levelled requirements with criteria, MoSCoW priority, traceability and verification method.",
+        "ja": "階層化した要求項目、判定基準、MoSCoW 優先度、出所追跡と検証方法。"
+      },
+      "translations_registered": true,
+      "latest": {
+        "version": "v0.2",
+        "date": "2026-12-20",
+        "title": "OKS-4W · 产品需求表 v0.2",
+        "path": "product/2026-12-20/产品需求表_v0.2_2026-12-20.html",
+        "url": "product/product-requirements/latest.html"
+      },
+      "versions": [
+        {
+          "version": "v0.1",
+          "date": "2026-12-19",
+          "title": "OKS-4W · 产品需求表 v0.1",
+          "description": "首版 52 条需求（FR 12 / PR 14 / IR 8 / SR 7 / ER 5 / MR 3 / BR 3），每条含判据、MoSCoW、来源追溯、验证方式；含 5 条条件条款与验收包 A–E。",
+          "path": "product/2026-12-19/产品需求表_v0.1_2026-12-19.html",
+          "sha256": "bd762a66fea52bd6b5c126f1713bbdeeefb75f270c1d80e4dea71e486cf03a29",
+          "bytes": 60583,
+          "latest": false,
+          "companions": []
+        },
+        {
+          "version": "v0.2",
+          "date": "2026-12-20",
+          "title": "OKS-4W · 产品需求表 v0.2",
+          "description": "71 条（FR 15 / PR 17 / IR 8 / SR 13 / ER 8 / MR 6 / BR 4）：并入外部参考经评估通过的 26 条（19 新增 + 7 修订），新增 §4.8 并出台账，未通过评估的 6 条一条未入。",
+          "path": "product/2026-12-20/产品需求表_v0.2_2026-12-20.html",
+          "sha256": "5605ee8d10aab5b6b555e0c83de01484ca06252bbcaceaf2f49be56dfa7de744",
+          "bytes": 84625,
+          "latest": true,
+          "companions": []
+        }
+      ]
+    },
+    {
+      "key": "reference-requirements-assessment",
+      "family": "参考需求评估报告",
+      "category": "product",
+      "name": {
+        "zh": "参考需求评估报告",
+        "en": "Reference Requirements Assessment",
+        "ja": "参考要求評価レポート"
+      },
+      "summary": {
+        "zh": "对《REQ-PHY-AGV-021》关键声明的逐项判定与可复算核对。",
+        "en": "Item-by-item verdict on the key claims of REQ-PHY-AGV-021 with reproducible checks.",
+        "ja": "REQ-PHY-AGV-021 の主要記述に対する項目別判定と再計算可能な検証。"
+      },
+      "translations_registered": true,
+      "latest": {
+        "version": "v0.1",
+        "date": "2026-12-20",
+        "title": "OKS-4W · 参考需求评估报告 v0.1",
+        "path": "product/2026-12-20/参考需求评估报告_v0.1_2026-12-20.html",
+        "url": "product/reference-requirements-assessment/latest.html"
+      },
+      "versions": [
+        {
+          "version": "v0.1",
+          "date": "2026-12-20",
+          "title": "OKS-4W · 参考需求评估报告 v0.1",
+          "description": "对《REQ-PHY-AGV-021》38 条关键声明的逐项判定（可引用 18 / 修正后可用 14 / 不采用 4 / 待验证 2），含 C-1~C-9 九组可复算计算与不并入清单。",
+          "path": "product/2026-12-20/参考需求评估报告_v0.1_2026-12-20.html",
+          "sha256": "79de25cf161fb04f8ab9510c76c1b8a124ae60df48dd33826d68672a75fc1069",
+          "bytes": 59100,
+          "latest": true,
+          "companions": []
+        }
+      ]
+    },
+    {
+      "key": "solution-evaluation-framework",
+      "family": "产品方案评估架构",
+      "category": "product",
+      "name": {
+        "zh": "产品方案评估架构",
+        "en": "Solution Evaluation Framework",
+        "ja": "製品方案評価アーキテクチャ"
+      },
+      "summary": {
+        "zh": "指标字典、成本公式与权重体系，定义方案评分与门控规则。",
+        "en": "Metric dictionary, cost formulas and weight system that define scoring and gating rules.",
+        "ja": "指標辞書・コスト式・重み体系により、評価とゲート規則を定義。"
+      },
+      "translations_registered": true,
+      "latest": {
+        "version": "v0.3",
+        "date": "2026-12-20",
+        "title": "OKS-4W · 产品方案评估架构 v0.3（权重已锁定）",
+        "path": "product/2026-12-20/产品方案评估架构_v0.3_2026-12-20.html",
+        "url": "product/solution-evaluation-framework/latest.html"
+      },
+      "versions": [
+        {
+          "version": "v0.1",
+          "date": "2026-12-19",
+          "title": "OKS-4W · 产品方案评估架构 v0.1（控制变量 + 木桶效应迭代）",
+          "description": "首版评估方法：控制变量法（冻结非本体变量）+ 木桶效应迭代（Q_sys=min 各环节），四层结构 L0–L3、Step 0–9 与 G0–G4 门控。",
+          "path": "product/2026-12-19/产品方案评估架构_v0.1_2026-12-19.html",
+          "sha256": "9c6ff7cb070ca0aab1e63a9058ba52af80b9aebe4b3182a2ac431725e1f39990",
+          "bytes": 59038,
+          "latest": false,
+          "companions": []
+        },
+        {
+          "version": "v0.2",
+          "date": "2026-12-20",
+          "title": "OKS-4W · 产品方案评估架构 v0.2（综合评判标准）",
+          "description": "落成可执行标准：六组 69 项指标字典、12 条成本公式、ROI 五类收益、Scorecard、三张权衡图、A/B/C 示例与 JSON 数据契约。",
+          "path": "product/2026-12-20/产品方案评估架构_v0.2_2026-12-20.html",
+          "sha256": "9b059a20b6c90c2ce40c5f603fa3c0235931258eac7fbcd6980c2cff652cb28e",
+          "bytes": 84747,
+          "latest": false,
+          "companions": []
+        },
+        {
+          "version": "v0.3",
+          "date": "2026-12-20",
+          "title": "OKS-4W · 产品方案评估架构 v0.3（权重已锁定）",
+          "description": "权重锁定版（weights_version = W-2026-12-20-01）：EFF 30 / CST 30 / NRG 10 / REL 20 / FLX 10，SAF 纯门控；U-1~U-6 六项裁定全部关闭。",
+          "path": "product/2026-12-20/产品方案评估架构_v0.3_2026-12-20.html",
+          "sha256": "794b06232a2b02c6a27037f7a5feb967fd9578076bdd714cebfe171f746f087c",
+          "bytes": 88503,
+          "latest": true,
+          "companions": []
+        }
+      ]
+    },
+    {
+      "key": "scheme-scoring-tool",
+      "family": "机器人方案评分工具",
+      "category": "system",
+      "name": {
+        "zh": "机器人方案评分工具",
+        "en": "Scheme Scoring Tool",
+        "ja": "ロボット方案スコアリングツール"
+      },
+      "summary": {
+        "zh": "数据驱动的整机方案评分：门控、两层权重、排名、权衡图与导入导出。",
+        "en": "Data-driven scheme scoring: gating, two-level weights, ranking, trade-off charts and import/export.",
+        "ja": "データ駆動の方案評価：ゲート、二層重み、順位、トレードオフ図、入出力。"
+      },
+      "translations_registered": true,
+      "latest": {
+        "version": "v0.3",
+        "date": "2026-12-20",
+        "title": "OKS-robot Scheme Scoring Tool v0.3",
+        "path": "system/2026-12-20/机器人方案评分工具_v0.3_2026-12-20.html",
+        "url": "system/scheme-scoring-tool/latest.html"
+      },
+      "versions": [
+        {
+          "version": "v0.1",
+          "date": "2026-12-20",
+          "title": "OKS-robot Scheme Scoring Tool v0.1",
+          "description": "接入 PM 字典 v0.1 的数据驱动评分，门控 + 两层权重 + 排名与权衡图。",
+          "path": "system/2026-12-20/机器人方案评分工具_v0.1_2026-12-20.html",
+          "sha256": "480805a6605ec49715a11525a3bc34430928a470e117c9959e8c746f0595fef1",
+          "bytes": 198484,
+          "latest": false,
+          "companions": []
+        },
+        {
+          "version": "v0.2",
+          "date": "2026-12-20",
+          "title": "OKS-robot Scheme Scoring Tool v0.2",
+          "description": "按 PM 复核意见修 F-01~F-16：ROI 收益拆分、缺目标回退、电池次数推导、证据阈值与抑制显示。",
+          "path": "system/2026-12-20/机器人方案评分工具_v0.2_2026-12-20.html",
+          "sha256": "c83eb2d1515e0b28763f1fe6e5072aae76e48473c1d4f9aa59e1c9f417953e95",
+          "bytes": 209994,
+          "latest": false,
+          "companions": [
+            {
+              "filename": "OKS-4W_评分结果_demo_v0.2_2026-12-20.json",
+              "version": "v0.2",
+              "kind": "JSON",
+              "path": "system/2026-12-20/OKS-4W_评分结果_demo_v0.2_2026-12-20.json",
+              "sha256": "bcd8e798eadf1df6f442518cfaf1569af5b72821a6fbfcc191c82ae1997da723",
+              "bytes": 106357
+            },
+            {
+              "filename": "OKS-4W_评分卡_demo_v0.2_2026-12-20.csv",
+              "version": "v0.2",
+              "kind": "CSV",
+              "path": "system/2026-12-20/OKS-4W_评分卡_demo_v0.2_2026-12-20.csv",
+              "sha256": "12adde1fa541bff5bcc347fd8c9492269367b04b28e1de31b05a18bfa80d2a6d",
+              "bytes": 2071
+            }
+          ]
+        },
+        {
+          "version": "v0.3",
+          "date": "2026-12-20",
+          "title": "OKS-robot Scheme Scoring Tool v0.3",
+          "description": "内置字典 v0.3（±20% 容差带界面可见）、公式更正、电池按方案回填，A 78.85 / B 51.98 / C 不计总分。",
+          "path": "system/2026-12-20/机器人方案评分工具_v0.3_2026-12-20.html",
+          "sha256": "df296b6eced6262bd076abc0d4e11a193578a3b55aa6bc57abefaaef83c76007",
+          "bytes": 213140,
+          "latest": true,
+          "companions": [
+            {
+              "filename": "OKS-4W_评分结果_demo_v0.3_2026-12-20.json",
+              "version": "v0.3",
+              "kind": "JSON",
+              "path": "system/2026-12-20/OKS-4W_评分结果_demo_v0.3_2026-12-20.json",
+              "sha256": "e40426a2354e008e0590f40f0d6cbd44a719776cac9ae9ba5775892bda5ee3dc",
+              "bytes": 106704
+            },
+            {
+              "filename": "OKS-4W_评分卡_demo_v0.3_2026-12-20.csv",
+              "version": "v0.3",
+              "kind": "CSV",
+              "path": "system/2026-12-20/OKS-4W_评分卡_demo_v0.3_2026-12-20.csv",
+              "sha256": "acb7b57f75b7db3b68da47ed5e5daf7923411c05d38c3bf4c53a2a67e15cc15a",
+              "bytes": 2073
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "system-simulator",
+      "family": "系统仿真工具",
+      "category": "system",
+      "name": {
+        "zh": "系统仿真工具",
+        "en": "System Throughput Simulator",
+        "ja": "システムシミュレーションツール"
+      },
+      "summary": {
+        "zh": "仓库产能仿真：逐箱行走距离、顶升与换向次数、能耗与周期输出。",
+        "en": "Warehouse throughput simulation: per-tote travel distance, lifts, turns, energy and cycle time.",
+        "ja": "倉庫生産能力シミュレーション：箱ごとの走行距離・リフト・旋回回数・消費エネルギー・周期。"
+      },
+      "translations_registered": true,
+      "latest": {
+        "version": "v0.3",
+        "date": "2026-12-20",
+        "title": "OKS-robot 离散事件仿真工具 v0.3",
+        "path": "system/2026-12-20/系统仿真工具_v0.3_2026-12-20.html",
+        "url": "system/system-simulator/latest.html"
+      },
+      "versions": [
+        {
+          "version": "v0.1",
+          "date": "2026-12-19",
+          "title": "OKS-4W System Throughput Simulator v0.1（四向穿梭车系统产能仿真）",
+          "description": "首版解析式产能模型，A/B 两方案对照并含订单与成本粗估。",
+          "path": "system/2026-12-19/系统仿真工具_v0.1_2026-12-19.html",
+          "sha256": "5fdfa154b243f631cecadda1bbe39bc5db4c9cb5f6ea229be7b4469737878800",
+          "bytes": 68314,
+          "latest": false,
+          "companions": []
+        },
+        {
+          "version": "v0.2",
+          "date": "2026-12-20",
+          "title": "OKS-robot 系统仿真工具 v0.2",
+          "description": "解析式 Q_sys 稳态模型，支持 A/B 扩展到 N 方案与模块“通用 / 对比”。",
+          "path": "system/2026-12-20/系统仿真工具_v0.2_2026-12-20.html",
+          "sha256": "5b8458ea173730039a287fa97e7baeb8a1ff9ecae6e0bbc207eabb2f22602968",
+          "bytes": 78921,
+          "latest": false,
+          "companions": []
+        },
+        {
+          "version": "v0.3",
+          "date": "2026-12-20",
+          "title": "OKS-robot 离散事件仿真工具 v0.3",
+          "description": "离散事件仿真，订单集锁定与 hash 追溯，逐箱输出距离、顶升、换向、能耗与周期。",
+          "path": "system/2026-12-20/系统仿真工具_v0.3_2026-12-20.html",
+          "sha256": "4e496e1c64ccb20d6f764e88d96b91372ea3fc9bb60932bc3a5ab7ed6bade4f9",
+          "bytes": 131322,
+          "latest": true,
+          "companions": []
+        }
+      ]
+    }
+  ]
+}
