@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OKS-4W · 交付资料</title>
+<meta name="description" content="OKS-4W 全部交付资料的下载页：网页交付物、共享盘交换件、站点与发布件。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f2f3f5'/%3E%3Crect x='7.5' y='7.5' width='17' height='17' rx='4' fill='none' stroke='%232f6f8f' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='3.3' fill='%232f6f8f'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f2f3f5; --card:#ffffff; --ink:#22262b; --ink-2:#4b535c; --ink-3:#79828c;
+    --line:#e4e7eb; --line-2:#d5dae0; --head:#eef1f4;
+    --accent:#2f6f8f; --accent-soft:#eaf2f6; --accent-ink:#255970;
+    --warn:#8a5a00; --warn-soft:#fdf6e7;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+
+  .lang{
+    position:fixed;top:14px;right:16px;z-index:100;display:flex;gap:3px;
+    background:var(--card);border:1px solid var(--line-2);border-radius:999px;padding:4px;
+    box-shadow:0 1px 3px rgba(20,30,40,.08);
+  }
+  .lang button{
+    border:0;background:transparent;font:inherit;font-size:12.5px;line-height:1;
+    padding:7px 12px;border-radius:999px;color:var(--ink-2);cursor:pointer;white-space:nowrap;
+  }
+  .lang button:hover{background:#f4f6f8;color:var(--ink);}
+  .lang button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:600;}
+
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(242,243,245,.94);border-bottom:1px solid var(--line);}
+  .topbar .inner{
+    max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;padding-right:250px;
+  }
+  .brand{font-size:13px;font-weight:650;letter-spacing:.02em;color:var(--ink);display:flex;align-items:center;gap:8px;}
+  .brand .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block;}
+  .topbar .back{margin-left:auto;font-size:12.5px;padding-right:8px;}
+
+  .wrap{max-width:1120px;margin:0 auto;padding:32px 20px 72px;}
+  .hero{margin-bottom:8px;}
+  .eyebrow{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);margin:0 0 10px;}
+  h1{font-size:26px;line-height:1.35;margin:0 0 10px;font-weight:650;}
+  .sub{font-size:14px;color:var(--ink-2);margin:0;max-width:860px;}
+  .stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+  .stat{font-size:12px;color:var(--ink-2);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-variant-numeric:tabular-nums;}
+  .stat b{color:var(--ink);font-weight:650;}
+
+  .cta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px;}
+  .btn{display:inline-block;background:var(--accent);color:#fff;font-size:13px;font-weight:600;padding:8px 16px;border-radius:6px;}
+  .btn:hover{background:var(--accent-ink);text-decoration:none;}
+  .btn.ghost{background:var(--card);color:var(--accent);border:1px solid var(--line-2);font-weight:600;}
+  .btn.ghost:hover{background:#f4f6f8;color:var(--accent-ink);}
+  .bundle-meta{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums;}
+
+  .note{
+    background:var(--warn-soft);border:1px solid #f0e3c4;border-left:3px solid #c99a2e;border-radius:6px;
+    padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:#6b5940;
+  }
+
+  .block{margin-top:34px;}
+  .block-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;}
+  h2{font-size:17px;margin:0;padding-left:11px;border-left:4px solid var(--accent);line-height:1.4;font-weight:650;}
+  .block-desc{font-size:12.5px;color:var(--ink-3);margin:6px 0 14px;padding-left:15px;}
+  h3{font-size:13.5px;margin:20px 0 8px;font-weight:650;color:var(--ink);}
+
+  .table-wrap{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:auto;box-shadow:0 1px 3px rgba(20,30,40,.05);}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:720px;}
+  th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top;}
+  th{background:var(--head);font-weight:600;color:#3c444d;font-size:12px;white-space:nowrap;}
+  tbody tr:last-child td{border-bottom:0;}
+  tbody tr:nth-child(even){background:#fafbfc;}
+  td.name{font-weight:600;color:var(--ink);}
+  td.ver,td.date,td.size{font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:nowrap;}
+  td.file{word-break:break-all;color:var(--ink-3);font-size:12px;}
+  td.act{white-space:nowrap;}
+  td.act a{margin-right:10px;}
+  .tag{font-size:10.5px;font-weight:650;color:var(--accent-ink);background:var(--accent-soft);border:1px solid #cfe2ec;border-radius:999px;padding:1px 7px;margin-left:6px;white-space:nowrap;}
+  .gaps{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px 16px 18px;box-shadow:0 1px 3px rgba(20,30,40,.05);}
+  .gaps ul{margin:0;padding-left:20px;}
+  .gaps li{margin:7px 0;font-size:13px;color:var(--ink-2);}
+
+  .foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);}
+  .foot p{margin:5px 0;}
+  .foot .links{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;}
+  .empty{font-size:13px;color:var(--ink-3);}
+
+  @media (max-width:640px){
+    .topbar .inner{padding-right:20px;}
+    .topbar .back{display:none;}
+    .lang{top:10px;right:10px;padding:3px;}
+    .lang button{padding:6px 9px;font-size:12px;}
+    h1{font-size:22px;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="lang" id="langSwitch" role="group" aria-label="Language">
+  <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+  <button type="button" data-lang="en" aria-pressed="false">English</button>
+  <button type="button" data-lang="ja" aria-pressed="false">日本語</button>
+</nav>
+
+<div class="topbar">
+  <div class="inner">
+    <span class="brand"><span class="dot"></span><span id="brand"></span></span>
+    <a class="back" href="index.html" id="backLink"></a>
+  </div>
+</div>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow" id="eyebrow"></p>
+    <h1 id="title"></h1>
+    <p class="sub" id="sub"></p>
+    <div class="stats" id="stats"></div>
+    <div class="cta">
+      <a class="btn" id="bundleBtn" href="deliverables-bundle.zip" download></a>
+      <span class="bundle-meta" id="bundleMeta"></span>
+    </div>
+    <p class="note" id="bundleNote"></p>
+  </section>
+
+  <section class="block">
+    <div class="block-head"><h2 id="secWebTitle"></h2></div>
+    <p class="block-desc" id="secWebDesc"></p>
+    <div id="webHost"></div>
+  </section>
+
+  <section class="block">
+    <div class="block-head"><h2 id="secSharedTitle"></h2></div>
+    <p class="block-desc" id="secSharedDesc"></p>
+    <div id="sharedHost"></div>
+  </section>
+
+  <section class="block">
+    <div class="block-head"><h2 id="secSiteTitle"></h2></div>
+    <p class="block-desc" id="secSiteDesc"></p>
+    <div id="siteHost"></div>
+  </section>
+
+  <section class="block">
+    <div class="block-head"><h2 id="secGapsTitle"></h2></div>
+    <p class="block-desc" id="secGapsDesc"></p>
+    <div class="gaps"><ul id="gapsHost"></ul></div>
+  </section>
+
+  <footer class="foot">
+    <p id="footNote"></p>
+    <div class="links">
+      <a href="index.html" id="indexLink"></a>
+      <a href="manifest.json" id="manifestLink"></a>
+      <a href="README.md" id="readmeLink"></a>
+    </div>
+  </footer>
+</main>
+
+<script>
+/* DELIV_DATA:START */
+const DELIV_DATA = {
+  "generated": "2026-12-22 10:05",
+  "baseUrl": "https://37r7xjii1uozqpa5wls.traesite.cn",
+  "totals": {
+    "groups": 2,
+    "families": 6,
+    "versions": 15,
+    "companions": 4,
+    "published_files": 19,
+    "web_files": 19,
+    "shared_files": 22,
+    "deliverable_files": 51
+  },
+  "web": [
+    {
+      "key": "customer-focus-checklist",
+      "category": "product",
+      "name": {
+        "zh": "客户关注点清单",
+        "en": "Customer Focus Checklist",
+        "ja": "顧客着眼点リスト"
+      },
+      "latest": {
+        "version": "v0.3",
+        "date": "2026-12-19",
+        "title": "OKS-4W 四向穿梭车 · 客户关注点清单 v0.3（中文确认稿）",
+        "path": "product/2026-12-19/客户关注点清单_v0.3_2026-12-19.html",
+        "url": "product/customer-focus-checklist/latest.html"
+      },
+      "versions": [
+        {
+          "version": "v0.1",
+          "date": "2026-12-19",
+          "path": "product/2026-12-19/客户关注点清单_v0.1_2026-12-19.html",
+          "bytes": 67238,
+          "latest": false,
+          "kind": "HTML",
+          "companions": []
+        },
+        {
+          "version": "v0.2",
+          "date": "2026-12-19",
+          "path": "product/2026-12-19/客户关注点清单_v0.2_2026-12-19.html",
+          "bytes": 106583,
+          "latest": false,
+          "kind": "HTML",
+          "companions": []
+        },
+        {
+          "version": "v0.3",
+          "date": "2026-12-19",
+          "path": "product/2026-12-19/客户关注点清单_v0.3_2026-12-19.html",
+          "bytes": 133225,
+          "latest": true,
+          "kind": "HTML",
+          "companions": []
+        }
+      ]
+    },
+    {
+      "key": "product-requirements",
+      "category": "product",
+      "name": {
+        "zh": "产品需求表",
+        "en": "Product Requirements",
+        "ja": "製品要求仕様"
+      },
+      "latest": {
+        "version": "v0.2",
+        "date": "2026-12-20",
+        "title": "OKS-4W · 产品需求表 v0.2",
+        "path": "product/2026-12-20/产品需求表_v0.2_2026-12-20.html",
+        "url": "product/product-requirements/latest.html"
+      },
+      "versions": [
+        {
+          "version": "v0.1",
+          "date": "2026-12-19",
+          "path": "product/2026-12-19/产品需求表_v0.1_2026-12-19.html",
+          "bytes": 60583,
+          "latest": false,
+          "kind": "HTML",
+          "companions": []
+        },
+        {
+          "version": "v0.2",
+          "date": "2026-12-20",
+          "path": "product/2026-12-20/产品需求表_v0.2_2026-12-20.html",
+          "bytes": 84625,
+          "latest": true,
+          "kind": "HTML",
+          "companions": []
+        }
+      ]
+    },
+    {
+      "key": "reference-requirements-assessment",
+      "category": "product",
+      "name": {
+        "zh": "参考需求评估报告",
+        "en": "Reference Requirements Assessment",
+        "ja": "参考要求評価レポート"
+      },
+      "latest": {
+        "version": "v0.1",
+        "date": "2026-12-20",
+        "title": "OKS-4W · 参考需求评估报告 v0.1",
+        "path": "product/2026-12-20/参考需求评估报告_v0.1_2026-12-20.html",
+        "url": "product/reference-requirements-assessment/latest.html"
+      },
+      "versions": [
+        {
+          "version": "v0.1",
+          "date": "2026-12-20",
+          "path": "product/2026-12-20/参考需求评估报告_v0.1_2026-12-20.html",
+          "bytes": 59100,
+          "latest": true,
+          "kind": "HTML",
+          "companions": []
+        }
+      ]
+    },
+    {
+      "key": "solution-evaluation-framework",
+      "category": "product",
+      "name": {
+        "zh": "产品方案评估架构",
+        "en": "Solution Evaluation Framework",
+        "ja": "製品方案評価アーキテクチャ"
+      },
+      "latest": {
+        "version": "v0.3",
+        "date": "2026-12-20",
+        "title": "OKS-4W · 产品方案评估架构 v0.3（权重已锁定）",
+        "path": "product/2026-12-20/产品方案评估架构_v0.3_2026-12-20.html",
+        "url": "product/solution-evaluation-framework/latest.html"
+      },
+      "versions": [
+        {
+          "version": "v0.1",
+          "date": "2026-12-19",
+          "path": "product/2026-12-19/产品方案评估架构_v0.1_2026-12-19.html",
+          "bytes": 59038,
+          "latest": false,
+          "kind": "HTML",
+          "companions": []
+        },
+        {
+          "version": "v0.2",
+          "date": "2026-12-20",
+          "path": "product/2026-12-20/产品方案评估架构_v0.2_2026-12-20.html",
+          "bytes": 84747,
+          "latest": false,
+          "kind": "HTML",
+          "companions": []
+        },
+        {
+          "version": "v0.3",
+          "date": "2026-12-20",
+          "path": "product/2026-12-20/产品方案评估架构_v0.3_2026-12-20.html",
+          "bytes": 88503,
+          "latest": true,
+          "kind": "HTML",
+          "companions": []
+        }
+      ]
+    },
+    {
+      "key": "scheme-scoring-tool",
+      "category": "system",
+      "name": {
+        "zh": "机器人方案评分工具",
+        "en": "Scheme Scoring Tool",
+        "ja": "ロボット方案スコアリングツール"
+      },
+      "latest": {
+        "version": "v0.3",
+        "date": "2026-12-20",
+        "title": "OKS-robot Scheme Scoring Tool v0.3",
+        "path": "system/2026-12-20/机器人方案评分工具_v0.3_2026-12-20.html",
+        "url": "system/scheme-scoring-tool/latest.html"
+      },
+      "versions": [
+        {
+          "version": "v0.1",
+          "date": "2026-12-20",
+          "path": "system/2026-12-20/机器人方案评分工具_v0.1_2026-12-20.html",
+          "bytes": 198484,
+          "latest": false,
+          "kind": "HTML",
+          "companions": []
+        },
+        {
+          "version": "v0.2",
+          "date": "2026-12-20",
+          "path": "system/2026-12-20/机器人方案评分工具_v0.2_2026-12-20.html",
+          "bytes": 209994,
+          "latest": false,
+          "kind": "HTML",
+          "companions": [
+            {
+              "path": "system/2026-12-20/OKS-4W_评分结果_demo_v0.2_2026-12-20.json",
+              "bytes": 106357,
+              "kind": "JSON"
+            },
+            {
+              "path": "system/2026-12-20/OKS-4W_评分卡_demo_v0.2_2026-12-20.csv",
+              "bytes": 2071,
+              "kind": "CSV"
+            }
+          ]
+        },
+        {
+          "version": "v0.3",
+          "date": "2026-12-20",
+          "path": "system/2026-12-20/机器人方案评分工具_v0.3_2026-12-20.html",
+          "bytes": 213140,
+          "latest": true,
+          "kind": "HTML",
+          "companions": [
+            {
+              "path": "system/2026-12-20/OKS-4W_评分结果_demo_v0.3_2026-12-20.json",
+              "bytes": 106704,
+              "kind": "JSON"
+            },
+            {
+              "path": "system/2026-12-20/OKS-4W_评分卡_demo_v0.3_2026-12-20.csv",
+              "bytes": 2073,
+              "kind": "CSV"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "system-simulator",
+      "category": "system",
+      "name": {
+        "zh": "系统仿真工具",
+        "en": "System Throughput Simulator",
+        "ja": "システムシミュレーションツール"
+      },
+      "latest": {
+        "version": "v0.3",
+        "date": "2026-12-20",
+        "title": "OKS-robot 离散事件仿真工具 v0.3",
+        "path": "system/2026-12-20/系统仿真工具_v0.3_2026-12-20.html",
+        "url": "system/system-simulator/latest.html"
+      },
+      "versions": [
+        {
+          "version": "v0.1",
+          "date": "2026-12-19",
+          "path": "system/2026-12-19/系统仿真工具_v0.1_2026-12-19.html",
+          "bytes": 68314,
+          "latest": false,
+          "kind": "HTML",
+          "companions": []
+        },
+        {
+          "version": "v0.2",
+          "date": "2026-12-20",
+          "path": "system/2026-12-20/系统仿真工具_v0.2_2026-12-20.html",
+          "bytes": 78921,
+          "latest": false,
+          "kind": "HTML",
+          "companions": []
+        },
+        {
+          "version": "v0.3",
+          "date": "2026-12-20",
+          "path": "system/2026-12-20/系统仿真工具_v0.3_2026-12-20.html",
+          "bytes": 131322,
+          "latest": true,
+          "kind": "HTML",
+          "companions": []
+        }
+      ]
+    }
+  ],
+  "shared": [
+    {
+      "key": "pm",
+      "name": {
+        "zh": "产品经理 · 工作稿",
+        "en": "Product manager · working",
+        "ja": "プロダクトマネージャー · 作業版"
+      },
+      "files": [
+        {
+          "filename": "index.md",
+          "name": {
+            "zh": "目录索引（版本台账）",
+            "en": "Directory index (version ledger)",
+            "ja": "ディレクトリ索引（版管理台帳）"
+          },
+          "version": "",
+          "date": "",
+          "path": "deliverables/shared/exchange-2026-12-20/pm/index.md",
+          "bytes": 9242,
+          "sha256": "525e0809888821f5abd7889800297e90865e7574b0373666d0f38cc34eb6a946"
+        },
+        {
+          "filename": "产品需求表_v0.2_2026-12-20.html",
+          "name": {
+            "zh": "产品需求表",
+            "en": "Product requirements",
+            "ja": "製品要求仕様"
+          },
+          "version": "0.2",
+          "date": "2026-12-20",
+          "path": "deliverables/shared/exchange-2026-12-20/pm/产品需求表_v0.2_2026-12-20.html",
+          "bytes": 84625,
+          "sha256": "5605ee8d10aab5b6b555e0c83de01484ca06252bbcaceaf2f49be56dfa7de744"
+        },
+        {
+          "filename": "参考数据可用清单_v0.1.json",
+          "name": {
+            "zh": "参考数据可用清单",
+            "en": "Reference data availability list",
+            "ja": "参考データ可用性リスト"
+          },
+          "version": "",
+          "date": "",
+          "path": "deliverables/shared/exchange-2026-12-20/pm/参考数据可用清单_v0.1.json",
+          "bytes": 18906,
+          "sha256": "6a3c4598939909057c920162c9197dae76bb4a28b5cc8269dbf85bf957cb9395"
+        },
+        {
+          "filename": "参考需求评估报告_v0.1_2026-12-20.html",
+          "name": {
+            "zh": "参考需求评估报告",
+            "en": "Reference requirements assessment",
+            "ja": "参考要求評価レポート"
+          },
+          "version": "0.1",
+          "date": "2026-12-20",
+          "path": "deliverables/shared/exchange-2026-12-20/pm/参考需求评估报告_v0.1_2026-12-20.html",
+          "bytes": 59100,
+          "sha256": "79de25cf161fb04f8ab9510c76c1b8a124ae60df48dd33826d68672a75fc1069"
+        },
+        {
+          "filename": "评分指标字典_v0.1.json",
+          "name": {
+            "zh": "评分指标字典",
+            "en": "Scoring metric dictionary",
+            "ja": "評価指標辞書"
+          },
+          "version": "",
+          "date": "",
+          "path": "deliverables/shared/exchange-2026-12-20/pm/评分指标字典_v0.1.json",
+          "bytes": 36655,
+          "sha256": "ef3111b1594811955874233f31146c60d13823a4993cfe98a1582c085a309f3c"
+        }
+      ]
+    },
+    {
+      "key": "pm-final",
+      "name": {
+        "zh": "产品经理 · 定稿",
+        "en": "Product manager · final",
+        "ja": "プロダクトマネージャー · 確定版"
+      },
+      "files": [
+        {
+          "filename": "评分工具复验结论_v0.2_2026-12-20.md",
+          "name": {
+            "zh": "评分工具复验结论",
+            "en": "Scoring tool re-verification conclusion",
+            "ja": "評価ツール再検証結論"
+          },
+          "version": "0.2",
+          "date": "2026-12-20",
+          "path": "deliverables/shared/exchange-2026-12-20/pm-final/评分工具复验结论_v0.2_2026-12-20.md",
+          "bytes": 13155,
+          "sha256": "4c7458207d2f52c84a4d0cb763215ad728f9191dc221d20299efe55f134ba64b"
+        },
+        {
+          "filename": "评分指标字典_v0.3_2026-12-20.json",
+          "name": {
+            "zh": "评分指标字典",
+            "en": "Scoring metric dictionary",
+            "ja": "評価指標辞書"
+          },
+          "version": "0.3",
+          "date": "2026-12-20",
+          "path": "deliverables/shared/exchange-2026-12-20/pm-final/评分指标字典_v0.3_2026-12-20.json",
+          "bytes": 38155,
+          "sha256": "5bc009de745892d56f182e3bb90b71064bb230207f7b08f612bf4b521922757a"
+        }
+      ]
+    },
+    {
+      "key": "pm-review",
+      "name": {
+        "zh": "产品经理 · 复核",
+        "en": "Product manager · review",
+        "ja": "プロダクトマネージャー · レビュー"
+      },
+      "files": [
+        {
+          "filename": "评分工具复核意见_v0.1_2026-12-20.md",
+          "name": {
+            "zh": "评分工具复核意见",
+            "en": "Scoring tool review comments",
+            "ja": "評価ツールレビュー意見"
+          },
+          "version": "0.1",
+          "date": "2026-12-20",
+          "path": "deliverables/shared/exchange-2026-12-20/pm-review/评分工具复核意见_v0.1_2026-12-20.md",
+          "bytes": 27631,
+          "sha256": "7d0df59aa32614d48dce5f4e17d844325d0f841a9d6beff81d2516854f7cd7a8"
+        },
+        {
+          "filename": "评分指标字典_v0.2_2026-12-20.json",
+          "name": {
+            "zh": "评分指标字典",
+            "en": "Scoring metric dictionary",
+            "ja": "評価指標辞書"
+          },
+          "version": "0.2",
+          "date": "2026-12-20",
+          "path": "deliverables/shared/exchange-2026-12-20/pm-review/评分指标字典_v0.2_2026-12-20.json",
+          "bytes": 37819,
+          "sha256": "0d00a417f232154fcb78bcffefa65ae3153dc308dcedd851ef9adc6ce6cf95df"
+        }
+      ]
+    },
+    {
+      "key": "se",
+      "name": {
+        "zh": "系统工程师 · 工作稿",
+        "en": "System engineer · working",
+        "ja": "システムエンジニア · 作業版"
+      },
+      "files": [
+        {
+          "filename": "OKS-4W_评分卡_demo_v0.1_2026-12-20.csv",
+          "name": {
+            "zh": "OKS-4W 评分卡 demo",
+            "en": "OKS-4W scorecard demo",
+            "ja": "OKS-4W 評価カードデモ"
+          },
+          "version": "0.1",
+          "date": "2026-12-20",
+          "path": "deliverables/shared/exchange-2026-12-20/se/OKS-4W_评分卡_demo_v0.1_2026-12-20.csv",
+          "bytes": 2130,
+          "sha256": "0b5f6c73e6a3ff0c6e7cde5d147405abdfa7418cc7f96c21e5243f5ba2cbed3e"
+        },
+        {
+          "filename": "OKS-4W_评分结果_demo_v0.1_2026-12-20.json",
+          "name": {
+            "zh": "OKS-4W 评分结果 demo",
+            "en": "OKS-4W scoring result demo",
+            "ja": "OKS-4W 評価結果デモ"
+          },
+          "version": "0.1",
+          "date": "2026-12-20",
+          "path": "deliverables/shared/exchange-2026-12-20/se/OKS-4W_评分结果_demo_v0.1_2026-12-20.json",
+          "bytes": 104429,
+          "sha256": "3f8cb39a45ca5213350300ab8b91299094a9812aaa1222358b0fbb6f328cfbc8"
+        },
+        {
+          "filename": "机器人方案评分工具_v0.1_2026-12-20.html",
+          "name": {
+            "zh": "机器人方案评分工具",
+            "en": "Scheme scoring tool",
+            "ja": "ロボット方案スコアリングツール"
+          },
+          "version": "0.1",
+          "date": "2026-12-20",
+          "path": "deliverables/shared/exchange-2026-12-20/se/机器人方案评分工具_v0.1_2026-12-20.html",
+          "bytes": 198484,
+          "sha256": "480805a6605ec49715a11525a3bc34430928a470e117c9959e8c746f0595fef1"
+        },
+        {
+          "filename": "自测说明_评分工具_v0.1_2026-12-20.md",
+          "name": {
+            "zh": "评分工具自测说明",
+            "en": "Scoring tool self-test notes",
+            "ja": "評価ツール自己テスト説明"
+          },
+          "version": "0.1",
+          "date": "2026-12-20",
+          "path": "deliverables/shared/exchange-2026-12-20/se/自测说明_评分工具_v0.1_2026-12-20.md",
+          "bytes": 10383,
+          "sha256": "a547d80756c20693a8808d58ef74119109ff044c8e60552be5934f064ae751ca"
+        }
+      ]
+    },
+    {
+      "key": "se-final",
+      "name": {
+        "zh": "系统工程师 · 定稿",
+        "en": "System engineer · final",
+        "ja": "システムエンジニア · 確定版"
+      },
+      "files": [
+        {
+          "filename": "OKS-4W_评分卡_demo_v0.2_2026-12-20.csv",
+          "name": {
+            "zh": "OKS-4W 评分卡 demo",
+            "en": "OKS-4W scorecard demo",
+            "ja": "OKS-4W 評価カードデモ"
+          },
+          "version": "0.2",
+          "date": "2026-12-20",
+          "path": "deliverables/shared/exchange-2026-12-20/se-final/OKS-4W_评分卡_demo_v0.2_2026-12-20.csv",
+          "bytes": 2071,
+          "sha256": "12adde1fa541bff5bcc347fd8c9492269367b04b28e1de31b05a18bfa80d2a6d"
+        },
+        {
+          "filename": "OKS-4W_评分结果_demo_v0.2_2026-12-20.json",
+          "name": {
+            "zh": "OKS-4W 评分结果 demo",
+            "en": "OKS-4W scoring result demo",
+            "ja": "OKS-4W 評価結果デモ"
+          },
+          "version": "0.2",
+          "date": "2026-12-20",
+          "path": "deliverables/shared/exchange-2026-12-20/se-final/OKS-4W_评分结果_demo_v0.2_2026-12-20.json",
+          "bytes": 106357,
+          "sha256": "bcd8e798eadf1df6f442518cfaf1569af5b72821a6fbfcc191c82ae1997da723"
+        },
+        {
+          "filename": "机器人方案评分工具_v0.2_2026-12-20.html",
+          "name": {
+            "zh": "机器人方案评分工具",
+            "en": "Scheme scoring tool",
+            "ja": "ロボット方案スコアリングツール"
+          },
+          "version": "0.2",
+          "date": "2026-12-20",
+          "path": "deliverables/shared/exchange-2026-12-20/se-final/机器人方案评分工具_v0.2_2026-12-20.html",
+          "bytes": 209994,
+          "sha256": "c83eb2d1515e0b28763f1fe6e5072aae76e48473c1d4f9aa59e1c9f417953e95"
+        },
+        {
+          "filename": "自测说明_评分工具_v0.2_2026-12-20.md",
+          "name": {
+            "zh": "评分工具自测说明",
+            "en": "Scoring tool self-test notes",
+            "ja": "評価ツール自己テスト説明"
+          },
+          "version": "0.2",
+          "date": "2026-12-20",
+          "path": "deliverables/shared/exchange-2026-12-20/se-final/自测说明_评分工具_v0.2_2026-12-20.md",
+          "bytes": 9366,
+          "sha256": "debe1d162b8cb9f77d9498a23db537c5960dce0ba9205405fa544dc8a6246d51"
+        }
+      ]
+    },
+    {
+      "key": "se-release",
+      "name": {
+        "zh": "系统工程师 · 发布版",
+        "en": "System engineer · release",
+        "ja": "システムエンジニア · リリース版"
+      },
+      "files": [
+        {
+          "filename": "OKS-4W_评分卡_demo_v0.3_2026-12-20.csv",
+          "name": {
+            "zh": "OKS-4W 评分卡 demo",
+            "en": "OKS-4W scorecard demo",
+            "ja": "OKS-4W 評価カードデモ"
+          },
+          "version": "0.3",
+          "date": "2026-12-20",
+          "path": "deliverables/shared/exchange-2026-12-20/se-release/OKS-4W_评分卡_demo_v0.3_2026-12-20.csv",
+          "bytes": 2073,
+          "sha256": "acb7b57f75b7db3b68da47ed5e5daf7923411c05d38c3bf4c53a2a67e15cc15a"
+        },
+        {
+          "filename": "OKS-4W_评分结果_demo_v0.3_2026-12-20.json",
+          "name": {
+            "zh": "OKS-4W 评分结果 demo",
+            "en": "OKS-4W scoring result demo",
+            "ja": "OKS-4W 評価結果デモ"
+          },
+          "version": "0.3",
+          "date": "2026-12-20",
+          "path": "deliverables/shared/exchange-2026-12-20/se-release/OKS-4W_评分结果_demo_v0.3_2026-12-20.json",
+          "bytes": 106704,
+          "sha256": "e40426a2354e008e0590f40f0d6cbd44a719776cac9ae9ba5775892bda5ee3dc"
+        },
+        {
+          "filename": "index.md",
+          "name": {
+            "zh": "目录索引（版本台账）",
+            "en": "Directory index (version ledger)",
+            "ja": "ディレクトリ索引（版管理台帳）"
+          },
+          "version": "",
+          "date": "",
+          "path": "deliverables/shared/exchange-2026-12-20/se-release/index.md",
+          "bytes": 21266,
+          "sha256": "47fb67153d425ec51c783d1fc60439a2719c7d5407da9ace4b229531d5e39e4d"
+        },
+        {
+          "filename": "机器人方案评分工具_v0.3_2026-12-20.html",
+          "name": {
+            "zh": "机器人方案评分工具",
+            "en": "Scheme scoring tool",
+            "ja": "ロボット方案スコアリングツール"
+          },
+          "version": "0.3",
+          "date": "2026-12-20",
+          "path": "deliverables/shared/exchange-2026-12-20/se-release/机器人方案评分工具_v0.3_2026-12-20.html",
+          "bytes": 213140,
+          "sha256": "df296b6eced6262bd076abc0d4e11a193578a3b55aa6bc57abefaaef83c76007"
+        },
+        {
+          "filename": "自测说明_评分工具_v0.3_2026-12-20.md",
+          "name": {
+            "zh": "评分工具自测说明",
+            "en": "Scoring tool self-test notes",
+            "ja": "評価ツール自己テスト説明"
+          },
+          "version": "0.3",
+          "date": "2026-12-20",
+          "path": "deliverables/shared/exchange-2026-12-20/se-release/自测说明_评分工具_v0.3_2026-12-20.md",
+          "bytes": 9832,
+          "sha256": "661149c45f347539ecb8738a5a73bc10bdd80e44a9224e8bbf6d707e12f76471"
+        }
+      ]
+    }
+  ],
+  "sharedBatch": "exchange-2026-12-20",
+  "siteFiles": [
+    {
+      "path": "index.html",
+      "name": {
+        "zh": "站点入口页",
+        "en": "Site entry page",
+        "ja": "サイト入口ページ"
+      },
+      "bytes": 27787,
+      "sha256": "bd4f84c4fe7901732a9b0018add21017ff9705b63e4076d4bacaa3dcad4b7cf4"
+    },
+    {
+      "path": "deliverables.html",
+      "name": {
+        "zh": "交付资料页",
+        "en": "Deliverables page",
+        "ja": "成果物ページ"
+      },
+      "bytes": 49109,
+      "sha256": "1ce8860cd33bfbdf7dcab0d2ea76801d7b8772e8d32557c2114a31e1d9ea7acd"
+    },
+    {
+      "path": "manifest.json",
+      "name": {
+        "zh": "站点清单",
+        "en": "Site manifest",
+        "ja": "サイトマニフェスト"
+      },
+      "bytes": 63562,
+      "sha256": "6fe70f3ece1fd8ed17bd94e980e4ce560e23510ea7904e6b1ec64d4ed788bfef"
+    },
+    {
+      "path": "deliverables-bundle.zip",
+      "name": {
+        "zh": "全部交付资料打包",
+        "en": "Full deliverables bundle",
+        "ja": "全成果物パッケージ"
+      },
+      "bytes": 945726,
+      "sha256": "be30a98e56f96cc54f357b8aa58dd51eb99f333cba359bb41374dfeeebe0a0ec"
+    },
+    {
+      "path": "README.md",
+      "name": {
+        "zh": "发布与迭代说明",
+        "en": "Publishing guide",
+        "ja": "公開・反復手順"
+      },
+      "bytes": 8422,
+      "sha256": "4519ebc1dee70e1fc4ad572d16f9478e7a526307671b577c35fb16cd5726eabe"
+    },
+    {
+      "path": "publish.py",
+      "name": {
+        "zh": "发布脚本",
+        "en": "Publish script",
+        "ja": "公開スクリプト"
+      },
+      "bytes": 38271,
+      "sha256": "015b66cf4b759767de71a82ed64739240b7a6cf6f84e7dafad3067d17f28e4f0"
+    },
+    {
+      "path": "favicon.ico",
+      "name": {
+        "zh": "站点图标",
+        "en": "Site icon",
+        "ja": "サイトアイコン"
+      },
+      "bytes": 4286,
+      "sha256": "f85c3822afd48e064b80ac5852c22d88d57cbb47cb648e2df5acecba7de6c69b"
+    },
+    {
+      "path": "deliverables/source-manifests/product-manifest.json",
+      "name": {
+        "zh": "产品源清单",
+        "en": "Product source manifest",
+        "ja": "製品ソースマニフェスト"
+      },
+      "bytes": 11651,
+      "sha256": "4ce006fb32b215a5f097a569317d892e74f4285030ea2cf82b940f30981cfd98"
+    },
+    {
+      "path": "deliverables/source-manifests/system-manifest.json",
+      "name": {
+        "zh": "系统源清单",
+        "en": "System source manifest",
+        "ja": "システムソースマニフェスト"
+      },
+      "bytes": 6033,
+      "sha256": "29bc2bd4b8a85398f0c6fba712f8c90a5d7f3498fb4a40c45c1c7d12aaae30e3"
+    },
+    {
+      "path": "deliverables-bundle.zip",
+      "name": {
+        "zh": "全部交付资料打包",
+        "en": "Full deliverables bundle",
+        "ja": "全成果物パッケージ"
+      },
+      "bytes": 945931,
+      "sha256": "cdfdfa3d6f180ab4ab3fdf028af0ddceb395895c4efc5915a5c15eb828403f1f"
+    }
+  ],
+  "gaps": [
+    {
+      "zh": "只覆盖产品与系统两个角色；机械、电气、测试角色的交付物在本环境的 deploy 目录与共享盘中均不存在。",
+      "en": "Only the product and system tracks are covered; mechanical, electrical and testing deliverables are absent from both the deploy directory and the shared exchange folder in this environment.",
+      "ja": "対象は製品とシステムの 2 トラックのみ。機械・電気・試験の成果物は本環境の deploy ディレクトリにも共有フォルダにも存在しません。"
+    },
+    {
+      "zh": "共享盘仅存在 exchange-2026-12-20 一个交换批次，没有更早批次可归档。",
+      "en": "The shared folder holds only the exchange-2026-12-20 batch; no earlier batch exists to archive.",
+      "ja": "共有フォルダには exchange-2026-12-20 の 1 バッチのみで、それ以前のバッチはありません。"
+    },
+    {
+      "zh": "deploy/2026-12-22/product 与 system 目录下没有 index.md 版本台账；只有共享盘的 pm/index.md 与 se-release/index.md 可用于追溯。",
+      "en": "The deploy/2026-12-22 product and system directories contain no index.md version ledger; only pm/index.md and se-release/index.md in the shared folder provide traceability.",
+      "ja": "deploy/2026-12-22 の product・system には index.md の版管理台帳がありません。追跡には共有フォルダの pm/index.md と se-release/index.md のみ使用できます。"
+    },
+    {
+      "zh": "无 CAD/STEP、BOM、图纸 PDF 等大件；按团队规范此类文件应在 index.md 记录云端链接，本环境未提供相应台账，故未收录。",
+      "en": "No CAD/STEP, BOM or drawing PDFs are present; team rules require cloud links in index.md for such files, and no such ledger was provided here, so nothing was collected.",
+      "ja": "CAD/STEP・BOM・図面 PDF などの大容量ファイルはありません。チーム規程では index.md にクラウドリンクを記録することになっていますが、本環境に台帳がないため未収録です。"
+    }
+  ],
+  "bundle": {
+    "path": "deliverables-bundle.zip",
+    "bytes": 945931,
+    "sha256": "cdfdfa3d6f180ab4ab3fdf028af0ddceb395895c4efc5915a5c15eb828403f1f",
+    "file_count": 56
+  }
+};
+/* DELIV_DATA:END */
+
+const UI = {
+  zh: {
+    brand: "OKS-4W · 交付资料",
+    back: "返回站点入口",
+    eyebrow: "OKS-4W 四向穿梭车 · 交付资料归档",
+    title: "交付资料下载",
+    sub: "本页汇总全部已交付资料：网页交付物（产品 / 系统全部版本）、共享盘交换件、站点与发布件，并可一次下载完整打包。缺项在页面末尾如实列出，未做补写。",
+    statFiles: "交付文件",
+    statShared: "共享盘件",
+    statUpdated: "更新于",
+    downloadAll: "下载全部（ZIP）",
+    bundleNote: "ZIP 内含本页与 manifest 的打包前状态，避免包自身哈希自引用；此处显示的大小与哈希对应可下载 ZIP 的实际字节。",
+    secWebTitle: "网页交付物（产品 / 系统）",
+    secWebDesc: "按文档族列出全部版本；latest 为当前有效版本，历史版本保留原文件。",
+    secSharedTitle: "共享盘交换件",
+    secSharedDesc: "共享盘交换批次目录下的原字节副本；批次：",
+    secSiteTitle: "站点与发布件",
+    secSiteDesc: "站点入口、清单、发布脚本与完整打包文件。",
+    secGapsTitle: "已知缺口",
+    secGapsDesc: "以下为本环境已核对确实缺失的内容，不做任何推测性补写。",
+    colName: "文档",
+    colVersion: "版本",
+    colDate: "日期",
+    colFile: "文件",
+    colSize: "大小",
+    colActions: "操作",
+    open: "打开",
+    download: "下载",
+    latestTag: "最新",
+    empty: "无内容",
+    footNote: "静态页面，无后端。数据来自 site/manifest.json 与两份源清单，由 site/publish.py 生成。",
+    indexLink: "站点入口",
+    manifestLink: "站点清单 manifest.json",
+    readmeLink: "发布与迭代说明"
+  },
+  en: {
+    brand: "OKS-4W · Deliverables",
+    back: "Back to site entry",
+    eyebrow: "OKS-4W four-way shuttle · deliverables archive",
+    title: "Deliverables download",
+    sub: "Every delivered artifact in one place: web deliverables (all product and system versions), shared-folder exchange files, and site/publishing artifacts, with a single full-package download. Missing items are listed honestly at the end of the page.",
+    statFiles: "delivered files",
+    statShared: "shared-folder files",
+    statUpdated: "updated",
+    downloadAll: "Download all (ZIP)",
+    bundleNote: "The ZIP holds this page and the manifest as they were just before packaging, so the archive never has to hash itself; the size and hash shown here describe the actual ZIP bytes you download.",
+    secWebTitle: "Web deliverables (product / system)",
+    secWebDesc: "All versions grouped by document family; latest marks the current effective version and earlier versions keep their original files.",
+    secSharedTitle: "Shared-folder exchange files",
+    secSharedDesc: "Byte-identical copies of the shared exchange batch; batch: ",
+    secSiteTitle: "Site and publishing artifacts",
+    secSiteDesc: "Site entry, manifest, publishing script and the full package.",
+    secGapsTitle: "Known gaps",
+    secGapsDesc: "The following items were verified as genuinely absent in this environment; nothing was invented to fill them.",
+    colName: "Document",
+    colVersion: "Version",
+    colDate: "Date",
+    colFile: "File",
+    colSize: "Size",
+    colActions: "Actions",
+    open: "Open",
+    download: "Download",
+    latestTag: "latest",
+    empty: "Nothing here",
+    footNote: "Static page, no backend. Data comes from site/manifest.json and the two source manifests, generated by site/publish.py.",
+    indexLink: "Site entry",
+    manifestLink: "Site manifest manifest.json",
+    readmeLink: "Publishing guide"
+  },
+  ja: {
+    brand: "OKS-4W · 成果物",
+    back: "サイト入口へ戻る",
+    eyebrow: "OKS-4W 四方向シャトル · 成果物アーカイブ",
+    title: "成果物ダウンロード",
+    sub: "納品済みの全成果物をまとめたページです。ウェブ成果物（製品・システムの全バージョン）、共有フォルダ交換ファイル、サイトと公開物を掲載し、一括ダウンロードも可能です。不足項目はページ末尾に事実のみ記載します。",
+    statFiles: "成果物ファイル",
+    statShared: "共有フォルダ件数",
+    statUpdated: "更新日",
+    downloadAll: "すべてダウンロード（ZIP）",
+    bundleNote: "ZIP には本ページと manifest の梱包直前の状態が入ります（自己ハッシュ参照を避けるため）。ここに表示するサイズとハッシュは、実際にダウンロードする ZIP のバイト数に対応します。",
+    secWebTitle: "ウェブ成果物（製品 / システム）",
+    secWebDesc: "文書ファミリーごとに全バージョンを掲載します。latest は現行版、旧版は元ファイルのまま保持します。",
+    secSharedTitle: "共有フォルダ交換ファイル",
+    secSharedDesc: "共有交換バッチのバイト単位コピーです。バッチ：",
+    secSiteTitle: "サイトと公開物",
+    secSiteDesc: "サイト入口、マニフェスト、公開スクリプト、完全パッケージ。",
+    secGapsTitle: "既知の不足",
+    secGapsDesc: "以下は本環境で存在しないことを確認した項目です。推測による補完は行っていません。",
+    colName: "文書",
+    colVersion: "バージョン",
+    colDate: "日付",
+    colFile: "ファイル",
+    colSize: "サイズ",
+    colActions: "操作",
+    open: "開く",
+    download: "ダウンロード",
+    latestTag: "最新",
+    empty: "該当なし",
+    footNote: "静的ページでバックエンドはありません。データは site/manifest.json と 2 つのソースマニフェストから site/publish.py が生成します。",
+    indexLink: "サイト入口",
+    manifestLink: "サイトマニフェスト manifest.json",
+    readmeLink: "公開・反復手順"
+  }
+};
+
+let currentLang = "zh";
+const t = (key) => (UI[currentLang] || UI.zh)[key] ?? UI.zh[key] ?? key;
+const pick = (map) => (map ? (map[currentLang] || map.zh || map.en || "") : "");
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+}
+
+function fmtSize(bytes) {
+  if (!bytes && bytes !== 0) return "—";
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / 1024 / 1024).toFixed(2) + " MB";
+}
+
+function actionCell(path, withOpen) {
+  const cell = el("td", "act");
+  if (withOpen) {
+    const open = el("a", null, t("open"));
+    open.href = path;
+    open.target = "_blank";
+    open.rel = "noopener";
+    cell.appendChild(open);
+  }
+  const down = el("a", null, t("download"));
+  down.href = path;
+  down.setAttribute("download", "");
+  cell.appendChild(down);
+  return cell;
+}
+
+function makeTable(headers) {
+  const wrap = el("div", "table-wrap");
+  const table = el("table");
+  const thead = el("thead");
+  const row = el("tr");
+  headers.forEach((label) => row.appendChild(el("th", null, label)));
+  thead.appendChild(row);
+  table.appendChild(thead);
+  const body = el("tbody");
+  table.appendChild(body);
+  wrap.appendChild(table);
+  return { wrap, body };
+}
+
+function headers() {
+  return [t("colName"), t("colVersion"), t("colDate"), t("colFile"), t("colSize"), t("colActions")];
+}
+
+function renderStats() {
+  const host = document.getElementById("stats");
+  host.textContent = "";
+  const totals = DELIV_DATA.totals || {};
+  const items = [
+    [totals.deliverable_files || 0, t("statFiles")],
+    [totals.shared_files || 0, t("statShared")]
+  ];
+  if (DELIV_DATA.generated) items.push([DELIV_DATA.generated, t("statUpdated")]);
+  items.forEach(([value, label]) => {
+    const pill = el("span", "stat");
+    pill.appendChild(el("b", null, String(value)));
+    pill.appendChild(document.createTextNode(" " + label));
+    host.appendChild(pill);
+  });
+}
+
+function renderBundle() {
+  const button = document.getElementById("bundleBtn");
+  const meta = document.getElementById("bundleMeta");
+  const bundle = DELIV_DATA.bundle;
+  button.textContent = t("downloadAll");
+  if (bundle) {
+    button.href = bundle.path;
+    meta.textContent = `${fmtSize(bundle.bytes)} · ${bundle.file_count} files · sha256 ${bundle.sha256.slice(0, 16)}…`;
+  } else {
+    meta.textContent = "";
+  }
+}
+
+function renderWeb() {
+  const host = document.getElementById("webHost");
+  host.textContent = "";
+  const rows = DELIV_DATA.web || [];
+  if (!rows.length) { host.appendChild(el("p", "empty", t("empty"))); return; }
+  const groups = [
+    { key: "product", rows: rows.filter((r) => r.category === "product") },
+    { key: "system", rows: rows.filter((r) => r.category === "system") }
+  ];
+  groups.forEach((group) => {
+    if (!group.rows.length) return;
+    const caption = group.key === "product"
+      ? { zh: "产品", en: "Product", ja: "製品" }
+      : { zh: "系统", en: "System", ja: "システム" };
+    host.appendChild(el("h3", null, pick(caption)));
+    const { wrap, body } = makeTable(headers());
+    group.rows.forEach((family) => {
+      (family.versions || []).forEach((version) => {
+        const tr = el("tr");
+        const nameCell = el("td", "name", pick(family.name));
+        if (version.latest) nameCell.appendChild(el("span", "tag", t("latestTag")));
+        tr.appendChild(nameCell);
+        tr.appendChild(el("td", "ver", version.version || "—"));
+        tr.appendChild(el("td", "date", version.date || "—"));
+        const fileCell = el("td", "file", version.path.split("/").pop());
+        tr.appendChild(fileCell);
+        tr.appendChild(el("td", "size", fmtSize(version.bytes)));
+        tr.appendChild(actionCell(version.path, true));
+        body.appendChild(tr);
+        (version.companions || []).forEach((companion) => {
+          const ctr = el("tr");
+          ctr.appendChild(el("td", "name", pick(family.name) + " · " + companion.kind));
+          ctr.appendChild(el("td", "ver", version.version || "—"));
+          ctr.appendChild(el("td", "date", version.date || "—"));
+          ctr.appendChild(el("td", "file", companion.path.split("/").pop()));
+          ctr.appendChild(el("td", "size", fmtSize(companion.bytes)));
+          ctr.appendChild(actionCell(companion.path, false));
+          body.appendChild(ctr);
+        });
+      });
+    });
+    host.appendChild(wrap);
+  });
+}
+
+function renderShared() {
+  const host = document.getElementById("sharedHost");
+  host.textContent = "";
+  const batches = DELIV_DATA.shared || [];
+  if (!batches.length) { host.appendChild(el("p", "empty", t("empty"))); return; }
+  batches.forEach((batch) => {
+    host.appendChild(el("h3", null, pick(batch.name)));
+    const { wrap, body } = makeTable(headers());
+    (batch.files || []).forEach((file) => {
+      const tr = el("tr");
+      tr.appendChild(el("td", "name", pick(file.name)));
+      tr.appendChild(el("td", "ver", file.version || "—"));
+      tr.appendChild(el("td", "date", file.date || "—"));
+      tr.appendChild(el("td", "file", file.filename));
+      tr.appendChild(el("td", "size", fmtSize(file.bytes)));
+      tr.appendChild(actionCell(file.path, file.filename.endsWith(".html")));
+      body.appendChild(tr);
+    });
+    host.appendChild(wrap);
+  });
+}
+
+function renderSiteFiles() {
+  const host = document.getElementById("siteHost");
+  host.textContent = "";
+  const files = DELIV_DATA.siteFiles || [];
+  if (!files.length) { host.appendChild(el("p", "empty", t("empty"))); return; }
+  const { wrap, body } = makeTable([t("colName"), "", t("colDate"), t("colFile"), t("colSize"), t("colActions")]);
+  files.forEach((file) => {
+    const tr = el("tr");
+    tr.appendChild(el("td", "name", pick(file.name)));
+    tr.appendChild(el("td", "ver", ""));
+    tr.appendChild(el("td", "date", DELIV_DATA.generated || ""));
+    tr.appendChild(el("td", "file", file.path.split("/").pop()));
+    tr.appendChild(el("td", "size", fmtSize(file.bytes)));
+    tr.appendChild(actionCell(file.path, file.path.endsWith(".html")));
+    body.appendChild(tr);
+  });
+  host.appendChild(wrap);
+}
+
+function renderGaps() {
+  const host = document.getElementById("gapsHost");
+  host.textContent = "";
+  (DELIV_DATA.gaps || []).forEach((gap) => host.appendChild(el("li", null, pick(gap))));
+}
+
+function renderStatic() {
+  document.getElementById("brand").textContent = t("brand");
+  document.getElementById("backLink").textContent = t("back");
+  document.getElementById("eyebrow").textContent = t("eyebrow");
+  document.getElementById("title").textContent = t("title");
+  document.getElementById("sub").textContent = t("sub");
+  document.getElementById("bundleNote").textContent = t("bundleNote");
+  document.getElementById("secWebTitle").textContent = t("secWebTitle");
+  document.getElementById("secWebDesc").textContent = t("secWebDesc");
+  document.getElementById("secSharedTitle").textContent = t("secSharedTitle");
+  document.getElementById("secSharedDesc").textContent =
+    t("secSharedDesc") + (DELIV_DATA.sharedBatch || "—");
+  document.getElementById("secSiteTitle").textContent = t("secSiteTitle");
+  document.getElementById("secSiteDesc").textContent = t("secSiteDesc");
+  document.getElementById("secGapsTitle").textContent = t("secGapsTitle");
+  document.getElementById("secGapsDesc").textContent = t("secGapsDesc");
+  document.getElementById("footNote").textContent = t("footNote");
+  document.getElementById("indexLink").textContent = t("indexLink");
+  document.getElementById("manifestLink").textContent = t("manifestLink");
+  document.getElementById("readmeLink").textContent = t("readmeLink");
+  document.title = t("title");
+}
+
+function setLang(lang) {
+  currentLang = UI[lang] ? lang : "zh";
+  document.documentElement.lang = currentLang === "zh" ? "zh-CN" : (currentLang === "ja" ? "ja" : "en");
+  document.querySelectorAll("#langSwitch button").forEach((button) => {
+    button.setAttribute("aria-pressed", button.dataset.lang === currentLang ? "true" : "false");
+  });
+  renderStatic();
+  renderStats();
+  renderBundle();
+  renderWeb();
+  renderShared();
+  renderSiteFiles();
+  renderGaps();
+}
+
+document.getElementById("langSwitch").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-lang]");
+  if (button) setLang(button.dataset.lang);
+});
+
+setLang("zh");
+</script>
+</body>
+</html>

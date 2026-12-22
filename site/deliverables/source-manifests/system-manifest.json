@@ -1,0 +1,149 @@
+{
+  "site": "system",
+  "category": "system",
+  "generated": "2026-12-22",
+  "source": "deliverables/system/OKS-4W/（2026-12-19 与 2026-12-20）",
+  "note": "全部 HTML 为单文件、零构建，仅外链 CDN（Chart.js）；demo JSON/CSV 为评分工具的导入/导出配套数据，非渲染必需。",
+  "counts": {
+    "html": 6,
+    "demo_data": 4
+  },
+  "files": [
+    {
+      "filename": "系统仿真工具_v0.1_2026-12-19.html",
+      "title": "OKS-4W System Throughput Simulator v0.1（四向穿梭车系统产能仿真）",
+      "version": "v0.1",
+      "date": "2026-12-19",
+      "category": "system",
+      "latest": false,
+      "type": "html",
+      "description": "首版解析式产能模型，A/B 两方案对照并含订单与成本粗估。",
+      "companions": [],
+      "sha256": "5fdfa154b243f631cecadda1bbe39bc5db4c9cb5f6ea229be7b4469737878800",
+      "bytes": 68314
+    },
+    {
+      "filename": "系统仿真工具_v0.2_2026-12-20.html",
+      "title": "OKS-robot 系统仿真工具 v0.2",
+      "version": "v0.2",
+      "date": "2026-12-20",
+      "category": "system",
+      "latest": false,
+      "type": "html",
+      "description": "解析式 Q_sys 稳态模型，支持 A/B 扩展到 N 方案与模块“通用 / 对比”。",
+      "companions": [],
+      "sha256": "5b8458ea173730039a287fa97e7baeb8a1ff9ecae6e0bbc207eabb2f22602968",
+      "bytes": 78921
+    },
+    {
+      "filename": "系统仿真工具_v0.3_2026-12-20.html",
+      "title": "OKS-robot 离散事件仿真工具 v0.3",
+      "version": "v0.3",
+      "date": "2026-12-20",
+      "category": "system",
+      "latest": true,
+      "type": "html",
+      "description": "离散事件仿真，订单集锁定与 hash 追溯，逐箱输出距离、顶升、换向、能耗与周期。",
+      "companions": [],
+      "sha256": "4e496e1c64ccb20d6f764e88d96b91372ea3fc9bb60932bc3a5ab7ed6bade4f9",
+      "bytes": 131322
+    },
+    {
+      "filename": "机器人方案评分工具_v0.1_2026-12-20.html",
+      "title": "OKS-robot Scheme Scoring Tool v0.1",
+      "version": "v0.1",
+      "date": "2026-12-20",
+      "category": "system",
+      "latest": false,
+      "type": "html",
+      "description": "接入 PM 字典 v0.1 的数据驱动评分，门控 + 两层权重 + 排名与权衡图。",
+      "companions": [],
+      "sha256": "480805a6605ec49715a11525a3bc34430928a470e117c9959e8c746f0595fef1",
+      "bytes": 198484
+    },
+    {
+      "filename": "机器人方案评分工具_v0.2_2026-12-20.html",
+      "title": "OKS-robot Scheme Scoring Tool v0.2",
+      "version": "v0.2",
+      "date": "2026-12-20",
+      "category": "system",
+      "latest": false,
+      "type": "html",
+      "description": "按 PM 复核意见修 F-01~F-16：ROI 收益拆分、缺目标回退、电池次数推导、证据阈值与抑制显示。",
+      "companions": [
+        "OKS-4W_评分结果_demo_v0.2_2026-12-20.json",
+        "OKS-4W_评分卡_demo_v0.2_2026-12-20.csv"
+      ],
+      "sha256": "c83eb2d1515e0b28763f1fe6e5072aae76e48473c1d4f9aa59e1c9f417953e95",
+      "bytes": 209994
+    },
+    {
+      "filename": "机器人方案评分工具_v0.3_2026-12-20.html",
+      "title": "OKS-robot Scheme Scoring Tool v0.3",
+      "version": "v0.3",
+      "date": "2026-12-20",
+      "category": "system",
+      "latest": true,
+      "type": "html",
+      "description": "内置字典 v0.3（±20% 容差带界面可见）、公式更正、电池按方案回填，A 78.85 / B 51.98 / C 不计总分。",
+      "companions": [
+        "OKS-4W_评分结果_demo_v0.3_2026-12-20.json",
+        "OKS-4W_评分卡_demo_v0.3_2026-12-20.csv"
+      ],
+      "sha256": "df296b6eced6262bd076abc0d4e11a193578a3b55aa6bc57abefaaef83c76007",
+      "bytes": 213140
+    },
+    {
+      "filename": "OKS-4W_评分结果_demo_v0.2_2026-12-20.json",
+      "title": "OKS-4W 评分结果 demo（v0.2，JSON）",
+      "version": "v0.2",
+      "date": "2026-12-20",
+      "category": "system",
+      "latest": false,
+      "type": "demo-data",
+      "description": "评分工具 v0.2 的 demo 导出结果，含字典、抑制标记、证据率与电池依据，可在 v0.2 工具中导入。",
+      "for_": "机器人方案评分工具_v0.2_2026-12-20.html",
+      "sha256": "bcd8e798eadf1df6f442518cfaf1569af5b72821a6fbfcc191c82ae1997da723",
+      "bytes": 106357
+    },
+    {
+      "filename": "OKS-4W_评分卡_demo_v0.2_2026-12-20.csv",
+      "title": "OKS-4W 评分卡 demo（v0.2，CSV）",
+      "version": "v0.2",
+      "date": "2026-12-20",
+      "category": "system",
+      "latest": false,
+      "type": "demo-data",
+      "description": "评分工具 v0.2 的方案级评分卡，含总分、组得分、完整度与抑制列。",
+      "for_": "机器人方案评分工具_v0.2_2026-12-20.html",
+      "sha256": "12adde1fa541bff5bcc347fd8c9492269367b04b28e1de31b05a18bfa80d2a6d",
+      "bytes": 2071
+    },
+    {
+      "filename": "OKS-4W_评分结果_demo_v0.3_2026-12-20.json",
+      "title": "OKS-4W 评分结果 demo（v0.3，JSON）",
+      "version": "v0.3",
+      "date": "2026-12-20",
+      "category": "system",
+      "latest": true,
+      "type": "demo-data",
+      "description": "评分工具 v0.3 的 demo 导出结果，含字典 v0.3、容差带、抑制标记、证据率与电池依据。",
+      "for_": "机器人方案评分工具_v0.3_2026-12-20.html",
+      "sha256": "e40426a2354e008e0590f40f0d6cbd44a719776cac9ae9ba5775892bda5ee3dc",
+      "bytes": 106704
+    },
+    {
+      "filename": "OKS-4W_评分卡_demo_v0.3_2026-12-20.csv",
+      "title": "OKS-4W 评分卡 demo（v0.3，CSV）",
+      "version": "v0.3",
+      "date": "2026-12-20",
+      "category": "system",
+      "latest": true,
+      "type": "demo-data",
+      "description": "评分工具 v0.3 的方案级评分卡，含 A/B/C 总分、组得分、完整度与抑制列。",
+      "for_": "机器人方案评分工具_v0.3_2026-12-20.html",
+      "sha256": "acb7b57f75b7db3b68da47ed5e5daf7923411c05d38c3bf4c53a2a67e15cc15a",
+      "bytes": 2073
+    }
+  ]
+}

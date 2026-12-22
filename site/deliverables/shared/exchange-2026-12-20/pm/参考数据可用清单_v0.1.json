@@ -1,0 +1,600 @@
+{
+  "list_id": "OKS-4W-REF-DATA",
+  "version": "0.1",
+  "title": "参考数据可用清单 v0.1（外部 REQ-PHY-AGV-021）",
+  "date": "2026-12-20",
+  "owner": "产品经理",
+  "source_document": "20261202_req_phy_agv_021_robot_4_0_basic_product_requirements.pdf（外部草案，未冻结）",
+  "evaluation_report": "参考需求评估报告_v0.1_2026-12-20.html",
+  "status_legend": {
+    "可引用": "usable：可直接用于正式需求",
+    "修正后可用": "usable_after_correction：按本清单 evidence 中修正后的口径使用",
+    "不采用": "not_adopted：不得进入需求；如需保留只能记为不承诺项",
+    "待验证": "pending_verification：不得进入正式需求，须第三方/法务/实验室闭环"
+  },
+  "summary": {
+    "total": 38,
+    "usable": 18,
+    "usable_after_correction": 14,
+    "not_adopted": 4,
+    "pending_verification": 2,
+    "merged_into_requirements": 26,
+    "merged_new": 19,
+    "merged_revised": 7
+  },
+  "rules": [
+    "本清单是需求表的准入闸门：只有 usable 与 usable_after_correction 可进入产品需求表。",
+    "usable_after_correction 项在需求表中必须写明修正后的口径，不得回退到原值。",
+    "not_adopted / pending_verification 不得混入正式需求；如被再次引用，须重新评估并升版本。",
+    "value 字段仅为参考记录，不构成任何价格承诺或对外报价值。"
+  ],
+  "items": [
+    {
+      "seq": 1,
+      "id": "EV-01",
+      "source_item": "021.1",
+      "metric": "单台成本（10,000 台批量）",
+      "value": "≤160,000（含电池与摊销工装、不含税）",
+      "unit": "JPY/台",
+      "status": "修正后可用",
+      "status_code": "usable_after_correction",
+      "evidence": "算术自洽：645k÷300k=2.15 年；160k÷300k=6.4 个月；1−160/645=75.2%。但 6.5 个月仅摊硬件，含 15% OPEX 后 645k 为 3.2 年；且绑定 10,000 台批量与外部 BOM，不可迁移。",
+      "requirement_refs": [
+        "BR-04"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 2,
+      "id": "EV-02",
+      "source_item": "021.2",
+      "metric": "10 年 TCO 口径",
+      "value": "购置 + 第 5 年大修 + 备件 + 能耗 + 维护人工，与单台价并列",
+      "unit": "—",
+      "status": "可引用",
+      "status_code": "usable",
+      "evidence": "与 BR-02 口径 A 合并后无冲突：CAPEX + ΣOPEX（含第 5 年大修）+ 扩容 − 残值；外部缺扩容/残值，我方缺大修单列。",
+      "requirement_refs": [
+        "BR-04"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 3,
+      "id": "EV-03",
+      "source_item": "Overview",
+      "metric": "3.x 单台成本",
+      "value": "624,000–692,000",
+      "unit": "JPY/台",
+      "status": "待验证",
+      "status_code": "pending_verification",
+      "evidence": "外部厂商内部成本，无公开来源；与四向车单台 4–5 千美元区间量级相符；645k−225k=420k 仍为 160k 的 2.6 倍。",
+      "requirement_refs": [],
+      "note": "仅作市场价锚点，不得用于报价或成本承诺。"
+    },
+    {
+      "seq": 4,
+      "id": "EV-04",
+      "source_item": "Overview",
+      "metric": "首站规模",
+      "value": "约 1,200 台 / 2028 年",
+      "unit": "台",
+      "status": "不采用",
+      "status_code": "not_adopted",
+      "evidence": "竞争者项目规划，无法核实；场地与订单结构未知，不能反推单机节拍。",
+      "requirement_refs": [],
+      "note": "仅作行业方向提示，不反推单机节拍。"
+    },
+    {
+      "seq": 5,
+      "id": "EV-05",
+      "source_item": "021.P1",
+      "metric": "最高速度",
+      "value": "≥2.0，设计区间 2.0–4.0",
+      "unit": "m/s",
+      "status": "修正后可用",
+      "status_code": "usable_after_correction",
+      "evidence": "2.0 m/s 下限可作行业基线；4.0 m/s 与 60 dB(A) 不相容：30·log10(2)=9.0 dB(A)，60→69（指数 20–40 对应 66–72）。",
+      "requirement_refs": [
+        "PR-03"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 6,
+      "id": "EV-06",
+      "source_item": "021.7",
+      "metric": "导向与过缝",
+      "value": "最大速度/交叉口/过缝/偏载不脱轨且不损砖",
+      "unit": "—",
+      "status": "修正后可用",
+      "status_code": "usable_after_correction",
+      "evidence": "原判据不可验收（Test method TBD）；折算为脱轨 0 次/10,000 次过缝 + 冲击力 ≤ 货架方允许值。",
+      "requirement_refs": [
+        "FR-14"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 7,
+      "id": "EV-07",
+      "source_item": "021.6",
+      "metric": "断电保持与可推走",
+      "value": "顶升与换轮机构保持位置；可由另一台车推动",
+      "unit": "—",
+      "status": "修正后可用",
+      "status_code": "usable_after_correction",
+      "evidence": "155 kg×0.02 滚阻≈30 N；制动拖滞 ≤200 N 时推车需 ≥230 N；原文未给推力上限，须补。",
+      "requirement_refs": [
+        "FR-13"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 8,
+      "id": "EV-08",
+      "source_item": "021.12",
+      "metric": "任意载荷分布",
+      "value": "50 kg 箱、任意载荷分布",
+      "unit": "—",
+      "status": "不采用",
+      "status_code": "not_adopted",
+      "evidence": "50 kg 集中 250×250 角部 → 载荷偏心 224 mm，合成 e_cg=204 mm；支撑半宽 150 mm → 倾覆系数 0.74<1，静态即倾覆。",
+      "requirement_refs": [
+        "FR-12",
+        "SR-04"
+      ],
+      "note": "原声明不采用；FR-12/SR-04 中的 e_cg ≤100 mm 由本报告 C-4 计算得出，来源标为“计算”，非引用原声明。"
+    },
+    {
+      "seq": 9,
+      "id": "EV-09",
+      "source_item": "021.R1",
+      "metric": "结构载荷工况",
+      "value": "50×1.3=65；过载 100（2×）",
+      "unit": "kg",
+      "status": "修正后可用",
+      "status_code": "usable_after_correction",
+      "evidence": "未含箱自重；按毛重 55 kg → 设计 71.5、过载 110；100 kg 仅 1.82×毛重。",
+      "requirement_refs": [
+        "SR-04"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 10,
+      "id": "EV-10",
+      "source_item": "021.17",
+      "metric": "整机高度",
+      "value": "≤85（目标 80）",
+      "unit": "mm",
+      "status": "可引用",
+      "status_code": "usable",
+      "evidence": "3.x=80 mm；Concept C V2=106.6 mm 需降 21.6；与我方 25 mm 顶升联算净空窗口 95–105 mm。",
+      "requirement_refs": [
+        "PR-15"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 11,
+      "id": "EV-11",
+      "source_item": "021.13",
+      "metric": "支持箱型",
+      "value": "651×442×327 / 648×440×419；兼 660×450",
+      "unit": "mm",
+      "status": "可引用",
+      "status_code": "usable",
+      "evidence": "与客户 650×450 底面差 ≤8 mm，交叉验证成立；箱高 327/419 两档可测层高与容量。",
+      "requirement_refs": [
+        "PR-17"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 12,
+      "id": "EV-12",
+      "source_item": "021.8",
+      "metric": "工作环境",
+      "value": "0~+40 ℃、20–80% RH 不凝露",
+      "unit": "—",
+      "status": "修正后可用",
+      "status_code": "usable_after_correction",
+      "evidence": "露点 16.7 ℃（25 ℃/60% RH）；跨区穿越必凝露，仅单区稳态成立。",
+      "requirement_refs": [
+        "ER-07"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 13,
+      "id": "EV-13",
+      "source_item": "021.9",
+      "metric": "防护等级",
+      "value": "IP5X",
+      "unit": "—",
+      "status": "修正后可用",
+      "status_code": "usable_after_correction",
+      "evidence": "仅防尘不含防水，与凝露/清洗冲突；建议 IP54。",
+      "requirement_refs": [
+        "ER-06"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 14,
+      "id": "EV-14",
+      "source_item": "021.10",
+      "metric": "冷冻派生型",
+      "value": "−25~+5 ℃、同底盘与传动",
+      "unit": "—",
+      "status": "不采用",
+      "status_code": "not_adopted",
+      "evidence": "客户 P2 不含冷冻；需换润滑脂/电池/密封/线缆，非同一 BOM。",
+      "requirement_refs": [],
+      "note": ""
+    },
+    {
+      "seq": 15,
+      "id": "EV-15",
+      "source_item": "021.P7",
+      "metric": "噪音（单机）",
+      "value": "≤60 @1 m @max speed",
+      "unit": "dB(A)",
+      "status": "修正后可用",
+      "status_code": "usable_after_correction",
+      "evidence": "6 台@2.5 m 叠加≈+0 dB、混响 +3 dB → 系统=单机+2.8；反算单机 ≤57.2，工程取 55。",
+      "requirement_refs": [
+        "PR-18",
+        "SR-06"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 16,
+      "id": "EV-16",
+      "source_item": "021.R2",
+      "metric": "电池循环寿命",
+      "value": "2,000 次后 ≥80% 容量",
+      "unit": "次",
+      "status": "修正后可用",
+      "status_code": "usable_after_correction",
+      "evidence": "与我方 2000 次同量级；截止容量 80% 更严，统一采用；与冷藏保持率 80% 分开计。",
+      "requirement_refs": [
+        "ER-05"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 17,
+      "id": "EV-17",
+      "source_item": "021.R4",
+      "metric": "寿命与大修",
+      "value": "10 年 + 第 5 年一次大修",
+      "unit": "—",
+      "status": "可引用",
+      "status_code": "usable",
+      "evidence": "2,000/365=5.48 年≈第 5 年，等价日满循环 ≤1.1；2 次/日则 2.74 年耗尽，与第 5 年换电池矛盾。",
+      "requirement_refs": [
+        "ER-04"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 18,
+      "id": "EV-18",
+      "source_item": "021.SF1",
+      "metric": "机械分类",
+      "value": "EN 528 穿梭车 + 法规 2023/1230；禁 ISO 3691-4",
+      "unit": "—",
+      "status": "修正后可用",
+      "status_code": "usable_after_correction",
+      "evidence": "分类成立；适用日应为 2027-01-20（原 2027-01-14）；EN 528 协调标准状态待 CE 顾问。",
+      "requirement_refs": [
+        "SR-05",
+        "SR-12"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 19,
+      "id": "EV-19",
+      "source_item": "021.SF2",
+      "metric": "CE 标志",
+      "value": "2023/1230 + EMC 2014/30 + RED 2014/53，自我声明",
+      "unit": "—",
+      "status": "可引用",
+      "status_code": "usable",
+      "evidence": "三法规组合正确；轨道式设备不在原机械指令附录 IV 高风险清单，自我声明路径可行。",
+      "requirement_refs": [
+        "SR-05",
+        "SR-12"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 20,
+      "id": "EV-20",
+      "source_item": "021.SF3",
+      "metric": "美国认证",
+      "value": "UL 3100 + FCC Part 15 + 电池 UL/IEC 62133-2",
+      "unit": "—",
+      "status": "待验证",
+      "status_code": "pending_verification",
+      "evidence": "UL 3100 适用性需实验室确认；FCC Covered List 轨道豁免为法务意见，公开渠道无法闭环。",
+      "requirement_refs": [
+        "SR-05"
+      ],
+      "note": "不进入正式需求；SR-05 仅保留“待认证机构确认”的标注，未采纳标准号与豁免结论。"
+    },
+    {
+      "seq": 21,
+      "id": "EV-21",
+      "source_item": "021.SF4",
+      "metric": "韩国认证",
+      "value": "KC（电气+EMC+无线）+ KC 62133",
+      "unit": "—",
+      "status": "可引用",
+      "status_code": "usable",
+      "evidence": "出口韩国条件成立；本项目（日本）n.a.。",
+      "requirement_refs": [
+        "SR-05",
+        "SR-12"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 22,
+      "id": "EV-22",
+      "source_item": "021.SF5",
+      "metric": "本体急停类别",
+      "value": "类别 0 + 全轴 STO（维护用）",
+      "unit": "—",
+      "status": "修正后可用",
+      "status_code": "usable_after_correction",
+      "evidence": "类别 0 立即断电，带载 2.0 m/s 会失位滑移；须限定维护工况。",
+      "requirement_refs": [
+        "SR-08"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 23,
+      "id": "EV-23",
+      "source_item": "021.SF6",
+      "metric": "边缘与夹点",
+      "value": "可及边缘 R≥0.5；无手指夹点",
+      "unit": "mm",
+      "status": "可引用",
+      "status_code": "usable",
+      "evidence": "R0.5 为钣金/注塑通用规则；夹点按 ISO 13854 最小间隙判定。",
+      "requirement_refs": [
+        "SR-13"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 24,
+      "id": "EV-24",
+      "source_item": "021.SF7",
+      "metric": "机械防越界",
+      "value": "独立于软件的边缘停止",
+      "unit": "—",
+      "status": "可引用",
+      "status_code": "usable",
+      "evidence": "对应 N-8①，机械兜底强于软件/传感器；软件失效仍有效。",
+      "requirement_refs": [
+        "SR-13"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 25,
+      "id": "EV-25",
+      "source_item": "021.SF13",
+      "metric": "正常停止类别",
+      "value": "类别 2；不设固定制动距离/减速度",
+      "unit": "—",
+      "status": "修正后可用",
+      "status_code": "usable_after_correction",
+      "evidence": "a=1 m/s² 时 s=v²/2a：2.0→2.0 m（3.3 格）、4.0→8.0 m（13.3 格）；调度须预留动态安全距离。",
+      "requirement_refs": [
+        "SR-08"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 26,
+      "id": "EV-26",
+      "source_item": "021.SF14",
+      "metric": "区域急停类别",
+      "value": "类别 1（减速到停→STO）",
+      "unit": "—",
+      "status": "可引用",
+      "status_code": "usable",
+      "evidence": "IEC 60204-1 9.2.5.4：急停只能为 0 类或 1 类；带载场景选 1 类正确。",
+      "requirement_refs": [
+        "SR-08"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 27,
+      "id": "EV-27",
+      "source_item": "021.SF15",
+      "metric": "失联停止",
+      "value": "车端心跳超时→类别 1",
+      "unit": "—",
+      "status": "可引用",
+      "status_code": "usable",
+      "evidence": "IEC 60204-1 9.2.7.3 要求无线控制失联自停；超时值与 PL 待电气。",
+      "requirement_refs": [
+        "SR-09"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 28,
+      "id": "EV-28",
+      "source_item": "021.SF16",
+      "metric": "静止上报与门锁",
+      "value": "全车静止+STO 才解锁检修门",
+      "unit": "—",
+      "status": "可引用",
+      "status_code": "usable",
+      "evidence": "门锁条件=全部车 pass；失联停的车计为已上报（必要例外）。",
+      "requirement_refs": [
+        "SR-10"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 29,
+      "id": "EV-29",
+      "source_item": "021.SF17",
+      "metric": "末端缓冲能量",
+      "value": "2.0 m/s→310 J；4.0 m/s→1,240 J",
+      "unit": "J",
+      "status": "修正后可用",
+      "status_code": "usable_after_correction",
+      "evidence": "E=½mv²，m=155 kg；50 mm 行程平均力 6.2/24.8 kN；'最高速'须写成具体设计速度。",
+      "requirement_refs": [
+        "SR-11"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 30,
+      "id": "EV-30",
+      "source_item": "021.25",
+      "metric": "硬件故障码",
+      "value": "每个故障一个错误码",
+      "unit": "—",
+      "status": "可引用",
+      "status_code": "usable",
+      "evidence": "与我方 FR-10 一致且更具体；编码规则属软件侧。",
+      "requirement_refs": [
+        "MR-05"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 31,
+      "id": "EV-31",
+      "source_item": "021.26",
+      "metric": "板卡版本可读",
+      "value": "软件可读每块 PCB 硬件版本",
+      "unit": "—",
+      "status": "可引用",
+      "status_code": "usable",
+      "evidence": "维护效率直接相关；ID 电阻/EEPROM 实现。",
+      "requirement_refs": [
+        "MR-05"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 32,
+      "id": "EV-32",
+      "source_item": "021.27",
+      "metric": "状态可见",
+      "value": "四面可见 + 正面可辨识",
+      "unit": "—",
+      "status": "可引用",
+      "status_code": "usable",
+      "evidence": "现场找车效率；与 FR-10 数据上报互补。",
+      "requirement_refs": [
+        "FR-15"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 33,
+      "id": "EV-33",
+      "source_item": "021.28",
+      "metric": "服务口",
+      "value": "不拆机可达",
+      "unit": "—",
+      "status": "可引用",
+      "status_code": "usable",
+      "evidence": "降低 MTTR；我方 MR-02 原缺此项。",
+      "requirement_refs": [
+        "MR-04"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 34,
+      "id": "EV-34",
+      "source_item": "021.29",
+      "metric": "产线末端测试",
+      "value": "由本体诊断完成 EOL",
+      "unit": "—",
+      "status": "可引用",
+      "status_code": "usable",
+      "evidence": "减少专用工装；Demo 验证偏弱，建议改 Inspection + 记录。",
+      "requirement_refs": [
+        "MR-06"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 35,
+      "id": "EV-35",
+      "source_item": "021.R3",
+      "metric": "静电泄放",
+      "value": "连续泄放、不依赖导电漆",
+      "unit": "—",
+      "status": "可引用",
+      "status_code": "usable",
+      "evidence": "方向正确（导电漆会磨损）；按 IEC 61340-5-1 判定表面电阻/接地连续性。",
+      "requirement_refs": [
+        "ER-08"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 36,
+      "id": "EV-36",
+      "source_item": "021.31",
+      "metric": "机身颜色",
+      "value": "与地砖/立柱高对比、品牌色、非黑",
+      "unit": "—",
+      "status": "修正后可用",
+      "status_code": "usable_after_correction",
+      "evidence": "品牌色为外部厂商约束不可引用；保留非黑 + 高对比原则。",
+      "requirement_refs": [
+        "FR-15"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 37,
+      "id": "EV-37",
+      "source_item": "021.32",
+      "metric": "标识",
+      "value": "浮雕 LOGO + 凹陷标签区",
+      "unit": "—",
+      "status": "可引用",
+      "status_code": "usable",
+      "evidence": "铭牌耐久；出口另需 FCC ID 标注。",
+      "requirement_refs": [
+        "FR-15"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 38,
+      "id": "EV-38",
+      "source_item": "Document Control",
+      "metric": "文档治理字段",
+      "value": "Backlog / P0 / 2026-11-09 / 外部 Owner",
+      "unit": "—",
+      "status": "不采用",
+      "status_code": "not_adopted",
+      "evidence": "外部治理信息；P0 与 Backlog 并存说明未冻结，引用须标'外部草案'。",
+      "requirement_refs": [],
+      "note": ""
+    }
+  ]
+}

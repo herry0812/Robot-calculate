@@ -22,6 +22,7 @@ import json
 import re
 import shutil
 import sys
+import zipfile
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
@@ -29,8 +30,12 @@ from urllib.parse import quote
 
 SITE_DIR = Path(__file__).resolve().parent
 DEFAULT_SOURCE_ROOT = Path("/home/trae/deploy/2026-12-22")
-BASE_URL = "https://herry0812.github.io/Robot-calculate/"
+# 站点公开地址（Trae 一键部署）。部署地址变化时改这一行，或用 --base-url 覆盖。
+BASE_URL = "https://37r7xjii1uozqpa5wls.traesite.cn"
 CATEGORIES = ("product", "system")
+DEFAULT_SHARED_ROOT = Path(
+    "/trae/shared/agv2_0648a9aa9a7f9228b0616823444431c06161e3d8/exchange-2026-12-20"
+)
 
 # 分组显示名（三语）。key 与源 manifest 的 category 一致。
 GROUPS: List[Dict[str, Any]] = [
@@ -139,8 +144,76 @@ FAMILY_META: Dict[str, Dict[str, Any]] = {
 }
 
 INDEX_MARK_RE = re.compile(r"/\* SITE_DATA:START \*/.*?/\* SITE_DATA:END \*/", re.S)
+DELIV_MARK_RE = re.compile(r"/\* DELIV_DATA:START \*/.*?/\* DELIV_DATA:END \*/", re.S)
 VERSION_RE = re.compile(r"_v(\d+(?:\.\d+)*)_")
 DEMO_FAMILY_RE = re.compile(r"^(.*?)_v\d")
+
+# 共享盘交换目录的显示名（三语）。
+SHARED_DIR_NAMES: Dict[str, Dict[str, str]] = {
+    "pm": {"zh": "产品经理 · 工作稿", "en": "Product manager · working", "ja": "プロダクトマネージャー · 作業版"},
+    "pm-review": {"zh": "产品经理 · 复核", "en": "Product manager · review", "ja": "プロダクトマネージャー · レビュー"},
+    "pm-final": {"zh": "产品经理 · 定稿", "en": "Product manager · final", "ja": "プロダクトマネージャー · 確定版"},
+    "se": {"zh": "系统工程师 · 工作稿", "en": "System engineer · working", "ja": "システムエンジニア · 作業版"},
+    "se-final": {"zh": "系统工程师 · 定稿", "en": "System engineer · final", "ja": "システムエンジニア · 確定版"},
+    "se-release": {"zh": "系统工程师 · 发布版", "en": "System engineer · release", "ja": "システムエンジニア · リリース版"},
+}
+
+# 共享盘文件名 → 三语标题（按前缀匹配，长前缀在前）。
+DOC_TITLE_RULES: List[Tuple[str, Dict[str, str]]] = [
+    ("评分工具复验结论", {"zh": "评分工具复验结论", "en": "Scoring tool re-verification conclusion", "ja": "評価ツール再検証結論"}),
+    ("评分工具复核意见", {"zh": "评分工具复核意见", "en": "Scoring tool review comments", "ja": "評価ツールレビュー意見"}),
+    ("评分指标字典", {"zh": "评分指标字典", "en": "Scoring metric dictionary", "ja": "評価指標辞書"}),
+    ("自测说明_评分工具", {"zh": "评分工具自测说明", "en": "Scoring tool self-test notes", "ja": "評価ツール自己テスト説明"}),
+    ("参考数据可用清单", {"zh": "参考数据可用清单", "en": "Reference data availability list", "ja": "参考データ可用性リスト"}),
+    ("参考需求评估报告", {"zh": "参考需求评估报告", "en": "Reference requirements assessment", "ja": "参考要求評価レポート"}),
+    ("产品需求表", {"zh": "产品需求表", "en": "Product requirements", "ja": "製品要求仕様"}),
+    ("机器人方案评分工具", {"zh": "机器人方案评分工具", "en": "Scheme scoring tool", "ja": "ロボット方案スコアリングツール"}),
+    ("OKS-4W_评分结果_demo", {"zh": "OKS-4W 评分结果 demo", "en": "OKS-4W scoring result demo", "ja": "OKS-4W 評価結果デモ"}),
+    ("OKS-4W_评分卡_demo", {"zh": "OKS-4W 评分卡 demo", "en": "OKS-4W scorecard demo", "ja": "OKS-4W 評価カードデモ"}),
+    ("index.md", {"zh": "目录索引（版本台账）", "en": "Directory index (version ledger)", "ja": "ディレクトリ索引（版管理台帳）"}),
+]
+
+# 站点自身文件的显示名（三语），按站点相对路径匹配。
+SITE_FILE_NAMES: Dict[str, Dict[str, str]] = {
+    "index.html": {"zh": "站点入口页", "en": "Site entry page", "ja": "サイト入口ページ"},
+    "deliverables.html": {"zh": "交付资料页", "en": "Deliverables page", "ja": "成果物ページ"},
+    "manifest.json": {"zh": "站点清单", "en": "Site manifest", "ja": "サイトマニフェスト"},
+    "deliverables-bundle.zip": {"zh": "全部交付资料打包", "en": "Full deliverables bundle", "ja": "全成果物パッケージ"},
+    "README.md": {"zh": "发布与迭代说明", "en": "Publishing guide", "ja": "公開・反復手順"},
+    "publish.py": {"zh": "发布脚本", "en": "Publish script", "ja": "公開スクリプト"},
+    "favicon.ico": {"zh": "站点图标", "en": "Site icon", "ja": "サイトアイコン"},
+    "deliverables/source-manifests/product-manifest.json": {
+        "zh": "产品源清单", "en": "Product source manifest", "ja": "製品ソースマニフェスト"
+    },
+    "deliverables/source-manifests/system-manifest.json": {
+        "zh": "系统源清单", "en": "System source manifest", "ja": "システムソースマニフェスト"
+    },
+}
+
+# 已核对的实际缺口（不编造）：本环境确实不存在的内容列在这里。
+GAPS: List[Dict[str, str]] = [
+    {
+        "zh": "只覆盖产品与系统两个角色；机械、电气、测试角色的交付物在本环境的 deploy 目录与共享盘中均不存在。",
+        "en": "Only the product and system tracks are covered; mechanical, electrical and testing deliverables are absent from both the deploy directory and the shared exchange folder in this environment.",
+        "ja": "対象は製品とシステムの 2 トラックのみ。機械・電気・試験の成果物は本環境の deploy ディレクトリにも共有フォルダにも存在しません。",
+    },
+    {
+        "zh": "共享盘仅存在 exchange-2026-12-20 一个交换批次，没有更早批次可归档。",
+        "en": "The shared folder holds only the exchange-2026-12-20 batch; no earlier batch exists to archive.",
+        "ja": "共有フォルダには exchange-2026-12-20 の 1 バッチのみで、それ以前のバッチはありません。",
+    },
+    {
+        "zh": "deploy/2026-12-22/product 与 system 目录下没有 index.md 版本台账；只有共享盘的 pm/index.md 与 se-release/index.md 可用于追溯。",
+        "en": "The deploy/2026-12-22 product and system directories contain no index.md version ledger; only pm/index.md and se-release/index.md in the shared folder provide traceability.",
+        "ja": "deploy/2026-12-22 の product・system には index.md の版管理台帳がありません。追跡には共有フォルダの pm/index.md と se-release/index.md のみ使用できます。",
+    },
+    {
+        "zh": "无 CAD/STEP、BOM、图纸 PDF 等大件；按团队规范此类文件应在 index.md 记录云端链接，本环境未提供相应台账，故未收录。",
+        "en": "No CAD/STEP, BOM or drawing PDFs are present; team rules require cloud links in index.md for such files, and no such ledger was provided here, so nothing was collected.",
+        "ja": "CAD/STEP・BOM・図面 PDF などの大容量ファイルはありません。チーム規程では index.md にクラウドリンクを記録することになっていますが、本環境に台帳がないため未収録です。",
+    },
+]
+
 
 
 class PublishError(RuntimeError):
@@ -346,7 +419,132 @@ def write_redirect(dest: Path, target: str, filename: str, version: str, date: s
     return "written"
 
 
-def build_site(source_root: Path) -> Dict[str, Any]:
+def resolve_shared_root(explicit: Optional[str]) -> Optional[Path]:
+    """定位共享盘交换目录：显式参数优先，其次默认路径，最后取最新 exchange-*。"""
+    if explicit:
+        path = Path(explicit).expanduser()
+        if not path.is_dir():
+            raise PublishError(f"共享盘目录不存在: {path}")
+        return path
+    if DEFAULT_SHARED_ROOT.is_dir():
+        return DEFAULT_SHARED_ROOT
+    candidates = sorted(p for p in Path("/trae/shared").glob("*/exchange-*") if p.is_dir())
+    if candidates:
+        return candidates[-1]
+    return None
+
+
+def localized_doc_name(filename: str) -> Dict[str, str]:
+    """共享盘文件名 → 三语标题；未登记时回退为文件主名。"""
+    for prefix, names in DOC_TITLE_RULES:
+        if filename.startswith(prefix):
+            return names
+    stem = Path(filename).stem
+    return {"zh": stem, "en": stem, "ja": stem}
+
+
+def version_date_from_name(filename: str) -> Tuple[str, str]:
+    match = re.search(r"_v(\d+(?:\.\d+)*)_(\d{4}-\d{2}-\d{2})", filename)
+    return (match.group(1), match.group(2)) if match else ("", "")
+
+
+def collect_shared(shared_root: Optional[Path]) -> List[Dict[str, Any]]:
+    """复制共享盘交换件到 deliverables/shared/<批次>/<子目录>/ 并返回清单。"""
+    if shared_root is None:
+        return []
+    batches: List[Dict[str, Any]] = []
+    for sub in sorted(p for p in shared_root.iterdir() if p.is_dir()):
+        files: List[Dict[str, Any]] = []
+        for src in sorted(p for p in sub.iterdir() if p.is_file()):
+            dest = SITE_DIR / "deliverables" / "shared" / shared_root.name / sub.name / src.name
+            publish_file(src, dest)
+            version, date = version_date_from_name(src.name)
+            files.append(
+                {
+                    "filename": src.name,
+                    "name": localized_doc_name(src.name),
+                    "version": version,
+                    "date": date,
+                    "path": dest.relative_to(SITE_DIR).as_posix(),
+                    "bytes": dest.stat().st_size,
+                    "sha256": sha256_of(dest),
+                }
+            )
+        if not files:
+            continue
+        batches.append(
+            {
+                "key": sub.name,
+                "name": SHARED_DIR_NAMES.get(
+                    sub.name, {"zh": sub.name, "en": sub.name, "ja": sub.name}
+                ),
+                "files": files,
+            }
+        )
+    return batches
+
+
+def collect_site_files(source_root: Path) -> List[Dict[str, Any]]:
+    """站点自身文件与两份源清单，作为独立下载分区。"""
+    manifest_dir = SITE_DIR / "deliverables" / "source-manifests"
+    manifest_dir.mkdir(parents=True, exist_ok=True)
+    for category in CATEGORIES:
+        src = source_root / category / "manifest.json"
+        if src.is_file():
+            publish_file(src, manifest_dir / f"{category}-manifest.json")
+    entries: List[Dict[str, Any]] = []
+    for rel, names in SITE_FILE_NAMES.items():
+        path = SITE_DIR / rel
+        if not path.is_file():
+            continue
+        entries.append(
+            {
+                "path": rel,
+                "name": names,
+                "bytes": path.stat().st_size,
+                "sha256": sha256_of(path),
+            }
+        )
+    return entries
+
+
+def build_bundle() -> Dict[str, Any]:
+    """把整个站点（不含旧包）打成确定性 zip，重复执行得到同一份字节。"""
+    target = SITE_DIR / "deliverables-bundle.zip"
+    tmp = SITE_DIR / ".deliverables-bundle.zip.tmp"
+    entries = sorted(
+        p
+        for p in SITE_DIR.rglob("*")
+        if p.is_file() and p != target and p.name != tmp.name and ".git" not in p.parts
+    )
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        for path in entries:
+            info = zipfile.ZipInfo(path.relative_to(SITE_DIR).as_posix(), (2026, 12, 22, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            archive.writestr(info, path.read_bytes())
+    tmp.replace(target)
+    return {
+        "path": target.name,
+        "bytes": target.stat().st_size,
+        "sha256": sha256_of(target),
+        "file_count": len(entries),
+    }
+
+
+def inject_deliverables(deliverables_data: Dict[str, Any]) -> None:
+    page = SITE_DIR / "deliverables.html"
+    if not page.is_file():
+        raise PublishError(f"缺少交付资料页模板: {page}")
+    html = page.read_text(encoding="utf-8")
+    if not DELIV_MARK_RE.search(html):
+        raise PublishError("deliverables.html 缺少 /* DELIV_DATA:START */ ... /* DELIV_DATA:END */ 数据标记")
+    payload = json.dumps(deliverables_data, ensure_ascii=False, indent=2)
+    block = "/* DELIV_DATA:START */\nconst DELIV_DATA = " + payload + ";\n/* DELIV_DATA:END */"
+    page.write_text(DELIV_MARK_RE.sub(lambda _: block, html, count=1), encoding="utf-8")
+
+
+def build_site(source_root: Path, shared_root: Optional[Path] = None) -> Dict[str, Any]:
     groups, families, sources = collect_families(source_root)
     report: Dict[str, int] = {"copied": 0, "unchanged": 0, "redirects": 0, "companions": 0}
     manifest_families: List[Dict[str, Any]] = []
@@ -436,22 +634,37 @@ def build_site(source_root: Path) -> Dict[str, Any]:
         "published_files": report["copied"] + report["unchanged"] + report["companions"],
     }
 
-    site_manifest = {
-        "site": "OKS-4W 设计交付物站点 / OKS-4W deliverables site",
-        "schema": 1,
-        "generated": now,
-        "base_url": BASE_URL,
-        "entry": "index.html",
-        "latest_scheme": "<category>/<family-slug>/latest.html → ../../<date>/<filename>",
-        "source_manifests": sources,
-        "totals": totals,
-        "groups": groups_out,
-        "families": manifest_families,
-    }
-
-    manifest_path = SITE_DIR / "manifest.json"
-    manifest_path.write_text(
-        json.dumps(site_manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    shared_batches = collect_shared(shared_root)
+    site_files = collect_site_files(source_root)
+    web_rows = [
+        {
+            "key": family["key"],
+            "category": family["category"],
+            "name": family["name"],
+            "latest": family["latest"],
+            "versions": [
+                {
+                    "version": version["version"],
+                    "date": version["date"],
+                    "path": version["path"],
+                    "bytes": version["bytes"],
+                    "latest": version["latest"],
+                    "kind": "HTML",
+                    "companions": [
+                        {"path": c["path"], "bytes": c["bytes"], "kind": c["kind"]}
+                        for c in version["companions"]
+                    ],
+                }
+                for version in family["versions"]
+            ],
+        }
+        for group in groups_out
+        for family in group["families"]
+    ]
+    totals["web_files"] = sum(1 + len(v["companions"]) for row in web_rows for v in row["versions"])
+    totals["shared_files"] = sum(len(batch["files"]) for batch in shared_batches)
+    totals["deliverable_files"] = (
+        totals["web_files"] + totals["shared_files"] + len(site_files) + 1
     )
 
     index_data = {
@@ -490,8 +703,65 @@ def build_site(source_root: Path) -> Dict[str, Any]:
             for group in groups_out
         ],
     }
-    inject_index(index_data)
-    return {"totals": totals, "report": report}
+
+    def deliverables_data(bundle: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+        files = list(site_files)
+        if bundle:
+            files.append(
+                {
+                    "path": bundle["path"],
+                    "name": SITE_FILE_NAMES["deliverables-bundle.zip"],
+                    "bytes": bundle["bytes"],
+                    "sha256": bundle["sha256"],
+                }
+            )
+        return {
+            "generated": now,
+            "baseUrl": BASE_URL,
+            "totals": totals,
+            "web": web_rows,
+            "shared": shared_batches,
+            "sharedBatch": shared_root.name if shared_root else "",
+            "siteFiles": files,
+            "gaps": GAPS,
+            "bundle": bundle,
+        }
+
+    def write_outputs(bundle: Optional[Dict[str, Any]]) -> None:
+        site_manifest = {
+            "site": "OKS-4W 设计交付物站点 / OKS-4W deliverables site",
+            "schema": 2,
+            "generated": now,
+            "base_url": BASE_URL,
+            "entry": "index.html",
+            "deliverables_page": "deliverables.html",
+            "latest_scheme": "<category>/<family-slug>/latest.html → ../../<category>/<date>/<filename>",
+            "source_manifests": sources,
+            "shared_source": str(shared_root) if shared_root else None,
+            "bundle": bundle,
+            "totals": totals,
+            "groups": groups_out,
+            "families": manifest_families,
+            "deliverables": {
+                "web": web_rows,
+                "shared": shared_batches,
+                "site_files": site_files,
+                "gaps": GAPS,
+            },
+        }
+        (SITE_DIR / "manifest.json").write_text(
+            json.dumps(site_manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        inject_index(index_data)
+        inject_deliverables(deliverables_data(bundle))
+
+    # 两遍写出：先落页面与清单，再打包，最后回填包的大小与哈希（包内文件为回填前状态，
+    # 避免 zip 自我引用导致哈希无法确定）。
+    write_outputs(None)
+    bundle = build_bundle()
+    write_outputs(bundle)
+    report["bundle"] = bundle["file_count"]
+    return {"totals": totals, "report": report, "bundle": bundle}
 
 
 def inject_index(index_data: Dict[str, Any]) -> None:
@@ -507,29 +777,50 @@ def inject_index(index_data: Dict[str, Any]) -> None:
 
 
 def main(argv: Optional[Iterable[str]] = None) -> int:
+    global BASE_URL
     parser = argparse.ArgumentParser(description="发布 OKS-4W 交付物静态站点（幂等）")
     parser.add_argument(
         "--source-root",
         default=str(DEFAULT_SOURCE_ROOT),
         help=f"源目录，需含 product/ 与 system/ 及其 manifest.json（默认 {DEFAULT_SOURCE_ROOT}）",
     )
+    parser.add_argument(
+        "--shared-root",
+        default=None,
+        help=f"共享盘交换目录，其下每个子目录作为一批交付件（默认 {DEFAULT_SHARED_ROOT}）",
+    )
+    parser.add_argument(
+        "--base-url",
+        default=BASE_URL,
+        help="站点公开地址，写入清单用于回报（默认取脚本内 BASE_URL）",
+    )
     args = parser.parse_args(list(argv) if argv is not None else None)
     source_root = Path(args.source_root).expanduser().resolve()
 
+    if args.base_url:
+        BASE_URL = args.base_url
+
     try:
-        result = build_site(source_root)
+        shared_root = resolve_shared_root(args.shared_root)
+        result = build_site(source_root, shared_root)
     except PublishError as error:
         print(f"[FAIL] {error}", file=sys.stderr)
         return 1
 
     totals, report = result["totals"], result["report"]
+    bundle = result["bundle"]
     print(f"源目录: {source_root}")
+    print(f"共享盘: {shared_root or '未找到，跳过共享交付件'}")
     print(f"站点目录: {SITE_DIR}")
     print(
         f"文档族 {totals['families']} · 版本 {totals['versions']} · 配套数据 {totals['companions']}"
     )
     print(f"新复制 {report['copied']} · 未变化 {report['unchanged']} · latest 重定向 {report['redirects']}")
-    print(f"已生成 {SITE_DIR / 'manifest.json'}，已注入 {SITE_DIR / 'index.html'}")
+    print(
+        f"交付件 {totals['deliverable_files']} 个（网页 {totals['web_files']} / 共享 {totals['shared_files']}）"
+    )
+    print(f"打包 {bundle['path']} · {bundle['file_count']} 文件 · {bundle['bytes']} 字节")
+    print(f"已生成 {SITE_DIR / 'manifest.json'}、{SITE_DIR / 'index.html'}、{SITE_DIR / 'deliverables.html'}")
     return 0
 
 

@@ -1,0 +1,459 @@
+HTML = """<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OKS-4W · 参考需求评估报告 v0.1</title>
+<style>
+  :root{
+    --bg:#f2f3f5; --card:#ffffff; --ink:#22262b; --ink-2:#4b535c; --ink-3:#79828c;
+    --line:#e4e7eb; --line-2:#d5dae0; --head:#eef1f4;
+    --accent:#2f6f8f; --accent-soft:#eaf2f6;
+    --warn:#8a5a00; --warn-soft:#fdf6e7;
+    --stop:#a03b2e; --stop-soft:#fbeeec;
+    --ok:#2c6b4f; --ok-soft:#ecf5f0;
+    --purple:#5a4b8f; --purple-soft:#f0edf8;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1340px;margin:0 auto;padding:28px 20px 80px;}
+  .doc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:34px 38px 42px;box-shadow:0 1px 3px rgba(20,30,40,.05);}
+  header.top{border-bottom:2px solid var(--line-2);padding-bottom:18px;margin-bottom:24px;}
+  .eyebrow{font-size:12px;letter-spacing:.12em;color:var(--ink-3);text-transform:uppercase;margin-bottom:8px;}
+  h1{font-size:23px;line-height:1.4;margin:0 0 10px;font-weight:650;letter-spacing:.01em;}
+  .sub{font-size:13.5px;color:var(--ink-2);margin:0;}
+  .badges{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;}
+  .badge{font-size:11.5px;padding:3px 9px;border-radius:20px;border:1px solid var(--line-2);color:var(--ink-2);background:#fafbfc;}
+  .badge.draft{background:var(--warn-soft);border-color:#efdfba;color:var(--warn);}
+  .badge.scope{background:var(--accent-soft);border-color:#cfe2ec;color:var(--accent);}
+  .badge.ok{background:var(--ok-soft);border-color:#cbe3d7;color:var(--ok);}
+  .badge.stop{background:var(--stop-soft);border-color:#f0d7d2;color:var(--stop);}
+  .badge.purple{background:var(--purple-soft);border-color:#d9d1ee;color:var(--purple);}
+  table.meta{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:18px;}
+  table.meta th,table.meta td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;}
+  table.meta th{background:#f7f8fa;font-weight:600;color:var(--ink-2);width:96px;white-space:nowrap;}
+  h2{font-size:16.5px;margin:38px 0 14px;padding-left:11px;border-left:4px solid var(--accent);line-height:1.4;font-weight:650;}
+  h3{font-size:14px;margin:22px 0 8px;color:var(--ink);font-weight:650;}
+  h4{font-size:13px;margin:16px 0 6px;color:var(--ink-2);font-weight:650;}
+  p{margin:8px 0;}
+  ul,ol{margin:8px 0;padding-left:22px;}
+  li{margin:4px 0;}
+  .muted{color:var(--ink-3);}
+  .small{font-size:12.5px;}
+  .note{background:#f7f8fa;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:12px 15px;margin:14px 0;font-size:13px;color:var(--ink-2);}
+  .note.warn{background:var(--warn-soft);border-color:#f0e3c4;border-left-color:#c99a2e;}
+  .note.stop{background:var(--stop-soft);border-color:#f0d7d2;border-left-color:var(--stop);}
+  .note.ok{background:var(--ok-soft);border-color:#cbe3d7;border-left-color:var(--ok);}
+  .note.purple{background:var(--purple-soft);border-color:#d9d1ee;border-left-color:var(--purple);}
+  .note b{color:var(--ink);}
+  table.grid{width:100%;border-collapse:collapse;font-size:11.7px;margin:10px 0 4px;table-layout:fixed;}
+  table.grid th,table.grid td{border:1px solid var(--line);padding:7px 8px;vertical-align:top;text-align:left;word-break:break-word;}
+  table.grid th{background:var(--head);font-weight:600;color:#3c444d;font-size:11.5px;line-height:1.5;}
+  table.grid tbody tr:nth-child(even){background:#fafbfc;}
+  table.grid td.id{font-weight:650;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums;font-size:11.2px;}
+  table.grid td.name{font-weight:600;}
+  table.grid td.tbd{color:var(--stop);font-weight:600;}
+  table.grid td.done{color:var(--ok);}
+  table.grid td.open{color:var(--purple);font-weight:600;}
+  code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11px;background:#f2f4f6;padding:1px 4px;border-radius:3px;color:#33404a;}
+  pre{background:#f7f8fa;border:1px solid var(--line);border-radius:6px;padding:14px 16px;font-size:11.4px;line-height:1.7;overflow-x:auto;
+    font-family:"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;color:#33404a;}
+  .formula{background:#fbfcfd;border:1px dashed var(--line-2);border-radius:6px;padding:11px 14px;margin:10px 0;font-size:12px;font-family:"SF Mono",Menlo,Consolas,monospace;line-height:1.85;color:#33404a;}
+  .toc{columns:2;column-gap:34px;font-size:13px;margin-top:8px;}
+  .toc a{color:var(--ink-2);text-decoration:none;display:block;padding:3px 0;border-bottom:1px dotted #e8ebee;}
+  .toc a:hover{color:var(--accent);}
+  .toc span.n{display:inline-block;width:34px;color:var(--ink-3);font-variant-numeric:tabular-nums;}
+  .tag{font-size:10.5px;padding:1px 5px;border-radius:3px;background:var(--accent-soft);color:var(--accent);border:1px solid #cfe2ec;white-space:nowrap;display:inline-block;}
+  .tag.ok{background:var(--ok-soft);color:var(--ok);border-color:#cbe3d7;font-weight:700;}
+  .tag.warn{background:var(--warn-soft);color:var(--warn);border-color:#efdfba;font-weight:700;}
+  .tag.stop{background:var(--stop-soft);color:var(--stop);border-color:#f0d7d2;font-weight:700;}
+  .tag.purple{background:var(--purple-soft);color:var(--purple);border-color:#d9d1ee;font-weight:700;}
+  #lang{position:fixed;top:14px;right:18px;z-index:999;display:flex;gap:0;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 1px 4px rgba(20,30,40,.08);}
+  #lang button{font:inherit;font-size:12px;padding:6px 11px;border:0;background:#fff;color:var(--ink-2);cursor:pointer;border-right:1px solid var(--line);}
+  #lang button:last-child{border-right:0;}
+  #lang button:hover{background:#f7f8fa;}
+  #lang button.on{background:var(--accent);color:#fff;font-weight:600;}
+  #langnote{position:fixed;top:56px;right:18px;z-index:999;max-width:300px;font-size:11.5px;line-height:1.5;color:var(--warn);background:var(--warn-soft);border:1px solid #efdfba;border-radius:6px;padding:7px 10px;display:none;}
+  #langover{position:fixed;inset:0;z-index:1000;background:rgba(242,243,245,.97);display:none;align-items:center;justify-content:center;padding:24px;}
+  #langover .box{max-width:520px;background:#fff;border:1px solid var(--line-2);border-radius:10px;padding:26px 28px;box-shadow:0 4px 18px rgba(20,30,40,.10);}
+  #langover h3{margin:0 0 10px;font-size:16px;color:var(--ink);}
+  #langover p{margin:8px 0;font-size:13px;color:var(--ink-2);}
+  #langover button{margin-top:14px;font:inherit;font-size:13px;padding:7px 16px;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:6px;cursor:pointer;}
+  .foot{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);}
+  @media print{
+    body{background:#fff;}
+    .wrap{max-width:none;padding:0;}
+    .doc{border:none;box-shadow:none;padding:0;}
+    h2{page-break-after:avoid;}
+    table.grid tr{page-break-inside:avoid;}
+    .toc{display:none;}
+    #lang,#langnote,#langover{display:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div id="lang">
+  <button data-l="zh" class="on">中文</button>
+  <button data-l="en">English</button>
+  <button data-l="ja">日本語</button>
+</div>
+<div id="langnote">本页暂为<b>中文工作稿</b>；英文 / 日文版待补，详见 index.md 标注。</div>
+<div id="langover">
+  <div class="box">
+    <h3>English edition pending</h3>
+    <p>This page is currently delivered as a <b>Chinese working draft</b>. The English and Japanese editions are pending and recorded in the index.md of this directory. Please continue in Chinese for now.</p>
+    <button id="lo-b">Back to 中文</button>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.querySelectorAll('#lang button');
+  var ov=document.getElementById('langover'), note=document.getElementById('langnote');
+  var t={en:['English edition pending','This page is currently delivered as a Chinese working draft. The English edition is pending and recorded in index.md. Please continue in Chinese for now.'],
+         ja:['日本語版は準備中です','本ページは現在、中国語の作業稿です。日本語版は未作成で、index.md に記録しています。恐れ入りますが、当面は中国語でご確認ください。']};
+  for(var i=0;i<btn.length;i++){
+    btn[i].addEventListener('click',function(){
+      var l=this.getAttribute('data-l');
+      for(var j=0;j<btn.length;j++) btn[j].classList.remove('on');
+      if(l==='zh'){this.classList.add('on');ov.style.display='none';note.style.display='none';}
+      else{
+        btn[0].classList.add('on');
+        ov.querySelector('h3').textContent=t[l][0];
+        ov.querySelector('p').textContent=t[l][1];
+        ov.style.display='flex';
+      }
+    });
+  }
+  document.getElementById('lo-b').addEventListener('click',function(){ov.style.display='none';});
+})();
+</script>
+
+<div class="wrap">
+<div class="doc">
+
+<header class="top">
+  <div class="eyebrow">External Requirement Review · REQ-PHY-AGV-021 · v0.1</div>
+  <h1>外部参考需求评估报告 v0.1<br><span class="muted" style="font-weight:400;font-size:16px;">对《20261202_req_phy_agv_021_robot_4_0_basic_product_requirements.pdf》38 条关键声明的逐项判定</span></h1>
+  <p class="sub">目的：<b>先判断外部数据能不能用，再决定用哪一条</b>。本报告对每条声明给出原文条目、声明值、结论（可引用 / 需修正 / 不采用 / 待验证）、计算过程或证据，以及对我方需求的落点；<b>未经判定通过的数据一律不进入正式需求</b>。</p>
+  <div class="badges">
+    <span class="badge draft">状态：待系统工程师复核技术合理性</span>
+    <span class="badge">版本 v0.1 · 2026-12-20</span>
+    <span class="badge ok">可引用 18 条</span>
+    <span class="badge draft">修正后可用 14 条</span>
+    <span class="badge stop">不采用 4 条</span>
+    <span class="badge purple">待验证 2 条</span>
+    <span class="badge scope">中文完整；EN / 日本語 待补</span>
+  </div>
+
+  <table class="meta">
+    <tr><th>评估对象</th><td>REQ-PHY-AGV-021「Robot 4.0 — Basic Product Requirements」（外部草案，2026-11-09，状态 Backlog）</td><th>归档路径</th><td>deliverables/product/OKS-4W/2026-12-20/</td></tr>
+    <tr><th>上游输入</th><td>产品需求表 v0.1（52 条）／客户关注点清单 v0.3（参数基线）／产品方案评估架构 v0.3（69 项指标，W-2026-12-20-01）</td><th>下游产出</th><td>产品需求表 v0.2（71 条）／评分指标字典 v0.1／参考数据可用清单 v0.1</td></tr>
+    <tr><th>判定口径</th><td colspan="3"><b>可引用</b>＝数值与算术自洽、与标准或计算结果一致、且前提可迁移；<b>需修正</b>＝方向可用但数值/口径/前提需改；<b>不采用</b>＝与本项目范围冲突、物理不成立或不可验收；<b>待验证</b>＝依赖外部事实（法规、认证、法务）当前无法闭环。</td></tr>
+    <tr><th>证据等级</th><td colspan="3">① 工程计算（本报告附录 C-1~C-9，可复算）；② 标准/法规条文（IEC 60204-1、EN 528、法规 2023/1230 等）；③ 公开行业区间（仅作量级核对，不作判据）。<b>三者冲突时以 ① 为准并注明差异。</b></td></tr>
+    <tr><th>不做什么</th><td colspan="3">不引用外部价格作为报价或成本承诺；不替机械做结构方案、不替电气定器件；不对未冻结的外部草案承担任何对外承诺；不修改已锁定的 69 项指标与权重。</td></tr>
+    <tr><th>验收方式</th><td colspan="3">作者不自验：技术合理性由系统工程师复核，机械/电气判定项已逐条标注“由机械确认 / 由电气确认”</td></tr>
+  </table>
+</header>
+
+<div class="note ok">
+<b>一句话结论：</b>这份外部文件的价值<b>不在数值、在口径与结构</b>——38 条声明中 <b>32 条可用</b>（18 条可引用、14 条修正后可用），但它<b>不能直接当我们的需求</b>：① 单台成本 160k JPY 绑定 10,000 台批量，与本项目量级无关；② “任意偏载”物理不成立（静倾覆系数 0.74）；③ 单机 60 dB(A) 与我方系统 60 dB(A) 差约 3 dB，需反算出单机 55 dB(A) 的分配值；④ 认证分类（EN 528）与停止类别分场景（0/1/2 类）是<b>可直接采纳的硬收获</b>。
+</div>
+
+<h2 id="toc">目录</h2>
+<div class="toc">
+  <a href="#dist"><span class="n">0</span>结论分布与处置原则</a>
+  <a href="#method"><span class="n">1</span>评估方法与判定规则</a>
+  <a href="#gA"><span class="n">2</span>A 成本与商务（4 条）</a>
+  <a href="#gB"><span class="n">3</span>B 运动与机械（7 条）</a>
+  <a href="#gC"><span class="n">4</span>C 环境 / 能耗 / 寿命（6 条）</a>
+  <a href="#gD"><span class="n">5</span>D 安全与合规（12 条）</a>
+  <a href="#gE"><span class="n">6</span>E 运维 / 标识 / 外观（9 条）</a>
+  <a href="#calc"><span class="n">7</span>计算附录 C-1~C-9</a>
+  <a href="#merged"><span class="n">8</span>并入 v0.2 的台账（26 条）</a>
+  <a href="#notmerged"><span class="n">9</span>不并入清单（6 条）</a>
+  <a href="#sys"><span class="n">10</span>交系统工程师复核的 12 个点</a>
+  <a href="#impact"><span class="n">11</span>对评分字典与评估架构的影响</a>
+  <a href="#next"><span class="n">12</span>后续与版本</a>
+</div>
+
+<h2 id="dist">0 · 结论分布与处置原则</h2>
+<table class="grid">
+  <colgroup><col style="width:12%"><col style="width:10%"><col style="width:44%"><col style="width:34%"></colgroup>
+  <tr><th>结论</th><th>条数</th><th>含义</th><th>处置</th></tr>
+  <tr><td><span class="tag ok">可引用</span></td><td class="id">18</td><td>数值或规则与计算、标准、行业实况自洽，且前提可迁移到本项目</td><td>直接并入 v0.2，标注“外部参考”与原条目号</td></tr>
+  <tr><td><span class="tag warn">需修正</span></td><td class="id">14</td><td>方向正确，但数值、口径、前提或边界需改（如 2× 未含箱重、单机 vs 系统噪音）</td><td>按本报告修正后的口径并入，修正处逐条注明</td></tr>
+  <tr><td><span class="tag stop">不采用</span></td><td class="id">4</td><td>与本项目范围冲突、物理不成立、或属外部厂商治理信息</td><td>不入需求；如需，转为“不承诺项”留档</td></tr>
+  <tr><td><span class="tag purple">待验证</span></td><td class="id">2</td><td>依赖外部事实（UL 适用范围、FCC 豁免、外部厂商内部成本）</td><td>不入正式需求；在报告与 SR-05 标“待确认”，不得写进合同</td></tr>
+</table>
+<div class="note warn">
+<b>处置原则（按严格程度排序）：</b>① 宁缺勿滥——<b>待验证不进需求</b>，避免把别人的不确定变成我方的承诺；② 数值可改、结构照抄——外部文件的价值主要在“每条要求都配了验收方式与 user story”，这个结构值得学；③ 凡修正，必须写清原值、修正值、修正理由，<b>不允许悄悄改</b>；④ 外部文件的编号体系（021.x / SFx / Rx）与我方（FR/PR/…）不复用，仅作来源引用。
+</div>
+
+<h2 id="method">1 · 评估方法与判定规则</h2>
+<table class="grid">
+  <colgroup><col style="width:18%"><col style="width:40%"><col style="width:42%"></colgroup>
+  <tr><th>步骤</th><th>做法</th><th>本报告的执行情况</th></tr>
+  <tr><td class="name">1 抽取</td><td>逐条读取 PDF，记录 Req ID、类型、判定方式、声明值与限定条件</td><td>覆盖全部 35 条正式条目 + 3 条文档控制/概述声明，合并同类项后成 38 条评估项</td></tr>
+  <tr><td class="name">2 复算</td><td>凡带数字的声明，先做算术与量纲复算（不依赖原文结论）</td><td>C-1~C-9 共 9 组计算，全部给出可复算的中间量</td></tr>
+  <tr><td class="name">3 对标</td><td>与标准条文、我方 v0.3 参数基线、行业公开区间三方核对</td><td>涉及 IEC 60204-1、EN 528、法规 2023/1230、UL 3100、IEC 61340-5-1</td></tr>
+  <tr><td class="name">4 判级</td><td>按四档判定；判定必须落到“能否进入需求”</td><td>每条给出“对我们需求的影响”，并在 §8 给出落点编号</td></tr>
+  <tr><td class="name">5 留痕</td><td>修正项写明原值 / 修正值 / 理由；不采用项写明拒收理由</td><td>§8 台账 + §9 不并入清单，两处均可回查</td></tr>
+</table>
+<div class="note purple"><b>一条自我约束：</b>本报告只做“能不能用”的判断，<b>不做“该不该这么设计”的判断</b>。凡涉及结构形式、器件选型、公差分配、PL 等级，一律标注“由机械 / 电气确认”，不由产品经理代替。
+</div>
+
+<h2 id="gA">2 · A 成本与商务（4 条）</h2>
+<p class="small">外部文件最诱人也最危险的部分。结论：<b>只借方法，不借数字</b>。</p>
+<table class="grid"><colgroup><col style="width:5%"><col style="width:13%"><col style="width:14%"><col style="width:7%"><col style="width:34%"><col style="width:27%"></colgroup><tr><th>编号</th><th>原文条目</th><th>声明值</th><th>结论</th><th>计算过程 / 证据</th><th>对我们需求的影响</th></tr>
+<tr><td class="id">EV-01</td><td>021.1 单台成本</td><td>≤ JPY 160,000/台 @10,000 台；含电池与摊销工装、不含税</td><td><span class="tag warn">需修正</span></td><td>① 算术自洽：645k ÷ 300k/年 = 2.15 年（原文 2.2 年 ✓）；160k ÷ 300k = 0.53 年 = 6.4 个月（原文 6.5 ✓）；1 − 160/645 = 75.2%（原文“约低 75%”✓）。② 口径缺口：“6.5 个月回本”只摊硬件、未含运维。按年 OPEX≈单台价 15% 估：645k 时 645 ÷ (300 − 96.8) = 3.2 年；160k 时 160 ÷ (300 − 24) = 0.58 年（7 个月）——方向不变，但“2.2 年”应为“3.2 年”。③ 不可外推：目标绑定 10,000 台批量与外部厂商 BOM，本项目站点量级未知。</td><td>不引用 160k 数值；只引用方法（BOM 全包口径 + 工装摊销 + 单台价与 10 年 TCO 必须并列）→ 落 BR-04。我方成本判据仍待 W-12。</td></tr>
+<tr><td class="id">EV-02</td><td>021.2 10 年 TCO</td><td>必须与单台价并列；含购置、第 5 年大修、备件、能耗、维护人工；同一批量与同一成本模板</td><td><span class="tag ok">可引用</span></td><td>与我方 BR-02 口径 A 对比：外部含“第 5 年大修”离散项，缺“扩容”与“残值”；口径 A 含扩容/残值，缺大修单列。两者可合并为 CAPEX + ΣOPEX（第 5 年大修单列）+ 扩容 − 残值，无冲突。</td><td>BR-04 增“第 5 年大修为离散成本项、不得年摊”；保留扩容与残值口径。</td></tr>
+<tr><td class="id">EV-03</td><td>Overview 成本对比</td><td>3.x 单台 624–692k JPY；3.2 降本仅 225k</td><td><span class="tag purple">待验证</span></td><td>外部厂商内部成本，无公开来源可核；量级与四向车单台约 4–5 千美元（不含税）的行业区间相符（624k–692k JPY ≈ USD 4.1–4.6k，按 152 JPY/USD）。645k − 225k = 420k，仍为 160k 的 2.6 倍，与“必须换架构”的结论自洽。</td><td>不入需求；仅作市场价锚点，报价不得引用。</td></tr>
+<tr><td class="id">EV-04</td><td>Overview 首站规划</td><td>松本清、约 1,200 台、2028 年首部署</td><td><span class="tag stop">不采用</span></td><td>竞争者项目规划，无法核实；1,200 台对应的场地面积与订单结构未知，不能反推单机节拍。</td><td>不入需求；仅提示“大规模车队 + 提升机换层”是行业方向，与我方 S-9 判断一致。</td></tr>
+</table>
+
+<h2 id="gB">3 · B 运动与机械（7 条）</h2>
+<p class="small">速度、导向、断电保持、偏载、结构载荷、整机高度、箱型兼容。结论：<b>“任意偏载”必须换成可计算的偏心上限</b>。</p>
+<table class="grid"><colgroup><col style="width:5%"><col style="width:13%"><col style="width:14%"><col style="width:7%"><col style="width:34%"><col style="width:27%"></colgroup><tr><th>编号</th><th>原文条目</th><th>声明值</th><th>结论</th><th>计算过程 / 证据</th><th>对我们需求的影响</th></tr>
+<tr><td class="id">EV-05</td><td>021.P1 最高速度</td><td>≥2.0 m/s（X/Y 双向、带 50 kg 箱）；设计区间 2.0–4.0；4.0 为 ROI 上界、非门控</td><td><span class="tag warn">需修正</span></td><td>① 三处自洽（下限 2.0 / 3.x 实测 2.4 / 现场用 1.5–2.5），可作行业基线。② 与 60 dB(A) 不相容：滚动噪声 L ∝ 30·log10(v)（经验指数区间 20–40），4.0 m/s 相对 2.0 m/s 增 30log10(2) = 9.0 dB(A)，即 60→69 dB(A)（区间 66–72）。③ 密集网格达不到：0.6 m 节距下 2.0 m/s 每格 0.3 s，加速段占多数。</td><td>PR-03 增“行业基线 ≥2.0 m/s 仅作对比锚点；不得把 4.0 m/s 写为目标”；速度-噪音权衡仍按 CC-01 报告。</td></tr>
+<tr><td class="id">EV-06</td><td>021.7 导向</td><td>最大速度、交叉口、地砖缝隙、偏载下不脱轨，且不损伤地砖</td><td><span class="tag warn">需修正</span></td><td>要求方向合理但不可验收（原文 Test method TBD，无量化判据）。可折算为：① 脱轨 0 次 / 10,000 次过缝；② 导向冲击力 ≤ 地砖与支撑件允许值（由货架方给）；③ 偏载工况按 EV-08/SR-04 的量化定义执行。</td><td>新增 FR-14 运行稳定性与导向（过缝 / 交叉口 / 偏载三工况 + 量化判据）。</td></tr>
+<tr><td class="id">EV-07</td><td>021.6 断电保持</td><td>断电时顶升与换轮机构保持位置；断电后由另一台机器人推动，不由人推</td><td><span class="tag warn">需修正</span></td><td>“保持位置”与“可被推走”必须分开定义，原文未给推力上限。算例：车 100 + 箱 55 = 155 kg，PU 轮滚阻系数 0.02 → 推动需 ≈30 N；若制动器拖滞 ≤200 N，推车机需 ≥230 N 牵引（约 0.15 附着系数）。不设上限则要求制动器“既锁死又能推”，设计上自相矛盾。</td><td>新增 FR-13 断电保持与可推行（顶升不下降、行走不自行溜动、可被推走；推力上限建议 ≤300 N，由机械确认）。</td></tr>
+<tr><td class="id">EV-08</td><td>021.12 任意偏载</td><td>带任意载荷分布的 50 kg 箱完成顶升 / 搬运 / 放箱</td><td><span class="tag stop">不采用</span></td><td>物理上不成立且不可验收。算例：50 kg 集中于 250×250 mm 角部 → 载荷重心偏心 √(200²+100²) = 224 mm；箱自重 5 kg 居中 → 合成重心偏移 50/55×224 = 204 mm。车轮支撑短轴半宽按 150 mm（车身 570×360、轮组内缩）→ 静倾覆系数 150/204 = 0.74 &lt; 1，静态即倾覆。</td><td>该表述不进入需求；改为可计算判据（见 SR-04）：e_cg ≤ 支撑半宽 ÷ 1.5（初算 ≤100 mm），对应箱内载荷偏心 ≤110 mm（约短边 450 mm 的 24%）。</td></tr>
+<tr><td class="id">EV-09</td><td>021.R1 结构载荷</td><td>50 kg × 1.3 动载（65 kg）+ 100 kg（2×）过载不损坏</td><td><span class="tag warn">需修正</span></td><td>方法可引用（1.3 动载 + 2× 过载），但“2×”只对净载成立、未含箱自重。按我方毛重 55 kg（净载 50 + 箱 5）：设计载荷 55×1.3 = 71.5 kg；100 kg 仅为毛重的 1.82×。另：过缝冲击可能高于 1.3，是否取 1.5 由机械按实测判定。</td><td>SR-04 增三档载荷口径（毛重 55 / 设计 71.5 / 过载 110 kg，数值由机械确认）；FR-12 超载阈值仍按净载 50 kg。</td></tr>
+<tr><td class="id">EV-10</td><td>021.17 整机高度</td><td>≤85 mm（目标 80 mm），自运行面至顶升落下时最高点</td><td><span class="tag ok">可引用</span></td><td>与行业实况自洽：3.x 为 80 mm，外部 Concept C V2 实测 106.6 mm 需降 21.6 mm，说明 85 mm 可达但有难度。与我方顶升 25 mm 联算：落下 85 / 到位 110 mm → 料箱支腿下净空窗口 95–105 mm（见附录 C-8）。该窗口须由料箱图纸确认（Q1 仍缺支腿图纸）。</td><td>新增 PR-15 整机高度 ≤85 mm（目标 80）；派生接口参数“料箱支腿下净空 95–105 mm”纳入 Q1 待补。</td></tr>
+<tr><td class="id">EV-11</td><td>021.13 支持箱型</td><td>75 L 折叠箱 651×442×327、95 L 648×440×419；宜兼容 660×450；宜可用于输送线（无腿）与堆叠</td><td><span class="tag ok">可引用</span></td><td>交叉验证成立：我方客户箱 650×450 与两款标准折叠箱 651×442 / 648×440 底面几乎同尺寸（差 ≤8 mm），说明 650×450 是行业主流料箱底面，“单箱型”假设风险低；箱高 327 / 419 两档可用于层高与容量测算。</td><td>新增 PR-17 料箱包络（650–660 × 440–450；高 327 / 419；有腿 / 无腿两变体）；FLX-06 的箱型数由 1 改为 ≥3。</td></tr>
+</table>
+
+<h2 id="gC">4 · C 环境 / 能耗 / 寿命（6 条）</h2>
+<p class="small">温度湿度、防尘、冷冻派生、噪音、电池、10 年寿命。结论：<b>电池 2000 次与第 5 年大修互相锁定，前提是“日满循环 ≤1.1 次”</b>。</p>
+<table class="grid"><colgroup><col style="width:5%"><col style="width:13%"><col style="width:14%"><col style="width:7%"><col style="width:34%"><col style="width:27%"></colgroup><tr><th>编号</th><th>原文条目</th><th>声明值</th><th>结论</th><th>计算过程 / 证据</th><th>对我们需求的影响</th></tr>
+<tr><td class="id">EV-12</td><td>021.8 工作环境</td><td>0~+40 ℃、20–80% RH 不凝露</td><td><span class="tag warn">需修正</span></td><td>温度下限与我方冷藏 0~+8 ℃ 一致，可引用。但“不凝露”只在单区稳态成立：25 ℃/60% RH 露点 16.7 ℃，机体从冷藏 4 ℃ 进入常温必然凝露，直至表面升温至露点以上（附录 C-7）。原文未区分单区与跨区穿越。</td><td>新增 ER-07 跨区凝露管理（允许穿越凝露 + 排水/防滴 + 恢复时间 + 限制穿越频次，或设过渡区）；ER-01/ER-02 保留单区稳态不凝露。</td></tr>
+<tr><td class="id">EV-13</td><td>021.9 防尘</td><td>IP5X（仅防尘）</td><td><span class="tag warn">需修正</span></td><td>IP5X 不含防水，与冷藏凝露、库内清洗冲突；五级防尘 + 四级防水（IP54）才覆盖本项目工况，或 IP5X + 独立排水/防滴结构。</td><td>新增 ER-06 防护等级 IP54（暂定，由电气 / 机械判定最终等级）。</td></tr>
+<tr><td class="id">EV-14</td><td>021.10 冷冻派生型</td><td>宜支持 −25~+5 ℃ 派生型，同一底盘与传动</td><td><span class="tag stop">不采用</span></td><td>客户 P2 明确“常温 + 冷藏、不含冷冻”，本项目范围外；且 −25 ℃ 需更换润滑脂、电池、密封与线缆材料，“同一底盘”不等于“同一 BOM”。</td><td>不入需求；作为不承诺项记录，防止销售对外承诺冷冻版。</td></tr>
+<tr><td class="id">EV-15</td><td>021.P7 噪音</td><td>最高速度下 1 m 处 ≤60 dB(A)（单机）</td><td><span class="tag warn">需修正</span></td><td>单机口径 ≠ 我方系统口径。算例：操作位 2.5 m 内有 6 台，每台贡献 L − 20log10(2.5) = L − 8.0 dB，叠加 +10log10(6) = +7.8 dB → L − 0.2 dB；大厅混响再 +3 dB → 系统 ≈ L + 2.8 dB。故单机 60 对应系统 62.8 dB(A)，达不到我方 60。反算：系统 ≤60 需单机 ≤57.2，工程取 55（留 2 dB 裕量）。</td><td>新增 PR-18 单机噪音分配值 ≤55 dB(A)@1 m（设计输入，非验收判据）；SR-06 系统验收口径不变。</td></tr>
+<tr><td class="id">EV-16</td><td>021.R2 电池循环</td><td>≥2,000 次循环后容量 ≥80%</td><td><span class="tag warn">需修正</span></td><td>数值与我方 2000 次同量级，可引用；但截止容量口径不同（外部 80% / 我方 70%），80% 更严，建议直接采用。另需与冷藏容量保持率 80% 区分：前者是循环衰减，后者是低温可用容量。</td><td>ER-05 统一为“2,000 次后容量 ≥80%（截止口径）”，冷藏保持率单列。</td></tr>
+<tr><td class="id">EV-17</td><td>021.R4 寿命</td><td>10 年寿命 + 第 5 年一次计划大修（更换电机、减速机、驱动器、电池、顶升机构）</td><td><span class="tag ok">可引用</span></td><td>与 R2 自洽：2,000 ÷ 365 = 5.48 年 ≈ 第 5 年，等价于“日等效满循环 ≤1.1 次”。若 24 h 两班、每日 2 次满循环，则 2,000 次在 2.74 年耗尽，与“第 5 年才换电池”矛盾（附录 C-6）。</td><td>ER-04 增“第 5 年计划大修为离散成本事件（进 BR-04，不年摊）”；并须二选一：零件级寿命 10 年（我方 M-2 顶升 10 年）vs 第 5 年整体更换，不能同时声称。</td></tr>
+</table>
+
+<h2 id="gD">5 · D 安全与合规（12 条）</h2>
+<p class="small">分类、CE/UL/KC、急停类别、边缘保护、正常停止、失联、静止上报、末端缓冲。结论：<b>本组是最大收获，尤其“停止类别分场景”与“门锁需全车确认”</b>。</p>
+<table class="grid"><colgroup><col style="width:5%"><col style="width:13%"><col style="width:14%"><col style="width:7%"><col style="width:34%"><col style="width:27%"></colgroup><tr><th>编号</th><th>原文条目</th><th>声明值</th><th>结论</th><th>计算过程 / 证据</th><th>对我们需求的影响</th></tr>
+<tr><td class="id">EV-18</td><td>021.SF1 分类</td><td>按 EN 528 穿梭车分类 + 机械法规 2023/1230；禁止按 ISO 3691-4 评估</td><td><span class="tag warn">需修正</span></td><td>分类逻辑可引用：轨道约束、围栏内、人员不进入 → 属轨道式存取设备；ISO 3691-4 适用于自由移动无人驾驶工业车辆。但法规适用日应为 2027-01-20（法规第 54 条），原文 2027-01-14 疑与“2023-06-14 通过”混淆，差 6 天不影响 2028 首部署的结论。EN 528 在 2023/1230 下的协调标准状态须与 CE 顾问核对。</td><td>SR-05 增“按 EN 528:2021 分类、禁止按 ISO 3691-4”；日期按 2027-01-20 记录。</td></tr>
+<tr><td class="id">EV-19</td><td>021.SF2 CE</td><td>CE：机械法规 2023/1230 + EMC 2014/30/EU + RED 2014/53/EU；走自我声明</td><td><span class="tag ok">可引用</span></td><td>三项法规组合正确（含无线模块必须 RED）；自我声明路径在法律上可行（轨道式存取设备不属原机械指令附录 IV 高风险清单），但客户 / 保险可能要求第三方介入，属商务决策。</td><td>SR-05 认证矩阵按三法规列明；“是否引入第三方”标商务决策。</td></tr>
+<tr><td class="id">EV-20</td><td>021.SF3 美国</td><td>UL 3100（含充电 / 换电站）+ FCC Part 15 + 电池 UL/IEC 62133-2；FCC Covered List 对“主要在轨道上运行的设备”的豁免待法务确认</td><td><span class="tag purple">待验证</span></td><td>① UL 3100 是自动移动平台（AMP）标准，轨道约束的四向车是否归其适用范围需 UL / 实验室确认（可能按 UL 508A + 其他标准评估）；② 2026-07-27 的 Covered List 豁免判定系原文引用的法务意见，公开渠道无法闭环。</td><td>不进入正式需求；SR-05 美国行保持“UL + FCC”（已有），标准号与豁免结论标“待认证机构确认”，不得写进合同。</td></tr>
+<tr><td class="id">EV-21</td><td>021.SF4 韩国</td><td>KC 标志（电气安全 + EMC + 无线）+ 电池 KC 62133</td><td><span class="tag ok">可引用</span></td><td>作为出口韩国的合规条件成立（KC 覆盖电气用品安全管理法、RRA 无线与 EMC）；本项目（日本）不适用。</td><td>SR-05 认证矩阵增“韩国：KC（本项目 n.a.）”。</td></tr>
+<tr><td class="id">EV-22</td><td>021.SF5 本体急停</td><td>可见急停按钮 → 停止类别 0 + 全轴 STO；定位为维护用</td><td><span class="tag warn">需修正</span></td><td>类别 0 = 立即切断动力，带载 50 kg、2.0 m/s 时会失位滑移甚至掉箱；原文以“维护用、自动模式下够不到”限定，但未写“不得在带载运行中作为停止手段”，转述时易被误用。</td><td>SR-08 分场景定义：维护工况 = 类别 0 + STO；带载运行工况 = 类别 1（或先落箱再 0 类）。</td></tr>
+<tr><td class="id">EV-23</td><td>021.SF6 夹点与边缘</td><td>无可及手指夹点；可及边缘 R ≥0.5 mm</td><td><span class="tag ok">可引用</span></td><td>R0.5 为钣金 / 注塑件通用设计规则；夹指点判定应按 ISO 13854 最小间隙（缝隙 ≤4 mm 视为夹点）。原文未引 ISO 13854，建议补。</td><td>新增 SR-13（机械防越界 + 可及边缘 / 夹点）。</td></tr>
+<tr><td class="id">EV-24</td><td>021.SF7 边缘保护</td><td>独立于软件，在越出网格边缘前停住</td><td><span class="tag ok">可引用</span></td><td>与我方 N-8①“严格不出货架”直接对应，且给出更强的实现方式：机械兜底，软件 / 传感器失效仍有效。</td><td>新增 SR-13 机械防越界（不依赖软件与传感器）。</td></tr>
+<tr><td class="id">EV-25</td><td>021.SF13 正常停止</td><td>运行停止 = 类别 2（受控减速、保电）；不设固定制动距离 / 减速度</td><td><span class="tag warn">需修正</span></td><td>与“±2 mm 定位”和调度安全距离冲突：a = 1 m/s² 时制动距离 v²/2a → 2.0 m/s 为 2.0 m、3.0 为 4.5 m、4.0 为 8.0 m（按 0.6 m 网格 = 3.3 / 7.5 / 13.3 格）。不设固定值意味着调度必须按实时速度预留动态安全距离，否则同巷道有追尾风险（附录 C-5）。</td><td>SR-08 明确“末端定位仍按 ±2 mm（末段低速）”；§10 向系统提出 WCS 接口须有“动态制动距离”字段（IR-05 恢复时纳入）。</td></tr>
+<tr><td class="id">EV-26</td><td>021.SF14 区域急停</td><td>区域急停 = 类别 1（受控减速到停 → STO），符合 IEC 60204-1 9.2.5.4</td><td><span class="tag ok">可引用</span></td><td>急停只能是 0 类或 1 类（9.2.5.4），带载场景选 1 类正确；PL 待 CE 顾问确认（原文亦标 open）。</td><td>SR-08 采用；PL/SIL 仍由电气给定（SAF-08）。</td></tr>
+<tr><td class="id">EV-27</td><td>021.SF15 失联</td><td>车端心跳检测链路丢失，超时后执行类别 1 停止（IEC 60204-1 9.2.7.3）</td><td><span class="tag ok">可引用</span></td><td>9.2.7.3 要求无线控制失联时设备自行停止，方向正确；心跳超时值与 PL 为 open（原文承认）。</td><td>新增 SR-09 失联自停；超时值待电气给定（建议 300 ms 量级）。</td></tr>
+<tr><td class="id">EV-28</td><td>021.SF16 静止上报</td><td>上报静止 + STO；检修门在所有车确认安全前保持锁定；失联停的车计为已上报</td><td><span class="tag ok">可引用</span></td><td>比“门开即停”更强且可验收（门锁条件 = 全部车 pass）。“失联车计为已上报”是必要例外，否则门永远打不开。</td><td>SR-10 检修门联锁升级为“门锁保持 + 全车静止 / STO 确认”；IR-06 联锁点清单增该信号。</td></tr>
+<tr><td class="id">EV-29</td><td>021.SF17 末端缓冲</td><td>轨道末端缓冲器吸收满载车以最高速滑行的能量（能量与选型 TBD）</td><td><span class="tag warn">需修正</span></td><td>可计算化：E = ½mv²，m = 100（车）+ 55（箱）= 155 kg；2.0 m/s → 310 J；4.0 m/s → 1,240 J（等效跌落 0.20 / 0.81 m）。缓冲行程 50 mm 时平均力 6.2 / 24.8 kN——速度翻倍能量 4 倍，必须把“最高速”写成具体设计速度再校核（附录 C-4）。</td><td>新增 SR-11 末端缓冲能量校核（按设计速度取值，2.0 m/s 基准 310 J）。</td></tr>
+</table>
+
+<h2 id="gE">6 · E 运维 / 标识 / 外观（9 条）</h2>
+<p class="small">故障码、PCB 版本、状态可见、服务口、EOL、ESD、颜色、标识、文档控制。结论：<b>运维侧 6 条可直接用，外观 1 条需去掉厂商品牌约束</b>。</p>
+<table class="grid"><colgroup><col style="width:5%"><col style="width:13%"><col style="width:14%"><col style="width:7%"><col style="width:34%"><col style="width:27%"></colgroup><tr><th>编号</th><th>原文条目</th><th>声明值</th><th>结论</th><th>计算过程 / 证据</th><th>对我们需求的影响</th></tr>
+<tr><td class="id">EV-30</td><td>021.25 故障码</td><td>每个检测到的硬件故障给出错误码</td><td><span class="tag ok">可引用</span></td><td>与我方 FR-10 故障上报一致但更具体（每个故障必须有码）；Scope 为 SW+HW，编码规则属软件。</td><td>MR-05 增“故障可检测 + 唯一错误码”；软件侧作为接口。</td></tr>
+<tr><td class="id">EV-31</td><td>021.26 PCB 版本</td><td>软件可读每块 PCB 的硬件版本</td><td><span class="tag ok">可引用</span></td><td>与维护效率直接相关（判断适用哪版修复）；实现方式属软硬件接口（ID 电阻 / EEPROM）。</td><td>MR-05 增“PCB 硬件版本可读”。</td></tr>
+<tr><td class="id">EV-32</td><td>021.27 状态可见</td><td>状态四面可见、正面可外部辨识</td><td><span class="tag ok">可引用</span></td><td>现场找车效率；与我方 FR-10 互补：FR-10 是数据上报，本条是物理可视。</td><td>新增 FR-15（状态可见 + 正面辨识 + 颜色对比且非黑 + 浮雕 LOGO/凹陷铭牌）。</td></tr>
+<tr><td class="id">EV-33</td><td>021.28 服务口</td><td>不拆机即可触及的服务口</td><td><span class="tag ok">可引用</span></td><td>直接降低 MTTR；我方 MR-02 缺此项。</td><td>新增 MR-04 不拆机服务口。</td></tr>
+<tr><td class="id">EV-34</td><td>021.29 产线末端测试</td><td>由本体诊断完成 EOL 测试（Demo 验证）</td><td><span class="tag ok">可引用</span></td><td>制造端要求，减少专用工装；Demo 验证偏弱，建议改 Inspection + 记录。</td><td>新增 MR-06 EOL 自检；BOM B-9 工装范围相应缩小。</td></tr>
+<tr><td class="id">EV-35</td><td>021.R3 ESD</td><td>连续泄放静电，不依赖导电漆</td><td><span class="tag ok">可引用</span></td><td>方向正确（导电漆会磨损失效）；验收方式待定，建议按 IEC 61340-5-1 的表面电阻 / 接地连续性判定。</td><td>新增 ER-08 ESD 泄放路径。</td></tr>
+<tr><td class="id">EV-36</td><td>021.31 颜色</td><td>与地砖 / 立柱明显区别；用品牌色；不得为黑</td><td><span class="tag warn">需修正</span></td><td>“品牌色”是外部厂商约束，不可引用；“非黑 + 与环境高对比”是可引用原则（我方外观规范同样要求浅色系）。</td><td>FR-15 增“颜色与环境高对比且非黑”；具体色号由我方 ID 定。</td></tr>
+<tr><td class="id">EV-37</td><td>021.32 标识</td><td>浮雕 LOGO + 凹陷的序列号 / 站点标签区</td><td><span class="tag ok">可引用</span></td><td>铭牌耐久要求；出口还需铭牌与 FCC ID 标注（含 Contains FCC ID）。</td><td>FR-15 增“浮雕 LOGO + 凹陷铭牌区”。</td></tr>
+<tr><td class="id">EV-38</td><td>文档控制</td><td>状态 Backlog、优先级 P0、日期 2026-11-09、Owner 为外部人员、PR #905</td><td><span class="tag stop">不采用</span></td><td>外部文档治理信息，与本项目无关；但“P0 + Backlog 并存”说明该文件尚未进入执行，引用时必须标“外部草案（未冻结）”。</td><td>不入需求；本报告对其所有数值均按“外部草案”处理。</td></tr>
+</table>
+
+<h2 id="calc">7 · 计算附录 C-1~C-9</h2>
+<div class="note"><b>为什么把计算单列：</b>判定结论必须能被第三方复算。以下 9 组计算是 §2~§6 全部“需修正”结论的依据；参数取我方 v0.3 基线（车 100 kg 为暂估值、箱 55 kg = 净载 50 + 自重 5）。</div>
+
+<h3>C-1 成本与回本反算（EV-01）</h3>
+<div class="formula">
+回本月数（纯硬件）  = C ÷ (fee × 12)
+645k ÷ 300k = 2.15 年（≈2.2 年，原文一致）
+160k ÷ 300k = 0.533 年 = 6.4 个月（≈6.5 个月，原文一致）
+降幅            = 1 − 160 ÷ 645 = 75.2%（原文“约 75%”一致）
+含运维回本      = C ÷ (fee×12 − OPEX)，取 OPEX = 15%×C
+  645k → 645 ÷ (300 − 96.8) = 3.16 年
+  160k → 160 ÷ (300 − 24.0) = 0.58 年
+结论：算术全部自洽；口径需补 OPEX 与批量前提。
+</div>
+
+<h3>C-2 速度与噪音（EV-05）</h3>
+<div class="formula">
+滚动噪声经验式      L(v) ≈ L0 + 30·log10(v / v0)   （指数经验区间 20–40）
+2.0 → 4.0 m/s      ΔL = 30·log10(2) = 9.0 dB(A)
+若 2.0 m/s 时为 60 dB(A)，则 4.0 m/s ≈ 69 dB(A)（指数 20–40 对应 66–72）
+交叉核对：外部 3.x 实测 2.4 m/s，现场常用 1.5–2.5 m/s → 4.0 m/s 已超出实际使用区间
+结论：4.0 m/s 与 60 dB(A)@1 m 不可同时成立。
+</div>
+
+<h3>C-3 系统噪音叠加与单机分配值（EV-15）</h3>
+<div class="formula">
+单台在距离 d 处的贡献   Ld = L1 − 20·log10(d)
+6 台、平均 2.5 m：      每台 L1 − 8.0 dB；叠加 +10·log10(6) = +7.8 dB → L1 − 0.2 dB
+大厅混响（硬地面、大空间）               ≈ +3 dB
+系统操作位声级                            ≈ L1 + 2.8 dB
+反算：系统 ≤60 → 单机 1 m ≤57.2 → 工程分配值 55 dB(A)（留 2 dB 裕量）
+</div>
+
+<h3>C-4 末端缓冲能量（EV-29）</h3>
+<div class="formula">
+E = ½·m·v²      m = 100（车）+ 55（箱）= 155 kg
+v = 2.0 m/s  → E = 0.5×155×4.00  =   310 J
+v = 4.0 m/s  → E = 0.5×155×16.0  = 1,240 J
+等效跌落高度 h = v²/(2g) → 0.20 m / 0.81 m
+缓冲行程 50 mm 的平均力 F = E / s → 6.2 kN / 24.8 kN
+结论：速度翻倍、能量 4 倍；“最高速”必须写成具体设计速度。
+</div>
+
+<h3>C-5 制动距离与网格占用（EV-25）</h3>
+<div class="formula">
+s = v² / (2a)，取 a = 1.0 m/s²
+2.0 m/s → 2.00 m ≈ 3.3 格（0.6 m 节距）
+3.0 m/s → 4.50 m ≈ 7.5 格
+4.0 m/s → 8.00 m ≈ 13.3 格
+结论：调度安全距离随速度平方增长，不能取固定常数。
+</div>
+
+<h3>C-6 电池循环与第 5 年大修的自洽性（EV-17）</h3>
+<div class="formula">
+2,000 次 ÷ 365 天 = 5.48 年  ≈ 第 5 年（1 次/日满循环）
+2 次/日 → 2,000 ÷ 2 ÷ 365 = 2.74 年   （与“第 5 年换电池”矛盾）
+1.5 次/日 → 3.65 年
+结论：R2 + R4 只在“日等效满循环 ≤1.1 次”前提下自洽；该前提必须写入 ER-04/ER-05。
+</div>
+
+<h3>C-7 露点与凝露（EV-12）</h3>
+<div class="formula">
+Magnus 式：Td = 243.12·γ / (17.62 − γ)，γ = ln(RH) + 17.62·T/(243.12 + T)
+T = 25 ℃、RH = 60% → γ = 1.132 → Td = 16.7 ℃
+冷藏区 4 ℃ 的机体进入常温区 → 表面温度低于露点 12.7 K → 必然凝露
+恢复条件：表面温度 ≥ 16.7 ℃（自然回温按 1–2 K/min 估需 6–12 min）
+结论：“不凝露”只对单区稳态成立；跨区须允许凝露并给排水/防滴与恢复时间。
+</div>
+
+<h3>C-8 整机高度与料箱支腿净空窗口（EV-10）</h3>
+<div class="formula">
+落下高度 h_robot = 85 mm；顶升行程 s = 25 mm → 顶升到位 110 mm
+入位间隙（建议 ≥10 mm）：        h_clear ≥ 85 + 10 = 95 mm
+脱离量（支腿离支撑面 ≥5 mm）：    h_clear ≤ 110 − 5 = 105 mm
+→ 料箱支腿下净空窗口 = 95–105 mm（须由料箱图纸确认，Q1 仍缺）
+若客户料箱净空为 90 mm → 整机高度须降至 80 mm（目标值）。
+</div>
+
+<h3>C-9 功耗与单箱能耗的量级核对（EV-15 关联）</h3>
+<div class="formula">
+150 W × 8 h = 1.2 kWh/日·台 → 1 次满循环/日 → 2,000 次 = 5.5 年（与 C-6 一致）
+单箱能耗 = 150 W × 3600 s/h ÷ 35 箱/h = 15.4 kJ/箱 = 4.3 Wh/箱
+牵引功率 = F·v = (0.02×155×9.81) N × 1.5 m/s = 45.6 W（40 m 往返 ≈ 1.2 kJ/箱）
+结论：15.4 kJ/箱 中牵引仅约 8%，其余为电子、顶升与待机——150 W 属上限估计，
+NRG-01 的合理区间应在 3–5 Wh/箱，可作为仿真结果的量级校验线。
+</div>
+
+
+<h2 id="merged">8 · 并入 v0.2 的台账（26 条）</h2>
+<div class="note ok"><b>26 = 19 条新增 + 7 条修订。</b>新增条目全部来自“可引用 / 需修正”的 32 条声明；修订条目是在<b>不删除原条款</b>的前提下并入外部口径。<b>“不采用 / 待验证”的 6 条一条都没进</b>（见 §9）。</div>
+<table class="grid">
+  <colgroup><col style="width:9%"><col style="width:7%"><col style="width:40%"><col style="width:26%"><col style="width:18%"></colgroup>
+  <tr><th>需求编号</th><th>类型</th><th>并入内容</th><th>来源（评估项 / 原文条目）</th><th>状态</th></tr>
+  <tr><td class="id">FR-13</td><td>新增</td><td>断电保持与可推行：顶升不下降、行走不自行溜动、可被另一台车推走</td><td>EV-07 / 021.6</td><td>已定（推力上限待机械）</td></tr>
+<tr><td class="id">FR-14</td><td>新增</td><td>运行稳定性与导向：过缝、交叉口、偏载三工况不脱轨，不损伤地砖</td><td>EV-06 / 021.7</td><td>已定（判据已量化）</td></tr>
+<tr><td class="id">FR-15</td><td>新增</td><td>标识与外观：四面状态可见、正面可辨识、颜色高对比且非黑、浮雕 LOGO + 凹陷铭牌</td><td>EV-32/36/37 / 021.27、31、32</td><td>已定（色号待 ID）</td></tr>
+<tr><td class="id">PR-03</td><td>修订</td><td>增行业基线 ≥2.0 m/s 作对比锚点；4.0 m/s 不作为目标</td><td>EV-05 / 021.P1</td><td>暂定（仍开放）</td></tr>
+<tr><td class="id">PR-15</td><td>新增</td><td>整机高度 ≤85 mm（目标 80 mm，含顶升落下）</td><td>EV-10 / 021.17</td><td>暂定（目标值）</td></tr>
+<tr><td class="id">PR-17</td><td>新增</td><td>料箱包络 650–660 × 440–450，高 327 / 419，有腿 / 无腿两变体</td><td>EV-11 / 021.13</td><td>已定（待客户图纸）</td></tr>
+<tr><td class="id">PR-18</td><td>新增</td><td>单机噪音分配值 ≤55 dB(A)@1 m（设计输入，非验收判据）</td><td>EV-15 / 021.P7</td><td>暂定（计算分配）</td></tr>
+<tr><td class="id">FR-12</td><td>修订</td><td>超载拒运增偏载量化判据（e_cg 超限即拒运）</td><td>EV-08 / 计算</td><td>暂定（数值待机械）</td></tr>
+<tr><td class="id">SR-04</td><td>修订</td><td>三档载荷口径 + 偏载极限量化（毛重 55 / 设计 71.5 / 过载 110 kg）</td><td>EV-08/09 / 021.12、R1</td><td>暂定（数值待机械）</td></tr>
+<tr><td class="id">SR-05</td><td>修订</td><td>认证矩阵：EN 528 分类 + CE 三法规 + UL/FCC 待确认 + KC n.a.</td><td>EV-18/19/20/21 / 021.SF1~4</td><td>已定（美国行待确认）</td></tr>
+<tr><td class="id">SR-06</td><td>修订</td><td>增单机分配值 55 dB(A)，系统验收仍 60 / 65</td><td>EV-15 / 021.P7</td><td>已定（65 暂定）</td></tr>
+<tr><td class="id">ER-04</td><td>修订</td><td>第 5 年计划大修为离散成本事件；寿命口径二选一</td><td>EV-17 / 021.R4</td><td>暂定（口径待裁）</td></tr>
+<tr><td class="id">ER-05</td><td>修订</td><td>2,000 次后容量 ≥80%（截止口径统一）+ 日等效满循环 ≤1.1 次前提</td><td>EV-16 / 021.R2</td><td>暂定（待供应商数据）</td></tr>
+<tr><td class="id">SR-08</td><td>新增</td><td>停止类别分场景：维护 0 类 / 带载 1 类 / 正常 2 类；末端定位 ±2 mm</td><td>EV-22/25/26 / 021.SF5/13/14</td><td>已定（PL 待电气）</td></tr>
+<tr><td class="id">SR-09</td><td>新增</td><td>控制链路失联由车端心跳检测，超时执行 1 类停止</td><td>EV-27 / 021.SF15</td><td>已定（超时值待电气）</td></tr>
+<tr><td class="id">SR-10</td><td>新增</td><td>检修门锁保持条件 = 全车静止 + STO 确认（失联停车计入）</td><td>EV-28 / 021.SF16</td><td>已定</td></tr>
+<tr><td class="id">SR-11</td><td>新增</td><td>末端缓冲按设计速度校核（2.0 m/s 基准 310 J）</td><td>EV-29 / 021.SF17</td><td>已定（能量公式）</td></tr>
+<tr><td class="id">SR-12</td><td>新增</td><td>认证矩阵与分类证据（EN 528 / 禁 ISO 3691-4 / CE / KC / 日本技適）</td><td>EV-18/21 / 021.SF1/4</td><td>已定（技適为本次新增）</td></tr>
+<tr><td class="id">SR-13</td><td>新增</td><td>机械防越界（不依赖软件）+ 可及边缘 R≥0.5 mm、无夹点</td><td>EV-23/24 / 021.SF6/7</td><td>已定</td></tr>
+<tr><td class="id">ER-06</td><td>新增</td><td>防护等级 IP54（暂定）</td><td>EV-13 / 021.9</td><td>暂定</td></tr>
+<tr><td class="id">ER-07</td><td>新增</td><td>跨区穿越凝露管理（排水 / 防滴 / 恢复时间 / 频次限制）</td><td>EV-12 / 021.8</td><td>暂定（待方案）</td></tr>
+<tr><td class="id">ER-08</td><td>新增</td><td>ESD 连续泄放，不依赖导电漆</td><td>EV-35 / 021.R3</td><td>已定（判据待电气）</td></tr>
+<tr><td class="id">MR-04</td><td>新增</td><td>不拆机可及的服务口</td><td>EV-33 / 021.28</td><td>已定</td></tr>
+<tr><td class="id">MR-05</td><td>新增</td><td>故障码 + PCB 硬件版本可读（软件接口）</td><td>EV-30/31 / 021.25、26</td><td>已定（编码规则待软件）</td></tr>
+<tr><td class="id">MR-06</td><td>新增</td><td>产线末端 EOL 自检（由本体诊断执行）</td><td>EV-34 / 021.29</td><td>已定</td></tr>
+<tr><td class="id">BR-04</td><td>新增</td><td>成本报告规则：单台价与 10 年 TCO 并列；第 5 年大修单列不年摊</td><td>EV-01/02 / 021.1、2</td><td>已定</td></tr>
+</table>
+
+<h2 id="notmerged">9 · 不并入清单（6 条）</h2>
+<div class="note stop"><b>这 6 条不是“忘了”，是“明确不用”。</b>列在这里是为了防止后续有人从 PDF 里直接把这几条捡回来用。</div>
+<table class="grid">
+  <colgroup><col style="width:8%"><col style="width:8%"><col style="width:26%"><col style="width:32%"><col style="width:26%"></colgroup>
+  <tr><th>编号</th><th>结论</th><th>被拒内容</th><th>拒收理由</th><th>替代处理</th></tr>
+  <tr><td class="id">EV-03</td><td><span class="tag purple">待验证</span></td><td>3.x 单台 624–692k JPY</td><td>外部厂商内部成本，无公开来源可核</td><td>仅作背景与市场锚点，不入需求、不得报价引用</td></tr>
+<tr><td class="id">EV-04</td><td><span class="tag stop">不采用</span></td><td>首站 1,200 台 / 2028 年</td><td>竞争者项目规划，无法核实且与本项目规模无关</td><td>仅作行业方向提示</td></tr>
+<tr><td class="id">EV-08</td><td><span class="tag stop">不采用</span></td><td>“任意载荷分布”下搬运 50 kg 箱</td><td>静倾覆系数 0.74 &lt; 1，物理不成立</td><td>改为可计算偏载极限（已落 SR-04 / FR-12）</td></tr>
+<tr><td class="id">EV-14</td><td><span class="tag stop">不采用</span></td><td>冷冻派生型 −25~+5 ℃</td><td>客户 P2 明确不含冷冻，超出范围</td><td>记为不承诺项，防止销售对外承诺</td></tr>
+<tr><td class="id">EV-20</td><td><span class="tag purple">待验证</span></td><td>UL 3100 + FCC 豁免判定</td><td>标准适用性与法务结论均无法闭环</td><td>SR-05 美国行保持原状并标“待认证机构确认”</td></tr>
+<tr><td class="id">EV-38</td><td><span class="tag stop">不采用</span></td><td>外部文档治理字段（Backlog / P0 / Owner）</td><td>与本项目无关</td><td>仅在引用时标注该 PDF 为“外部草案（未冻结）”</td></tr>
+</table>
+
+<h2 id="sys">10 · 交系统工程师复核的 12 个点</h2>
+<p class="small">本节同时是<b>我给评分工具做交叉复核时的检查清单</b>：指标定义、权重、门控、归一化、unknown 处理、ROI null 处理六类，共 12 项。</p>
+<table class="grid">
+  <colgroup><col style="width:5%"><col style="width:22%"><col style="width:42%"><col style="width:31%"></colgroup>
+  <tr><th>#</th><th>复核点</th><th>问题</th><th>我的处理 / 建议</th></tr>
+  <tr><td class="id">1</td><td class="name">CST 组内部包含关系</td><td>CST-01~05（合计 6%）→ CST-06 CAPEX 合计（6%）→ CST-13 TCO（16%）→ CST-14 单箱成本（14%）。父项与子项同组计权，等于对 CAPEX 重复计权约 2 次。</td><td>按 v0.3 原样落地未改动；请工具侧确认是否有意设计。若要改，须升 weights_version 并整轮重算。</td></tr>
+<tr><td class="id">2</td><td class="name">EFF-09 追溯占位</td><td>v0.3 原文追溯列为“PR-11 / SR?”，属遗留占位。</td><td>字典已定为 PR-11；不影响权重，仅影响追溯。</td></tr>
+<tr><td class="id">3</td><td class="name">NRG-09 截止容量口径</td><td>指标名与公式写“衰减至 70%”，但 ER-05 的判定口径已按 EV-16 统一为 80%。</td><td>字典保留 70%（忠实 v0.3）；请把“截止容量”做成入参，勿硬编码。</td></tr>
+<tr><td class="id">4</td><td class="name">涨幅参数重复定义</td><td>CST-08 用 (1+涨幅)^(y−1)，CST-11 写死 2%。同一参数两处。</td><td>建议工具用单一 source 参数（BR-03 的 2%），避免两处不一致。</td></tr>
+<tr><td class="id">5</td><td class="name">诊断项不参与评分</td><td>CST 组 12 项 within_weight = 0（01~05、07~12），NRG-02 亦为 0。ROI 四项全 null 时，成本组仅 6 项有值。</td><td>归一化与组内重归一化的分母必须按“有值且有 weight”的项重算，不能按 21 项均摊。</td></tr>
+<tr><td class="id">6</td><td class="name">unknown 与推荐</td><td>SAF-04/05/07 允许 unknown。</td><td>unknown 方案须标 conditional，且不得进入 top-1 推荐；unknown 不得写成 pass。</td></tr>
+<tr><td class="id">7</td><td class="name">n.a. 不得当 fail</td><td>SAF-05 认证对韩国/欧洲项目为 n.a.。</td><td>枚举须支持 n.a.，且 n.a. 不触发 infeasible。</td></tr>
+<tr><td class="id">8</td><td class="name">目标法缺目标值</td><td>EFF-05/06/07 为“目标法”，字典只给方法与权重，未给目标数值（在 v0.3 §6.2）。</td><td>工具须从 §6.2 读目标值，不得默认 100%。</td></tr>
+<tr><td class="id">9</td><td class="name">速度作为变量时</td><td>制动距离 ∝ v²（C-5），若速度是方案变量，安全距离不能是常数。</td><td>调度/仿真模块须预留“动态制动距离”字段；IR-05 恢复时纳入接口。</td></tr>
+<tr><td class="id">10</td><td class="name">单位换算再确认</td><td>NRG-02 的 ÷1000÷3600 即 ÷3.6×10⁶（J→kWh），公式正确。</td><td>实现时勿再多除一次 1000；建议统一在入口做单位归一。</td></tr>
+<tr><td class="id">11</td><td class="name">门控与权重的耦合</td><td>SAF 组权重 0、不评分，但 SAF-01/02 的结论会淘汰方案，从而“改写排名”。</td><td>Scorecard 必须显示“因门控被淘汰”的方案，不能只显示通过者，否则用户看不到被淘汰原因。</td></tr>
+<tr><td class="id">12</td><td class="name">字典完整性校验</td><td>69 项 = EFF 16 + CST 21 + NRG 10 + REL 6 + FLX 8 + SAF 8；组权重和 = 1.00；组内权重各 = 100%。</td><td>工具加载时应做同样断言，失败即拒绝运行，不要静默降级。</td></tr>
+</table>
+<div class="note warn"><b>边界：</b>上述 1、3、4 若需改动，<b>属于评分标准变更，必须升 weights_version 并整轮重算</b>；在用户裁定前，指标字典按 v0.3 原样落地（69 项、W-2026-12-20-01），我不擅自调权重。第 2 项（追溯占位）属笔误级修正，已在字典中改为 PR-11，不影响任何分值。
+</div>
+
+<h2 id="impact">11 · 对评分字典与评估架构的影响</h2>
+<table class="grid">
+  <colgroup><col style="width:20%"><col style="width:44%"><col style="width:36%"></colgroup>
+  <tr><th>对象</th><th>影响</th><th>本版处理</th></tr>
+  <tr><td class="name">评分指标字典 v0.1</td><td>69 项、6 组、8 门控、49 项计分、12 项诊断，权重 W-2026-12-20-01 全部照 v0.3 落地</td><td><b>未增删指标、未改权重</b>；仅补 <code>field</code>、<code>normalization</code>、<code>nullable</code>、<code>trace</code> 四个便于工具加载的字段</td></tr>
+  <tr><td class="name">门控 SAF-01/02</td><td>外部单机 60 dB(A) 与我方系统 60 dB(A) 不是同一测点体系（附录 C-3）</td><td>门控阈值<b>不动</b>；新增 PR-18 承担“单机 55 dB(A)”的设计分配值，验收仍看系统</td></tr>
+  <tr><td class="name">ER-04 / ER-05</td><td>寿命口径出现“零件级 10 年”与“第 5 年整体更换”两种说法</td><td>ER-04 标为<b>待裁口径</b>（二选一），不擅自选；ER-05 截止容量统一 80%</td></tr>
+  <tr><td class="name">候选新增指标</td><td>外部提示可加：第 5 年大修成本占比、断电可推走性、认证证据完备度</td><td><b>本版不加</b>。加指标＝改评分标准，须另起 weights_version；仅在此登记为候选</td></tr>
+  <tr><td class="name">数据契约</td><td>速度若为变量，调度需“动态制动距离”（附录 C-5）</td><td>列入 §10 第 9 点；IR-05 恢复时纳入字段，不现在改契约</td></tr>
+</table>
+
+<h2 id="next">12 · 后续与版本</h2>
+<table class="grid">
+  <colgroup><col style="width:9%"><col style="width:37%"><col style="width:28%"><col style="width:26%"></colgroup>
+  <tr><th>版本</th><th>内容</th><th>触发条件</th><th>责任人 / 状态</th></tr>
+  <tr><td class="name">v0.1</td><td>38 条逐项评估 + 9 组计算 + 26 条并出台账 + 6 条不并入 + 12 个复核点<b>（本文件）</b></td><td>外部 PDF 2026-12-02 版</td><td>产品经理 / <b>待系统工程师复核</b></td></tr>
+  <tr><td class="name">v0.2</td><td>并入系统工程师复核意见；把 §10 的 12 点结论回写；补英文 / 日文</td><td>交叉复核完成</td><td>产品经理 / 待启动</td></tr>
+  <tr><td class="name">v0.3</td><td>并入机械/电气对“由机械确认 / 由电气确认”项的答复，锁定 PR-15/18、SR-04/08/11 数值</td><td>三工种答复</td><td>产品 + 三工种 / 待启动</td></tr>
+</table>
+<div class="note">
+<b>如何确认本报告：</b>系统工程师按 §10 逐点回复“认可 / 修正 + 理由”；机械与电气对 §8 中标“待机械 / 待电气”的 6 项给一句话答复。两方回齐后我出评估报告 v0.2 与需求表 v0.3。
+</div>
+
+<div class="foot">
+参考需求评估报告 v0.1 · 2026-12-20 · 产品经理 · 上游：REQ-PHY-AGV-021（外部草案，未冻结）／产品需求表 v0.1／客户关注点清单 v0.3／产品方案评估架构 v0.3（W-2026-12-20-01）<br>
+本页为中文工作稿；英文 / 日文版待补，详见同目录 index.md。作者不自验，交付由系统工程师与机械/电气交叉复核。
+</div>
+
+</div>
+</div>
+</body>
+</html>
+"""

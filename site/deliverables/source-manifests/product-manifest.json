@@ -1,0 +1,233 @@
+{
+  "project": "OKS-4W",
+  "project_name": "仓储物流四向穿梭车 / 四向机器人（料箱式、顶升、四向行走）",
+  "category": "product",
+  "role": "产品经理（硬件产品方向）",
+  "deploy_date": "2026-12-22",
+  "source_root": "deliverables/product/OKS-4W/",
+  "file_count": 9,
+  "latest_versions": {
+    "客户关注点清单": "客户关注点清单_v0.3_2026-12-19.html",
+    "产品方案评估架构": "产品方案评估架构_v0.3_2026-12-20.html",
+    "产品需求表": "产品需求表_v0.2_2026-12-20.html",
+    "参考需求评估报告": "参考需求评估报告_v0.1_2026-12-20.html"
+  },
+  "reading_order": [
+    "客户关注点清单_v0.3_2026-12-19.html",
+    "产品方案评估架构_v0.3_2026-12-20.html",
+    "产品需求表_v0.2_2026-12-20.html",
+    "参考需求评估报告_v0.1_2026-12-20.html"
+  ],
+  "dependencies": {
+    "json_csv_required_by_html": [],
+    "note": "9 个 HTML 均为单文件自包含（CSS/JS 内联，无 fetch/XHR，不引用同目录 JSON/CSV），因此未复制数据文件；评分指标字典与参考数据可用清单仍以仓库 deliverables 为准。",
+    "cross_html_links": {
+      "产品需求表_v0.1_2026-12-19.html": [
+        "客户关注点清单_v0.3_2026-12-19.html",
+        "产品方案评估架构_v0.1_2026-12-19.html"
+      ],
+      "产品需求表_v0.2_2026-12-20.html": [
+        "参考需求评估报告_v0.1_2026-12-20.html",
+        "产品方案评估架构_v0.3_2026-12-20.html",
+        "../2026-12-19/产品需求表_v0.1_2026-12-19.html"
+      ]
+    }
+  },
+  "files": [
+    {
+      "filename": "产品方案评估架构_v0.1_2026-12-19.html",
+      "title": "OKS-4W · 产品方案评估架构 v0.1（控制变量 + 木桶效应迭代）",
+      "version": "v0.1",
+      "date": "2026-12-19",
+      "category": "product",
+      "doc_family": "产品方案评估架构",
+      "is_latest": false,
+      "description": "首版评估方法：控制变量法（冻结非本体变量）+ 木桶效应迭代（Q_sys=min 各环节），四层结构 L0–L3、Step 0–9 与 G0–G4 门控。",
+      "source_path": "deliverables/product/OKS-4W/2026-12-19/产品方案评估架构_v0.1_2026-12-19.html",
+      "supersedes": null,
+      "superseded_by": "产品方案评估架构_v0.2_2026-12-20.html",
+      "language": "zh（页面内含 中文/English/日本語 切换，英日版待补）",
+      "self_contained": true,
+      "links_to": [],
+      "size_bytes": 59038,
+      "sha256": "9c6ff7cb070ca0aa",
+      "identical_to_source": true
+    },
+    {
+      "filename": "产品需求表_v0.1_2026-12-19.html",
+      "title": "OKS-4W · 产品需求表 v0.1",
+      "version": "v0.1",
+      "date": "2026-12-19",
+      "category": "product",
+      "doc_family": "产品需求表",
+      "is_latest": false,
+      "description": "首版 52 条需求（FR 12 / PR 14 / IR 8 / SR 7 / ER 5 / MR 3 / BR 3），每条含判据、MoSCoW、来源追溯、验证方式；含 5 条条件条款与验收包 A–E。",
+      "source_path": "deliverables/product/OKS-4W/2026-12-19/产品需求表_v0.1_2026-12-19.html",
+      "supersedes": null,
+      "superseded_by": "产品需求表_v0.2_2026-12-20.html",
+      "language": "zh（页面内含 中文/English/日本語 切换，英日版待补）",
+      "self_contained": true,
+      "links_to": [
+        "客户关注点清单_v0.3_2026-12-19.html",
+        "产品方案评估架构_v0.1_2026-12-19.html"
+      ],
+      "size_bytes": 60583,
+      "sha256": "bd762a66fea52bd6",
+      "identical_to_source": true
+    },
+    {
+      "filename": "客户关注点清单_v0.1_2026-12-19.html",
+      "title": "OKS-4W 四向穿梭车 · 客户关注点清单（中文确认稿 v0.1）",
+      "version": "v0.1",
+      "date": "2026-12-19",
+      "category": "product",
+      "doc_family": "客户关注点清单",
+      "is_latest": false,
+      "description": "首版：从客户视角梳理 10 维度 42 项关注点，含指标、待收集数据、取舍风险与 CAPEX/OPEX/10 年 TCO 口径（无价格）。",
+      "source_path": "deliverables/product/OKS-4W/2026-12-19/客户关注点清单_v0.1_2026-12-19.html",
+      "supersedes": null,
+      "superseded_by": "客户关注点清单_v0.2_2026-12-19.html",
+      "language": "zh（页面内含 中文/English/日本語 切换，英日版待补）",
+      "self_contained": true,
+      "links_to": [],
+      "size_bytes": 67238,
+      "sha256": "6dce55bf82a5a3a3",
+      "identical_to_source": true
+    },
+    {
+      "filename": "客户关注点清单_v0.2_2026-12-19.html",
+      "title": "OKS-4W 四向穿梭车 · 客户关注点清单 v0.2（中文确认稿）",
+      "version": "v0.2",
+      "date": "2026-12-19",
+      "category": "product",
+      "doc_family": "客户关注点清单",
+      "is_latest": false,
+      "description": "据客户答复 P1–P6 更新：形态约束 CR-01~CR-08（带腿料箱 650×450 / 50 kg）、常温+冷藏、60 dB(A) 落为可验收条款，维度增至 11、关注点 47 项。",
+      "source_path": "deliverables/product/OKS-4W/2026-12-19/客户关注点清单_v0.2_2026-12-19.html",
+      "supersedes": "客户关注点清单_v0.1_2026-12-19.html",
+      "superseded_by": "客户关注点清单_v0.3_2026-12-19.html",
+      "language": "zh（页面内含 中文/English/日本語 切换，英日版待补）",
+      "self_contained": true,
+      "links_to": [],
+      "size_bytes": 106583,
+      "sha256": "0355ace2af94d386",
+      "identical_to_source": true
+    },
+    {
+      "filename": "客户关注点清单_v0.3_2026-12-19.html",
+      "title": "OKS-4W 四向穿梭车 · 客户关注点清单 v0.3（中文确认稿）",
+      "version": "v0.3",
+      "date": "2026-12-19",
+      "category": "product",
+      "doc_family": "客户关注点清单",
+      "is_latest": true,
+      "description": "据三工种 40 项答复 + 10 项裁定更新：51 项答复落实台账、参数基线（11 硬约束 / 13 暂定 / 8 开放 / 7 挂起）、10 项派生态问题。",
+      "source_path": "deliverables/product/OKS-4W/2026-12-19/客户关注点清单_v0.3_2026-12-19.html",
+      "supersedes": "客户关注点清单_v0.2_2026-12-19.html",
+      "superseded_by": null,
+      "language": "zh（页面内含 中文/English/日本語 切换，英日版待补）",
+      "self_contained": true,
+      "links_to": [],
+      "size_bytes": 133225,
+      "sha256": "13bf1be441a9027e",
+      "identical_to_source": true
+    },
+    {
+      "filename": "产品方案评估架构_v0.2_2026-12-20.html",
+      "title": "OKS-4W · 产品方案评估架构 v0.2（综合评判标准）",
+      "version": "v0.2",
+      "date": "2026-12-20",
+      "category": "product",
+      "doc_family": "产品方案评估架构",
+      "is_latest": false,
+      "description": "落成可执行标准：六组 69 项指标字典、12 条成本公式、ROI 五类收益、Scorecard、三张权衡图、A/B/C 示例与 JSON 数据契约。",
+      "source_path": "deliverables/product/OKS-4W/2026-12-20/产品方案评估架构_v0.2_2026-12-20.html",
+      "supersedes": "产品方案评估架构_v0.1_2026-12-19.html",
+      "superseded_by": "产品方案评估架构_v0.3_2026-12-20.html",
+      "language": "zh（页面内含 中文/English/日本語 切换，英日版待补）",
+      "self_contained": true,
+      "links_to": [],
+      "size_bytes": 84747,
+      "sha256": "9b059a20b6c90c2c",
+      "identical_to_source": true
+    },
+    {
+      "filename": "产品方案评估架构_v0.3_2026-12-20.html",
+      "title": "OKS-4W · 产品方案评估架构 v0.3（权重已锁定）",
+      "version": "v0.3",
+      "date": "2026-12-20",
+      "category": "product",
+      "doc_family": "产品方案评估架构",
+      "is_latest": true,
+      "description": "权重锁定版（weights_version = W-2026-12-20-01）：EFF 30 / CST 30 / NRG 10 / REL 20 / FLX 10，SAF 纯门控；U-1~U-6 六项裁定全部关闭。",
+      "source_path": "deliverables/product/OKS-4W/2026-12-20/产品方案评估架构_v0.3_2026-12-20.html",
+      "supersedes": "产品方案评估架构_v0.2_2026-12-20.html",
+      "superseded_by": null,
+      "language": "zh（页面内含 中文/English/日本語 切换，英日版待补）",
+      "self_contained": true,
+      "links_to": [],
+      "size_bytes": 88503,
+      "sha256": "794b06232a2b02c6",
+      "identical_to_source": true
+    },
+    {
+      "filename": "产品需求表_v0.2_2026-12-20.html",
+      "title": "OKS-4W · 产品需求表 v0.2",
+      "version": "v0.2",
+      "date": "2026-12-20",
+      "category": "product",
+      "doc_family": "产品需求表",
+      "is_latest": true,
+      "description": "71 条（FR 15 / PR 17 / IR 8 / SR 13 / ER 8 / MR 6 / BR 4）：并入外部参考经评估通过的 26 条（19 新增 + 7 修订），新增 §4.8 并出台账，未通过评估的 6 条一条未入。",
+      "source_path": "deliverables/product/OKS-4W/2026-12-20/产品需求表_v0.2_2026-12-20.html",
+      "supersedes": "产品需求表_v0.1_2026-12-19.html",
+      "superseded_by": null,
+      "language": "zh（页面内含 中文/English/日本語 切换，英日版待补）",
+      "self_contained": true,
+      "links_to": [
+        "参考需求评估报告_v0.1_2026-12-20.html",
+        "产品方案评估架构_v0.3_2026-12-20.html",
+        "../2026-12-19/产品需求表_v0.1_2026-12-19.html"
+      ],
+      "size_bytes": 84625,
+      "sha256": "5605ee8d10aab5b6",
+      "identical_to_source": true
+    },
+    {
+      "filename": "参考需求评估报告_v0.1_2026-12-20.html",
+      "title": "OKS-4W · 参考需求评估报告 v0.1",
+      "version": "v0.1",
+      "date": "2026-12-20",
+      "category": "product",
+      "doc_family": "参考需求评估报告",
+      "is_latest": true,
+      "description": "对《REQ-PHY-AGV-021》38 条关键声明的逐项判定（可引用 18 / 修正后可用 14 / 不采用 4 / 待验证 2），含 C-1~C-9 九组可复算计算与不并入清单。",
+      "source_path": "deliverables/product/OKS-4W/2026-12-20/参考需求评估报告_v0.1_2026-12-20.html",
+      "supersedes": null,
+      "superseded_by": null,
+      "language": "zh（页面内含 中文/English/日本語 切换，英日版待补）",
+      "self_contained": true,
+      "links_to": [],
+      "size_bytes": 59100,
+      "sha256": "79de25cf161fb04f",
+      "identical_to_source": true
+    }
+  ],
+  "link_compat_dir": {
+    "path": "2026-12-19/",
+    "files": [
+      "产品方案评估架构_v0.1_2026-12-19.html",
+      "产品需求表_v0.1_2026-12-19.html",
+      "客户关注点清单_v0.1_2026-12-19.html",
+      "客户关注点清单_v0.2_2026-12-19.html",
+      "客户关注点清单_v0.3_2026-12-19.html"
+    ],
+    "reason": "产品需求表_v0.2 含一处相对链接 ../2026-12-19/产品需求表_v0.1_2026-12-19.html；为不改原文件，本目录按原文件名复制一份，使该链接在 Pages 上可解析。属于链接兼容副本，不是独立交付物，不重复计入 file_count。"
+  },
+  "notes": [
+    "所有页面为中文工作稿，右上角提供 中文 / English / 日本語 切换；英文、日文版待补，页面会明确提示而非展示半成品。",
+    "历史版本全部保留、互不覆盖；is_latest 标记每个文档族的当前有效版本。",
+    "页面内标注为「暂定」的数值（35 箱/h、±1/±2 mm、150 W、10000 h、Lmax 65 dB(A)、30 min 救援等）为主观目标或预估，不得表述为客户已确认。",
+    "参考需求评估报告中的外部成本数值（160k / 624–692k JPY、1,200 台）一律不得对外引用。"
+  ]
+}

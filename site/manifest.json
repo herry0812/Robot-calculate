@@ -1,10 +1,11 @@
 {
   "site": "OKS-4W 设计交付物站点 / OKS-4W deliverables site",
-  "schema": 1,
-  "generated": "2026-12-22 09:36",
-  "base_url": "https://herry0812.github.io/Robot-calculate/",
+  "schema": 2,
+  "generated": "2026-12-22 10:05",
+  "base_url": "https://37r7xjii1uozqpa5wls.traesite.cn",
   "entry": "index.html",
-  "latest_scheme": "<category>/<family-slug>/latest.html → ../../<date>/<filename>",
+  "deliverables_page": "deliverables.html",
+  "latest_scheme": "<category>/<family-slug>/latest.html → ../../<category>/<date>/<filename>",
   "source_manifests": [
     {
       "category": "product",
@@ -19,12 +20,22 @@
       "file_count": 10
     }
   ],
+  "shared_source": "/trae/shared/agv2_0648a9aa9a7f9228b0616823444431c06161e3d8/exchange-2026-12-20",
+  "bundle": {
+    "path": "deliverables-bundle.zip",
+    "bytes": 945931,
+    "sha256": "cdfdfa3d6f180ab4ab3fdf028af0ddceb395895c4efc5915a5c15eb828403f1f",
+    "file_count": 56
+  },
   "totals": {
     "groups": 2,
     "families": 6,
     "versions": 15,
     "companions": 4,
-    "published_files": 19
+    "published_files": 19,
+    "web_files": 19,
+    "shared_files": 22,
+    "deliverable_files": 51
   },
   "groups": [
     {
@@ -757,5 +768,736 @@
         }
       ]
     }
-  ]
+  ],
+  "deliverables": {
+    "web": [
+      {
+        "key": "customer-focus-checklist",
+        "category": "product",
+        "name": {
+          "zh": "客户关注点清单",
+          "en": "Customer Focus Checklist",
+          "ja": "顧客着眼点リスト"
+        },
+        "latest": {
+          "version": "v0.3",
+          "date": "2026-12-19",
+          "title": "OKS-4W 四向穿梭车 · 客户关注点清单 v0.3（中文确认稿）",
+          "path": "product/2026-12-19/客户关注点清单_v0.3_2026-12-19.html",
+          "url": "product/customer-focus-checklist/latest.html"
+        },
+        "versions": [
+          {
+            "version": "v0.1",
+            "date": "2026-12-19",
+            "path": "product/2026-12-19/客户关注点清单_v0.1_2026-12-19.html",
+            "bytes": 67238,
+            "latest": false,
+            "kind": "HTML",
+            "companions": []
+          },
+          {
+            "version": "v0.2",
+            "date": "2026-12-19",
+            "path": "product/2026-12-19/客户关注点清单_v0.2_2026-12-19.html",
+            "bytes": 106583,
+            "latest": false,
+            "kind": "HTML",
+            "companions": []
+          },
+          {
+            "version": "v0.3",
+            "date": "2026-12-19",
+            "path": "product/2026-12-19/客户关注点清单_v0.3_2026-12-19.html",
+            "bytes": 133225,
+            "latest": true,
+            "kind": "HTML",
+            "companions": []
+          }
+        ]
+      },
+      {
+        "key": "product-requirements",
+        "category": "product",
+        "name": {
+          "zh": "产品需求表",
+          "en": "Product Requirements",
+          "ja": "製品要求仕様"
+        },
+        "latest": {
+          "version": "v0.2",
+          "date": "2026-12-20",
+          "title": "OKS-4W · 产品需求表 v0.2",
+          "path": "product/2026-12-20/产品需求表_v0.2_2026-12-20.html",
+          "url": "product/product-requirements/latest.html"
+        },
+        "versions": [
+          {
+            "version": "v0.1",
+            "date": "2026-12-19",
+            "path": "product/2026-12-19/产品需求表_v0.1_2026-12-19.html",
+            "bytes": 60583,
+            "latest": false,
+            "kind": "HTML",
+            "companions": []
+          },
+          {
+            "version": "v0.2",
+            "date": "2026-12-20",
+            "path": "product/2026-12-20/产品需求表_v0.2_2026-12-20.html",
+            "bytes": 84625,
+            "latest": true,
+            "kind": "HTML",
+            "companions": []
+          }
+        ]
+      },
+      {
+        "key": "reference-requirements-assessment",
+        "category": "product",
+        "name": {
+          "zh": "参考需求评估报告",
+          "en": "Reference Requirements Assessment",
+          "ja": "参考要求評価レポート"
+        },
+        "latest": {
+          "version": "v0.1",
+          "date": "2026-12-20",
+          "title": "OKS-4W · 参考需求评估报告 v0.1",
+          "path": "product/2026-12-20/参考需求评估报告_v0.1_2026-12-20.html",
+          "url": "product/reference-requirements-assessment/latest.html"
+        },
+        "versions": [
+          {
+            "version": "v0.1",
+            "date": "2026-12-20",
+            "path": "product/2026-12-20/参考需求评估报告_v0.1_2026-12-20.html",
+            "bytes": 59100,
+            "latest": true,
+            "kind": "HTML",
+            "companions": []
+          }
+        ]
+      },
+      {
+        "key": "solution-evaluation-framework",
+        "category": "product",
+        "name": {
+          "zh": "产品方案评估架构",
+          "en": "Solution Evaluation Framework",
+          "ja": "製品方案評価アーキテクチャ"
+        },
+        "latest": {
+          "version": "v0.3",
+          "date": "2026-12-20",
+          "title": "OKS-4W · 产品方案评估架构 v0.3（权重已锁定）",
+          "path": "product/2026-12-20/产品方案评估架构_v0.3_2026-12-20.html",
+          "url": "product/solution-evaluation-framework/latest.html"
+        },
+        "versions": [
+          {
+            "version": "v0.1",
+            "date": "2026-12-19",
+            "path": "product/2026-12-19/产品方案评估架构_v0.1_2026-12-19.html",
+            "bytes": 59038,
+            "latest": false,
+            "kind": "HTML",
+            "companions": []
+          },
+          {
+            "version": "v0.2",
+            "date": "2026-12-20",
+            "path": "product/2026-12-20/产品方案评估架构_v0.2_2026-12-20.html",
+            "bytes": 84747,
+            "latest": false,
+            "kind": "HTML",
+            "companions": []
+          },
+          {
+            "version": "v0.3",
+            "date": "2026-12-20",
+            "path": "product/2026-12-20/产品方案评估架构_v0.3_2026-12-20.html",
+            "bytes": 88503,
+            "latest": true,
+            "kind": "HTML",
+            "companions": []
+          }
+        ]
+      },
+      {
+        "key": "scheme-scoring-tool",
+        "category": "system",
+        "name": {
+          "zh": "机器人方案评分工具",
+          "en": "Scheme Scoring Tool",
+          "ja": "ロボット方案スコアリングツール"
+        },
+        "latest": {
+          "version": "v0.3",
+          "date": "2026-12-20",
+          "title": "OKS-robot Scheme Scoring Tool v0.3",
+          "path": "system/2026-12-20/机器人方案评分工具_v0.3_2026-12-20.html",
+          "url": "system/scheme-scoring-tool/latest.html"
+        },
+        "versions": [
+          {
+            "version": "v0.1",
+            "date": "2026-12-20",
+            "path": "system/2026-12-20/机器人方案评分工具_v0.1_2026-12-20.html",
+            "bytes": 198484,
+            "latest": false,
+            "kind": "HTML",
+            "companions": []
+          },
+          {
+            "version": "v0.2",
+            "date": "2026-12-20",
+            "path": "system/2026-12-20/机器人方案评分工具_v0.2_2026-12-20.html",
+            "bytes": 209994,
+            "latest": false,
+            "kind": "HTML",
+            "companions": [
+              {
+                "path": "system/2026-12-20/OKS-4W_评分结果_demo_v0.2_2026-12-20.json",
+                "bytes": 106357,
+                "kind": "JSON"
+              },
+              {
+                "path": "system/2026-12-20/OKS-4W_评分卡_demo_v0.2_2026-12-20.csv",
+                "bytes": 2071,
+                "kind": "CSV"
+              }
+            ]
+          },
+          {
+            "version": "v0.3",
+            "date": "2026-12-20",
+            "path": "system/2026-12-20/机器人方案评分工具_v0.3_2026-12-20.html",
+            "bytes": 213140,
+            "latest": true,
+            "kind": "HTML",
+            "companions": [
+              {
+                "path": "system/2026-12-20/OKS-4W_评分结果_demo_v0.3_2026-12-20.json",
+                "bytes": 106704,
+                "kind": "JSON"
+              },
+              {
+                "path": "system/2026-12-20/OKS-4W_评分卡_demo_v0.3_2026-12-20.csv",
+                "bytes": 2073,
+                "kind": "CSV"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "system-simulator",
+        "category": "system",
+        "name": {
+          "zh": "系统仿真工具",
+          "en": "System Throughput Simulator",
+          "ja": "システムシミュレーションツール"
+        },
+        "latest": {
+          "version": "v0.3",
+          "date": "2026-12-20",
+          "title": "OKS-robot 离散事件仿真工具 v0.3",
+          "path": "system/2026-12-20/系统仿真工具_v0.3_2026-12-20.html",
+          "url": "system/system-simulator/latest.html"
+        },
+        "versions": [
+          {
+            "version": "v0.1",
+            "date": "2026-12-19",
+            "path": "system/2026-12-19/系统仿真工具_v0.1_2026-12-19.html",
+            "bytes": 68314,
+            "latest": false,
+            "kind": "HTML",
+            "companions": []
+          },
+          {
+            "version": "v0.2",
+            "date": "2026-12-20",
+            "path": "system/2026-12-20/系统仿真工具_v0.2_2026-12-20.html",
+            "bytes": 78921,
+            "latest": false,
+            "kind": "HTML",
+            "companions": []
+          },
+          {
+            "version": "v0.3",
+            "date": "2026-12-20",
+            "path": "system/2026-12-20/系统仿真工具_v0.3_2026-12-20.html",
+            "bytes": 131322,
+            "latest": true,
+            "kind": "HTML",
+            "companions": []
+          }
+        ]
+      }
+    ],
+    "shared": [
+      {
+        "key": "pm",
+        "name": {
+          "zh": "产品经理 · 工作稿",
+          "en": "Product manager · working",
+          "ja": "プロダクトマネージャー · 作業版"
+        },
+        "files": [
+          {
+            "filename": "index.md",
+            "name": {
+              "zh": "目录索引（版本台账）",
+              "en": "Directory index (version ledger)",
+              "ja": "ディレクトリ索引（版管理台帳）"
+            },
+            "version": "",
+            "date": "",
+            "path": "deliverables/shared/exchange-2026-12-20/pm/index.md",
+            "bytes": 9242,
+            "sha256": "525e0809888821f5abd7889800297e90865e7574b0373666d0f38cc34eb6a946"
+          },
+          {
+            "filename": "产品需求表_v0.2_2026-12-20.html",
+            "name": {
+              "zh": "产品需求表",
+              "en": "Product requirements",
+              "ja": "製品要求仕様"
+            },
+            "version": "0.2",
+            "date": "2026-12-20",
+            "path": "deliverables/shared/exchange-2026-12-20/pm/产品需求表_v0.2_2026-12-20.html",
+            "bytes": 84625,
+            "sha256": "5605ee8d10aab5b6b555e0c83de01484ca06252bbcaceaf2f49be56dfa7de744"
+          },
+          {
+            "filename": "参考数据可用清单_v0.1.json",
+            "name": {
+              "zh": "参考数据可用清单",
+              "en": "Reference data availability list",
+              "ja": "参考データ可用性リスト"
+            },
+            "version": "",
+            "date": "",
+            "path": "deliverables/shared/exchange-2026-12-20/pm/参考数据可用清单_v0.1.json",
+            "bytes": 18906,
+            "sha256": "6a3c4598939909057c920162c9197dae76bb4a28b5cc8269dbf85bf957cb9395"
+          },
+          {
+            "filename": "参考需求评估报告_v0.1_2026-12-20.html",
+            "name": {
+              "zh": "参考需求评估报告",
+              "en": "Reference requirements assessment",
+              "ja": "参考要求評価レポート"
+            },
+            "version": "0.1",
+            "date": "2026-12-20",
+            "path": "deliverables/shared/exchange-2026-12-20/pm/参考需求评估报告_v0.1_2026-12-20.html",
+            "bytes": 59100,
+            "sha256": "79de25cf161fb04f8ab9510c76c1b8a124ae60df48dd33826d68672a75fc1069"
+          },
+          {
+            "filename": "评分指标字典_v0.1.json",
+            "name": {
+              "zh": "评分指标字典",
+              "en": "Scoring metric dictionary",
+              "ja": "評価指標辞書"
+            },
+            "version": "",
+            "date": "",
+            "path": "deliverables/shared/exchange-2026-12-20/pm/评分指标字典_v0.1.json",
+            "bytes": 36655,
+            "sha256": "ef3111b1594811955874233f31146c60d13823a4993cfe98a1582c085a309f3c"
+          }
+        ]
+      },
+      {
+        "key": "pm-final",
+        "name": {
+          "zh": "产品经理 · 定稿",
+          "en": "Product manager · final",
+          "ja": "プロダクトマネージャー · 確定版"
+        },
+        "files": [
+          {
+            "filename": "评分工具复验结论_v0.2_2026-12-20.md",
+            "name": {
+              "zh": "评分工具复验结论",
+              "en": "Scoring tool re-verification conclusion",
+              "ja": "評価ツール再検証結論"
+            },
+            "version": "0.2",
+            "date": "2026-12-20",
+            "path": "deliverables/shared/exchange-2026-12-20/pm-final/评分工具复验结论_v0.2_2026-12-20.md",
+            "bytes": 13155,
+            "sha256": "4c7458207d2f52c84a4d0cb763215ad728f9191dc221d20299efe55f134ba64b"
+          },
+          {
+            "filename": "评分指标字典_v0.3_2026-12-20.json",
+            "name": {
+              "zh": "评分指标字典",
+              "en": "Scoring metric dictionary",
+              "ja": "評価指標辞書"
+            },
+            "version": "0.3",
+            "date": "2026-12-20",
+            "path": "deliverables/shared/exchange-2026-12-20/pm-final/评分指标字典_v0.3_2026-12-20.json",
+            "bytes": 38155,
+            "sha256": "5bc009de745892d56f182e3bb90b71064bb230207f7b08f612bf4b521922757a"
+          }
+        ]
+      },
+      {
+        "key": "pm-review",
+        "name": {
+          "zh": "产品经理 · 复核",
+          "en": "Product manager · review",
+          "ja": "プロダクトマネージャー · レビュー"
+        },
+        "files": [
+          {
+            "filename": "评分工具复核意见_v0.1_2026-12-20.md",
+            "name": {
+              "zh": "评分工具复核意见",
+              "en": "Scoring tool review comments",
+              "ja": "評価ツールレビュー意見"
+            },
+            "version": "0.1",
+            "date": "2026-12-20",
+            "path": "deliverables/shared/exchange-2026-12-20/pm-review/评分工具复核意见_v0.1_2026-12-20.md",
+            "bytes": 27631,
+            "sha256": "7d0df59aa32614d48dce5f4e17d844325d0f841a9d6beff81d2516854f7cd7a8"
+          },
+          {
+            "filename": "评分指标字典_v0.2_2026-12-20.json",
+            "name": {
+              "zh": "评分指标字典",
+              "en": "Scoring metric dictionary",
+              "ja": "評価指標辞書"
+            },
+            "version": "0.2",
+            "date": "2026-12-20",
+            "path": "deliverables/shared/exchange-2026-12-20/pm-review/评分指标字典_v0.2_2026-12-20.json",
+            "bytes": 37819,
+            "sha256": "0d00a417f232154fcb78bcffefa65ae3153dc308dcedd851ef9adc6ce6cf95df"
+          }
+        ]
+      },
+      {
+        "key": "se",
+        "name": {
+          "zh": "系统工程师 · 工作稿",
+          "en": "System engineer · working",
+          "ja": "システムエンジニア · 作業版"
+        },
+        "files": [
+          {
+            "filename": "OKS-4W_评分卡_demo_v0.1_2026-12-20.csv",
+            "name": {
+              "zh": "OKS-4W 评分卡 demo",
+              "en": "OKS-4W scorecard demo",
+              "ja": "OKS-4W 評価カードデモ"
+            },
+            "version": "0.1",
+            "date": "2026-12-20",
+            "path": "deliverables/shared/exchange-2026-12-20/se/OKS-4W_评分卡_demo_v0.1_2026-12-20.csv",
+            "bytes": 2130,
+            "sha256": "0b5f6c73e6a3ff0c6e7cde5d147405abdfa7418cc7f96c21e5243f5ba2cbed3e"
+          },
+          {
+            "filename": "OKS-4W_评分结果_demo_v0.1_2026-12-20.json",
+            "name": {
+              "zh": "OKS-4W 评分结果 demo",
+              "en": "OKS-4W scoring result demo",
+              "ja": "OKS-4W 評価結果デモ"
+            },
+            "version": "0.1",
+            "date": "2026-12-20",
+            "path": "deliverables/shared/exchange-2026-12-20/se/OKS-4W_评分结果_demo_v0.1_2026-12-20.json",
+            "bytes": 104429,
+            "sha256": "3f8cb39a45ca5213350300ab8b91299094a9812aaa1222358b0fbb6f328cfbc8"
+          },
+          {
+            "filename": "机器人方案评分工具_v0.1_2026-12-20.html",
+            "name": {
+              "zh": "机器人方案评分工具",
+              "en": "Scheme scoring tool",
+              "ja": "ロボット方案スコアリングツール"
+            },
+            "version": "0.1",
+            "date": "2026-12-20",
+            "path": "deliverables/shared/exchange-2026-12-20/se/机器人方案评分工具_v0.1_2026-12-20.html",
+            "bytes": 198484,
+            "sha256": "480805a6605ec49715a11525a3bc34430928a470e117c9959e8c746f0595fef1"
+          },
+          {
+            "filename": "自测说明_评分工具_v0.1_2026-12-20.md",
+            "name": {
+              "zh": "评分工具自测说明",
+              "en": "Scoring tool self-test notes",
+              "ja": "評価ツール自己テスト説明"
+            },
+            "version": "0.1",
+            "date": "2026-12-20",
+            "path": "deliverables/shared/exchange-2026-12-20/se/自测说明_评分工具_v0.1_2026-12-20.md",
+            "bytes": 10383,
+            "sha256": "a547d80756c20693a8808d58ef74119109ff044c8e60552be5934f064ae751ca"
+          }
+        ]
+      },
+      {
+        "key": "se-final",
+        "name": {
+          "zh": "系统工程师 · 定稿",
+          "en": "System engineer · final",
+          "ja": "システムエンジニア · 確定版"
+        },
+        "files": [
+          {
+            "filename": "OKS-4W_评分卡_demo_v0.2_2026-12-20.csv",
+            "name": {
+              "zh": "OKS-4W 评分卡 demo",
+              "en": "OKS-4W scorecard demo",
+              "ja": "OKS-4W 評価カードデモ"
+            },
+            "version": "0.2",
+            "date": "2026-12-20",
+            "path": "deliverables/shared/exchange-2026-12-20/se-final/OKS-4W_评分卡_demo_v0.2_2026-12-20.csv",
+            "bytes": 2071,
+            "sha256": "12adde1fa541bff5bcc347fd8c9492269367b04b28e1de31b05a18bfa80d2a6d"
+          },
+          {
+            "filename": "OKS-4W_评分结果_demo_v0.2_2026-12-20.json",
+            "name": {
+              "zh": "OKS-4W 评分结果 demo",
+              "en": "OKS-4W scoring result demo",
+              "ja": "OKS-4W 評価結果デモ"
+            },
+            "version": "0.2",
+            "date": "2026-12-20",
+            "path": "deliverables/shared/exchange-2026-12-20/se-final/OKS-4W_评分结果_demo_v0.2_2026-12-20.json",
+            "bytes": 106357,
+            "sha256": "bcd8e798eadf1df6f442518cfaf1569af5b72821a6fbfcc191c82ae1997da723"
+          },
+          {
+            "filename": "机器人方案评分工具_v0.2_2026-12-20.html",
+            "name": {
+              "zh": "机器人方案评分工具",
+              "en": "Scheme scoring tool",
+              "ja": "ロボット方案スコアリングツール"
+            },
+            "version": "0.2",
+            "date": "2026-12-20",
+            "path": "deliverables/shared/exchange-2026-12-20/se-final/机器人方案评分工具_v0.2_2026-12-20.html",
+            "bytes": 209994,
+            "sha256": "c83eb2d1515e0b28763f1fe6e5072aae76e48473c1d4f9aa59e1c9f417953e95"
+          },
+          {
+            "filename": "自测说明_评分工具_v0.2_2026-12-20.md",
+            "name": {
+              "zh": "评分工具自测说明",
+              "en": "Scoring tool self-test notes",
+              "ja": "評価ツール自己テスト説明"
+            },
+            "version": "0.2",
+            "date": "2026-12-20",
+            "path": "deliverables/shared/exchange-2026-12-20/se-final/自测说明_评分工具_v0.2_2026-12-20.md",
+            "bytes": 9366,
+            "sha256": "debe1d162b8cb9f77d9498a23db537c5960dce0ba9205405fa544dc8a6246d51"
+          }
+        ]
+      },
+      {
+        "key": "se-release",
+        "name": {
+          "zh": "系统工程师 · 发布版",
+          "en": "System engineer · release",
+          "ja": "システムエンジニア · リリース版"
+        },
+        "files": [
+          {
+            "filename": "OKS-4W_评分卡_demo_v0.3_2026-12-20.csv",
+            "name": {
+              "zh": "OKS-4W 评分卡 demo",
+              "en": "OKS-4W scorecard demo",
+              "ja": "OKS-4W 評価カードデモ"
+            },
+            "version": "0.3",
+            "date": "2026-12-20",
+            "path": "deliverables/shared/exchange-2026-12-20/se-release/OKS-4W_评分卡_demo_v0.3_2026-12-20.csv",
+            "bytes": 2073,
+            "sha256": "acb7b57f75b7db3b68da47ed5e5daf7923411c05d38c3bf4c53a2a67e15cc15a"
+          },
+          {
+            "filename": "OKS-4W_评分结果_demo_v0.3_2026-12-20.json",
+            "name": {
+              "zh": "OKS-4W 评分结果 demo",
+              "en": "OKS-4W scoring result demo",
+              "ja": "OKS-4W 評価結果デモ"
+            },
+            "version": "0.3",
+            "date": "2026-12-20",
+            "path": "deliverables/shared/exchange-2026-12-20/se-release/OKS-4W_评分结果_demo_v0.3_2026-12-20.json",
+            "bytes": 106704,
+            "sha256": "e40426a2354e008e0590f40f0d6cbd44a719776cac9ae9ba5775892bda5ee3dc"
+          },
+          {
+            "filename": "index.md",
+            "name": {
+              "zh": "目录索引（版本台账）",
+              "en": "Directory index (version ledger)",
+              "ja": "ディレクトリ索引（版管理台帳）"
+            },
+            "version": "",
+            "date": "",
+            "path": "deliverables/shared/exchange-2026-12-20/se-release/index.md",
+            "bytes": 21266,
+            "sha256": "47fb67153d425ec51c783d1fc60439a2719c7d5407da9ace4b229531d5e39e4d"
+          },
+          {
+            "filename": "机器人方案评分工具_v0.3_2026-12-20.html",
+            "name": {
+              "zh": "机器人方案评分工具",
+              "en": "Scheme scoring tool",
+              "ja": "ロボット方案スコアリングツール"
+            },
+            "version": "0.3",
+            "date": "2026-12-20",
+            "path": "deliverables/shared/exchange-2026-12-20/se-release/机器人方案评分工具_v0.3_2026-12-20.html",
+            "bytes": 213140,
+            "sha256": "df296b6eced6262bd076abc0d4e11a193578a3b55aa6bc57abefaaef83c76007"
+          },
+          {
+            "filename": "自测说明_评分工具_v0.3_2026-12-20.md",
+            "name": {
+              "zh": "评分工具自测说明",
+              "en": "Scoring tool self-test notes",
+              "ja": "評価ツール自己テスト説明"
+            },
+            "version": "0.3",
+            "date": "2026-12-20",
+            "path": "deliverables/shared/exchange-2026-12-20/se-release/自测说明_评分工具_v0.3_2026-12-20.md",
+            "bytes": 9832,
+            "sha256": "661149c45f347539ecb8738a5a73bc10bdd80e44a9224e8bbf6d707e12f76471"
+          }
+        ]
+      }
+    ],
+    "site_files": [
+      {
+        "path": "index.html",
+        "name": {
+          "zh": "站点入口页",
+          "en": "Site entry page",
+          "ja": "サイト入口ページ"
+        },
+        "bytes": 27787,
+        "sha256": "bd4f84c4fe7901732a9b0018add21017ff9705b63e4076d4bacaa3dcad4b7cf4"
+      },
+      {
+        "path": "deliverables.html",
+        "name": {
+          "zh": "交付资料页",
+          "en": "Deliverables page",
+          "ja": "成果物ページ"
+        },
+        "bytes": 49109,
+        "sha256": "1ce8860cd33bfbdf7dcab0d2ea76801d7b8772e8d32557c2114a31e1d9ea7acd"
+      },
+      {
+        "path": "manifest.json",
+        "name": {
+          "zh": "站点清单",
+          "en": "Site manifest",
+          "ja": "サイトマニフェスト"
+        },
+        "bytes": 63562,
+        "sha256": "6fe70f3ece1fd8ed17bd94e980e4ce560e23510ea7904e6b1ec64d4ed788bfef"
+      },
+      {
+        "path": "deliverables-bundle.zip",
+        "name": {
+          "zh": "全部交付资料打包",
+          "en": "Full deliverables bundle",
+          "ja": "全成果物パッケージ"
+        },
+        "bytes": 945726,
+        "sha256": "be30a98e56f96cc54f357b8aa58dd51eb99f333cba359bb41374dfeeebe0a0ec"
+      },
+      {
+        "path": "README.md",
+        "name": {
+          "zh": "发布与迭代说明",
+          "en": "Publishing guide",
+          "ja": "公開・反復手順"
+        },
+        "bytes": 8422,
+        "sha256": "4519ebc1dee70e1fc4ad572d16f9478e7a526307671b577c35fb16cd5726eabe"
+      },
+      {
+        "path": "publish.py",
+        "name": {
+          "zh": "发布脚本",
+          "en": "Publish script",
+          "ja": "公開スクリプト"
+        },
+        "bytes": 38271,
+        "sha256": "015b66cf4b759767de71a82ed64739240b7a6cf6f84e7dafad3067d17f28e4f0"
+      },
+      {
+        "path": "favicon.ico",
+        "name": {
+          "zh": "站点图标",
+          "en": "Site icon",
+          "ja": "サイトアイコン"
+        },
+        "bytes": 4286,
+        "sha256": "f85c3822afd48e064b80ac5852c22d88d57cbb47cb648e2df5acecba7de6c69b"
+      },
+      {
+        "path": "deliverables/source-manifests/product-manifest.json",
+        "name": {
+          "zh": "产品源清单",
+          "en": "Product source manifest",
+          "ja": "製品ソースマニフェスト"
+        },
+        "bytes": 11651,
+        "sha256": "4ce006fb32b215a5f097a569317d892e74f4285030ea2cf82b940f30981cfd98"
+      },
+      {
+        "path": "deliverables/source-manifests/system-manifest.json",
+        "name": {
+          "zh": "系统源清单",
+          "en": "System source manifest",
+          "ja": "システムソースマニフェスト"
+        },
+        "bytes": 6033,
+        "sha256": "29bc2bd4b8a85398f0c6fba712f8c90a5d7f3498fb4a40c45c1c7d12aaae30e3"
+      }
+    ],
+    "gaps": [
+      {
+        "zh": "只覆盖产品与系统两个角色；机械、电气、测试角色的交付物在本环境的 deploy 目录与共享盘中均不存在。",
+        "en": "Only the product and system tracks are covered; mechanical, electrical and testing deliverables are absent from both the deploy directory and the shared exchange folder in this environment.",
+        "ja": "対象は製品とシステムの 2 トラックのみ。機械・電気・試験の成果物は本環境の deploy ディレクトリにも共有フォルダにも存在しません。"
+      },
+      {
+        "zh": "共享盘仅存在 exchange-2026-12-20 一个交换批次，没有更早批次可归档。",
+        "en": "The shared folder holds only the exchange-2026-12-20 batch; no earlier batch exists to archive.",
+        "ja": "共有フォルダには exchange-2026-12-20 の 1 バッチのみで、それ以前のバッチはありません。"
+      },
+      {
+        "zh": "deploy/2026-12-22/product 与 system 目录下没有 index.md 版本台账；只有共享盘的 pm/index.md 与 se-release/index.md 可用于追溯。",
+        "en": "The deploy/2026-12-22 product and system directories contain no index.md version ledger; only pm/index.md and se-release/index.md in the shared folder provide traceability.",
+        "ja": "deploy/2026-12-22 の product・system には index.md の版管理台帳がありません。追跡には共有フォルダの pm/index.md と se-release/index.md のみ使用できます。"
+      },
+      {
+        "zh": "无 CAD/STEP、BOM、图纸 PDF 等大件；按团队规范此类文件应在 index.md 记录云端链接，本环境未提供相应台账，故未收录。",
+        "en": "No CAD/STEP, BOM or drawing PDFs are present; team rules require cloud links in index.md for such files, and no such ledger was provided here, so nothing was collected.",
+        "ja": "CAD/STEP・BOM・図面 PDF などの大容量ファイルはありません。チーム規程では index.md にクラウドリンクを記録することになっていますが、本環境に台帳がないため未収録です。"
+      }
+    ]
+  }
 }
