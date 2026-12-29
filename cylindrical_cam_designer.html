@@ -187,14 +187,16 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 .disk-tab:hover{background:var(--acc2);border-color:var(--acc3)}
 .disk-tab.active{background:var(--acc);border-color:var(--acc);color:#fff}
 .disk-pane{padding:8px}
-.disk-phase-row{display:flex;align-items:center;gap:8px;padding:6px 2px 0}
-.disk-phase-row input[type=range]{flex:1;min-width:120px;accent-color:var(--acc)}
-.disk-curve-head{margin-top:8px;padding:6px 2px 0;border-top:1px solid var(--line2);
+.disk-phase-row{display:flex;flex-direction:column;gap:4px;padding:6px 5px 0}
+.disk-phase-head{display:flex;align-items:center;gap:8px}
+.disk-phase-row input[type=range]{width:100%;min-width:0;accent-color:var(--acc)}
+.disk-curve-head{margin-top:8px;padding:6px 5px 0;border-top:1px solid var(--line2);
   font-size:11.5px;font-weight:600;color:var(--ink2)}
 .canvas-wrap{background:#fff;border:1px solid var(--line2);border-radius:var(--r);padding:4px;overflow:auto}
 .canvas-wrap>canvas{margin:0 auto}
 .panel-hint{font-size:10.5px;color:var(--ink3);line-height:1.6;padding:5px 2px 1px}
 .row-toggles{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:0 0 6px}
+#diskRowToggles{padding:4px 5px 6px}
 .rt-label{font-size:10.5px;color:var(--ink3);font-family:var(--mono)}
 .rt-chip{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;color:var(--ink2);
   background:#fbfcfe;border:1px solid var(--line);border-radius:3px;padding:1px 6px;cursor:pointer}
@@ -307,7 +309,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v5.4</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v5.5</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -623,9 +625,9 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
           </div>
           <div class="form-row">
             <label><span data-disk-i18n="diskSwingInit">初始摆角</span><span class="unit">°</span></label>
-            <input type="number" id="dp_swingInit" value="30" step="1" min="-80" max="80">
+            <input type="text" id="dp_swingInitOut" value="—" readonly>
           </div>
-          <div class="type-note" data-disk-i18n="diskSwingNote">支点坐标以凸轮旋转中心为原点；摆动轴线与凸轮轴平行，升程按滚子中心弧长计。</div>
+          <div class="type-note" data-disk-i18n="diskSwingNote">支点坐标以凸轮旋转中心为原点；摆动轴线与凸轮轴平行；初始摆角由基圆半径、支点坐标和摆杆长度计算得出。</div>
         </div>
         <div class="form-row">
           <label data-disk-i18n="diskHand">旋向</label>
@@ -710,11 +712,22 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
         <div id="disk-viz-all" class="disk-pane">
           <div class="canvas-wrap"><canvas id="cvDiskProfile" width="900" height="640"></canvas></div>
           <div class="disk-phase-row">
-            <span class="lb" data-disk-i18n="diskPhase">凸轮转角</span>
+            <div class="disk-phase-head">
+              <span class="lb" data-disk-i18n="diskPhase">凸轮转角</span>
+              <span id="diskPhaseLbl" class="pill">φ = 0.0°</span>
+            </div>
             <input type="range" id="diskPhase" min="0" max="3600" value="0" oninput="App.diskPhaseSet(this.value)">
-            <span id="diskPhaseLbl" class="pill">φ = 0.0°</span>
           </div>
           <div class="disk-curve-head" data-disk-i18n="diskVizCurves">运动曲线</div>
+          <div class="row-toggles" id="diskRowToggles">
+            <span class="rt-label" data-disk-i18n="cvShow">显示</span>
+            <label class="rt-chip"><input type="checkbox" data-drow="s" checked><span data-i18n="legS">位置</span></label>
+            <label class="rt-chip"><input type="checkbox" data-drow="yc" checked><span data-i18n="legH">高度</span></label>
+            <label class="rt-chip"><input type="checkbox" data-drow="v" checked><span data-i18n="legV">速度</span></label>
+            <label class="rt-chip"><input type="checkbox" data-drow="a" checked><span data-i18n="legA">加速度</span></label>
+            <label class="rt-chip"><input type="checkbox" data-drow="j" checked><span data-i18n="legJ">跃度</span></label>
+            <label class="rt-chip"><input type="checkbox" data-drow="alphaDeg" checked><span data-i18n="legAlpha">压力角</span></label>
+          </div>
           <div class="canvas-wrap" style="margin-top:6px"><canvas id="cvDiskCurves" width="900" height="640"></canvas></div>
           <p class="panel-hint" data-disk-i18n="diskPhaseHint">拖动滑块查看不同转角下的随动器位置；曲线同步显示当前转角对应数值。</p>
         </div>
@@ -861,7 +874,7 @@ Object.assign(I18N.zh, {
   transSumCap: "两端过渡合计 {sum}% 超过 100% 上限，按 起始 {a}% / 结束 {b}% 计算",
   transEndShort: "{end}过渡 {l} mm < 最小 {d} mm",
   transMin: "最小 {d} mm（≈{r}%）",
-  legS: "位置", legV: "速度", legA: "加速度", legJ: "跃度", legAlpha: "压力角", legF: "受力",
+  legS: "位置", legH: "高度", legV: "速度", legA: "加速度", legJ: "跃度", legAlpha: "压力角", legF: "受力",
   legFaxial: "沿运动方向", legN: "法向正压力", legTorque: "输入扭矩",
   cvLayer1: "第1层", cvLayer2: "第2层", cvLayerBoth: "两层合计",
   view3dHint: "拖动旋转视角 · 双击复位",
@@ -984,7 +997,7 @@ Object.assign(I18N.en, {
   transSumCap: "Both transitions total {sum}% over the 100% limit; using in {a}% / out {b}%",
   transEndShort: "{end} transition {l} mm < min {d} mm",
   transMin: "Min {d} mm (≈{r}%)",
-  legS: "Position", legV: "Velocity", legA: "Acceleration", legJ: "Jerk", legAlpha: "Pressure angle", legF: "Force",
+  legS: "Position", legH: "Height", legV: "Velocity", legA: "Acceleration", legJ: "Jerk", legAlpha: "Pressure angle", legF: "Force",
   legFaxial: "Axial (motion)", legN: "Normal force", legTorque: "Input torque",
   cvLayer1: "Layer 1", cvLayer2: "Layer 2", cvLayerBoth: "Combined",
   view3dHint: "Drag to rotate · double-click to reset",
@@ -1107,7 +1120,7 @@ Object.assign(I18N.ja, {
   transSumCap: "両端の遷移合計 {sum}% が上限 100% を超えるため、始点 {a}% / 終点 {b}% で計算します",
   transEndShort: "{end}遷移 {l} mm < 最小 {d} mm",
   transMin: "最小 {d} mm（≈{r}%）",
-  legS: "位置", legV: "速度", legA: "加速度", legJ: "躍度", legAlpha: "圧力角", legF: "荷重",
+  legS: "位置", legH: "高さ", legV: "速度", legA: "加速度", legJ: "躍度", legAlpha: "圧力角", legF: "荷重",
   legFaxial: "運動方向", legN: "法線方向の荷重", legTorque: "入力トルク",
   cvLayer1: "第1段", cvLayer2: "第2段", cvLayerBoth: "両段合計",
   view3dHint: "ドラッグで回転・ダブルクリックでリセット",
@@ -1290,9 +1303,9 @@ const DISK_I18N = {
     diskFollower: '从动件型式', diskFollowerRoller: '直动滚子', diskFollowerSwing: '摆动滚子', diskFollowerFlat: '直动平底',
     diskSwing: '摆动式参数', diskSwingLen: '摆杆长度', diskSwingInit: '初始摆角',
     diskPivotX: '支点 X', diskPivotY: '支点 Y',
-    diskSwingNote: '支点坐标以凸轮旋转中心为原点；摆动轴线与凸轮轴平行，升程按滚子中心弧长计。',
+    diskSwingNote: '支点坐标以凸轮旋转中心为原点；摆动轴线与凸轮轴平行；初始摆角由基圆半径、支点坐标和摆杆长度计算得出。',
     secDiskForce: '工况与受力', loadMass: '负载质量', springForce: '最大弹簧复位力', camEfficiency: '凸轮传动效率',
-    diskErrSwing: '摆动几何不可行：基圆半径过小，或摆杆过长、初始摆角过大',
+    diskErrSwing: '摆动几何不可行：基圆半径、支点坐标与摆杆长度无法构成摆动三角形',
     diskHand: '旋向', handCW: '顺时针', handCCW: '逆时针',
     diskRes: '分度分辨率', diskSpeed: '凸轮转速', diskPressLimit: '许用压力角',
     secDiskSegs: '运动分段', diskSegHint: '每段末升程为绝对值，最后一段应回到起始升程。',
@@ -1303,6 +1316,7 @@ const DISK_I18N = {
     diskPhase: '凸轮转角', diskPhaseHint: '拖动滑块查看不同转角下的随动器位置；曲线同步显示当前转角对应数值。',
     diskCardAlpha: '最大压力角', diskCardCurv: '最小曲率半径', diskCardLift: '总升程', diskCardBaseR: '基圆半径',
     diskCardForce: '最大法向力', diskCardTorque: '最大扭矩',
+    diskLegPitch: '理论轮廓', diskLegProf: '工作轮廓',
     diskLegBase: '基圆', diskLegPitch: '理论轮廓', diskLegProf: '工作轮廓', diskLegRoller: '随动器',
     diskOk: '校验通过', diskStatusOk: '通过', diskStatusWarn: '警告', diskStatusBad: '错误',
     diskErrBaseR: '基圆半径必须大于 0', diskErrRollerR: '滚子半径必须大于 0',
@@ -1322,9 +1336,9 @@ const DISK_I18N = {
     diskFollower: 'Follower type', diskFollowerRoller: 'Translating roller', diskFollowerSwing: 'Oscillating roller', diskFollowerFlat: 'Translating flat',
     diskSwing: 'Oscillating parameters', diskSwingLen: 'Arm length', diskSwingInit: 'Initial arm angle',
     diskPivotX: 'Pivot X', diskPivotY: 'Pivot Y',
-    diskSwingNote: 'Pivot coordinates use the cam rotation center as origin; the pivot axis is parallel to the cam axis; lift is measured along the roller-center arc.',
+    diskSwingNote: 'Pivot coordinates use the cam rotation center as origin; the pivot axis is parallel to the cam axis; the initial arm angle is derived from base radius, pivot position and arm length.',
     secDiskForce: 'Load & forces', loadMass: 'Load mass', springForce: 'Max spring force', camEfficiency: 'Cam efficiency',
-    diskErrSwing: 'Oscillating geometry infeasible: base radius too small, or arm too long / initial angle too large',
+    diskErrSwing: 'Oscillating geometry infeasible: base radius, pivot position and arm length cannot form a valid triangle',
     diskHand: 'Rotation', handCW: 'Clockwise', handCCW: 'Counter-clockwise',
     diskRes: 'Angular resolution', diskSpeed: 'Cam speed', diskPressLimit: 'Pressure angle limit',
     secDiskSegs: 'Motion segments', diskSegHint: 'Each segment lift is absolute; the last segment should return to the start lift.',
@@ -1335,6 +1349,7 @@ const DISK_I18N = {
     diskPhase: 'Cam angle', diskPhaseHint: 'Drag the slider to view the follower position; the curves show values at the current angle.',
     diskCardAlpha: 'Max pressure angle', diskCardCurv: 'Min curvature radius', diskCardLift: 'Total lift', diskCardBaseR: 'Base radius',
     diskCardForce: 'Max normal force', diskCardTorque: 'Max torque',
+    diskLegPitch: 'Pitch curve', diskLegProf: 'Working profile',
     diskLegBase: 'Base circle', diskLegPitch: 'Pitch curve', diskLegProf: 'Cam profile', diskLegRoller: 'Follower',
     diskOk: 'All checks passed', diskStatusOk: 'OK', diskStatusWarn: 'Warning', diskStatusBad: 'Error',
     diskErrBaseR: 'Base radius must be greater than 0', diskErrRollerR: 'Roller radius must be greater than 0',
@@ -1354,9 +1369,9 @@ const DISK_I18N = {
     diskFollower: '従節形式', diskFollowerRoller: '直動ローラ', diskFollowerSwing: '揺動ローラ', diskFollowerFlat: '直動平底',
     diskSwing: '揺動パラメータ', diskSwingLen: 'アーム長さ', diskSwingInit: '初期揺動角',
     diskPivotX: '支点 X', diskPivotY: '支点 Y',
-    diskSwingNote: '支点座標はカム回転中心を原点とします。揺動軸はカム軸と平行で、リフトはローラ中心の円弧長です。',
+    diskSwingNote: '支点座標はカム回転中心を原点とします。揺動軸はカム軸と平行で、初期揺動角は基礎円半径・支点座標・アーム長さから算出されます。',
     secDiskForce: '工况と荷重', loadMass: '負荷質量', springForce: '最大スプリング力', camEfficiency: 'カム伝達効率',
-    diskErrSwing: '揺動幾何が成立しません：基礎円半径が小さい、またはアームが長すぎる／初期角が大きすぎます',
+    diskErrSwing: '揺動幾何が成立しません：基礎円半径・支点座標・アーム長さで揺動三角形を構成できません',
     diskHand: '回転方向', handCW: '時計回り', handCCW: '反時計回り',
     diskRes: '分割分解能', diskSpeed: 'カム回転数', diskPressLimit: '許容圧力角',
     secDiskSegs: '運動区間', diskSegHint: '各区間の終端リフトは絶対値です。最終区間は開始リフトに戻してください。',
@@ -1367,6 +1382,7 @@ const DISK_I18N = {
     diskPhase: 'カム回転角', diskPhaseHint: 'スライダで従節位置を確認でき、曲線は現在の回転角の値を表示します。',
     diskCardAlpha: '最大圧力角', diskCardCurv: '最小曲率半径', diskCardLift: '総リフト', diskCardBaseR: '基礎円半径',
     diskCardForce: '最大法線力', diskCardTorque: '最大トルク',
+    diskLegPitch: '理論輪郭', diskLegProf: '工作輪郭',
     diskLegBase: '基礎円', diskLegPitch: '理論輪郭', diskLegProf: 'カム輪郭', diskLegRoller: '従節',
     diskOk: '検証 OK', diskStatusOk: 'OK', diskStatusWarn: '警告', diskStatusBad: 'エラー',
     diskErrBaseR: '基礎円半径は 0 より大きくしてください', diskErrRollerR: 'ローラ半径は 0 より大きくしてください',
@@ -5481,24 +5497,22 @@ Object.assign(App, {
     let baseR = num('dp_baseR', 40);
     let offset = num('dp_offset', 0);
     const swingLen = num('dp_swingLen', 80);
-    const swingInit = num('dp_swingInit', 30) * Math.PI / 180;
     const pivotX = num('dp_pivotX', 0);
     const pivotY = num('dp_pivotY', 99.28);
+    let swingInit = 0;
     let swingValid = true;
     if (follower === 'swing') {
-      // 支点 A=(px,py)，初始摆角相对 A→O 方向；基圆半径由几何反算
+      // 初始摆角为输出量：由基圆半径、支点坐标、摆杆长度按余弦定理解得
       const ra = Math.hypot(pivotX, pivotY);
-      swingValid = ra > 1e-6 && swingLen > 1e-6;
+      const R0 = baseR + rollerR;
+      swingValid = ra > 1e-6 && swingLen > 1e-6 && R0 > 0;
       if (swingValid) {
-        const ux = -pivotX / ra, uy = -pivotY / ra;
-        const c = Math.cos(swingInit), sn = Math.sin(swingInit);
-        const dx = ux * c - uy * sn, dy = ux * sn + uy * c;
-        const R0 = Math.hypot(pivotX + swingLen * dx, pivotY + swingLen * dy);
-        baseR = R0 - rollerR;
-        swingValid = baseR > 0;
-        const be = document.getElementById('dp_baseR');
-        if (be) be.value = +baseR.toFixed(2);
+        const cosPsi = (swingLen * swingLen + ra * ra - R0 * R0) / (2 * swingLen * ra);
+        if (cosPsi < -1 - 1e-9 || cosPsi > 1 + 1e-9) swingValid = false;
+        else swingInit = Math.acos(Math.min(1, Math.max(-1, cosPsi)));
       }
+      const o = document.getElementById('dp_swingInitOut');
+      if (o) o.value = swingValid ? `${(swingInit * 180 / Math.PI).toFixed(2)}°` : '不可行';
       offset = 0;
     }
     return {
@@ -5521,17 +5535,7 @@ Object.assign(App, {
     if (g) g.classList.toggle('hidden', f !== 'swing');
     const off = document.getElementById('dp_offset');
     if (off) off.disabled = f !== 'roller';
-    // 摆动式：基圆半径由支点/摆杆/初始角反算，切换时显示只读派生值
-    const be = document.getElementById('dp_baseR');
-    if (be) {
-      if (f === 'swing') {
-        if (!be.disabled) { be.dataset.prev = be.value; be.disabled = true; }
-      } else if (be.disabled) {
-        be.disabled = false;
-        if (be.dataset.prev != null) be.value = be.dataset.prev;
-      }
-    }
-    if (f === 'swing') this.diskParamsFromUI();
+    if (f === 'swing') this.diskParamsFromUI(); // 立即刷新初始摆角（输出）
     this.diskSchedule();
   },
 
@@ -6017,6 +6021,19 @@ Object.assign(App, {
     this.drawDiskCurves();
   },
 
+  // 曲线显示/隐藏（与圆柱凸轮一致的复选按钮）
+  diskVisibleRows() {
+    const box = document.getElementById('diskRowToggles');
+    const vis = {};
+    if (!box) return vis;
+    box.querySelectorAll('input[data-drow]').forEach(b => { vis[b.dataset.drow] = b.checked; });
+    return vis;
+  },
+
+  diskCurveToggle() {
+    this.drawDiskCurves();
+  },
+
   _diskNear(phase) {
     const d = this.state.diskData;
     if (!d || !d.pts.length) return null;
@@ -6065,8 +6082,8 @@ Object.assign(App, {
     ctx.save();
     ctx.setLineDash([5, 4]); ctx.strokeStyle = '#8b95a5'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(cx, cy, p.baseR * scale, 0, Math.PI * 2); ctx.stroke();
-    // 理论轮廓
-    ctx.setLineDash([4, 3]); ctx.strokeStyle = '#0b7285'; ctx.lineWidth = 1.2;
+    // 理论轮廓（橙色虚线，与工作轮廓区分）
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.6;
     ctx.beginPath();
     d.pitch.forEach((q, i) => { const s = map(q); i ? ctx.lineTo(s.x, s.y) : ctx.moveTo(s.x, s.y); });
     ctx.closePath(); ctx.stroke();
@@ -6076,6 +6093,18 @@ Object.assign(App, {
     d.prof.forEach((q, i) => { const s = map(q); i ? ctx.lineTo(s.x, s.y) : ctx.moveTo(s.x, s.y); });
     ctx.closePath();
     ctx.fillStyle = 'rgba(20,86,143,0.07)'; ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // 轮廓图例
+    ctx.save();
+    ctx.font = '10px ui-monospace,monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.setLineDash([4, 3]); ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(12, 14); ctx.lineTo(38, 14); ctx.stroke();
+    ctx.setLineDash([]); ctx.fillStyle = '#5b6676';
+    ctx.fillText(this.dt('diskLegPitch'), 42, 14);
+    ctx.strokeStyle = '#14568f'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(12, 30); ctx.lineTo(38, 30); ctx.stroke();
+    ctx.fillText(this.dt('diskLegProf'), 42, 30);
     ctx.restore();
 
     // 中心
@@ -6164,15 +6193,18 @@ Object.assign(App, {
       { k: 'j', lab: 'j (mm/°³)', color: '#1c7a45' },
       { k: 'alphaDeg', lab: 'α (°)', color: '#b33326' }
     ];
+    const vis = this.diskVisibleRows();
+    const shown = rows.filter(r => vis[r.k] !== false);
+    if (!shown.length) return;
     const ml = 70, mr = 18, mt = 16, mb = 26;
-    const rowH = (H - mt - mb) / rows.length;
+    const rowH = (H - mt - mb) / shown.length;
     const X = (phi) => ml + (Math.max(0, Math.min(360, phi)) / 360) * (W - ml - mr);
     const phase = ((this.state.diskPhase % 360) + 360) % 360;
     // 当前转角对应的数据点（随进度条移动）
     let near = d.pts[0];
     for (const q of d.pts) if (Math.abs(q.phi - phase) < Math.abs(near.phi - phase)) near = q;
 
-    rows.forEach((row, ri) => {
+    shown.forEach((row, ri) => {
       const top = mt + ri * rowH;
       const bot = top + rowH - 10;
       let mn = Infinity, mx = -Infinity;
