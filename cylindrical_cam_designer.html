@@ -309,7 +309,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v5.8</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v5.9</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -6182,6 +6182,28 @@ Object.assign(App, {
     this.drawDiskCurves();
   },
 
+  // 让转角进度条与曲线绘图区精确对齐（左右留出坐标轴边距，扣除滑块半径）
+  syncDiskPhaseRange() {
+    const cv = document.getElementById('cvDiskCurves');
+    const inp = document.getElementById('diskPhase');
+    if (!cv || !inp || !inp.parentElement) return;
+    const cvr = cv.getBoundingClientRect();
+    const row = inp.parentElement;
+    const pr = row.getBoundingClientRect();
+    if (!cvr.width || !pr.width) return;
+    const cs = getComputedStyle(row);
+    const padL = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0;
+    const contentL = pr.left + padL, contentR = pr.right - padR;
+    const W = cv.width || cvr.width;
+    const k = cvr.width / W;
+    const ml = 70 * k, mr = 18 * k, thumb = 8;
+    const left = Math.max(0, (cvr.left - contentL) + ml - thumb);
+    const right = Math.max(0, (contentR - cvr.right) + mr - thumb);
+    inp.style.marginLeft = left + 'px';
+    inp.style.marginRight = right + 'px';
+    inp.style.width = Math.max(60, contentR - contentL - left - right) + 'px';
+  },
+
   _diskNear(phase) {
     const d = this.state.diskData;
     if (!d || !d.pts.length) return null;
@@ -6422,7 +6444,7 @@ Object.assign(App, {
       ctx.fillStyle = row.color; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillText(txt, tx + 5, ty);
       // 底部角度刻度
-      if (ri === rows.length - 1) {
+      if (ri === shown.length - 1) {
         ctx.font = '10px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
         ctx.fillStyle = '#8b95a5';
         for (let a = 0; a <= 360; a += 90) {
@@ -6431,6 +6453,7 @@ Object.assign(App, {
         }
       }
     });
+    this.syncDiskPhaseRange();
   },
 
   /* ---------- 轮廓 CSV ---------- */
