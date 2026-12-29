@@ -309,7 +309,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v5.7</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v5.8</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -726,14 +726,14 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
           <div class="disk-curve-head" data-disk-i18n="diskVizCurves">运动曲线</div>
           <div class="row-toggles" id="diskRowToggles">
             <span class="rt-label" data-disk-i18n="cvShow">显示</span>
-            <label class="rt-chip"><input type="checkbox" data-drow="s" checked><span data-i18n="legS">位置</span></label>
-            <label class="rt-chip"><input type="checkbox" data-drow="yc" checked><span data-i18n="legH">高度</span></label>
-            <label class="rt-chip"><input type="checkbox" data-drow="v" checked><span data-i18n="legV">速度</span></label>
-            <label class="rt-chip"><input type="checkbox" data-drow="a" checked><span data-i18n="legA">加速度</span></label>
-            <label class="rt-chip"><input type="checkbox" data-drow="j" checked><span data-i18n="legJ">跃度</span></label>
-            <label class="rt-chip"><input type="checkbox" data-drow="alphaDeg" checked><span data-i18n="legAlpha">压力角</span></label>
-            <label class="rt-chip"><input type="checkbox" data-drow="forceN" checked><span data-i18n="legN">法向正压力</span></label>
-            <label class="rt-chip"><input type="checkbox" data-drow="torqueNm" checked><span data-i18n="legTorque">输入扭矩</span></label>
+            <label class="rt-chip"><input type="checkbox" data-drow="s" checked onchange="App.diskCurveToggle()"><span data-i18n="legS">位置</span></label>
+            <label class="rt-chip"><input type="checkbox" data-drow="yc" checked onchange="App.diskCurveToggle()"><span data-i18n="legH">高度</span></label>
+            <label class="rt-chip"><input type="checkbox" data-drow="v" checked onchange="App.diskCurveToggle()"><span data-i18n="legV">速度</span></label>
+            <label class="rt-chip"><input type="checkbox" data-drow="a" checked onchange="App.diskCurveToggle()"><span data-i18n="legA">加速度</span></label>
+            <label class="rt-chip"><input type="checkbox" data-drow="j" checked onchange="App.diskCurveToggle()"><span data-i18n="legJ">跃度</span></label>
+            <label class="rt-chip"><input type="checkbox" data-drow="alphaDeg" checked onchange="App.diskCurveToggle()"><span data-i18n="legAlpha">压力角</span></label>
+            <label class="rt-chip"><input type="checkbox" data-drow="forceN" checked onchange="App.diskCurveToggle()"><span data-i18n="legN">法向正压力</span></label>
+            <label class="rt-chip"><input type="checkbox" data-drow="torqueNm" checked onchange="App.diskCurveToggle()"><span data-i18n="legTorque">输入扭矩</span></label>
           </div>
           <div class="canvas-wrap" style="margin-top:6px"><canvas id="cvDiskCurves" width="900" height="640"></canvas></div>
           <p class="panel-hint" data-disk-i18n="diskPhaseHint">拖动滑块查看不同转角下的随动器位置；曲线同步显示当前转角对应数值。</p>
