@@ -307,7 +307,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v5.3</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v5.4</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -610,6 +610,14 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
         <div id="dpGroupSwing" class="hidden">
           <div class="form-row"><h3 data-disk-i18n="diskSwing">摆动式参数</h3></div>
           <div class="form-row">
+            <label><span data-disk-i18n="diskPivotX">支点 X</span><span class="unit">mm</span></label>
+            <input type="number" id="dp_pivotX" value="0" step="1">
+          </div>
+          <div class="form-row">
+            <label><span data-disk-i18n="diskPivotY">支点 Y</span><span class="unit">mm</span></label>
+            <input type="number" id="dp_pivotY" value="99.28" step="1">
+          </div>
+          <div class="form-row">
             <label><span data-disk-i18n="diskSwingLen">摆杆长度</span><span class="unit">mm</span></label>
             <input type="number" id="dp_swingLen" value="80" step="1" min="1">
           </div>
@@ -617,11 +625,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
             <label><span data-disk-i18n="diskSwingInit">初始摆角</span><span class="unit">°</span></label>
             <input type="number" id="dp_swingInit" value="30" step="1" min="-80" max="80">
           </div>
-          <div class="form-row">
-            <label><span data-disk-i18n="diskFulcrum">支点距（派生）</span><span class="unit">mm</span></label>
-            <input type="number" id="dp_fulcrumDist" value="0" step="0.1" disabled>
-          </div>
-          <div class="type-note" data-disk-i18n="diskSwingNote">摆动式：支点距由基圆半径、摆杆长度与初始摆角自动确定；升程按滚子中心弧长计。</div>
+          <div class="type-note" data-disk-i18n="diskSwingNote">支点坐标以凸轮旋转中心为原点；摆动轴线与凸轮轴平行，升程按滚子中心弧长计。</div>
         </div>
         <div class="form-row">
           <label data-disk-i18n="diskHand">旋向</label>
@@ -634,9 +638,27 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
           <label><span data-disk-i18n="diskRes">分度分辨率</span><span class="unit" data-i18n="unitPtsRev">点/转</span></label>
           <input type="number" id="dp_res" value="720" step="36" min="72">
         </div>
+      </div>
+    </details>
+
+    <details class="grp" open>
+      <summary><span class="no">②</span><span data-disk-i18n="secDiskForce">工况与受力</span><span class="car">▸</span></summary>
+      <div class="rows">
         <div class="form-row">
           <label><span data-disk-i18n="diskSpeed">凸轮转速</span><span class="unit">rpm</span></label>
           <input type="number" id="dp_speed" value="60" step="10" min="1">
+        </div>
+        <div class="form-row">
+          <label><span data-disk-i18n="loadMass">负载质量</span><span class="unit">kg</span></label>
+          <input type="number" id="dp_loadMass" value="5" step="0.5" min="0">
+        </div>
+        <div class="form-row">
+          <label><span data-disk-i18n="springForce">最大弹簧复位力</span><span class="unit">N</span></label>
+          <input type="number" id="dp_springForce" value="50" step="5" min="0">
+        </div>
+        <div class="form-row">
+          <label><span data-disk-i18n="camEfficiency">凸轮传动效率</span><span class="unit">%</span></label>
+          <input type="number" id="dp_efficiency" value="95" step="1" min="10" max="100">
         </div>
         <div class="form-row">
           <label><span data-disk-i18n="diskPressLimit">许用压力角</span><span class="unit">°</span></label>
@@ -646,7 +668,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
     </details>
 
     <details class="grp" open>
-      <summary><span class="no">②</span><span data-disk-i18n="secDiskSegs">运动分段</span><span class="car">▸</span></summary>
+      <summary><span class="no">③</span><span data-disk-i18n="secDiskSegs">运动分段</span><span class="car">▸</span></summary>
       <div class="rows">
         <div class="form-row" style="grid-template-columns:1fr auto;border-bottom:none">
           <span class="panel-hint" style="padding:0" data-disk-i18n="diskSegHint">每段末升程为绝对值，最后一段应回到起始升程。</span>
@@ -1266,8 +1288,10 @@ const DISK_I18N = {
     kindCyl: '圆柱凸轮', kindDisk: '盘形凸轮',
     secDiskBasic: '盘形凸轮参数', diskBaseR: '基圆半径', diskRollerR: '滚子半径', diskOffset: '偏距',
     diskFollower: '从动件型式', diskFollowerRoller: '直动滚子', diskFollowerSwing: '摆动滚子', diskFollowerFlat: '直动平底',
-    diskSwing: '摆动式参数', diskSwingLen: '摆杆长度', diskSwingInit: '初始摆角', diskFulcrum: '支点距（派生）',
-    diskSwingNote: '摆动式：支点距由基圆半径、摆杆长度与初始摆角自动确定；升程按滚子中心弧长计。',
+    diskSwing: '摆动式参数', diskSwingLen: '摆杆长度', diskSwingInit: '初始摆角',
+    diskPivotX: '支点 X', diskPivotY: '支点 Y',
+    diskSwingNote: '支点坐标以凸轮旋转中心为原点；摆动轴线与凸轮轴平行，升程按滚子中心弧长计。',
+    secDiskForce: '工况与受力', loadMass: '负载质量', springForce: '最大弹簧复位力', camEfficiency: '凸轮传动效率',
     diskErrSwing: '摆动几何不可行：基圆半径过小，或摆杆过长、初始摆角过大',
     diskHand: '旋向', handCW: '顺时针', handCCW: '逆时针',
     diskRes: '分度分辨率', diskSpeed: '凸轮转速', diskPressLimit: '许用压力角',
@@ -1278,6 +1302,7 @@ const DISK_I18N = {
     diskVizProfile: '盘形轮廓', diskVizCurves: '运动曲线', diskExportCsv: '导出轮廓 CSV',
     diskPhase: '凸轮转角', diskPhaseHint: '拖动滑块查看不同转角下的随动器位置；曲线同步显示当前转角对应数值。',
     diskCardAlpha: '最大压力角', diskCardCurv: '最小曲率半径', diskCardLift: '总升程', diskCardBaseR: '基圆半径',
+    diskCardForce: '最大法向力', diskCardTorque: '最大扭矩',
     diskLegBase: '基圆', diskLegPitch: '理论轮廓', diskLegProf: '工作轮廓', diskLegRoller: '随动器',
     diskOk: '校验通过', diskStatusOk: '通过', diskStatusWarn: '警告', diskStatusBad: '错误',
     diskErrBaseR: '基圆半径必须大于 0', diskErrRollerR: '滚子半径必须大于 0',
@@ -1295,8 +1320,10 @@ const DISK_I18N = {
     kindCyl: 'Cylindrical cam', kindDisk: 'Disk cam',
     secDiskBasic: 'Disk cam parameters', diskBaseR: 'Base radius', diskRollerR: 'Roller radius', diskOffset: 'Offset',
     diskFollower: 'Follower type', diskFollowerRoller: 'Translating roller', diskFollowerSwing: 'Oscillating roller', diskFollowerFlat: 'Translating flat',
-    diskSwing: 'Oscillating parameters', diskSwingLen: 'Arm length', diskSwingInit: 'Initial arm angle', diskFulcrum: 'Pivot distance (derived)',
-    diskSwingNote: 'Oscillating type: pivot distance is derived from base radius, arm length and initial angle; lift is measured along the roller-center arc.',
+    diskSwing: 'Oscillating parameters', diskSwingLen: 'Arm length', diskSwingInit: 'Initial arm angle',
+    diskPivotX: 'Pivot X', diskPivotY: 'Pivot Y',
+    diskSwingNote: 'Pivot coordinates use the cam rotation center as origin; the pivot axis is parallel to the cam axis; lift is measured along the roller-center arc.',
+    secDiskForce: 'Load & forces', loadMass: 'Load mass', springForce: 'Max spring force', camEfficiency: 'Cam efficiency',
     diskErrSwing: 'Oscillating geometry infeasible: base radius too small, or arm too long / initial angle too large',
     diskHand: 'Rotation', handCW: 'Clockwise', handCCW: 'Counter-clockwise',
     diskRes: 'Angular resolution', diskSpeed: 'Cam speed', diskPressLimit: 'Pressure angle limit',
@@ -1307,6 +1334,7 @@ const DISK_I18N = {
     diskVizProfile: 'Cam profile', diskVizCurves: 'Motion curves', diskExportCsv: 'Export profile CSV',
     diskPhase: 'Cam angle', diskPhaseHint: 'Drag the slider to view the follower position; the curves show values at the current angle.',
     diskCardAlpha: 'Max pressure angle', diskCardCurv: 'Min curvature radius', diskCardLift: 'Total lift', diskCardBaseR: 'Base radius',
+    diskCardForce: 'Max normal force', diskCardTorque: 'Max torque',
     diskLegBase: 'Base circle', diskLegPitch: 'Pitch curve', diskLegProf: 'Cam profile', diskLegRoller: 'Follower',
     diskOk: 'All checks passed', diskStatusOk: 'OK', diskStatusWarn: 'Warning', diskStatusBad: 'Error',
     diskErrBaseR: 'Base radius must be greater than 0', diskErrRollerR: 'Roller radius must be greater than 0',
@@ -1324,8 +1352,10 @@ const DISK_I18N = {
     kindCyl: '円柱カム', kindDisk: '板カム',
     secDiskBasic: '板カムパラメータ', diskBaseR: '基礎円半径', diskRollerR: 'ローラ半径', diskOffset: '偏心量',
     diskFollower: '従節形式', diskFollowerRoller: '直動ローラ', diskFollowerSwing: '揺動ローラ', diskFollowerFlat: '直動平底',
-    diskSwing: '揺動パラメータ', diskSwingLen: 'アーム長さ', diskSwingInit: '初期揺動角', diskFulcrum: '支点距離（算出）',
-    diskSwingNote: '揺動式：支点距離は基礎円半径・アーム長さ・初期揺動角から自動算出されます。リフトはローラ中心の円弧長です。',
+    diskSwing: '揺動パラメータ', diskSwingLen: 'アーム長さ', diskSwingInit: '初期揺動角',
+    diskPivotX: '支点 X', diskPivotY: '支点 Y',
+    diskSwingNote: '支点座標はカム回転中心を原点とします。揺動軸はカム軸と平行で、リフトはローラ中心の円弧長です。',
+    secDiskForce: '工况と荷重', loadMass: '負荷質量', springForce: '最大スプリング力', camEfficiency: 'カム伝達効率',
     diskErrSwing: '揺動幾何が成立しません：基礎円半径が小さい、またはアームが長すぎる／初期角が大きすぎます',
     diskHand: '回転方向', handCW: '時計回り', handCCW: '反時計回り',
     diskRes: '分割分解能', diskSpeed: 'カム回転数', diskPressLimit: '許容圧力角',
@@ -1336,6 +1366,7 @@ const DISK_I18N = {
     diskVizProfile: 'カム輪郭', diskVizCurves: '運動曲線', diskExportCsv: '輪郭 CSV 出力',
     diskPhase: 'カム回転角', diskPhaseHint: 'スライダで従節位置を確認でき、曲線は現在の回転角の値を表示します。',
     diskCardAlpha: '最大圧力角', diskCardCurv: '最小曲率半径', diskCardLift: '総リフト', diskCardBaseR: '基礎円半径',
+    diskCardForce: '最大法線力', diskCardTorque: '最大トルク',
     diskLegBase: '基礎円', diskLegPitch: '理論輪郭', diskLegProf: 'カム輪郭', diskLegRoller: '従節',
     diskOk: '検証 OK', diskStatusOk: 'OK', diskStatusWarn: '警告', diskStatusBad: 'エラー',
     diskErrBaseR: '基礎円半径は 0 より大きくしてください', diskErrRollerR: 'ローラ半径は 0 より大きくしてください',
@@ -5388,10 +5419,10 @@ Object.assign(App, {
     if (!st.diskViz) st.diskViz = 'profile';
     if (!st.diskSegments) {
       st.diskSegments = [
-        { angle: 90, lift: 0, law: 'dwell' },
-        { angle: 120, lift: 20, law: 'sin' },
-        { angle: 60, lift: 20, law: 'dwell' },
-        { angle: 90, lift: 0, law: 'sin' }
+        { name: this.t('segDefaultDwell1'), angle: 90, lift: 0, law: 'dwell', speed: null, mass: null },
+        { name: this.t('segDefaultRise'), angle: 120, lift: 20, law: 'sin', speed: null, mass: null },
+        { name: this.t('segDefaultDwell2'), angle: 60, lift: 20, law: 'dwell', speed: null, mass: null },
+        { name: this.t('segDefaultFall'), angle: 90, lift: 0, law: 'sin', speed: null, mass: null }
       ];
     }
     this.diskRenderSegs();
@@ -5451,25 +5482,35 @@ Object.assign(App, {
     let offset = num('dp_offset', 0);
     const swingLen = num('dp_swingLen', 80);
     const swingInit = num('dp_swingInit', 30) * Math.PI / 180;
-    let fulcrum = 0;
+    const pivotX = num('dp_pivotX', 0);
+    const pivotY = num('dp_pivotY', 99.28);
+    let swingValid = true;
     if (follower === 'swing') {
-      // 由基圆半径、摆杆长度、初始摆角反算支点距：R0² = a² + l² − 2al·cos(ψ0)
-      const R0 = baseR + rollerR;
-      const disc = R0 * R0 - swingLen * swingLen * Math.sin(swingInit) * Math.sin(swingInit);
-      fulcrum = swingLen * Math.cos(swingInit) + Math.sqrt(Math.max(disc, 0));
+      // 支点 A=(px,py)，初始摆角相对 A→O 方向；基圆半径由几何反算
+      const ra = Math.hypot(pivotX, pivotY);
+      swingValid = ra > 1e-6 && swingLen > 1e-6;
+      if (swingValid) {
+        const ux = -pivotX / ra, uy = -pivotY / ra;
+        const c = Math.cos(swingInit), sn = Math.sin(swingInit);
+        const dx = ux * c - uy * sn, dy = ux * sn + uy * c;
+        const R0 = Math.hypot(pivotX + swingLen * dx, pivotY + swingLen * dy);
+        baseR = R0 - rollerR;
+        swingValid = baseR > 0;
+        const be = document.getElementById('dp_baseR');
+        if (be) be.value = +baseR.toFixed(2);
+      }
       offset = 0;
-      const fe = document.getElementById('dp_fulcrumDist');
-      if (fe && isFinite(fulcrum)) fe.value = +fulcrum.toFixed(2);
     }
     return {
       baseR, rollerR, offset,
       follower,
-      swingLen, swingInit, fulcrum,
-      swingValid: follower !== 'swing' || (baseR + rollerR) * (baseR + rollerR)
-        - swingLen * swingLen * Math.sin(swingInit) * Math.sin(swingInit) >= 0,
+      swingLen, swingInit, pivotX, pivotY, swingValid,
       hand: sel('dp_hand', 'cw'),
       res: Math.max(72, Math.round(num('dp_res', 720))),
       camSpeed: num('dp_speed', 60),
+      loadMass: num('dp_loadMass', 5),
+      springForce: num('dp_springForce', 50),
+      efficiency: Math.min(1, Math.max(0.01, num('dp_efficiency', 95) / 100)),
       pressLimit: num('dp_pressLimit', 30)
     };
   },
@@ -5480,32 +5521,136 @@ Object.assign(App, {
     if (g) g.classList.toggle('hidden', f !== 'swing');
     const off = document.getElementById('dp_offset');
     if (off) off.disabled = f !== 'roller';
-    if (f === 'swing') this.diskParamsFromUI(); // 立即刷新派生支点距
+    // 摆动式：基圆半径由支点/摆杆/初始角反算，切换时显示只读派生值
+    const be = document.getElementById('dp_baseR');
+    if (be) {
+      if (f === 'swing') {
+        if (!be.disabled) { be.dataset.prev = be.value; be.disabled = true; }
+      } else if (be.disabled) {
+        be.disabled = false;
+        if (be.dataset.prev != null) be.value = be.dataset.prev;
+      }
+    }
+    if (f === 'swing') this.diskParamsFromUI();
     this.diskSchedule();
   },
 
-  /* ---------- 分段编辑 ---------- */
+  /* ---------- 分段编辑（布局与圆柱凸轮一致） ---------- */
+  diskArcDiam(seg) {
+    const rr = parseFloat((document.getElementById('dp_rollerR') || {}).value) || 10;
+    const def = Math.max(4 * rr, 1);
+    const ok = (v) => v !== undefined && v !== null && isFinite(v) && v >= 0;
+    if (seg.transSync === false) {
+      return {
+        in: Math.max(0, ok(seg.transitionLengthIn) ? seg.transitionLengthIn : def),
+        out: Math.max(0, ok(seg.transitionLengthOut) ? seg.transitionLengthOut : def),
+        def
+      };
+    }
+    const v = Math.max(0, ok(seg.transitionLength) ? seg.transitionLength : def);
+    return { in: v, out: v, def };
+  },
+
+  diskTrPair(seg) {
+    const Rb = parseFloat((document.getElementById('dp_baseR') || {}).value) || 40;
+    const arc = Rb * Math.abs(seg.angle) * Math.PI / 180;
+    const allowZero = seg.law === 'trap_cubic';
+    const has = (v) => v !== undefined && v !== null && isFinite(v) && (v > 0 || allowZero);
+    const toTr = (lenV, ratioV) => {
+      if (seg.transitionMode === 'length') {
+        if (arc > 0 && has(lenV)) return lenV / arc;
+        if (has(ratioV)) return ratioV;
+      } else {
+        if (has(ratioV)) return ratioV;
+        if (arc > 0 && has(lenV)) return lenV / arc;
+      }
+      return 0.125;
+    };
+    const split = seg.law === 'trap_cubic' && seg.transSync === false;
+    let trIn = split ? toTr(seg.transitionLengthIn, seg.transitionRatioIn)
+      : toTr(seg.transitionLength, seg.transitionRatio);
+    let trOut = split ? toTr(seg.transitionLengthOut, seg.transitionRatioOut)
+      : toTr(seg.transitionLength, seg.transitionRatio);
+    const isTrap = seg.law === 'trap_cubic';
+    const cap = (x) => Math.min(Math.max(x, isTrap ? 0 : 0.001), isTrap ? 1 : 0.49);
+    trIn = cap(trIn); trOut = cap(trOut);
+    if (isTrap && trIn + trOut > 1.0) {
+      const k = 1.0 / (trIn + trOut);
+      trIn *= k; trOut *= k;
+    }
+    return { in: trIn, out: trOut, arc };
+  },
+
   diskRenderSegs() {
     const box = document.getElementById('diskSegList');
     if (!box) return;
+    const segs = this.state.diskSegments;
     const opts = (cur) => this.DISK_LAWS.map(k =>
       `<option value="${k}"${k === cur ? ' selected' : ''}>${this.t(LAW_LABEL_KEY[k] || k)}</option>`).join('');
-    box.innerHTML = this.state.diskSegments.map((s, i) => `
-      <div class="seg-card">
+    const baseR = parseFloat((document.getElementById('dp_baseR') || {}).value) || 40;
+    const defSpeed = parseFloat((document.getElementById('dp_speed') || {}).value) || 60;
+    const defMass = parseFloat((document.getElementById('dp_loadMass') || {}).value) || 5;
+    let cum = 0;
+    box.innerHTML = segs.map((seg, i) => {
+      const angle = +seg.angle || 0;
+      const arc = baseR * Math.abs(angle) * Math.PI / 180;
+      const speedFollow = seg.speed == null, massFollow = seg.mass == null;
+      const speedDisp = speedFollow ? defSpeed : seg.speed;
+      const massDisp = massFollow ? defMass : seg.mass;
+      let transRow = '';
+      if (seg.law === 'trap_cubic') {
+        const dia = this.diskArcDiam(seg);
+        const infeasible = arc > 0 && (dia.in + dia.out) / 2 >= arc - 1e-9;
+        const warn = infeasible ? `<span class="trans-warn">⚠ ${this.t('transArcTooLarge', { r: ((dia.in + dia.out) / 2).toFixed(2), arc: arc.toFixed(2) })}</span>` : '';
+        transRow = `<div class="seg-trans ${infeasible ? 'trans-bad' : ''}">
+          <span class="trans-lbl">${this.t('transArcDia')}</span>
+          <input type="number" min="0" step="1" value="${dia.in.toFixed(2)}" onchange="App.diskSetTransValue(${i},this.value)">
+          <span class="trans-unit">mm</span>
+          ${warn}</div>`;
+      } else if (seg.law === 'mod_trap') {
+        const pair = this.diskTrPair(seg);
+        const mode = seg.transitionMode === 'length' ? 'length' : 'ratio';
+        const unit = mode === 'ratio' ? '%' : 'mm';
+        const val = mode === 'length' ? (pair.in * pair.arc).toFixed(2) : (pair.in * 100).toFixed(2);
+        transRow = `<div class="seg-trans">
+          <span class="trans-lbl">${this.t('segTransLbl')}</span>
+          <select onchange="App.diskSetTransMode(${i},this.value)">
+            <option value="ratio" ${mode === 'ratio' ? 'selected' : ''}>${this.t('transByRatio')}</option>
+            <option value="length" ${mode === 'length' ? 'selected' : ''}>${this.t('transByLength')}</option>
+          </select>
+          <input type="number" min="0" step="0.5" value="${val}" onchange="App.diskSetTransValue(${i},this.value)">
+          <span class="trans-unit">${unit}</span>
+          <span class="trans-eq">≈ ${(pair.in * 100).toFixed(1)} %</span>
+        </div>`;
+      }
+      cum += angle;
+      return `<div class="seg-card" data-idx="${i}">
         <div class="seg-head">
           <span class="seg-idx">${i + 1}</span>
-          <select onchange="App.diskSetSeg(${i},'law',this.value)">${opts(s.law)}</select>
-          <button class="seg-del" onclick="App.diskRemoveSeg(${i})">×</button>
+          <input type="text" class="seg-name" value="${seg.name || ''}" onchange="App.state.diskSegments[${i}].name=this.value">
+          <button class="seg-del" onclick="App.diskRemoveSeg(${i})" title="✕">✕</button>
         </div>
-        <div class="form-row">
-          <label><span>${this.dt('diskAngle')}</span><span class="unit">°</span></label>
-          <input type="number" min="0" step="1" value="${s.angle}" oninput="App.diskSetSeg(${i},'angle',this.value)">
+        <div class="seg-fields">
+          <label class="seg-field"><span>${this.t('segAngleLbl')}</span>
+            <input type="number" value="${seg.angle}" step="1" onchange="App.diskSetSeg(${i},'angle',this.value)"></label>
+          <label class="seg-field"><span>${this.t('segLiftLbl')}</span>
+            <input type="number" value="${seg.lift}" step="0.5" onchange="App.diskSetSeg(${i},'lift',this.value)"></label>
+          <label class="seg-field"><span>${this.t('segLawLbl')}</span>
+            <select onchange="App.diskOnSegLawChange(${i},this.value)">${opts(seg.law)}</select></label>
+          <label class="seg-field"><span class="seg-lbl">${this.t('segSpeedLbl')}
+            <span class="follow"><input type="checkbox" ${speedFollow ? 'checked' : ''} onchange="App.diskToggleSegFollow(${i},'speed',this.checked)">${this.t('followDefault')}</span></span>
+            <input type="number" value="${speedDisp}" step="10" min="1" ${speedFollow ? 'disabled' : ''}
+              onchange="App.state.diskSegments[${i}].speed=+this.value;App.diskSchedule()"></label>
+          <label class="seg-field"><span class="seg-lbl">${this.t('segMassLbl')}
+            <span class="follow"><input type="checkbox" ${massFollow ? 'checked' : ''} onchange="App.diskToggleSegFollow(${i},'mass',this.checked)">${this.t('followDefault')}</span></span>
+            <input type="number" value="${massDisp}" step="0.5" min="0" ${massFollow ? 'disabled' : ''}
+              onchange="App.state.diskSegments[${i}].mass=+this.value;App.diskSchedule()"></label>
+          <label class="seg-field"><span>${this.t('segCumLbl')}</span>
+            <div class="seg-static">${Math.round(cum * 1000) / 1000}°</div></label>
+          ${transRow}
         </div>
-        <div class="form-row">
-          <label><span>${this.dt('diskSegLift')}</span><span class="unit">mm</span></label>
-          <input type="number" step="1" value="${s.lift}" oninput="App.diskSetSeg(${i},'lift',this.value)">
-        </div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
     this.diskUpdateSum();
   },
 
@@ -5521,9 +5666,55 @@ Object.assign(App, {
   diskSetSeg(i, field, v) {
     const s = this.state.diskSegments[i];
     if (!s) return;
-    if (field === 'law') s.law = v;
-    else s[field] = parseFloat(v);
+    s[field] = parseFloat(v);
+    if (field === 'angle') this.diskRenderSegs();
     this.diskUpdateSum();
+    this.diskSchedule();
+  },
+
+  diskOnSegLawChange(i, law) {
+    const seg = this.state.diskSegments[i];
+    if (!seg) return;
+    seg.law = law;
+    if (law === 'trap_cubic') {
+      if (seg.transSync === undefined) seg.transSync = true;
+      if (seg.transitionLength === undefined) seg.transitionLength = +this.diskArcDiam(seg).def.toFixed(2);
+    } else if (law === 'mod_trap') {
+      if (seg.transitionRatio === undefined) seg.transitionRatio = 0.125;
+      if (seg.transitionMode === undefined) seg.transitionMode = 'ratio';
+    }
+    this.diskRenderSegs();
+    this.diskSchedule();
+  },
+
+  diskToggleSegFollow(i, field, checked) {
+    const seg = this.state.diskSegments[i];
+    if (!seg) return;
+    if (checked) seg[field] = null;
+    else {
+      const el = document.getElementById(field === 'speed' ? 'dp_speed' : 'dp_loadMass');
+      seg[field] = el ? parseFloat(el.value) : (field === 'speed' ? 60 : 5);
+    }
+    this.diskRenderSegs();
+    this.diskSchedule();
+  },
+
+  diskSetTransMode(i, mode) {
+    const seg = this.state.diskSegments[i];
+    if (!seg) return;
+    seg.transitionMode = mode;
+    this.diskRenderSegs();
+    this.diskSchedule();
+  },
+
+  diskSetTransValue(i, v, which) {
+    const seg = this.state.diskSegments[i];
+    if (!seg) return;
+    const num = parseFloat(v);
+    if (which === 'in') seg.transitionLengthIn = num;
+    else if (which === 'out') seg.transitionLengthOut = num;
+    else seg.transitionLength = num;
+    this.diskRenderSegs();
     this.diskSchedule();
   },
 
@@ -5536,7 +5727,10 @@ Object.assign(App, {
   diskAddSeg() {
     const segs = this.state.diskSegments;
     const lastLift = segs.length ? Number(segs[segs.length - 1].lift) || 0 : 0;
-    segs.push({ angle: 60, lift: lastLift, law: 'sin' });
+    segs.push({
+      name: this.t('segNo') + ' ' + (segs.length + 1),
+      angle: 60, lift: lastLift, law: 'sin', speed: null, mass: null
+    });
     this.diskRenderSegs();
     this.diskSchedule();
   },
@@ -5550,6 +5744,9 @@ Object.assign(App, {
     const s0 = Math.sqrt(Math.max(Rp * Rp - p.offset * p.offset, 0));
     const psi0 = swing ? p.swingInit : 0;
     const armLen = Math.max(p.swingLen || 1, 1e-6);
+    const ax = p.pivotX, ay = p.pivotY;
+    const ra = Math.hypot(ax, ay) || 1;
+    const ux = -ax / ra, uy = -ay / ra;
     const pts = [];
     let cum = 0, phi = 0;
     for (let si = 0; si < segs.length; si++) {
@@ -5560,19 +5757,34 @@ Object.assign(App, {
       const dphi = ang / nSteps;
       const hSeg = (Number(seg.lift) || 0) - cum;
       const sign = hSeg >= 0 ? 1 : -1;
+      const law = seg.law || 'dwell';
+      let extra = { transitionRatio: 0.125 };
+      if (law === 'trap_cubic') {
+        const dia = this.diskArcDiam(seg);
+        extra = { arcDiaIn: dia.in, arcDiaOut: dia.out, Rb: p.baseR };
+      } else if (law === 'mod_trap') {
+        extra = { transitionRatio: this.diskTrPair(seg).in };
+      }
       for (let k = 0; k <= nSteps; k++) {
         if (k === 0 && si > 0) continue; // 段首与上一段末重合
         const tau = k / nSteps;
-        const rel = MotionLaws.compute(seg.law || 'dwell', tau, Math.abs(hSeg), ang,
-          { transitionRatio: 0.125 });
+        const rel = MotionLaws.compute(law, tau, Math.abs(hSeg), ang, extra);
         const s = cum + sign * rel.s;
         const v = rel.v * sign, a = rel.a * sign, j = rel.j * sign;
         const vRad = v * 180 / Math.PI;
         const psi = swing ? psi0 + s / armLen : 0;
+        let yc;
+        if (swing) {
+          const cs = Math.cos(psi), sn = Math.sin(psi);
+          const dx = ux * cs - uy * sn, dy = ux * sn + uy * cs;
+          yc = ay + armLen * dy;
+        } else {
+          yc = roller ? s0 + s : p.baseR + s;
+        }
         const alphaDeg = swing ? 0 : roller
           ? Math.atan2(Math.abs(vRad + p.offset), Math.max(s0 + s, 1e-6)) * 180 / Math.PI
           : Math.atan2(Math.abs(vRad), Math.max(p.baseR + s, 1e-6)) * 180 / Math.PI;
-        pts.push({ phi: phi + dphi * k, s, v, a, j, vRad, psi, alphaDeg, segIdx: si });
+        pts.push({ phi: phi + dphi * k, s, v, a, j, vRad, psi, yc, alphaDeg, segIdx: si });
       }
       phi += ang;
       cum = Number(seg.lift) || 0;
@@ -5589,13 +5801,19 @@ Object.assign(App, {
     const dir = p.hand === 'cw' ? 1 : -1;   // 世界→凸轮坐标的旋转方向
     const pitch = [], prof = [];
     if (swing) {
-      // 摆动滚子：摆杆绕支点 A 转动，升程为滚子中心弧长
+      // 摆动滚子：摆杆绕手工设定的支点 A 转动，升程为滚子中心弧长
       const l = Math.max(p.swingLen || 1, 1e-6);
-      const A = p.fulcrum;
+      const ax = p.pivotX, ay = p.pivotY;
+      const ra = Math.hypot(ax, ay) || 1;
+      const ux = -ax / ra, uy = -ay / ra;
+      const dirs = [];
       for (const q of pts) {
         const th = q.phi * Math.PI / 180;
         const c = Math.cos(dir * th), sn = Math.sin(dir * th);
-        const Cx = l * Math.sin(q.psi), Cy = A - l * Math.cos(q.psi);
+        const cs = Math.cos(q.psi), ss = Math.sin(q.psi);
+        const dx = ux * cs - uy * ss, dy = ux * ss + uy * cs;
+        dirs.push({ x: dx, y: dy });
+        const Cx = ax + l * dx, Cy = ay + l * dy;
         pitch.push({ x: c * Cx - sn * Cy, y: sn * Cx + c * Cy });
       }
       // 数值法向偏移 + 压力角（法线与摆杆切向的夹角）
@@ -5615,7 +5833,7 @@ Object.assign(App, {
         const c = Math.cos(-dir * q.phi * Math.PI / 180), sn = Math.sin(-dir * q.phi * Math.PI / 180);
         const nx = normals[i].x, ny = normals[i].y;
         const wx = c * nx - sn * ny, wy = sn * nx + c * ny;   // 世界坐标法线
-        const vx = Math.cos(q.psi), vy = Math.sin(q.psi);      // 滚子中心速度方向
+        const vx = -dirs[i].y, vy = dirs[i].x;                 // 滚子中心速度方向（摆杆切向）
         const dot = Math.min(1, Math.abs(wx * vx + wy * vy));
         q.alphaDeg = Math.acos(dot) * 180 / Math.PI;
       }
@@ -5713,9 +5931,27 @@ Object.assign(App, {
       alerts.push({ level: 'W', text: this.dt('diskWarnCurv', { v: minProfCurv.toFixed(2), rr: p.rollerR }), suggestion: this.dt('diskSugCurv') });
     }
 
+    // 受力：按各分段转速/负载质量（未指定时跟随工况）计算法向力与扭矩
+    const g = 9.81, eta = p.efficiency;
+    let maxForce = 0, maxTorque = 0;
+    pts.forEach(q => {
+      const seg = segs[q.segIdx] || {};
+      const sp = seg.speed == null ? p.camSpeed : seg.speed;
+      const mm = seg.mass == null ? p.loadMass : seg.mass;
+      const w = sp * 6;                  // deg/s
+      const aS = q.a * w * w;            // mm/s²
+      const F = mm * g + p.springForce + mm * aS / 1000;
+      const ca = Math.max(0.05, Math.cos(q.alphaDeg * Math.PI / 180));
+      q.forceN = Math.abs(F) / ca;
+      const rawT = F * q.vRad / 1000;    // N·m
+      q.torqueNm = rawT >= 0 ? rawT / eta : rawT * eta;
+      maxForce = Math.max(maxForce, q.forceN);
+      maxTorque = Math.max(maxTorque, Math.abs(q.torqueNm));
+    });
+
     this.state.diskData = {
       p, pts, pitch: pr.pitch, prof: pr.prof, s0: pr.s0, dir: pr.dir,
-      maxAlpha, minPitchCurv, minProfCurv, lift, maxS: liftMax
+      maxAlpha, minPitchCurv, minProfCurv, lift, maxS: liftMax, maxForce, maxTorque
     };
     this.state.diskAlerts = alerts;
     this.diskRenderCards(this.state.diskData);
@@ -5743,7 +5979,9 @@ Object.assign(App, {
       card(this.dt('diskCardAlpha'), d.maxAlpha.toFixed(2), '°', aCls),
       card(this.dt('diskCardCurv'), d.minProfCurv.toFixed(2), 'mm', cCls),
       card(this.dt('diskCardLift'), d.lift.toFixed(2), 'mm', ''),
-      card(this.dt('diskCardBaseR'), d.p.baseR.toFixed(1), 'mm', '')
+      card(this.dt('diskCardBaseR'), d.p.baseR.toFixed(1), 'mm', ''),
+      card(this.dt('diskCardForce'), d.maxForce.toFixed(1), 'N', ''),
+      card(this.dt('diskCardTorque'), d.maxTorque.toFixed(2), 'N·m', '')
     ].join('');
   },
 
@@ -5779,12 +6017,17 @@ Object.assign(App, {
     this.drawDiskCurves();
   },
 
-  _diskSAt(phase) {
+  _diskNear(phase) {
     const d = this.state.diskData;
-    if (!d || !d.pts.length) return 0;
+    if (!d || !d.pts.length) return null;
     let best = d.pts[0];
     for (const q of d.pts) if (Math.abs(q.phi - phase) < Math.abs(best.phi - phase)) best = q;
-    return best.s;
+    return best;
+  },
+
+  _diskSAt(phase) {
+    const q = this._diskNear(phase);
+    return q ? q.s : 0;
   },
 
   drawDiskProfile() {
@@ -5803,8 +6046,8 @@ Object.assign(App, {
     let maxR = p.baseR * 1.15;
     d.prof.forEach(q => { maxR = Math.max(maxR, Math.hypot(q.x, q.y)); });
     const swing = p.follower === 'swing';
-    if (swing) maxR = Math.max(maxR, p.fulcrum * 1.04);
-    const followerR = swing ? (p.fulcrum + 10)
+    if (swing) maxR = Math.max(maxR, Math.hypot(p.pivotX, p.pivotY) * 1.04);
+    const followerR = swing ? (Math.hypot(p.pivotX, p.pivotY) + 10)
       : d.s0 + (d.maxS != null ? d.maxS : d.lift) + (p.follower === 'roller' ? p.rollerR : 0);
     maxR = Math.max(maxR, followerR);
     const avail = Math.min(W / 2 - 34, cy - 26, H - cy - 34);
@@ -5842,15 +6085,22 @@ Object.assign(App, {
     ctx.moveTo(cx, cy - 6); ctx.lineTo(cx, cy + 6); ctx.stroke();
 
     // 随动器
-    const sNow = this._diskSAt(phase);
+    const near = this._diskNear(phase);
+    const sNow = near ? near.s : 0;
+    const hNow = near ? near.yc : 0;
     ctx.strokeStyle = '#868e96'; ctx.lineWidth = 3; ctx.lineCap = 'round';
     if (swing) {
-      // 摆动轴与凸轮轴平行：摆杆绕支点 A 摆动
+      // 摆动轴与凸轮轴平行：摆杆绕手工设定的支点 A 摆动
       const l = Math.max(p.swingLen || 1, 1e-6);
+      const ax = p.pivotX, ay = p.pivotY;
+      const ra = Math.hypot(ax, ay) || 1;
+      const ux = -ax / ra, uy = -ay / ra;
       const psi = p.swingInit + sNow / l;
-      const Cx = l * Math.sin(psi), Cy = p.fulcrum - l * Math.cos(psi);
+      const cs = Math.cos(psi), ss = Math.sin(psi);
+      const dx = ux * cs - uy * ss, dy = ux * ss + uy * cs;
+      const Cx = ax + l * dx, Cy = ay + l * dy;
       const rx = cx + Cx * scale, ry = cy - Cy * scale;
-      const px = cx, py = cy - p.fulcrum * scale;
+      const px = cx + ax * scale, py = cy - ay * scale;
       ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(rx, ry); ctx.stroke();
       ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2);
       ctx.fillStyle = '#495057'; ctx.fill();
@@ -5893,14 +6143,14 @@ Object.assign(App, {
     // 角度与升程
     ctx.font = '600 11px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
     ctx.fillStyle = '#b34a0e';
-    ctx.fillText(`φ = ${phase.toFixed(1)}°   s = ${sNow.toFixed(2)} mm`, cx, H - 6);
+    ctx.fillText(`φ = ${phase.toFixed(1)}°   s = ${sNow.toFixed(2)} mm   h = ${hNow.toFixed(2)} mm`, cx, H - 6);
   },
 
   drawDiskCurves() {
     const cv = document.getElementById('cvDiskCurves');
     if (!cv) return;
     const W = this.fitCanvas(cv, { min: 680, max: 1200 });
-    const H = 640;
+    const H = 700;
     if (cv.height !== H) cv.height = H;
     const ctx = cv.getContext('2d');
     ctx.clearRect(0, 0, W, H);
@@ -5908,6 +6158,7 @@ Object.assign(App, {
     if (!d) return;
     const rows = [
       { k: 's', lab: 's (mm)', color: '#14568f' },
+      { k: 'yc', lab: 'h (mm)', color: '#6d28d9' },
       { k: 'v', lab: 'v (mm/°)', color: '#0b7285' },
       { k: 'a', lab: 'a (mm/°²)', color: '#b45309' },
       { k: 'j', lab: 'j (mm/°³)', color: '#1c7a45' },
@@ -5927,8 +6178,15 @@ Object.assign(App, {
       let mn = Infinity, mx = -Infinity;
       d.pts.forEach(q => { mn = Math.min(mn, q[row.k]); mx = Math.max(mx, q[row.k]); });
       if (!isFinite(mn)) { mn = 0; mx = 1; }
-      if (row.k !== 's') { const m = Math.max(Math.abs(mn), Math.abs(mx), 1e-9); mn = -m; mx = m; }
-      else { mn = Math.min(0, mn); mx = Math.max(mx, 1e-6); }
+      if (row.k === 'v' || row.k === 'a' || row.k === 'j') {
+        const m = Math.max(Math.abs(mn), Math.abs(mx), 1e-9); mn = -m; mx = m;
+      } else if (row.k === 'alphaDeg') {
+        mn = 0; mx = Math.max(mx, 1e-6);
+      } else if (row.k === 's') {
+        mn = Math.min(0, mn); mx = Math.max(mx, 1e-6);
+      } else {
+        const pad = Math.max((mx - mn) * 0.08, 1e-6); mn -= pad; mx += pad;
+      }
       if (mx - mn < 1e-9) mx = mn + 1;
       const Y = (v) => bot - ((v - mn) / (mx - mn)) * (bot - top - 14);
 
