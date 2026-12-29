@@ -173,6 +173,22 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 .viz-tab:hover{background:var(--acc2);border-color:var(--acc3)}
 .viz-tab.active{background:var(--acc);border-color:var(--acc);color:#fff}
 .viz-pane{padding:8px}
+
+/* ---------- 盘形凸轮：设计对象切换与独立面板 ---------- */
+.kind-bar{display:flex;gap:4px;padding:2px 0 8px}
+.kind-btn{padding:4px 12px;background:#eef2f7;border:1px solid var(--line);border-radius:3px;
+  font-size:11.5px;color:var(--ink2)}
+.kind-btn:hover{background:var(--acc2);border-color:var(--acc3)}
+.kind-btn.active{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.disk-tabs{display:flex;gap:4px;flex-wrap:wrap;align-items:center;padding:6px 8px;
+  border-bottom:1px solid var(--line2);background:#fbfcfe}
+.disk-tab{padding:3px 10px;background:#eef2f7;border:1px solid var(--line);border-radius:3px;
+  font-size:11px;color:var(--ink2)}
+.disk-tab:hover{background:var(--acc2);border-color:var(--acc3)}
+.disk-tab.active{background:var(--acc);border-color:var(--acc);color:#fff}
+.disk-pane{padding:8px}
+.disk-phase-row{display:flex;align-items:center;gap:8px;padding:6px 2px 0}
+.disk-phase-row input[type=range]{flex:1;min-width:120px;accent-color:var(--acc)}
 .canvas-wrap{background:#fff;border:1px solid var(--line2);border-radius:var(--r);padding:4px;overflow:auto}
 .canvas-wrap>canvas{margin:0 auto}
 .panel-hint{font-size:10.5px;color:var(--ink3);line-height:1.6;padding:5px 2px 1px}
@@ -289,7 +305,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v5.1</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v5.2</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -321,6 +337,11 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <main>
   <!-- ========== 左侧：参数输入 ========== -->
   <aside class="left-col" id="params">
+
+    <div class="kind-bar">
+      <button class="kind-btn active" data-kind="cyl" onclick="App.setMachineKind('cyl')">圆柱凸轮</button>
+      <button class="kind-btn" data-kind="disk" onclick="App.setMachineKind('disk')">盘形凸轮</button>
+    </div>
 
     <details class="grp" open>
       <summary><span class="no">①</span><span data-i18n="secCamType">凸轮类型</span><span class="cnt" id="cntCamType"></span><span class="car">▸</span></summary>
@@ -552,6 +573,114 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
       </div>
     </section>
 
+  </section>
+
+  <!-- ========== 盘形凸轮：左侧参数 ========== -->
+  <aside class="left-col hidden" id="diskParams">
+    <div class="kind-bar">
+      <button class="kind-btn" data-kind="cyl" onclick="App.setMachineKind('cyl')">圆柱凸轮</button>
+      <button class="kind-btn active" data-kind="disk" onclick="App.setMachineKind('disk')">盘形凸轮</button>
+    </div>
+
+    <details class="grp" open>
+      <summary><span class="no">①</span><span data-disk-i18n="secDiskBasic">盘形凸轮参数</span><span class="car">▸</span></summary>
+      <div class="rows">
+        <div class="form-row">
+          <label><span data-disk-i18n="diskBaseR">基圆半径</span><span class="unit">mm</span></label>
+          <input type="number" id="dp_baseR" value="40" step="1" min="1">
+        </div>
+        <div class="form-row">
+          <label><span data-disk-i18n="diskRollerR">滚子半径</span><span class="unit">mm</span></label>
+          <input type="number" id="dp_rollerR" value="10" step="0.5" min="0.5">
+        </div>
+        <div class="form-row">
+          <label><span data-disk-i18n="diskOffset">偏距</span><span class="unit">mm</span></label>
+          <input type="number" id="dp_offset" value="0" step="1">
+        </div>
+        <div class="form-row">
+          <label data-disk-i18n="diskFollower">从动件型式</label>
+          <select id="dp_follower">
+            <option value="roller" data-disk-i18n="diskFollowerRoller">直动滚子</option>
+            <option value="flat" data-disk-i18n="diskFollowerFlat">直动平底</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label data-disk-i18n="diskHand">旋向</label>
+          <select id="dp_hand">
+            <option value="cw" data-disk-i18n="handCW">顺时针</option>
+            <option value="ccw" data-disk-i18n="handCCW">逆时针</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label><span data-disk-i18n="diskRes">分度分辨率</span><span class="unit" data-i18n="unitPtsRev">点/转</span></label>
+          <input type="number" id="dp_res" value="720" step="36" min="72">
+        </div>
+        <div class="form-row">
+          <label><span data-disk-i18n="diskSpeed">凸轮转速</span><span class="unit">rpm</span></label>
+          <input type="number" id="dp_speed" value="60" step="10" min="1">
+        </div>
+        <div class="form-row">
+          <label><span data-disk-i18n="diskPressLimit">许用压力角</span><span class="unit">°</span></label>
+          <input type="number" id="dp_pressLimit" value="30" step="1" min="5" max="90">
+        </div>
+      </div>
+    </details>
+
+    <details class="grp" open>
+      <summary><span class="no">②</span><span data-disk-i18n="secDiskSegs">运动分段</span><span class="car">▸</span></summary>
+      <div class="rows">
+        <div class="form-row" style="grid-template-columns:1fr auto;border-bottom:none">
+          <span class="panel-hint" style="padding:0" data-disk-i18n="diskSegHint">每段末升程为绝对值，最后一段应回到起始升程。</span>
+          <button class="layer-btn" onclick="App.diskAddSeg()">+ <span data-disk-i18n="diskAddSeg">新增</span></button>
+        </div>
+        <div class="seg-list" id="diskSegList"></div>
+        <div class="seg-sum sum-ok" id="diskSegSum">Σ = 360° ✓</div>
+      </div>
+    </details>
+
+    <p class="panel-hint" data-disk-i18n="diskPanelHint">盘形凸轮按平面轮廓计算，轮廓点可导出为 CSV。</p>
+  </aside>
+
+  <!-- ========== 盘形凸轮：右侧结果 ========== -->
+  <section class="right-col hidden" id="diskOut">
+    <div class="outbar">
+      <span class="lb" data-disk-i18n="diskStatus">校核状态</span>
+      <span id="diskStatus" class="pill">—</span>
+      <span class="sp"></span>
+      <button onclick="App.diskCompute()" data-disk-i18n="diskRecompute">重新计算</button>
+    </div>
+
+    <div id="diskCards" class="cards"></div>
+
+    <section class="blk" id="blkDiskAlerts">
+      <h3 data-act="toggle"><span class="car">▾</span><span data-disk-i18n="diskAlerts">校验与提示</span><span class="tag" id="diskAlertTag"></span></h3>
+      <div class="body">
+        <div class="alert-list" id="diskAlerts"></div>
+      </div>
+    </section>
+
+    <section class="blk" id="blkDiskViz">
+      <h3 data-act="toggle"><span class="car">▾</span><span data-disk-i18n="diskViz">可视化</span><span class="tag"></span></h3>
+      <div class="body">
+        <div class="disk-tabs">
+          <button class="disk-tab active" onclick="App.diskSwitchViz('profile',this)" data-disk-i18n="diskVizProfile">盘形轮廓</button>
+          <button class="disk-tab" onclick="App.diskSwitchViz('curves',this)" data-disk-i18n="diskVizCurves">运动曲线</button>
+          <button class="layer-btn" style="margin-left:auto" onclick="App.diskExportCsv()" data-disk-i18n="diskExportCsv">导出轮廓 CSV</button>
+        </div>
+        <div id="disk-viz-profile" class="disk-pane">
+          <div class="canvas-wrap"><canvas id="cvDiskProfile" width="900" height="640"></canvas></div>
+          <div class="disk-phase-row">
+            <span class="lb" data-disk-i18n="diskPhase">凸轮转角</span>
+            <input type="range" id="diskPhase" min="0" max="3600" value="0" oninput="App.diskPhaseSet(this.value)">
+            <span id="diskPhaseLbl" class="pill">φ = 0.0°</span>
+          </div>
+          <p class="panel-hint" data-disk-i18n="diskPhaseHint">拖动滑块查看不同转角下的随动器位置；轮廓随凸轮转动。</p>
+        </div>
+        <div id="disk-viz-curves" class="disk-pane hidden">
+          <div class="canvas-wrap"><canvas id="cvDiskCurves" width="900" height="760"></canvas></div>
+        </div>
+      </div>
+    </section>
   </section>
 </main>
 
@@ -1114,6 +1243,88 @@ const LAW_LABEL_KEY = {
   poly345: 'segLaw345', dwell: 'segLawDwell', mod_trap: 'segLawModTrap', trap_cubic: 'segLawTrapCubic'
 };
 
+/* 盘形凸轮模块专用文案（不并入圆柱凸轮字典，避免影响原功能） */
+const DISK_I18N = {
+  zh: {
+    kindCyl: '圆柱凸轮', kindDisk: '盘形凸轮',
+    secDiskBasic: '盘形凸轮参数', diskBaseR: '基圆半径', diskRollerR: '滚子半径', diskOffset: '偏距',
+    diskFollower: '从动件型式', diskFollowerRoller: '直动滚子', diskFollowerFlat: '直动平底',
+    diskHand: '旋向', handCW: '顺时针', handCCW: '逆时针',
+    diskRes: '分度分辨率', diskSpeed: '凸轮转速', diskPressLimit: '许用压力角',
+    secDiskSegs: '运动分段', diskSegHint: '每段末升程为绝对值，最后一段应回到起始升程。',
+    diskAddSeg: '新增', diskAngle: '角度', diskSegLift: '段末升程',
+    diskPanelHint: '盘形凸轮按平面轮廓计算，轮廓点可导出为 CSV。',
+    diskStatus: '校核状态', diskRecompute: '重新计算', diskAlerts: '校验与提示', diskViz: '可视化',
+    diskVizProfile: '盘形轮廓', diskVizCurves: '运动曲线', diskExportCsv: '导出轮廓 CSV',
+    diskPhase: '凸轮转角', diskPhaseHint: '拖动滑块查看不同转角下的随动器位置；轮廓随凸轮转动。',
+    diskCardAlpha: '最大压力角', diskCardCurv: '最小曲率半径', diskCardLift: '总升程', diskCardBaseR: '基圆半径',
+    diskLegBase: '基圆', diskLegPitch: '理论轮廓', diskLegProf: '工作轮廓', diskLegRoller: '随动器',
+    diskOk: '校验通过', diskStatusOk: '通过', diskStatusWarn: '警告', diskStatusBad: '错误',
+    diskErrBaseR: '基圆半径必须大于 0', diskErrRollerR: '滚子半径必须大于 0',
+    diskErrSum: '分段角度合计为 {v}°，应为 360°',
+    diskWarnClose: '位移不闭合：末段升程 {v} mm，应回到起始升程 0 mm',
+    diskWarnAlpha: '最大压力角 {v}° 超过许用值 {lim}°',
+    diskWarnCurv: '工作轮廓最小曲率半径 {v} mm ≤ 0，轮廓可能出现尖点/根切',
+    diskSugBaseR: '增大基圆半径可减小压力角并改善曲率。',
+    diskSugSum: '调整各段角度，使总和为 360°。',
+    diskSugClose: '修改最后一段的段末升程，使其回到起始升程。',
+    diskSugAlpha: '增大基圆半径、减小滚子半径或偏距，或改用更平缓的运动规律。',
+    diskSugCurv: '增大基圆半径或减小滚子半径。'
+  },
+  en: {
+    kindCyl: 'Cylindrical cam', kindDisk: 'Disk cam',
+    secDiskBasic: 'Disk cam parameters', diskBaseR: 'Base radius', diskRollerR: 'Roller radius', diskOffset: 'Offset',
+    diskFollower: 'Follower type', diskFollowerRoller: 'Translating roller', diskFollowerFlat: 'Translating flat',
+    diskHand: 'Rotation', handCW: 'Clockwise', handCCW: 'Counter-clockwise',
+    diskRes: 'Angular resolution', diskSpeed: 'Cam speed', diskPressLimit: 'Pressure angle limit',
+    secDiskSegs: 'Motion segments', diskSegHint: 'Each segment lift is absolute; the last segment should return to the start lift.',
+    diskAddSeg: 'Add', diskAngle: 'Angle', diskSegLift: 'End lift',
+    diskPanelHint: 'Disk cam is computed as a planar profile; profile points can be exported as CSV.',
+    diskStatus: 'Check status', diskRecompute: 'Recompute', diskAlerts: 'Checks & hints', diskViz: 'Visualization',
+    diskVizProfile: 'Cam profile', diskVizCurves: 'Motion curves', diskExportCsv: 'Export profile CSV',
+    diskPhase: 'Cam angle', diskPhaseHint: 'Drag the slider to view the follower position at different cam angles; the profile rotates.',
+    diskCardAlpha: 'Max pressure angle', diskCardCurv: 'Min curvature radius', diskCardLift: 'Total lift', diskCardBaseR: 'Base radius',
+    diskLegBase: 'Base circle', diskLegPitch: 'Pitch curve', diskLegProf: 'Cam profile', diskLegRoller: 'Follower',
+    diskOk: 'All checks passed', diskStatusOk: 'OK', diskStatusWarn: 'Warning', diskStatusBad: 'Error',
+    diskErrBaseR: 'Base radius must be greater than 0', diskErrRollerR: 'Roller radius must be greater than 0',
+    diskErrSum: 'Segment angles sum to {v}°, expected 360°',
+    diskWarnClose: 'Displacement not closed: last lift {v} mm, expected 0 mm',
+    diskWarnAlpha: 'Max pressure angle {v}° exceeds limit {lim}°',
+    diskWarnCurv: 'Min profile curvature radius {v} mm ≤ 0; cusp/undercut may occur',
+    diskSugBaseR: 'Increase the base radius to reduce pressure angle and improve curvature.',
+    diskSugSum: 'Adjust segment angles so that they sum to 360°.',
+    diskSugClose: 'Set the last segment lift back to the starting lift.',
+    diskSugAlpha: 'Increase base radius, reduce roller radius/offset, or use a smoother motion law.',
+    diskSugCurv: 'Increase the base radius or reduce the roller radius.'
+  },
+  ja: {
+    kindCyl: '円柱カム', kindDisk: '板カム',
+    secDiskBasic: '板カムパラメータ', diskBaseR: '基礎円半径', diskRollerR: 'ローラ半径', diskOffset: '偏心量',
+    diskFollower: '従節形式', diskFollowerRoller: '直動ローラ', diskFollowerFlat: '直動平底',
+    diskHand: '回転方向', handCW: '時計回り', handCCW: '反時計回り',
+    diskRes: '分割分解能', diskSpeed: 'カム回転数', diskPressLimit: '許容圧力角',
+    secDiskSegs: '運動区間', diskSegHint: '各区間の終端リフトは絶対値です。最終区間は開始リフトに戻してください。',
+    diskAddSeg: '追加', diskAngle: '角度', diskSegLift: '終端リフト',
+    diskPanelHint: '板カムは平面輪郭として計算し、輪郭点を CSV に出力できます。',
+    diskStatus: '検証状態', diskRecompute: '再計算', diskAlerts: '検証とヒント', diskViz: '可視化',
+    diskVizProfile: 'カム輪郭', diskVizCurves: '運動曲線', diskExportCsv: '輪郭 CSV 出力',
+    diskPhase: 'カム回転角', diskPhaseHint: 'スライダで回転角ごとの従節位置を確認できます。輪郭も回転します。',
+    diskCardAlpha: '最大圧力角', diskCardCurv: '最小曲率半径', diskCardLift: '総リフト', diskCardBaseR: '基礎円半径',
+    diskLegBase: '基礎円', diskLegPitch: '理論輪郭', diskLegProf: 'カム輪郭', diskLegRoller: '従節',
+    diskOk: '検証 OK', diskStatusOk: 'OK', diskStatusWarn: '警告', diskStatusBad: 'エラー',
+    diskErrBaseR: '基礎円半径は 0 より大きくしてください', diskErrRollerR: 'ローラ半径は 0 より大きくしてください',
+    diskErrSum: '区間角度の合計が {v}° です（360° 必要）',
+    diskWarnClose: '変位が閉じていません：最終リフト {v} mm（0 mm 必要）',
+    diskWarnAlpha: '最大圧力角 {v}° が許容値 {lim}° を超えています',
+    diskWarnCurv: 'カム輪郭の最小曲率半径 {v} mm ≤ 0 のため、尖点・アンダーカットの可能性があります',
+    diskSugBaseR: '基礎円半径を大きくすると圧力角と曲率が改善します。',
+    diskSugSum: '各区間角度を調整して合計を 360° にしてください。',
+    diskSugClose: '最終区間の終端リフトを開始リフトに戻してください。',
+    diskSugAlpha: '基礎円半径を大きくするか、ローラ半径・偏心量を小さくしてください。',
+    diskSugCurv: '基礎円半径を大きくするか、ローラ半径を小さくしてください。'
+  }
+};
+
 /* =====================================================================
    M1: motion-laws.js — 六种运动规律 + 修正梯形
    每个规律输入: tau (0..1, 段内相对位置), h 段升程(mm), phimax 段内转角(°)
@@ -1404,16 +1615,18 @@ const App = {
     this.bind3DRotate();
     this.bindCurveProbe();
     this.bindRowToggles();
-    // 参数修改后自动重算（无需按计算按钮）
+    // 参数修改后自动重算（无需按计算按钮）——仅圆柱凸轮面板
     document.addEventListener('input', (e) => {
-      if (e.target.closest && e.target.closest('.left-col')) this.scheduleCompute();
+      if (e.target.closest && e.target.closest('#params')) this.scheduleCompute();
     });
     document.addEventListener('change', (e) => {
-      if (e.target.closest && e.target.closest('.left-col')) this.scheduleCompute();
+      if (e.target.closest && e.target.closest('#params')) this.scheduleCompute();
     });
     requestAnimationFrame((t) => this.animLoop(t));
     this.refreshUI();
     this.initShell();
+    // 盘形凸轮模块（独立数据/画布，不影响圆柱凸轮）
+    if (this.diskInit) this.diskInit();
     // 窗口尺寸变化后重新适配画布（宽屏/缩放/分屏）
     window.addEventListener('resize', () => {
       clearTimeout(this._rzT);
@@ -1507,6 +1720,12 @@ const App = {
     this.renderAllViz();
     if (this.renderCards) this.renderCards();
     if (this.updateStatus) this.updateStatus();
+    // 盘形凸轮面板文案与画布
+    if (this.diskLocalize) this.diskLocalize();
+    if (this.state.machineKind === 'disk' && this.diskRenderSegs) {
+      this.diskRenderSegs();
+      this.diskCompute();
+    }
   },
 
   // 默认分段名（停歇/升程/回程）随语言切换，用户自定义名称保持不动
@@ -5086,14 +5305,14 @@ Object.assign(App, {
     // 修改即脏 + 草稿
     document.addEventListener('input', (e) => {
       if (!e.target.closest) return;
-      if (e.target.closest('.left-col') || e.target.closest('.seg-list')) {
+      if (e.target.closest('#params') || e.target.closest('#segList')) {
         this.markDirty(true);
         this.persistDraft();
       }
     });
     document.addEventListener('change', (e) => {
       if (!e.target.closest) return;
-      if (e.target.closest('.left-col') || e.target.closest('.seg-list')) {
+      if (e.target.closest('#params') || e.target.closest('#segList')) {
         this.markDirty(true);
         this.persistDraft();
       }
@@ -5113,6 +5332,554 @@ Object.assign(App, {
     this.renderCards();
     this.updateStatus();
     this.updateCounts();
+  }
+});
+
+/* =====================================================================
+   盘形凸轮模块（附加功能，独立数据与画布，不改动圆柱凸轮逻辑）
+   ===================================================================== */
+Object.assign(App, {
+  DISK_LAWS: ['dwell', 'mod_trap', 'cos', 'sin', 'poly345', 'const', 'acc'],
+
+  dt(key, vars) {
+    const d = DISK_I18N[this.state.lang] || DISK_I18N.zh;
+    let s = d[key] != null ? d[key] : (DISK_I18N.zh[key] != null ? DISK_I18N.zh[key] : key);
+    if (vars) for (const k in vars) s = s.split('{' + k + '}').join(vars[k]);
+    return s;
+  },
+
+  diskLocalize() {
+    document.querySelectorAll('[data-disk-i18n]').forEach(el => {
+      const v = this.dt(el.dataset.diskI18n);
+      if (v != null) el.textContent = v;
+    });
+  },
+
+  diskInit() {
+    const st = this.state;
+    if (st.machineKind === undefined) st.machineKind = 'cyl';
+    if (st.diskPhase === undefined) st.diskPhase = 0;
+    if (!st.diskViz) st.diskViz = 'profile';
+    if (!st.diskSegments) {
+      st.diskSegments = [
+        { angle: 90, lift: 0, law: 'dwell' },
+        { angle: 120, lift: 20, law: 'sin' },
+        { angle: 60, lift: 20, law: 'dwell' },
+        { angle: 90, lift: 0, law: 'sin' }
+      ];
+    }
+    this.diskRenderSegs();
+    this.diskLocalize();
+    if (this._diskBound) return;
+    this._diskBound = true;
+    const panel = document.getElementById('diskParams');
+    if (panel) {
+      panel.addEventListener('input', () => this.diskSchedule());
+      panel.addEventListener('change', () => this.diskSchedule());
+    }
+    window.addEventListener('resize', () => {
+      if (this.state.machineKind !== 'disk') return;
+      clearTimeout(this._diskRzT);
+      this._diskRzT = setTimeout(() => this.diskRenderAll(), 140);
+    });
+  },
+
+  diskSchedule() {
+    clearTimeout(this._diskT);
+    this._diskT = setTimeout(() => this.diskCompute(), 180);
+  },
+
+  /* ---------- 设计对象切换 ---------- */
+  setMachineKind(kind) {
+    this.state.machineKind = kind;
+    const disk = kind === 'disk';
+    const el = (id) => document.getElementById(id);
+    if (el('params')) el('params').classList.toggle('hidden', disk);
+    if (el('out')) el('out').classList.toggle('hidden', disk);
+    if (el('diskParams')) el('diskParams').classList.toggle('hidden', !disk);
+    if (el('diskOut')) el('diskOut').classList.toggle('hidden', !disk);
+    document.querySelectorAll('.kind-btn').forEach(b => b.classList.toggle('active', b.dataset.kind === kind));
+    if (disk) {
+      this.diskRenderSegs();
+      this.diskCompute();
+    } else if (this.renderAllViz) {
+      this.renderAllViz();
+    }
+  },
+
+  /* ---------- 盘形凸轮参数 ---------- */
+  diskParamsFromUI() {
+    const num = (id, def) => {
+      const e = document.getElementById(id);
+      const v = e ? parseFloat(e.value) : NaN;
+      return isFinite(v) ? v : def;
+    };
+    const sel = (id, def) => {
+      const e = document.getElementById(id);
+      return e && e.value ? e.value : def;
+    };
+    return {
+      baseR: num('dp_baseR', 40),
+      rollerR: num('dp_rollerR', 10),
+      offset: num('dp_offset', 0),
+      follower: sel('dp_follower', 'roller'),
+      hand: sel('dp_hand', 'cw'),
+      res: Math.max(72, Math.round(num('dp_res', 720))),
+      camSpeed: num('dp_speed', 60),
+      pressLimit: num('dp_pressLimit', 30)
+    };
+  },
+
+  /* ---------- 分段编辑 ---------- */
+  diskRenderSegs() {
+    const box = document.getElementById('diskSegList');
+    if (!box) return;
+    const opts = (cur) => this.DISK_LAWS.map(k =>
+      `<option value="${k}"${k === cur ? ' selected' : ''}>${this.t(LAW_LABEL_KEY[k] || k)}</option>`).join('');
+    box.innerHTML = this.state.diskSegments.map((s, i) => `
+      <div class="seg-card">
+        <div class="seg-head">
+          <span class="seg-idx">${i + 1}</span>
+          <select onchange="App.diskSetSeg(${i},'law',this.value)">${opts(s.law)}</select>
+          <button class="seg-del" onclick="App.diskRemoveSeg(${i})">×</button>
+        </div>
+        <div class="form-row">
+          <label><span>${this.dt('diskAngle')}</span><span class="unit">°</span></label>
+          <input type="number" min="0" step="1" value="${s.angle}" oninput="App.diskSetSeg(${i},'angle',this.value)">
+        </div>
+        <div class="form-row">
+          <label><span>${this.dt('diskSegLift')}</span><span class="unit">mm</span></label>
+          <input type="number" step="1" value="${s.lift}" oninput="App.diskSetSeg(${i},'lift',this.value)">
+        </div>
+      </div>`).join('');
+    this.diskUpdateSum();
+  },
+
+  diskUpdateSum() {
+    const el = document.getElementById('diskSegSum');
+    if (!el) return;
+    const sum = this.state.diskSegments.reduce((a, s) => a + (Number(s.angle) || 0), 0);
+    const ok = Math.abs(sum - 360) < 1e-6;
+    el.className = 'seg-sum ' + (ok ? 'sum-ok' : 'sum-bad');
+    el.textContent = `Σ = ${(+sum.toFixed(3))}° ${ok ? '✓' : '✗'}`;
+  },
+
+  diskSetSeg(i, field, v) {
+    const s = this.state.diskSegments[i];
+    if (!s) return;
+    if (field === 'law') s.law = v;
+    else s[field] = parseFloat(v);
+    this.diskUpdateSum();
+    this.diskSchedule();
+  },
+
+  diskRemoveSeg(i) {
+    this.state.diskSegments.splice(i, 1);
+    this.diskRenderSegs();
+    this.diskSchedule();
+  },
+
+  diskAddSeg() {
+    const segs = this.state.diskSegments;
+    const lastLift = segs.length ? Number(segs[segs.length - 1].lift) || 0 : 0;
+    segs.push({ angle: 60, lift: lastLift, law: 'sin' });
+    this.diskRenderSegs();
+    this.diskSchedule();
+  },
+
+  /* ---------- 运动规律积分 ---------- */
+  diskBuildPoints(p, segs) {
+    const step = 360 / Math.max(72, p.res);
+    const roller = p.follower === 'roller';
+    const Rp = roller ? p.baseR + p.rollerR : p.baseR;
+    const s0 = Math.sqrt(Math.max(Rp * Rp - p.offset * p.offset, 0));
+    const pts = [];
+    let cum = 0, phi = 0;
+    for (let si = 0; si < segs.length; si++) {
+      const seg = segs[si];
+      const ang = Math.max(0, Number(seg.angle) || 0);
+      if (ang <= 0) continue;
+      const nSteps = Math.max(2, Math.round(ang / step));
+      const dphi = ang / nSteps;
+      const hSeg = (Number(seg.lift) || 0) - cum;
+      const sign = hSeg >= 0 ? 1 : -1;
+      for (let k = 0; k <= nSteps; k++) {
+        if (k === 0 && si > 0) continue; // 段首与上一段末重合
+        const tau = k / nSteps;
+        const rel = MotionLaws.compute(seg.law || 'dwell', tau, Math.abs(hSeg), ang,
+          { transitionRatio: 0.125 });
+        const s = cum + sign * rel.s;
+        const v = rel.v * sign, a = rel.a * sign, j = rel.j * sign;
+        const vRad = v * 180 / Math.PI;
+        const alphaDeg = roller
+          ? Math.atan2(Math.abs(vRad + p.offset), Math.max(s0 + s, 1e-6)) * 180 / Math.PI
+          : Math.atan2(Math.abs(vRad), Math.max(p.baseR + s, 1e-6)) * 180 / Math.PI;
+        pts.push({ phi: phi + dphi * k, s, v, a, j, vRad, alphaDeg, segIdx: si });
+      }
+      phi += ang;
+      cum = Number(seg.lift) || 0;
+    }
+    return pts;
+  },
+
+  /* ---------- 轮廓生成（凸轮固定坐标） ---------- */
+  diskBuildProfile(p, pts) {
+    const roller = p.follower === 'roller';
+    const Rp = roller ? p.baseR + p.rollerR : p.baseR;
+    const s0 = Math.sqrt(Math.max(Rp * Rp - p.offset * p.offset, 0));
+    const dir = p.hand === 'cw' ? 1 : -1;   // 世界→凸轮坐标的旋转方向
+    const pitch = [], prof = [];
+    for (const q of pts) {
+      const th = q.phi * Math.PI / 180;
+      const c = Math.cos(dir * th), sn = Math.sin(dir * th);
+      if (roller) {
+        const px = p.offset, py = s0 + q.s;
+        const cx = c * px - sn * py, cy = sn * px + c * py;
+        pitch.push({ x: cx, y: cy });
+        const nX = p.offset + q.vRad, nY = py;
+        const nx = c * nX - sn * nY, ny = sn * nX + c * nY;
+        const nl = Math.hypot(nx, ny) || 1;
+        prof.push({ x: cx - p.rollerR * nx / nl, y: cy - p.rollerR * ny / nl });
+      } else {
+        const px = q.vRad, py = p.baseR + q.s;
+        const cx = c * px - sn * py, cy = sn * px + c * py;
+        pitch.push({ x: cx, y: cy });
+        prof.push({ x: cx, y: cy });
+      }
+    }
+    return { pitch, prof, s0, Rp, dir };
+  },
+
+  _diskMinCurv(points) {
+    const n = points.length;
+    let min = Infinity;
+    for (let i = 0; i < n; i++) {
+      const a = points[(i - 1 + n) % n], b = points[i], c = points[(i + 1) % n];
+      const ab = Math.hypot(b.x - a.x, b.y - a.y);
+      const bc = Math.hypot(c.x - b.x, c.y - b.y);
+      const ca = Math.hypot(a.x - c.x, a.y - c.y);
+      const area = Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) / 2;
+      if (area < 1e-9) continue;
+      const R = ab * bc * ca / (4 * area);
+      if (R < min) min = R;
+    }
+    return isFinite(min) ? min : 0;
+  },
+
+  /* ---------- 计算 ---------- */
+  diskCompute() {
+    const p = this.diskParamsFromUI();
+    const segs = this.state.diskSegments || [];
+    const alerts = [];
+    let fatal = false;
+    const sum = segs.reduce((a, s) => a + (Number(s.angle) || 0), 0);
+    if (!(p.baseR > 0)) {
+      alerts.push({ level: 'E', text: this.dt('diskErrBaseR'), suggestion: this.dt('diskSugBaseR') });
+      fatal = true;
+    }
+    if (p.follower === 'roller' && !(p.rollerR > 0)) {
+      alerts.push({ level: 'E', text: this.dt('diskErrRollerR') });
+      fatal = true;
+    }
+    if (Math.abs(sum - 360) > 1e-6) {
+      alerts.push({ level: 'E', text: this.dt('diskErrSum', { v: +sum.toFixed(3) }), suggestion: this.dt('diskSugSum') });
+      fatal = true;
+    }
+    if (fatal) {
+      this.state.diskData = null;
+      this.diskRenderAlerts(alerts);
+      this.diskRenderCards(null);
+      this.diskSetStatus('bad');
+      this.diskRenderAll();
+      return;
+    }
+
+    const pts = this.diskBuildPoints(p, segs);
+    const pr = this.diskBuildProfile(p, pts);
+    let maxAlpha = 0, liftMax = -Infinity, liftMin = Infinity;
+    pts.forEach(q => {
+      maxAlpha = Math.max(maxAlpha, q.alphaDeg);
+      liftMax = Math.max(liftMax, q.s);
+      liftMin = Math.min(liftMin, q.s);
+    });
+    const lift = liftMax - liftMin;
+    const minPitchCurv = this._diskMinCurv(pr.pitch);
+    const minProfCurv = p.follower === 'roller' ? minPitchCurv - p.rollerR : this._diskMinCurv(pr.prof);
+    const endLift = segs.length ? (Number(segs[segs.length - 1].lift) || 0) : 0;
+
+    if (Math.abs(endLift) > 1e-6) {
+      alerts.push({ level: 'W', text: this.dt('diskWarnClose', { v: +endLift.toFixed(3) }), suggestion: this.dt('diskSugClose') });
+    }
+    if (maxAlpha > p.pressLimit + 1e-9) {
+      alerts.push({ level: 'W', text: this.dt('diskWarnAlpha', { v: maxAlpha.toFixed(2), lim: p.pressLimit }), suggestion: this.dt('diskSugAlpha') });
+    }
+    if (p.follower === 'roller' && minProfCurv <= 0) {
+      alerts.push({ level: 'W', text: this.dt('diskWarnCurv', { v: minProfCurv.toFixed(2), rr: p.rollerR }), suggestion: this.dt('diskSugCurv') });
+    }
+
+    this.state.diskData = {
+      p, pts, pitch: pr.pitch, prof: pr.prof, s0: pr.s0, dir: pr.dir,
+      maxAlpha, minPitchCurv, minProfCurv, lift, maxS: liftMax
+    };
+    this.state.diskAlerts = alerts;
+    this.diskRenderCards(this.state.diskData);
+    this.diskRenderAlerts(alerts);
+    this.diskSetStatus(alerts.length ? 'warn' : 'ok');
+    this.diskRenderAll();
+  },
+
+  diskSetStatus(kind) {
+    const el = document.getElementById('diskStatus');
+    if (!el) return;
+    el.className = 'pill ' + (kind === 'ok' ? 'ok' : kind === 'bad' ? 'bad' : 'warn');
+    el.textContent = kind === 'ok' ? this.dt('diskStatusOk') : kind === 'bad' ? this.dt('diskStatusBad') : this.dt('diskStatusWarn');
+  },
+
+  diskRenderCards(d) {
+    const el = document.getElementById('diskCards');
+    if (!el) return;
+    if (!d) { el.innerHTML = ''; return; }
+    const card = (label, val, unit, cls) =>
+      `<div class="card ${cls || ''}"><div class="cl">${label}</div><div class="cv">${val}<small>${unit || ''}</small></div></div>`;
+    const aCls = d.maxAlpha > d.p.pressLimit ? 'bad' : 'ok';
+    const cCls = d.minProfCurv <= 0 ? 'bad' : 'ok';
+    el.innerHTML = [
+      card(this.dt('diskCardAlpha'), d.maxAlpha.toFixed(2), '°', aCls),
+      card(this.dt('diskCardCurv'), d.minProfCurv.toFixed(2), 'mm', cCls),
+      card(this.dt('diskCardLift'), d.lift.toFixed(2), 'mm', ''),
+      card(this.dt('diskCardBaseR'), d.p.baseR.toFixed(1), 'mm', '')
+    ].join('');
+  },
+
+  diskRenderAlerts(alerts) {
+    const box = document.getElementById('diskAlerts');
+    if (!box) return;
+    if (!alerts || !alerts.length) {
+      box.innerHTML = `<div class="alert alert-i"><span class="level">✓</span><span class="body">${this.dt('diskOk')}</span></div>`;
+      return;
+    }
+    box.innerHTML = alerts.map(a => {
+      const cls = a.level === 'E' ? 'alert-e' : a.level === 'W' ? 'alert-w' : 'alert-i';
+      const lv = a.level === 'E' ? 'E' : a.level === 'W' ? '!' : 'i';
+      const sug = a.suggestion ? `<span class="suggestion">💡 ${a.suggestion}</span>` : '';
+      return `<div class="alert ${cls}"><span class="level">${lv}</span><span class="body"><b>${a.text}</b>${sug}</span></div>`;
+    }).join('');
+    const tag = document.getElementById('diskAlertTag');
+    if (tag) tag.textContent = String(alerts.length);
+  },
+
+  /* ---------- 可视化 ---------- */
+  diskSwitchViz(name, btn) {
+    this.state.diskViz = name;
+    document.querySelectorAll('#diskOut .disk-pane').forEach(p => p.classList.toggle('hidden', p.id !== 'disk-viz-' + name));
+    document.querySelectorAll('#diskOut .disk-tab').forEach(t => t.classList.toggle('active', t === btn));
+    this.diskRenderAll();
+  },
+
+  diskRenderAll() {
+    if (this.state.machineKind !== 'disk') return;
+    if (this.state.diskViz === 'curves') this.drawDiskCurves();
+    else this.drawDiskProfile();
+  },
+
+  diskPhaseSet(v) {
+    this.state.diskPhase = (Number(v) || 0) / 10;
+    const lbl = document.getElementById('diskPhaseLbl');
+    if (lbl) lbl.textContent = `φ = ${this.state.diskPhase.toFixed(1)}°`;
+    this.drawDiskProfile();
+  },
+
+  _diskSAt(phase) {
+    const d = this.state.diskData;
+    if (!d || !d.pts.length) return 0;
+    let best = d.pts[0];
+    for (const q of d.pts) if (Math.abs(q.phi - phase) < Math.abs(best.phi - phase)) best = q;
+    return best.s;
+  },
+
+  drawDiskProfile() {
+    const cv = document.getElementById('cvDiskProfile');
+    if (!cv) return;
+    const W = this.fitCanvas(cv, { min: 520, max: 920 });
+    const H = Math.max(460, Math.round(W * 0.72));
+    if (cv.height !== H) cv.height = H;
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+    const d = this.state.diskData;
+    if (!d) return;
+    const p = d.p;
+    const cx = W / 2;
+    const cy = H * 0.55;
+    let maxR = p.baseR * 1.15;
+    d.prof.forEach(q => { maxR = Math.max(maxR, Math.hypot(q.x, q.y)); });
+    const followerR = d.s0 + (d.maxS != null ? d.maxS : d.lift) + (p.follower === 'roller' ? p.rollerR : 0);
+    maxR = Math.max(maxR, followerR);
+    const avail = Math.min(W / 2 - 34, cy - 26, H - cy - 34);
+    const scale = avail / (maxR * 1.08);
+
+    const phase = ((this.state.diskPhase % 360) + 360) % 360;
+    const rot = -d.dir * phase * Math.PI / 180;
+    const cr = Math.cos(rot), sr = Math.sin(rot);
+    const map = (q) => ({
+      x: cx + (q.x * cr - q.y * sr) * scale,
+      y: cy - (q.x * sr + q.y * cr) * scale
+    });
+
+    // 基圆
+    ctx.save();
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = '#8b95a5'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, p.baseR * scale, 0, Math.PI * 2); ctx.stroke();
+    // 理论轮廓
+    ctx.setLineDash([4, 3]); ctx.strokeStyle = '#0b7285'; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    d.pitch.forEach((q, i) => { const s = map(q); i ? ctx.lineTo(s.x, s.y) : ctx.moveTo(s.x, s.y); });
+    ctx.closePath(); ctx.stroke();
+    // 工作轮廓
+    ctx.setLineDash([]); ctx.strokeStyle = '#14568f'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    d.prof.forEach((q, i) => { const s = map(q); i ? ctx.lineTo(s.x, s.y) : ctx.moveTo(s.x, s.y); });
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(20,86,143,0.07)'; ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // 中心
+    ctx.strokeStyle = '#5b6676'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx - 6, cy); ctx.lineTo(cx + 6, cy);
+    ctx.moveTo(cx, cy - 6); ctx.lineTo(cx, cy + 6); ctx.stroke();
+
+    // 随动器
+    const sNow = this._diskSAt(phase);
+    ctx.strokeStyle = '#868e96'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    if (p.follower === 'roller') {
+      const rx = cx + p.offset * scale;
+      const ry = cy - (d.s0 + sNow) * scale;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx, 8); ctx.stroke();
+      const rr = Math.max(3, p.rollerR * scale);
+      ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(194,65,12,0.22)'; ctx.fill();
+      ctx.strokeStyle = '#c2410c'; ctx.lineWidth = 1.8; ctx.stroke();
+    } else {
+      const fy = cy - (p.baseR + sNow) * scale;
+      ctx.beginPath(); ctx.moveTo(cx, fy); ctx.lineTo(cx, 8); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 72, fy); ctx.lineTo(cx + 72, fy);
+      ctx.strokeStyle = '#c2410c'; ctx.lineWidth = 3; ctx.stroke();
+    }
+
+    // 图例
+    ctx.font = '10px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const leg = [
+      ['#8b95a5', this.dt('diskLegBase')],
+      ['#0b7285', this.dt('diskLegPitch')],
+      ['#14568f', this.dt('diskLegProf')]
+    ];
+    leg.forEach((it, i) => {
+      const y = H - 44 + i * 15;
+      ctx.strokeStyle = it[0]; ctx.lineWidth = i === 0 ? 1 : 2;
+      if (i === 0) ctx.setLineDash([4, 3]); else ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(12, y); ctx.lineTo(30, y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#5b6676';
+      ctx.fillText(it[1], 35, y);
+    });
+
+    // 角度与升程
+    ctx.font = '600 11px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.fillStyle = '#b34a0e';
+    ctx.fillText(`φ = ${phase.toFixed(1)}°   s = ${sNow.toFixed(2)} mm`, cx, H - 6);
+  },
+
+  drawDiskCurves() {
+    const cv = document.getElementById('cvDiskCurves');
+    if (!cv) return;
+    const W = this.fitCanvas(cv, { min: 680, max: 1200 });
+    const H = 760;
+    if (cv.height !== H) cv.height = H;
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+    const d = this.state.diskData;
+    if (!d) return;
+    const rows = [
+      { k: 's', lab: 's (mm)', color: '#14568f' },
+      { k: 'v', lab: 'v (mm/°)', color: '#0b7285' },
+      { k: 'a', lab: 'a (mm/°²)', color: '#b45309' },
+      { k: 'j', lab: 'j (mm/°³)', color: '#1c7a45' },
+      { k: 'alphaDeg', lab: 'α (°)', color: '#b33326' }
+    ];
+    const ml = 70, mr = 18, mt = 16, mb = 26;
+    const rowH = (H - mt - mb) / rows.length;
+    const X = (phi) => ml + (Math.max(0, Math.min(360, phi)) / 360) * (W - ml - mr);
+    const phase = ((this.state.diskPhase % 360) + 360) % 360;
+
+    rows.forEach((row, ri) => {
+      const top = mt + ri * rowH;
+      const bot = top + rowH - 10;
+      let mn = Infinity, mx = -Infinity;
+      d.pts.forEach(q => { mn = Math.min(mn, q[row.k]); mx = Math.max(mx, q[row.k]); });
+      if (!isFinite(mn)) { mn = 0; mx = 1; }
+      if (row.k !== 's') { const m = Math.max(Math.abs(mn), Math.abs(mx), 1e-9); mn = -m; mx = m; }
+      else { mn = Math.min(0, mn); mx = Math.max(mx, 1e-6); }
+      if (mx - mn < 1e-9) mx = mn + 1;
+      const Y = (v) => bot - ((v - mn) / (mx - mn)) * (bot - top - 14);
+
+      // 行分隔与零线
+      ctx.strokeStyle = '#eef1f6'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(ml, top); ctx.lineTo(W - mr, top); ctx.stroke();
+      if (mn < 0 && mx > 0) {
+        ctx.strokeStyle = '#dfe5ee'; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(ml, Y(0)); ctx.lineTo(W - mr, Y(0)); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      // 90° 网格
+      ctx.strokeStyle = '#eef1f6';
+      for (let a = 0; a <= 360; a += 90) {
+        ctx.beginPath(); ctx.moveTo(X(a), top + 8); ctx.lineTo(X(a), bot); ctx.stroke();
+      }
+      // 曲线
+      ctx.strokeStyle = row.color; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      d.pts.forEach((q, i) => {
+        const px = X(q.phi), py = Y(q[row.k]);
+        i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+      });
+      ctx.stroke();
+      // 行标题与范围
+      ctx.font = '10px monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillStyle = '#5b6676';
+      ctx.fillText(row.lab, 6, top + 4);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#8b95a5';
+      ctx.fillText(mx.toFixed(2), ml - 6, top + 4);
+      ctx.fillText(mn.toFixed(2), ml - 6, bot - 10);
+      // 当前相位
+      ctx.strokeStyle = 'rgba(232,89,12,0.75)'; ctx.lineWidth = 1;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(X(phase), top + 8); ctx.lineTo(X(phase), bot); ctx.stroke();
+      ctx.setLineDash([]);
+      // 底部角度刻度
+      if (ri === rows.length - 1) {
+        ctx.font = '10px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillStyle = '#8b95a5';
+        for (let a = 0; a <= 360; a += 90) {
+          ctx.textAlign = a === 0 ? 'left' : a === 360 ? 'right' : 'center';
+          ctx.fillText(String(a), X(a), bot + 4);
+        }
+      }
+    });
+  },
+
+  /* ---------- 轮廓 CSV ---------- */
+  diskExportCsv() {
+    const d = this.state.diskData;
+    if (!d) { this.toast(this.t('needCompute')); return; }
+    const lines = ['phi_deg,s_mm,v_mm_per_deg,a_mm_per_deg2,j_mm_per_deg3,alpha_deg,x_profile_mm,y_profile_mm'];
+    d.pts.forEach((q, i) => {
+      const pr = d.prof[i] || { x: 0, y: 0 };
+      lines.push([q.phi.toFixed(3), q.s.toFixed(4), q.v.toFixed(6), q.a.toFixed(6),
+        q.j.toFixed(6), q.alphaDeg.toFixed(4), pr.x.toFixed(4), pr.y.toFixed(4)].join(','));
+    });
+    this.download(`disk-cam-profile-${new Date().toISOString().slice(0, 10)}.csv`,
+      lines.join('\n'), 'text/csv;charset=utf-8');
+    this.toast(this.t('msgExported'));
   }
 });
 
