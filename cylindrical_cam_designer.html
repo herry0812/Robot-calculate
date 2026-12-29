@@ -309,7 +309,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v6.0</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v6.1</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -6196,7 +6196,7 @@ Object.assign(App, {
     const contentL = pr.left + padL, contentR = pr.right - padR;
     const W = cv.width || cvr.width;
     const k = cvr.width / W;
-    const ml = 70 * k, mr = 18 * k, thumb = 8;
+    const ml = 126 * k, mr = 22 * k, thumb = 8;
     const left = Math.max(0, (cvr.left - contentL) + ml - thumb);
     const right = Math.max(0, (contentR - cvr.right) + mr - thumb);
     inp.style.marginLeft = left + 'px';
@@ -6286,7 +6286,8 @@ Object.assign(App, {
     // 随动器
     const near = this._diskNear(phase);
     const sNow = near ? near.s : 0;
-    const hNow = near ? near.yc : 0;
+    const ycMin = Math.min(...d.pts.map(q => q.yc));
+    const hNow = near ? near.yc - ycMin : 0;
     ctx.strokeStyle = '#868e96'; ctx.lineWidth = 3; ctx.lineCap = 'round';
     if (swing) {
       // 摆动轴与凸轮轴平行：摆杆绕手工设定的支点 A 摆动
@@ -6349,114 +6350,132 @@ Object.assign(App, {
     const cv = document.getElementById('cvDiskCurves');
     if (!cv) return;
     const W = this.fitCanvas(cv, { min: 680, max: 1200 });
-    const H = 860;
-    if (cv.height !== H) cv.height = H;
-    const ctx = cv.getContext('2d');
-    ctx.clearRect(0, 0, W, H);
     const d = this.state.diskData;
-    if (!d) return;
+    if (!d) { cv.getContext('2d').clearRect(0, 0, W, cv.height); return; }
     const rows = [
-      { k: 's', lab: 's (mm)', color: '#14568f' },
-      { k: 'yc', lab: 'h (mm)', color: '#6d28d9' },
-      { k: 'v', lab: 'v (mm/°)', color: '#0b7285' },
-      { k: 'a', lab: 'a (mm/°²)', color: '#b45309' },
-      { k: 'j', lab: 'j (mm/°³)', color: '#1c7a45' },
-      { k: 'alphaDeg', lab: 'α (°)', color: '#b33326' },
-      { k: 'forceN', lab: 'F (N)', color: '#0f766e' },
-      { k: 'torqueNm', lab: 'T (N·m)', color: '#c026d3' }
+      { k: 's', label: 's', name: this.t('legS'), unit: 'mm', color: '#14568f' },
+      { k: 'yc', label: 'h', name: this.t('legH'), unit: 'mm', color: '#6d28d9' },
+      { k: 'v', label: 'v', name: this.t('legV'), unit: 'mm/°', color: '#0b7285' },
+      { k: 'a', label: 'a', name: this.t('legA'), unit: 'mm/°²', color: '#b45309' },
+      { k: 'j', label: 'j', name: this.t('legJ'), unit: 'mm/°³', color: '#1c7a45' },
+      { k: 'alphaDeg', label: 'α', name: this.t('legAlpha'), unit: '°', color: '#b33326' },
+      { k: 'forceN', label: 'F', name: this.t('legN'), unit: 'N', color: '#0f766e' },
+      { k: 'torqueNm', label: 'T', name: this.t('legTorque'), unit: 'N·m', color: '#c026d3' }
     ];
     const vis = this.diskVisibleRows();
     const shown = rows.filter(r => vis[r.k] !== false);
-    if (!shown.length) return;
-    const ml = 70, mr = 18, mt = 16, mb = 26;
-    const rowH = (H - mt - mb) / shown.length;
-    const X = (phi) => ml + (Math.max(0, Math.min(360, phi)) / 360) * (W - ml - mr);
+    // 行高与圆柱凸轮一致：按窗口高度自适应
+    const nVis = shown.length || 1;
+    const vhAvail = Math.max(460, ((window.innerHeight || 900) - 300));
+    const rowH = Math.max(92, Math.min(150, Math.floor((vhAvail - 62) / nVis)));
+    const H = 62 + rowH * nVis;
+    if (cv.height !== H) cv.height = H;
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+
+    const pad = { l: 126, r: 22, t: 26, b: 42 };
+    const X = (phi) => pad.l + (Math.max(0, Math.min(360, phi)) / 360) * (W - pad.l - pad.r);
     const phase = ((this.state.diskPhase % 360) + 360) % 360;
-    // 当前转角对应的数据点（随进度条移动）
     let near = d.pts[0];
     for (const q of d.pts) if (Math.abs(q.phi - phase) < Math.abs(near.phi - phase)) near = q;
 
-    shown.forEach((row, ri) => {
-      const top = mt + ri * rowH;
-      const bot = top + rowH - 10;
+    // 高度行显示相对高度：最低点为 0
+    const ycBase = Math.min(...d.pts.map(q => q.yc));
+    const valOf = (q, k) => (k === 'yc' ? q.yc - ycBase : q[k]);
+    const gridC = this.cssVar('--grid') || '#e6ebf2';
+    const borderC = this.cssVar('--border') || '#d3dae4';
+    const dimC = this.cssVar('--text-dim') || '#5b6676';
+    const mutedC = this.cssVar('--text-muted') || '#8b95a5';
+
+    if (!shown.length) { this.syncDiskPhaseRange(); return; }
+
+    let rowY = pad.t;
+    shown.forEach((row) => {
+      const top = rowY, bot = rowY + rowH - 3;
+      rowY += rowH;
+      // 行背景与分隔线
+      ctx.fillStyle = this.withAlpha(row.color, 0.06);
+      ctx.fillRect(0, top, W, rowH);
+      ctx.strokeStyle = borderC; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, top); ctx.lineTo(W, top); ctx.stroke();
+
       let mn = Infinity, mx = -Infinity;
-      d.pts.forEach(q => { mn = Math.min(mn, q[row.k]); mx = Math.max(mx, q[row.k]); });
+      d.pts.forEach(q => { const v = valOf(q, row.k); mn = Math.min(mn, v); mx = Math.max(mx, v); });
       if (!isFinite(mn)) { mn = 0; mx = 1; }
-      const dMin = mn, dMax = mx;   // 实际数据极值（不含显示留白）
+      const dMin = mn, dMax = mx;
       if (row.k === 'v' || row.k === 'a' || row.k === 'j' || row.k === 'torqueNm') {
         const m = Math.max(Math.abs(mn), Math.abs(mx), 1e-9); mn = -m; mx = m;
       } else if (row.k === 'alphaDeg' || row.k === 'forceN') {
         mn = 0; mx = Math.max(mx, 1e-6);
-      } else if (row.k === 's') {
+      } else if (row.k === 's' || row.k === 'yc') {
         mn = Math.min(0, mn); mx = Math.max(mx, 1e-6);
       } else {
-        const pad = Math.max((mx - mn) * 0.08, 1e-6); mn -= pad; mx += pad;
+        const padV = Math.max((mx - mn) * 0.08, 1e-6); mn -= padV; mx += padV;
       }
       if (mx - mn < 1e-9) mx = mn + 1;
-      const Y = (v) => bot - ((v - mn) / (mx - mn)) * (bot - top - 14);
+      const Y = (v) => bot - ((v - mn) / (mx - mn)) * (bot - top - 8);
 
-      // 行分隔与零线
-      ctx.strokeStyle = '#eef1f6'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(ml, top); ctx.lineTo(W - mr, top); ctx.stroke();
+      // 竖向网格（6 等分，与圆柱凸轮一致）
+      ctx.strokeStyle = gridC; ctx.lineWidth = 1;
+      for (let k = 0; k <= 6; k++) {
+        const x = pad.l + (k / 6) * (W - pad.l - pad.r);
+        ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bot); ctx.stroke();
+      }
+      // 零线
       if (mn < 0 && mx > 0) {
         ctx.strokeStyle = '#dfe5ee'; ctx.setLineDash([3, 3]);
-        ctx.beginPath(); ctx.moveTo(ml, Y(0)); ctx.lineTo(W - mr, Y(0)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pad.l, Y(0)); ctx.lineTo(W - pad.r, Y(0)); ctx.stroke();
         ctx.setLineDash([]);
       }
-      // 90° 网格
-      ctx.strokeStyle = '#eef1f6';
-      for (let a = 0; a <= 360; a += 90) {
-        ctx.beginPath(); ctx.moveTo(X(a), top + 8); ctx.lineTo(X(a), bot); ctx.stroke();
-      }
       // 曲线
-      ctx.strokeStyle = row.color; ctx.lineWidth = 1.4;
+      ctx.strokeStyle = row.color; ctx.lineWidth = 2;
       ctx.beginPath();
       d.pts.forEach((q, i) => {
-        const px = X(q.phi), py = Y(q[row.k]);
+        const px = X(q.phi), py = Y(valOf(q, row.k));
         i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
       });
       ctx.stroke();
-      // 行标题与范围
-      ctx.font = '10px monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillStyle = '#5b6676';
-      ctx.fillText(row.lab, 6, top + 4);
-      // 左侧标注该曲线的最大值 / 最小值
-      ctx.font = '9px monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
-      ctx.fillStyle = '#8b95a5';
-      const f2 = (v) => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2);
-      ctx.fillText(`max ${f2(dMax)}`, ml - 6, top + 18);
-      ctx.fillText(`min ${f2(dMin)}`, ml - 6, top + 30);
-      // 当前相位
-      ctx.strokeStyle = 'rgba(232,89,12,0.75)'; ctx.lineWidth = 1;
-      ctx.setLineDash([4, 3]);
-      ctx.beginPath(); ctx.moveTo(X(phase), top + 8); ctx.lineTo(X(phase), bot); ctx.stroke();
+
+      // 左侧图例：符号 + 名称 + 最小值/最大值（同圆柱凸轮字号与位置）
+      const cy = top + rowH / 2;
+      ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      ctx.font = '600 13px sans-serif'; ctx.fillStyle = row.color;
+      ctx.fillText(row.label, 10, cy - 18);
+      const lw = ctx.measureText(row.label).width;
+      ctx.font = '12px sans-serif'; ctx.fillStyle = dimC;
+      ctx.fillText(row.name, 16 + lw, cy - 18);
+      ctx.font = '11px sans-serif'; ctx.fillStyle = mutedC;
+      ctx.fillText(`${this.t('cvFoldMin')} ${this.fmtProbe(dMin)} ${row.unit}`, 10, cy);
+      ctx.fillText(`${this.t('cvFoldMax')} ${this.fmtProbe(dMax)} ${row.unit}`, 10, cy + 18);
+
+      // 当前相位竖线
+      ctx.strokeStyle = 'rgba(232,89,12,0.85)'; ctx.lineWidth = 1.4;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(X(phase), top); ctx.lineTo(X(phase), bot); ctx.stroke();
       ctx.setLineDash([]);
-      // 当前相位点与该曲线数值
-      const pxx = X(near.phi), pyy = Y(near[row.k]);
-      ctx.beginPath(); ctx.arc(pxx, pyy, 3.2, 0, Math.PI * 2);
+      // 相位点与数值
+      const pxx = X(near.phi), pyy = Y(valOf(near, row.k));
+      ctx.beginPath(); ctx.arc(pxx, pyy, 3.6, 0, Math.PI * 2);
       ctx.fillStyle = row.color; ctx.fill();
-      const txt = near[row.k].toFixed(2);
-      ctx.font = '10px monospace';
+      const txt = this.fmtProbe(valOf(near, row.k));
+      ctx.font = '11px sans-serif';
       const tw = ctx.measureText(txt).width + 10;
       let tx = pxx + 6;
-      if (tx + tw > W - mr - 2) tx = pxx - tw - 6;
-      if (tx < ml + 2) tx = ml + 2;
+      if (tx + tw > W - pad.r - 2) tx = pxx - tw - 6;
+      if (tx < pad.l + 2) tx = pad.l + 2;
       let ty = pyy - 10;
       if (ty - 7 < top + 2) ty = pyy + 10;
       ctx.fillStyle = 'rgba(255,255,255,0.96)'; ctx.strokeStyle = '#dfe5ee'; ctx.lineWidth = 1;
       ctx.fillRect(tx, ty - 7, tw, 14); ctx.strokeRect(tx, ty - 7, tw, 14);
       ctx.fillStyle = row.color; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillText(txt, tx + 5, ty);
-      // 底部角度刻度
-      if (ri === shown.length - 1) {
-        ctx.font = '10px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-        ctx.fillStyle = '#8b95a5';
-        for (let a = 0; a <= 360; a += 90) {
-          ctx.textAlign = a === 0 ? 'left' : a === 360 ? 'right' : 'center';
-          ctx.fillText(String(a), X(a), bot + 4);
-        }
-      }
     });
+
+    // 底部角度刻度与轴名（同圆柱凸轮）
+    ctx.fillStyle = mutedC; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    for (let a = 0; a <= 360; a += 90) ctx.fillText(a + '°', X(a), H - 22);
+    ctx.fillText(this.t('cvPhi'), W / 2, H - 5);
+
     this.syncDiskPhaseRange();
   },
 
