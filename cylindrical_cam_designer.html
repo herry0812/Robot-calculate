@@ -309,7 +309,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v5.9</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v6.0</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -6382,6 +6382,7 @@ Object.assign(App, {
       let mn = Infinity, mx = -Infinity;
       d.pts.forEach(q => { mn = Math.min(mn, q[row.k]); mx = Math.max(mx, q[row.k]); });
       if (!isFinite(mn)) { mn = 0; mx = 1; }
+      const dMin = mn, dMax = mx;   // 实际数据极值（不含显示留白）
       if (row.k === 'v' || row.k === 'a' || row.k === 'j' || row.k === 'torqueNm') {
         const m = Math.max(Math.abs(mn), Math.abs(mx), 1e-9); mn = -m; mx = m;
       } else if (row.k === 'alphaDeg' || row.k === 'forceN') {
@@ -6419,9 +6420,12 @@ Object.assign(App, {
       ctx.font = '10px monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
       ctx.fillStyle = '#5b6676';
       ctx.fillText(row.lab, 6, top + 4);
-      ctx.textAlign = 'right'; ctx.fillStyle = '#8b95a5';
-      ctx.fillText(mx.toFixed(2), ml - 6, top + 4);
-      ctx.fillText(mn.toFixed(2), ml - 6, bot - 10);
+      // 左侧标注该曲线的最大值 / 最小值
+      ctx.font = '9px monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+      ctx.fillStyle = '#8b95a5';
+      const f2 = (v) => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2);
+      ctx.fillText(`max ${f2(dMax)}`, ml - 6, top + 18);
+      ctx.fillText(`min ${f2(dMin)}`, ml - 6, top + 30);
       // 当前相位
       ctx.strokeStyle = 'rgba(232,89,12,0.75)'; ctx.lineWidth = 1;
       ctx.setLineDash([4, 3]);
