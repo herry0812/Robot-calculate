@@ -309,7 +309,7 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
 <body>
 
 <header class="topbar">
-  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v5.5</span></div>
+  <div class="tt"><span class="logo">▣</span><span class="t1" data-i18n="title">圆柱凸轮设计工具</span><span class="t2">v5.6</span></div>
   <div class="scheme">
     <input id="schemeName" class="name" value="未命名方案" maxlength="40" spellcheck="false" placeholder="方案名称">
     <span id="dirty" class="dirty" hidden data-i18n="unsaved">未保存</span>
@@ -602,6 +602,10 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
           <input type="number" id="dp_offset" value="0" step="1">
         </div>
         <div class="form-row">
+          <label><span data-disk-i18n="diskThickness">凸轮厚度</span><span class="unit">mm</span></label>
+          <input type="number" id="dp_thickness" value="20" step="1" min="0.5">
+        </div>
+        <div class="form-row">
           <label data-disk-i18n="diskFollower">从动件型式</label>
           <select id="dp_follower" onchange="App.diskFollowerChange()">
             <option value="roller" data-disk-i18n="diskFollowerRoller">直动滚子</option>
@@ -707,7 +711,8 @@ main{display:grid;grid-template-columns:clamp(324px,23vw,470px) minmax(0,1fr);ga
       <div class="body">
         <div class="disk-tabs">
           <span class="lb" data-disk-i18n="diskViz">可视化</span>
-          <button class="layer-btn" style="margin-left:auto" onclick="App.diskExportCsv()" data-disk-i18n="diskExportCsv">导出轮廓 CSV</button>
+          <button class="layer-btn" style="margin-left:auto" onclick="App.diskExportSTEP()" data-disk-i18n="diskExportStep">导出 STEP</button>
+          <button class="layer-btn" onclick="App.diskExportCsv()" data-disk-i18n="diskExportCsv">导出轮廓 CSV</button>
         </div>
         <div id="disk-viz-all" class="disk-pane">
           <div class="canvas-wrap"><canvas id="cvDiskProfile" width="900" height="640"></canvas></div>
@@ -1299,7 +1304,7 @@ const LAW_LABEL_KEY = {
 const DISK_I18N = {
   zh: {
     kindCyl: '圆柱凸轮', kindDisk: '盘形凸轮',
-    secDiskBasic: '盘形凸轮参数', diskBaseR: '基圆半径', diskRollerR: '滚子半径', diskOffset: '偏距',
+    secDiskBasic: '盘形凸轮参数', diskBaseR: '基圆半径', diskRollerR: '滚子半径', diskOffset: '偏距', diskThickness: '凸轮厚度',
     diskFollower: '从动件型式', diskFollowerRoller: '直动滚子', diskFollowerSwing: '摆动滚子', diskFollowerFlat: '直动平底',
     diskSwing: '摆动式参数', diskSwingLen: '摆杆长度', diskSwingInit: '初始摆角',
     diskPivotX: '支点 X', diskPivotY: '支点 Y',
@@ -1312,7 +1317,7 @@ const DISK_I18N = {
     diskAddSeg: '新增', diskAngle: '角度', diskSegLift: '段末升程',
     diskPanelHint: '盘形凸轮按平面轮廓计算，轮廓点可导出为 CSV。',
     diskStatus: '校核状态', diskRecompute: '重新计算', diskAlerts: '校验与提示', diskViz: '可视化',
-    diskVizProfile: '盘形轮廓', diskVizCurves: '运动曲线', diskExportCsv: '导出轮廓 CSV',
+    diskVizProfile: '盘形轮廓', diskVizCurves: '运动曲线', diskExportCsv: '导出轮廓 CSV', diskExportStep: '导出 STEP',
     diskPhase: '凸轮转角', diskPhaseHint: '拖动滑块查看不同转角下的随动器位置；曲线同步显示当前转角对应数值。',
     diskCardAlpha: '最大压力角', diskCardCurv: '最小曲率半径', diskCardLift: '总升程', diskCardBaseR: '基圆半径',
     diskCardForce: '最大法向力', diskCardTorque: '最大扭矩',
@@ -1332,7 +1337,7 @@ const DISK_I18N = {
   },
   en: {
     kindCyl: 'Cylindrical cam', kindDisk: 'Disk cam',
-    secDiskBasic: 'Disk cam parameters', diskBaseR: 'Base radius', diskRollerR: 'Roller radius', diskOffset: 'Offset',
+    secDiskBasic: 'Disk cam parameters', diskBaseR: 'Base radius', diskRollerR: 'Roller radius', diskOffset: 'Offset', diskThickness: 'Cam thickness',
     diskFollower: 'Follower type', diskFollowerRoller: 'Translating roller', diskFollowerSwing: 'Oscillating roller', diskFollowerFlat: 'Translating flat',
     diskSwing: 'Oscillating parameters', diskSwingLen: 'Arm length', diskSwingInit: 'Initial arm angle',
     diskPivotX: 'Pivot X', diskPivotY: 'Pivot Y',
@@ -1345,7 +1350,7 @@ const DISK_I18N = {
     diskAddSeg: 'Add', diskAngle: 'Angle', diskSegLift: 'End lift',
     diskPanelHint: 'Disk cam is computed as a planar profile; profile points can be exported as CSV.',
     diskStatus: 'Check status', diskRecompute: 'Recompute', diskAlerts: 'Checks & hints', diskViz: 'Visualization',
-    diskVizProfile: 'Cam profile', diskVizCurves: 'Motion curves', diskExportCsv: 'Export profile CSV',
+    diskVizProfile: 'Cam profile', diskVizCurves: 'Motion curves', diskExportCsv: 'Export profile CSV', diskExportStep: 'Export STEP',
     diskPhase: 'Cam angle', diskPhaseHint: 'Drag the slider to view the follower position; the curves show values at the current angle.',
     diskCardAlpha: 'Max pressure angle', diskCardCurv: 'Min curvature radius', diskCardLift: 'Total lift', diskCardBaseR: 'Base radius',
     diskCardForce: 'Max normal force', diskCardTorque: 'Max torque',
@@ -1365,7 +1370,7 @@ const DISK_I18N = {
   },
   ja: {
     kindCyl: '円柱カム', kindDisk: '板カム',
-    secDiskBasic: '板カムパラメータ', diskBaseR: '基礎円半径', diskRollerR: 'ローラ半径', diskOffset: '偏心量',
+    secDiskBasic: '板カムパラメータ', diskBaseR: '基礎円半径', diskRollerR: 'ローラ半径', diskOffset: '偏心量', diskThickness: 'カム厚さ',
     diskFollower: '従節形式', diskFollowerRoller: '直動ローラ', diskFollowerSwing: '揺動ローラ', diskFollowerFlat: '直動平底',
     diskSwing: '揺動パラメータ', diskSwingLen: 'アーム長さ', diskSwingInit: '初期揺動角',
     diskPivotX: '支点 X', diskPivotY: '支点 Y',
@@ -1378,7 +1383,7 @@ const DISK_I18N = {
     diskAddSeg: '追加', diskAngle: '角度', diskSegLift: '終端リフト',
     diskPanelHint: '板カムは平面輪郭として計算し、輪郭点を CSV に出力できます。',
     diskStatus: '検証状態', diskRecompute: '再計算', diskAlerts: '検証とヒント', diskViz: '可視化',
-    diskVizProfile: 'カム輪郭', diskVizCurves: '運動曲線', diskExportCsv: '輪郭 CSV 出力',
+    diskVizProfile: 'カム輪郭', diskVizCurves: '運動曲線', diskExportCsv: '輪郭 CSV 出力', diskExportStep: 'STEP 出力',
     diskPhase: 'カム回転角', diskPhaseHint: 'スライダで従節位置を確認でき、曲線は現在の回転角の値を表示します。',
     diskCardAlpha: '最大圧力角', diskCardCurv: '最小曲率半径', diskCardLift: '総リフト', diskCardBaseR: '基礎円半径',
     diskCardForce: '最大法線力', diskCardTorque: '最大トルク',
@@ -4513,6 +4518,7 @@ const App = {
 
   /* -------- STEP AP214 导出 -------- */
   exportSTEP() {
+    if (this.state.machineKind === 'disk') { this.diskExportSTEP(); return; }
     const pts = this.state.points;
     if (!pts || pts.length === 0) { alert(this.t('needCompute')); return; }
     if (this.state.hasFatalInput) {
@@ -4795,6 +4801,145 @@ const App = {
     const a = document.createElement('a');
     a.href = url;
     a.download = `cam-solid-${new Date().toISOString().slice(0, 10)}.step`;
+    a.click();
+    URL.revokeObjectURL(url);
+    this.toast(this.t('msgExported'));
+  },
+
+  /* -------- 盘形凸轮 STEP 导出：闭合 B 样条轮廓 + 拉伸实体 -------- */
+  diskExportSTEP() {
+    const d = this.state.diskData;
+    if (!d || !d.prof || d.prof.length < 8) { alert(this.t('needCompute')); return; }
+    const t = Math.max(0.1, Number(d.p.thickness) || 20);
+
+    // 轮廓点：去掉重复末点，做两轮轻度平滑，作为三次 B 样条控制点
+    let raw = d.prof.map(q => ({ x: q.x, y: q.y }));
+    if (Math.hypot(raw[0].x - raw[raw.length - 1].x, raw[0].y - raw[raw.length - 1].y) < 1e-6) raw.pop();
+    const n0 = raw.length;
+    const smooth = (arr) => arr.map((q, i) => {
+      const a = arr[(i - 1 + n0) % n0], b = arr[(i + 1) % n0];
+      return { x: 0.25 * a.x + 0.5 * q.x + 0.25 * b.x, y: 0.25 * a.y + 0.5 * q.y + 0.25 * b.y };
+    });
+    raw = smooth(smooth(raw));
+    const cps = raw.concat([{ x: raw[0].x, y: raw[0].y }]);
+
+    const lines = [];
+    const push = (s = '') => lines.push(s);
+    let id = 0;
+    const nid = () => ++id;
+
+    push('ISO-10303-21;');
+    push('HEADER;');
+    push("FILE_DESCRIPTION(('Disk cam solid: closed B-spline profile extruded by cam thickness'),'2;1');");
+    push(`FILE_NAME('disk-cam-${new Date().toISOString().slice(0, 10)}.step','${new Date().toISOString()}',('TraeCam'),(''),'solid','','');`);
+    push("FILE_SCHEMA(('AUTOMOTIVE_DESIGN'));");
+    push('ENDSEC;');
+    push('DATA;');
+
+    const ctx = nid();
+    const a1 = nid(), a2 = nid(), a3 = nid();
+    const pr = nid(), pcf = nid(), pdc = nid(), pd = nid(), pdf = nid(), sdr = nid(), repId = nid();
+    push(`#${a1}=APPLICATION_CONTEXT('automotive design');`);
+    push(`#${a2}=APPLICATION_PROTOCOL_DEFINITION('international standard','automotive_design',2000,#${a1});`);
+    push(`#${a3}=PRODUCT_CONTEXT('',#${a1},'mechanical');`);
+    push(`#${pr}=PRODUCT('DiskCam','Disk Cam','',(#${a3}));`);
+    push(`#${pcf}=PRODUCT_DEFINITION_FORMATION('','',#${pr});`);
+    push(`#${pdc}=PRODUCT_DEFINITION_CONTEXT('part definition',#${a1},'design');`);
+    push(`#${pd}=PRODUCT_DEFINITION('design','',#${pcf},#${pdc});`);
+    push(`#${pdf}=PRODUCT_DEFINITION_SHAPE('','',#${pd});`);
+    push(`#${sdr}=SHAPE_DEFINITION_REPRESENTATION(#${pdf},#${repId});`);
+
+    const u1 = nid(), u2 = nid(), u3 = nid(), unc = nid();
+    push(`#${u1}=(LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.));`);
+    push(`#${u2}=(NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.));`);
+    push(`#${u3}=(NAMED_UNIT(*) SOLID_ANGLE_UNIT() SI_UNIT($,.STERADIAN.));`);
+    push(`#${unc}=UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(0.001),#${u1},'distance_accuracy_value','');`);
+    push(`#${ctx}=(GEOMETRIC_REPRESENTATION_CONTEXT(3) GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT((#${unc})) GLOBAL_UNIT_ASSIGNED_CONTEXT((#${u1},#${u2},#${u3})) REPRESENTATION_CONTEXT('',''));`);
+
+    // 闭合三次 B 样条：控制点首尾重合，端部钳制结点
+    const curveAt = (z) => {
+      const cpIds = cps.map(p => {
+        const c = nid();
+        push(`#${c}=CARTESIAN_POINT('',(${p.x.toFixed(5)},${p.y.toFixed(5)},${z.toFixed(4)}));`);
+        return c;
+      });
+      const n = cps.length;
+      const mult = [4];
+      for (let i = 0; i < n - 4; i++) mult.push(1);
+      mult.push(4);
+      const kn = [0];
+      for (let i = 1; i < n - 3; i++) kn.push(+(i / (n - 3)).toFixed(6));
+      kn.push(1);
+      const cv = nid();
+      push(`#${cv}=B_SPLINE_CURVE_WITH_KNOTS('',3,(${cpIds.map(x => '#' + x).join(',')}),.UNSPECIFIED.,.F.,.F.,(${mult.join(',')}),(${kn.map(v => v.toFixed(6)).join(',')}),.UNSPECIFIED.);`);
+      return { id: cv, first: cpIds[0] };
+    };
+    const bot = curveAt(0), top = curveAt(t);
+    const vBot = nid();
+    push(`#${vBot}=VERTEX_POINT('',#${bot.first});`);
+    const vTop = nid();
+    push(`#${vTop}=VERTEX_POINT('',#${top.first});`);
+    const eBot = nid();
+    push(`#${eBot}=EDGE_CURVE('',#${vBot},#${vBot},#${bot.id},.T.);`);
+    const eTop = nid();
+    push(`#${eTop}=EDGE_CURVE('',#${vTop},#${vTop},#${top.id},.T.);`);
+
+    const mkLoop = (edge, same) => {
+      const oe = nid();
+      push(`#${oe}=ORIENTED_EDGE('',*,*,#${edge},${same ? '.T.' : '.F.'});`);
+      const lp = nid();
+      push(`#${lp}=EDGE_LOOP('',(#${oe}));`);
+      return lp;
+    };
+    const mkPlane = (z, nz) => {
+      const p0 = nid(), dz = nid(), dx = nid(), ax = nid(), pl = nid();
+      push(`#${p0}=CARTESIAN_POINT('',(0.,0.,${z.toFixed(4)}));`);
+      push(`#${dz}=DIRECTION('',(0.,0.,${nz}));`);
+      push(`#${dx}=DIRECTION('',(1.,0.,0.));`);
+      push(`#${ax}=AXIS2_PLACEMENT_3D('',#${p0},#${dz},#${dx});`);
+      push(`#${pl}=PLANE('',#${ax});`);
+      return pl;
+    };
+
+    // 下端面
+    const lb1 = mkLoop(eBot, false);
+    const b1 = nid();
+    push(`#${b1}=FACE_OUTER_BOUND('',#${lb1},.T.);`);
+    const f1 = nid();
+    push(`#${f1}=ADVANCED_FACE('',(#${b1}),#${mkPlane(0, '-1.')},.T.);`);
+    // 上端面
+    const lb2 = mkLoop(eTop, true);
+    const b2 = nid();
+    push(`#${b2}=FACE_OUTER_BOUND('',#${lb2},.T.);`);
+    const f2 = nid();
+    push(`#${f2}=ADVANCED_FACE('',(#${b2}),#${mkPlane(t, '1.')},.T.);`);
+    // 拉伸侧面：线性拉伸曲面，外边界为下轮廓，内边界为上轮廓
+    const dirZ = nid(), vecZ = nid(), surf = nid();
+    push(`#${dirZ}=DIRECTION('',(0.,0.,1.));`);
+    push(`#${vecZ}=VECTOR('',#${dirZ},${t.toFixed(4)});`);
+    push(`#${surf}=SURFACE_OF_LINEAR_EXTRUSION('',#${bot.id},#${vecZ});`);
+    const lb3 = mkLoop(eBot, true);
+    const b3 = nid();
+    push(`#${b3}=FACE_OUTER_BOUND('',#${lb3},.T.);`);
+    const lb4 = mkLoop(eTop, false);
+    const b4 = nid();
+    push(`#${b4}=FACE_BOUND('',#${lb4},.T.);`);
+    const f3 = nid();
+    push(`#${f3}=ADVANCED_FACE('',(#${b3},#${b4}),#${surf},.T.);`);
+
+    const shell = nid();
+    push(`#${shell}=CLOSED_SHELL('',(#${f1},#${f2},#${f3}));`);
+    const brep = nid();
+    push(`#${brep}=MANIFOLD_SOLID_BREP('DiskCam',#${shell});`);
+    push(`#${repId}=ADVANCED_BREP_SHAPE_REPRESENTATION('DiskCamSolid',(#${brep}),#${ctx});`);
+    push('ENDSEC;');
+    push('END-ISO-10303-21;');
+
+    const blob = new Blob([lines.join('\n')], { type: 'application/step' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `disk-cam-${new Date().toISOString().slice(0, 10)}.step`;
     a.click();
     URL.revokeObjectURL(url);
     this.toast(this.t('msgExported'));
@@ -5518,6 +5663,7 @@ Object.assign(App, {
     return {
       baseR, rollerR, offset,
       follower,
+      thickness: Math.max(0.1, num('dp_thickness', 20)),
       swingLen, swingInit, pivotX, pivotY, swingValid,
       hand: sel('dp_hand', 'cw'),
       res: Math.max(72, Math.round(num('dp_res', 720))),
